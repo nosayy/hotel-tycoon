@@ -192,8 +192,7 @@ function loop(now){
   }
 
   function pickCashGoal(){
-    if(G.desk > 0) return { label: 'Peniaze: Recepcia', zone: 'deskback', entry: [690, 845], target: [655, 855] };
-    if((G.tipsJar || 0) > 0) return { label: 'Peniaze: Sprepitné', zone: '', entry: [690, 845], target: [TIPS_JAR[0], TIPS_JAR[1] + 14] };
+    if(G.desk > 0 || (G.tipsJar || 0) > 0) return { label: 'Peniaze: Recepcia', zone: 'deskback', entry: [690, 845], target: [660, 850] };
     if(G.recycler && G.recycler.cash > 0) return { label: 'Peniaze: Recyklovňa', zone: 'recyc', entry: [785, 1055], door: [RECYC_ROOM.doorX, RECYC_ROOM.doorY], target: [RECYCLER_CASH[0], RECYCLER_CASH[1]] };
     for(let i = 0; i < nrooms(); i++){
       if(G.rooms[i].cash > 0) return { label: `Peniaze: Izba ${i + 1}`, zone: 'r' + i, entry: ROOM_ENTRY(i), door: ROOM_DOOR(i), target: PILE(i) };
@@ -250,7 +249,6 @@ function loop(now){
         S.money = Math.max(0, S.money || 0); S.rate = 3.0;
       }
 
-      /* Meranie reálnej ekonomiky ($/min) */
       dbg.simSec += dt;
       dbg.secAcc += dt;
       if(dbg.secAcc >= 1.0){
@@ -265,7 +263,6 @@ function loop(now){
         dbg.avgPerMin = dbg.simSec >= 2 ? Math.round((curEarn - dbg.startEarned) / (dbg.simSec / 60)) : 0;
       }
 
-      /* Automatický nákup vylepšení vrátane Plavčíka (lif) */
       dbg.lastUpgradeT += dt;
       if(dbg.lastUpgradeT >= 0.75){
         dbg.lastUpgradeT = 0;
@@ -296,7 +293,7 @@ function loop(now){
         currentTaskKey = 'thief';
         $('dbgState').textContent = 'Chytám zlodeja';
         const tdx = G.th.x - p.x, tdy = G.th.y - p.y, td = Math.hypot(tdx, tdy);
-        if(!p.inZone && p.y >= 900 && td > 4){
+        if(!p.inZone && p.y >= 905 && G.th.y >= 905 && td > 4){
           p.botMove = false;
           jv = [tdx / td, tdy / td];
           if(sprintLocal.cd <= 0) triggerSprint();
@@ -375,8 +372,7 @@ function loop(now){
       else if(ws.built < bl().length && S.money >= (bl()[ws.built][1] - (ws.paid || 0)) && !isTaskSkipped('build', nowMs)){
         currentTaskKey = 'build';
         const b = bl()[ws.built], [bx, by] = buildSpot();
-        const tx = (b[2] === 'pool' || b[2] === 'sauna') ? bx : bx;
-        const ty = (b[2] === 'pool' || b[2] === 'sauna') ? 195 : by;
+        const tx = bx, ty = (b[2] === 'pool' || b[2] === 'sauna') ? 195 : by;
         goal = { label: `Staviam: ${b[0]}`, zone: '', entry: NAV_NODES[nearestNavNode(tx, ty)], target: [tx, ty] };
       }
 
