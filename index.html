@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
   <meta name="theme-color" content="#0f172a">
-  <title>My Perfect Hotel Co-op v3.2.4</title>
+  <title>My Perfect Hotel Co-op v3.3.0</title>
   <link rel="manifest" href="manifest.json">
   <link rel="icon" type="image/png" href="icon-192.png">
   <link rel="stylesheet" href="style.css">
@@ -16,7 +16,7 @@
   <div id="menu">
     <div class="menu-card">
       <h1>🏨 Hotel Tycoon 2.5D</h1>
-      <div class="menu-sub">Grand Hotel Edition v3.2.4 · Opravený SBS &amp; Trasy</div>
+      <div class="menu-sub">Grand Hotel Edition v3.3.0 · Wellness, Kino, Kasíno &amp; Sky Bar</div>
       <button id="bc" class="btn-green" style="display:none">▶ Pokračovať</button>
       <button id="bn" class="btn-amber">✨ Nová hra</button>
       <button id="bh" class="btn-purple">👥 Vytvoriť Co-op (Host)</button>
@@ -28,6 +28,7 @@
       <button id="cp" class="btn-slate" style="display:none">📋 Skopírovať kód</button>
       <button id="bs" class="btn-green" style="display:none">🚀 Spustiť hru</button>
       <button id="bd" class="btn-slate" style="display:none;background:#dc2626">🚪 Odpojiť Co-op</button>
+      <button id="bcl" class="btn-slate" type="button" style="font-size:13px;padding:9px 12px">📜 História zmien (Changelog)</button>
     </div>
   </div>
 
@@ -148,6 +149,15 @@
       <div class="modal-title">📊 Štatistiky hotela</div>
       <div id="statsGrid" class="stat-grid"></div>
       <button id="statsClose" class="btn-slate" type="button">Zavrieť</button>
+    </div>
+  </div>
+
+  <!-- História zmien (Changelog) -->
+  <div id="changelogModal" class="modal-bg">
+    <div class="modal-box">
+      <div class="modal-title">📜 História zmien (Changelog)</div>
+      <div id="changelogList" style="display:flex;flex-direction:column;gap:8px"></div>
+      <button id="changelogClose" class="btn-slate" type="button">Zavrieť</button>
     </div>
   </div>
 
