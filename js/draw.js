@@ -40,17 +40,17 @@ const rr = (a, b, w, h, c, r = 6) => rrC(x, a, b, w, h, c, r);
 const rrStroke = (a, b, w, h, stroke = '#1e293b', lw = 2, r = 6) => rrStrokeC(x, a, b, w, h, stroke, lw, r);
 const box25D = (bx, by, bw, bh, topCol, frontCol, depth = 8, r = 7, outline = '#1e293b') => box25DC(x, bx, by, bw, bh, topCol, frontCol, depth, r, outline);
 
-function drawFloorTilesC(ctx, fx, fy, fw, fh, altCol, step = 48){
+function drawFloorTilesC(ctx, fx, fy, fw, fh, altCol, step = 64){
   ctx.save();
   rrPathC(ctx, fx, fy, fw, fh, 12);
   ctx.clip();
-  ctx.fillStyle = altCol;
-  for(let gx = fx; gx < fx + fw; gx += step){
-    for(let gy = fy; gy < fy + fh; gy += step){
-      if(((Math.floor((gx - fx) / step) + Math.floor((gy - fy) / step)) & 1) === 0){
-        ctx.fillRect(gx, gy, step, step);
-      }
-    }
+  ctx.strokeStyle = altCol;
+  ctx.lineWidth = 1;
+  for(let gx = fx; gx <= fx + fw; gx += step){
+    ctx.beginPath(); ctx.moveTo(gx, fy); ctx.lineTo(gx, fy + fh); ctx.stroke();
+  }
+  for(let gy = fy; gy <= fy + fh; gy += step){
+    ctx.beginPath(); ctx.moveTo(fx, gy); ctx.lineTo(fx + fw, gy); ctx.stroke();
   }
   ctx.restore();
 }
@@ -101,8 +101,8 @@ function drawLobbySofaC(ctx, sx, sy){
 
 function drawWallLampC(ctx, lx, ly, rad = 28){
   const grad = ctx.createRadialGradient(lx, ly, 2, lx, ly, rad);
-  grad.addColorStop(0, 'rgba(254,240,138,0.9)');
-  grad.addColorStop(0.5, 'rgba(253,224,71,0.32)');
+  grad.addColorStop(0, 'rgba(254,240,138,0.75)');
+  grad.addColorStop(0.5, 'rgba(253,224,71,0.22)');
   grad.addColorStop(1, 'rgba(254,240,138,0)');
   ctx.fillStyle = grad; ctx.beginPath(); ctx.arc(lx, ly, rad, 0, Math.PI * 2); ctx.fill();
   rrC(ctx, lx - 5, ly - 6, 10, 10, '#fde047', 4); rrStrokeC(ctx, lx - 5, ly - 6, 10, 10, '#1e293b', 2, 4);
@@ -145,7 +145,6 @@ function rebuildStaticBg(){
   ];
   const thm = extThemes[wId] || extThemes[0];
 
-  // Vonkajší priestor a jemná mriežka trávnika/piesku/snehu
   c.fillStyle = thm.out; c.fillRect(0, 0, WORLD_W, WORLD_H);
   c.fillStyle = thm.turfAlt;
   for(let gx = 0; gx < WORLD_W; gx += 64){
@@ -154,37 +153,31 @@ function rebuildStaticBg(){
     }
   }
 
-  // Príjazdová cesta a chodník
   c.fillStyle = thm.path; c.fillRect(0, 1245, WORLD_W, 215);
   c.fillStyle = '#475569'; c.fillRect(0, 1245, WORLD_W, 8);
   c.fillStyle = '#94a3b8'; c.fillRect(0, 1446, WORLD_W, 14);
   c.fillStyle = 'rgba(255,255,255,0.72)';
   for(let lx = 24; lx < WORLD_W; lx += 76) c.fillRect(lx, 1345, 42, 6);
 
-  // Vstupný chodník a červený koberec od dverí
   rrC(c, 486, 1155, 188, 92, '#cbd5e1', 8);
   rrStrokeC(c, 486, 1155, 188, 92, '#475569', 2, 8);
   rrC(c, 525, 1155, 110, 92, thm.mat, 5);
   rrStrokeC(c, 525, 1155, 110, 92, '#fde047', 2.5, 5);
 
-  // Dekoratívne kríky pri vstupe a po okrajoch
   [[445, 1185], [715, 1185], [375, 1195], [785, 1195], [140, 1195], [1040, 1195]].forEach(([bx, by]) => drawSceneryBushC(c, bx, by, wId));
 
-  // Tieň pod budovou hotela
   rrC(c, 26, 44, WORLD_W - 44, 1138, 'rgba(15,23,42,0.25)', 20);
 
-  // Hlavná podlaha hotela (teplejší, kontrastnejší základ namiesto mdlej šachovnice)
-  const baseFloor = wId === 3 ? '#28154e' : (floorPatterns[wId] || '#f1f5f9');
+  const baseFloor = wId === 0 ? '#e6ecf2' : (wId === 3 ? '#28154e' : (floorPatterns[wId] || '#e6ecf2'));
   rrC(c, 20, 35, WORLD_W - 40, 1135, baseFloor, 18);
-  drawFloorTilesC(c, 20, 35, WORLD_W - 40, 1135, wId === 3 ? 'rgba(250,204,21,0.08)' : 'rgba(100,116,139,0.14)', 48);
+  drawFloorTilesC(c, 20, 35, WORLD_W - 40, 1135, wId === 3 ? 'rgba(250,204,21,0.08)' : 'rgba(71,85,105,0.10)', 64);
 
-  // Chodbové koberce a recepčný koberec pre lepší orientačný bod pri štarte
   rrC(c, 528, 895, 104, 245, thm.carpet, 10);
   rrStrokeC(c, 528, 895, 104, 245, thm.carpetTrim, 2, 10);
-  rrC(c, 120, 405, 920, 22, 'rgba(217,119,6,0.16)', 8);
-  rrC(c, 120, 630, 920, 22, 'rgba(217,119,6,0.16)', 8);
+  rrC(c, 120, 405, 920, 22, 'rgba(217,119,6,0.15)', 8);
+  rrC(c, 120, 630, 920, 22, 'rgba(217,119,6,0.15)', 8);
 
-  [[280,415],[580,415],[880,415],[1125,415],[280,640],[580,640],[880,640],[1125,640],[450,955],[710,955]].forEach(([lx, ly]) => drawWallLampC(c, lx, ly, 44));
+  [[280,415],[580,415],[880,415],[1125,415],[280,640],[580,640],[880,640],[1125,640],[450,955],[710,955]].forEach(([lx, ly]) => drawWallLampC(c, lx, ly, 36));
 
   const wallTop = wId === 3 ? '#581c87' : '#334155', wallFront = wId === 3 ? '#3b0764' : '#1e293b';
   box25DC(c, 20, 26, WORLD_W - 40, 16, wallTop, wallFront, 9, 6, '#0f172a');
