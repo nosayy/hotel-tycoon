@@ -172,7 +172,8 @@ body.modal-confirm #confirmModal,
 body.modal-world #worldModal,
 body.modal-wardrobe #wardrobeModal,
 body.modal-reviews #reviewsModal,
-body.modal-stats #statsModal { display: flex; }
+body.modal-stats #statsModal,
+body.modal-changelog #changelogModal { display: flex; }
 
 .modal-box {
   width: 100%; max-width: 400px; max-height: 82vh; overflow-y: auto;
