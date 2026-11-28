@@ -1,0 +1,652 @@
+function V(k, e){
+  if(!e) return { x: 580, y: 1020, ph: 0, mv: 0 };
+  if(role !== 'guest') return e;
+  let v = VM[k];
+  const dtSafe = Math.max(0.008, Math.min(0.05, frameDt || 0.016));
+  if(!v || !isFinite(v.x) || !isFinite(v.y) || Math.hypot(e.x - v.x, e.y - v.y) > 220){
+    v = VM[k] = { x: e.x, y: e.y, ph: e.ph || 0, mv: e.mv || 0 };
+    return v;
+  }
+  const dx = e.x - v.x, dy = e.y - v.y;
+  const alpha = 1 - Math.exp(-22 * dtSafe);
+  v.x += dx * alpha; v.y += dy * alpha;
+  if(Math.hypot(dx, dy) > .35){ v.ph = (v.ph || 0) + dtSafe * 13; v.mv = 1; } else v.mv = 0;
+  return v;
+}
+
+function rrPathC(ctx, a, b, w, h, r = 6){
+  const rad = Math.max(0, Math.min(r, Math.abs(w) / 2, Math.abs(h) / 2));
+  ctx.beginPath();
+  ctx.moveTo(a + rad, b);
+  ctx.arcTo(a + w, b, a + w, b + h, rad);
+  ctx.arcTo(a + w, b + h, a, b + h, rad);
+  ctx.arcTo(a, b + h, a, b, rad);
+  ctx.arcTo(a, b, a + w, b, rad);
+  ctx.closePath();
+}
+function rrC(ctx, a, b, w, h, c, r = 6){ if(w <= 0 || h <= 0) return; ctx.fillStyle = c; rrPathC(ctx, a, b, w, h, r); ctx.fill(); }
+function rrStrokeC(ctx, a, b, w, h, stroke = '#1e293b', lw = 2, r = 6){ if(w <= 0 || h <= 0) return; ctx.strokeStyle = stroke; ctx.lineWidth = lw; rrPathC(ctx, a, b, w, h, r); ctx.stroke(); }
+function box25DC(ctx, bx, by, bw, bh, topCol, frontCol, depth = 8, r = 7, outline = '#1e293b'){
+  rrC(ctx, bx + 2, by + depth + 2, bw, bh, 'rgba(15,23,42,0.24)', r + 1);
+  rrC(ctx, bx, by + depth, bw, bh, frontCol, r);
+  rrC(ctx, bx, by, bw, bh, topCol, r);
+  ctx.fillStyle = 'rgba(255,255,255,0.28)';
+  if(bw > 4 && bh > 2){ rrPathC(ctx, bx + 2, by + 1.5, bw - 4, Math.min(5, bh * .24), Math.max(2, r - 2)); ctx.fill(); }
+  if(outline) rrStrokeC(ctx, bx, by, bw, bh + depth, outline, 2, r);
+}
+
+const rrPath = (a, b, w, h, r = 6) => rrPathC(x, a, b, w, h, r);
+const rr = (a, b, w, h, c, r = 6) => rrC(x, a, b, w, h, c, r);
+const rrStroke = (a, b, w, h, stroke = '#1e293b', lw = 2, r = 6) => rrStrokeC(x, a, b, w, h, stroke, lw, r);
+const box25D = (bx, by, bw, bh, topCol, frontCol, depth = 8, r = 7, outline = '#1e293b') => box25DC(x, bx, by, bw, bh, topCol, frontCol, depth, r, outline);
+
+function drawFloorTilesC(ctx, fx, fy, fw, fh, altCol, step = 48){
+  ctx.save();
+  rrPathC(ctx, fx, fy, fw, fh, 12);
+  ctx.clip();
+  ctx.fillStyle = altCol;
+  for(let gx = fx; gx < fx + fw; gx += step){
+    for(let gy = fy; gy < fy + fh; gy += step){
+      if(((Math.floor((gx - fx) / step) + Math.floor((gy - fy) / step)) & 1) === 0){
+        ctx.fillRect(gx, gy, step, step);
+      }
+    }
+  }
+  ctx.restore();
+}
+
+function drawRoomShellC(ctx, rx, ry, rw, rh, wallTop, wallFront, doorSide, doorPos, doorWidth = 54){
+  const t = 12, hd = doorWidth / 2;
+  if(doorSide !== 'top') box25DC(ctx, rx, ry, rw, t, wallTop, wallFront, 7, 4, '#1e293b');
+  else {
+    if(doorPos - hd > rx) box25DC(ctx, rx, ry, (doorPos - hd) - rx, t, wallTop, wallFront, 7, 4, '#1e293b');
+    if(rx + rw > doorPos + hd) box25DC(ctx, doorPos + hd, ry, (rx + rw) - (doorPos + hd), t, wallTop, wallFront, 7, 4, '#1e293b');
+    rrC(ctx, doorPos - hd, ry + 2, doorWidth, t, 'rgba(217,119,6,0.35)', 3);
+  }
+  if(doorSide !== 'bottom') box25DC(ctx, rx, ry + rh - t, rw, t, wallTop, wallFront, 7, 4, '#1e293b');
+  else {
+    if(doorPos - hd > rx) box25DC(ctx, rx, ry + rh - t, (doorPos - hd) - rx, t, wallTop, wallFront, 7, 4, '#1e293b');
+    if(rx + rw > doorPos + hd) box25DC(ctx, doorPos + hd, ry + rh - t, (rx + rw) - (doorPos + hd), t, wallTop, wallFront, 7, 4, '#1e293b');
+    rrC(ctx, doorPos - hd, ry + rh - t + 2, doorWidth, t, 'rgba(217,119,6,0.35)', 3);
+  }
+  if(doorSide !== 'left') box25DC(ctx, rx, ry, t, rh, wallTop, wallFront, 6, 4, '#1e293b');
+  else {
+    if(doorPos - hd > ry) box25DC(ctx, rx, ry, t, (doorPos - hd) - ry, wallTop, wallFront, 6, 4, '#1e293b');
+    if(ry + rh > doorPos + hd) box25DC(ctx, rx, doorPos + hd, t, (ry + rh) - (doorPos + hd), wallTop, wallFront, 6, 4, '#1e293b');
+    rrC(ctx, rx, doorPos - hd, t, doorWidth, 'rgba(217,119,6,0.35)', 3);
+  }
+  if(doorSide !== 'right') box25DC(ctx, rx + rw - t, ry, t, rh, wallTop, wallFront, 6, 4, '#1e293b');
+  else {
+    if(doorPos - hd > ry) box25DC(ctx, rx + rw - t, ry, t, (doorPos - hd) - ry, wallTop, wallFront, 6, 4, '#1e293b');
+    if(ry + rh > doorPos + hd) box25DC(ctx, rx + rw - t, doorPos + hd, t, (ry + rh) - (doorPos + hd), wallTop, wallFront, 6, 4, '#1e293b');
+    rrC(ctx, rx + rw - t, doorPos - hd, t, doorWidth, 'rgba(217,119,6,0.35)', 3);
+  }
+}
+
+function drawPlantC(ctx, px, py){
+  ctx.fillStyle = 'rgba(15,23,42,0.26)'; ctx.beginPath(); ctx.ellipse(px, py + 9, 13, 5.5, 0, 0, Math.PI * 2); ctx.fill();
+  rrC(ctx, px - 8, py - 2, 16, 11, '#d97706', 3); rrStrokeC(ctx, px - 8, py - 2, 16, 11, '#1e293b', 2, 3);
+  rrC(ctx, px - 10, py - 5, 20, 5, '#f59e0b', 2); rrStrokeC(ctx, px - 10, py - 5, 20, 5, '#1e293b', 2, 2);
+  ctx.fillStyle = '#22c55e'; ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.arc(px - 6, py - 12, 8, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+  ctx.beginPath(); ctx.arc(px + 6, py - 12, 8, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#4ade80'; ctx.beginPath(); ctx.arc(px, py - 17, 9, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+}
+
+function drawLobbySofaC(ctx, sx, sy){
+  box25DC(ctx, sx - 28, sy - 14, 56, 26, '#0284c7', '#0369a1', 6, 7, '#1e293b');
+  box25DC(ctx, sx - 28, sy - 18, 56, 8, '#38bdf8', '#0284c7', 4, 4, '#1e293b');
+  rrC(ctx, sx - 22, sy - 8, 20, 14, '#7dd3fc', 4); rrC(ctx, sx + 2, sy - 8, 20, 14, '#7dd3fc', 4);
+}
+
+function drawWallLampC(ctx, lx, ly, rad = 28){
+  const grad = ctx.createRadialGradient(lx, ly, 2, lx, ly, rad);
+  grad.addColorStop(0, 'rgba(254,240,138,0.85)');
+  grad.addColorStop(0.5, 'rgba(253,224,71,0.3)');
+  grad.addColorStop(1, 'rgba(254,240,138,0)');
+  ctx.fillStyle = grad; ctx.beginPath(); ctx.arc(lx, ly, rad, 0, Math.PI * 2); ctx.fill();
+  rrC(ctx, lx - 5, ly - 6, 10, 10, '#fde047', 4); rrStrokeC(ctx, lx - 5, ly - 6, 10, 10, '#1e293b', 2, 4);
+}
+
+function drawWallArtC(ctx, ax, ay, goldFrame){
+  rrC(ctx, ax - 12, ay - 8, 24, 15, goldFrame ? '#facc15' : '#92400e', 3);
+  rrStrokeC(ctx, ax - 12, ay - 8, 24, 15, '#1e293b', 2, 3);
+  rrC(ctx, ax - 9, ay - 5, 18, 9, goldFrame ? '#c084fc' : '#38bdf8', 1.5);
+  ctx.fillStyle = '#fde047'; ctx.beginPath(); ctx.arc(ax - 4, ay - 1.5, 2.2, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = '#22c55e'; ctx.fillRect(ax - 9, ay + 1, 18, 3);
+}
+
+function rebuildStaticBg(){
+  if(!bgCanvas){
+    bgCanvas = document.createElement('canvas');
+    bgCanvas.width = WORLD_W;
+    bgCanvas.height = WORLD_H;
+    bgCtx = bgCanvas.getContext('2d', { alpha: false });
+  }
+  const c = bgCtx;
+  const wId = curWorldId(), rl = curRl();
+  const extThemes = [
+    { out: '#3b6e3c', path: '#64748b', mat: '#dc2626', sign: 'GRAND HOTEL' },
+    { out: '#fde68a', path: '#0ea5e9', mat: '#f97316', sign: 'BEACH RESORT' },
+    { out: '#f1f5f9', path: '#94a3b8', mat: '#15803d', sign: 'ALPINE LODGE' },
+    { out: '#1e1b4b', path: '#4c1d95', mat: '#eab308', sign: 'ROYAL PALACE' }
+  ];
+  const thm = extThemes[wId] || extThemes[0];
+
+  c.fillStyle = thm.out; c.fillRect(0, 0, WORLD_W, WORLD_H);
+  c.fillStyle = thm.path; c.fillRect(0, 1245, WORLD_W, 215);
+  c.fillStyle = '#475569'; c.fillRect(0, 1245, WORLD_W, 8);
+  c.fillStyle = 'rgba(255,255,255,0.65)';
+  for(let lx = 20; lx < WORLD_W; lx += 76) c.fillRect(lx, 1345, 42, 6);
+
+  rrC(c, 490, 1155, 180, 90, '#cbd5e1', 6);
+  rrC(c, 525, 1155, 110, 90, thm.mat, 4);
+  rrStrokeC(c, 525, 1155, 110, 90, '#fde047', 2, 4);
+
+  rrC(c, 20, 35, WORLD_W - 40, 1135, floorPatterns[wId] || '#f8fafc', 18);
+  drawFloorTilesC(c, 20, 35, WORLD_W - 40, 1135, wId === 3 ? 'rgba(250,204,21,0.06)' : 'rgba(148,163,184,0.13)', 48);
+
+  [[280,415],[580,415],[880,415],[280,640],[580,640],[880,640],[450,955],[710,955]].forEach(([lx, ly]) => drawWallLampC(c, lx, ly, 44));
+
+  const wallTop = wId === 3 ? '#581c87' : '#334155', wallFront = wId === 3 ? '#3b0764' : '#1e293b';
+  box25DC(c, 20, 26, WORLD_W - 40, 16, wallTop, wallFront, 9, 6, '#0f172a');
+  box25DC(c, 20, 26, 16, 1144, wallTop, wallFront, 8, 6, '#0f172a');
+  box25DC(c, WORLD_W - 36, 26, 16, 1144, wallTop, wallFront, 8, 6, '#0f172a');
+  box25DC(c, 20, 1148, 505, 18, wallTop, wallFront, 9, 6, '#0f172a');
+  box25DC(c, 635, 1148, 505, 18, wallTop, wallFront, 9, 6, '#0f172a');
+
+  box25DC(c, 480, 1132, 200, 26, '#1e293b', '#0f172a', 6, 8, '#fde047');
+  c.fillStyle = '#fde047'; c.font = '900 12px "Nunito",sans-serif'; c.textAlign = 'center';
+  c.fillText('🏨 ' + thm.sign, 580, 1149);
+
+  rrC(c, SUP_ROOM.x, SUP_ROOM.y, SUP_ROOM.w, SUP_ROOM.h, techPattern, 8);
+  drawRoomShellC(c, SUP_ROOM.x, SUP_ROOM.y, SUP_ROOM.w, SUP_ROOM.h, wallTop, wallFront, 'right', SUP_ROOM.doorY, 54);
+  box25DC(c, SUP_ROOM.x + 14, SUP_ROOM.y + 16, 44, 78, '#f59e0b', '#b45309', 6, 5, '#1e293b');
+  for(let sy = SUP_ROOM.y + 26; sy <= SUP_ROOM.y + 78; sy += 24){
+    rrC(c, SUP_ROOM.x + 20, sy, 32, 8, '#fff', 2); rrStrokeC(c, SUP_ROOM.x + 20, sy, 32, 8, '#1e293b', 1.5, 2);
+  }
+  c.font = '20px serif'; c.fillText('📦', SUP_ROOM.x + 115, SUP_ROOM.y + 56);
+  rrC(c, SUP_ROOM.x + 18, SUP_ROOM.y - 8, 132, 16, '#1e293b', 6);
+  c.fillStyle = '#fde047'; c.font = '900 9.5px "Nunito",sans-serif';
+  c.fillText(has('Sklad 2 (Rozšírenie)') ? '📦 SKLAD I & II (+3)' : '📦 SKLAD ZÁSOB', SUP_ROOM.x + 84, SUP_ROOM.y + 3);
+
+  rrC(c, WC_ROOM.x, WC_ROOM.y, WC_ROOM.w, WC_ROOM.h, bathPattern, 8);
+  drawRoomShellC(c, WC_ROOM.x, WC_ROOM.y, WC_ROOM.w, WC_ROOM.h, wallTop, wallFront, 'right', WC_ROOM.doorY, 54);
+  box25DC(c, WC_ROOM.x + 12, WC_ROOM.y + 75, 62, 10, '#0284c7', '#0369a1', 5, 3, '#1e293b');
+  box25DC(c, WC_PAPER_RACK[0] - 18, WC_PAPER_RACK[1] - 14, 36, 26, '#22c55e', '#15803d', 5, 6, '#1e293b');
+  box25DC(c, WC_SINKS[0] - 18, WC_SINKS[1] - 12, 36, 24, '#f8fafc', '#94a3b8', 5, 5, '#1e293b');
+  rrC(c, WC_SINKS[0] - 12, WC_SINKS[1] - 8, 24, 6, '#38bdf8', 2);
+  c.font = '14px serif'; c.fillText('🚰', WC_SINKS[0], WC_SINKS[1] + 8);
+  rrC(c, WC_ROOM.x + 25, WC_ROOM.y - 8, 115, 16, '#1e293b', 6);
+  c.fillStyle = '#bae6fd'; c.font = '900 9.5px "Nunito",sans-serif';
+  c.fillText('🚻 TOALETY (WC)', WC_ROOM.x + 82, WC_ROOM.y + 3);
+
+  rrC(c, LAUN_ROOM.x, LAUN_ROOM.y, LAUN_ROOM.w, LAUN_ROOM.h, techPattern, 8);
+  drawRoomShellC(c, LAUN_ROOM.x, LAUN_ROOM.y, LAUN_ROOM.w, LAUN_ROOM.h, wallTop, wallFront, 'right', LAUN_ROOM.doorY, 54);
+  box25DC(c, LAUNDRY_BASKET[0] - 18, LAUNDRY_BASKET[1] - 14, 36, 26, '#d97706', '#92400e', 5, 5, '#1e293b');
+  rrC(c, LAUN_ROOM.x + 25, LAUN_ROOM.y - 8, 115, 16, '#1e293b', 6);
+  c.fillStyle = '#7dd3fc'; c.font = '900 9.5px "Nunito",sans-serif';
+  c.fillText('🧺 PRÁČOVŇA', LAUN_ROOM.x + 82, LAUN_ROOM.y + 3);
+
+  rrC(c, RECYC_ROOM.x, RECYC_ROOM.y, RECYC_ROOM.w, RECYC_ROOM.h, techPattern, 8);
+  drawRoomShellC(c, RECYC_ROOM.x, RECYC_ROOM.y, RECYC_ROOM.w, RECYC_ROOM.h, wallTop, wallFront, 'left', RECYC_ROOM.doorY, 56);
+  rrC(c, RECYC_ROOM.x + 65, RECYC_ROOM.y - 8, 160, 16, '#1e293b', 6);
+  c.fillStyle = '#86efac'; c.font = '900 9.5px "Nunito",sans-serif';
+  c.fillText('♻️ RECYKLOVŇA & TRIEDIAREŇ', RECYC_ROOM.x + 145, RECYC_ROOM.y + 3);
+
+  drawLobbySofaC(c, 455, 1070);
+  drawLobbySofaC(c, 845, 1110);
+  drawPlantC(c, 498, 882); drawPlantC(c, 662, 882);
+  drawPlantC(c, 505, 1135); drawPlantC(c, 655, 1135);
+
+  box25DC(c, 515, 865, 130, 34, '#38bdf8', '#0284c7', 9, 8, '#1e293b');
+  rrC(c, 526, 872, 108, 12, '#e0f2fe', 4);
+  c.fillStyle = '#1e293b'; c.font = '900 10px "Nunito",sans-serif'; c.textAlign = 'center';
+  c.fillText('🛎️ RECEPCIA', 580, 881);
+
+  box25DC(c, TIPS_JAR[0] - 12, TIPS_JAR[1] - 10, 24, 20, '#fde047', '#ca8a04', 5, 6, '#1e293b');
+  c.font = '13px serif'; c.fillText('🫙', TIPS_JAR[0], TIPS_JAR[1] + 4);
+
+  rrC(c, LUGGAGE_PAD[0] - 32, LUGGAGE_PAD[1] - 18, 72, 36, 'rgba(217,119,6,0.18)', 8);
+  rrStrokeC(c, LUGGAGE_PAD[0] - 32, LUGGAGE_PAD[1] - 18, 72, 36, '#d97706', 2, 8);
+  c.fillStyle = '#b45309'; c.font = '900 7.5px "Nunito",sans-serif';
+  c.fillText('🧳 KUFRE', LUGGAGE_PAD[0] + 4, LUGGAGE_PAD[1] + 26);
+
+  box25DC(c, OFF_ZONE[0] - 45, OFF_ZONE[1] - 17, 90, 34, '#c084fc', '#7e22ce', 8, 8, '#1e293b');
+  c.fillStyle = '#fff'; c.font = '900 9.5px "Nunito",sans-serif'; c.fillText('🏢 KANCELÁRIA', OFF_ZONE[0], OFF_ZONE[1] + 4);
+
+  if(hasT('shw')){
+    const { x: rx, y: ry, w: rw, h: rh, doorX } = SHW_ROOM;
+    rrC(c, rx, ry, rw, rh, bathPattern, 8);
+    drawRoomShellC(c, rx, ry, rw, rh, '#38bdf8', '#0284c7', 'bottom', doorX, 56);
+    G.showers.forEach((sh, idx) => {
+      if(idx > 0) box25DC(c, sh.x - 31, ry + 12, 6, 75, '#7dd3fc', '#0284c7', 5, 2, '#1e293b');
+      c.fillStyle = '#475569'; c.beginPath(); c.arc(sh.x, sh.y - 10, 6.5, 0, Math.PI * 2); c.fill();
+    });
+  }
+  if(hasT('gym')){
+    const { x: rx, y: ry, w: rw, h: rh, doorX } = GYM_ROOM;
+    rrC(c, rx, ry, rw, rh, gymPattern, 8);
+    drawRoomShellC(c, rx, ry, rw, rh, '#fb923c', '#c2410c', 'top', doorX, 56);
+    G.gym.forEach(gm => {
+      box25DC(c, gm.x - 22, gm.y - 22, 44, 34, gm.type === 'treadmill' ? '#475569' : '#1e293b', '#0f172a', 6, 5, '#1e293b');
+      c.font = '15px serif'; c.fillText(gm.type === 'treadmill' ? '🏃' : '🏋️', gm.x, gm.y - 2);
+    });
+    rrC(c, rx + 35, ry + rh - 10, 120, 16, '#1e293b', 6);
+    c.fillStyle = '#fed7aa'; c.font = '900 9px "Nunito",sans-serif';
+    c.fillText('💪 FITNESS KLUB', rx + 95, ry + rh + 1);
+  }
+  if(hasT('rest')){
+    const { x: rx, y: ry, w: rw, h: rh, doorY } = REST_ROOM;
+    rrC(c, rx, ry, rw, rh, woodPattern, 8);
+    drawRoomShellC(c, rx, ry, rw, rh, '#f59e0b', '#b45309', 'left', doorY, 58);
+    box25DC(c, 895, 705, 130, 34, '#f8fafc', '#94a3b8', 7, 7, '#1e293b');
+    (G.tables || []).forEach(tbl => {
+      box25DC(c, tbl.x - 25, tbl.y - 16, 50, 32, '#f59e0b', '#b45309', 6, 7, '#1e293b');
+    });
+    rrC(c, rx + 65, ry - 8, 160, 16, '#1e293b', 6);
+    c.fillStyle = '#fde047'; c.font = '900 9.5px "Nunito",sans-serif';
+    c.fillText('🍽️ REŠTAURÁCIA & KAVIAREŇ', rx + 145, ry + 3);
+  }
+  if(hasT('sauna')){
+    box25DC(c, 655, 55, 360, 110, '#9a3412', '#7c2d12', 8, 14, '#1e293b');
+    rrC(c, 665, 63, 340, 94, '#d97706', 10);
+    c.font = '20px serif'; c.fillStyle = '#fff'; c.fillText('🧖 SAUNA & WELLNESS', 835, 115);
+  }
+
+  for(let r = 0; r < nrooms(); r++){
+    const [rx, ry] = ROOMX[r], lvl = rl[r] || 1, hw = ROOM_W / 2, hh = ROOM_H / 2;
+    const isVipSuite = (r === 3 || r === 7);
+
+    rrC(c, rx - hw, ry - hh, ROOM_W, ROOM_H, isVipSuite ? '#fef3c7' : woodPattern, 8);
+    rrC(c, rx - 36, ry - 26, 86, 62, isVipSuite ? '#a855f7' : (lvl >= 3 ? '#facc15' : lvl === 2 ? '#e11d48' : '#0284c7'), 8);
+    rrStrokeC(c, rx - 36, ry - 26, 86, 62, '#fde047', 1.8, 8);
+
+    drawRoomShellC(c, rx - hw, ry - hh, ROOM_W, ROOM_H, isVipSuite ? '#7e22ce' : wallTop, isVipSuite ? '#581c87' : wallFront, 'bottom', rx, 56);
+
+    rrC(c, rx + 36, ry - hh + 12, hw - 48, 56, bathPattern, 4);
+    box25DC(c, rx + 28, ry - hh + 12, 10, 56, wallTop, wallFront, 5, 2, '#1e293b');
+    c.font = '14px serif'; c.fillText('🚽', rx + hw - 26, ry - hh + 42);
+
+    if(isVipSuite){
+      box25DC(c, rx - 18, ry - hh + 16, 42, 30, '#38bdf8', '#0284c7', 5, 8, '#1e293b');
+      c.font = '13px serif'; c.fillText('🛁', rx + 3, ry - hh + 35);
+    }
+
+    box25DC(c, rx - 78, ry - 46, 64, 68, isVipSuite ? '#facc15' : (lvl >= 3 ? '#facc15' : lvl === 2 ? '#a855f7' : '#ef4444'), '#991b1b', 7, 6, '#1e293b');
+    rrC(c, rx - 72, ry - 42, 24, 14, '#fff', 4); rrC(c, rx - 44, ry - 42, 24, 14, '#fff', 4);
+    rrC(c, rx - 78, ry - 22, 64, 12, '#f8fafc', 3);
+
+    box25DC(c, rx - 94, ry - 38, 13, 18, '#b45309', '#78350f', 4, 3, '#1e293b');
+    drawWallArtC(c, rx - 46, ry - hh + 6, lvl >= 3 || isVipSuite);
+    drawPlantC(c, rx - hw + 22, ry + hh - 24);
+    if(lvl >= 2) drawLobbySofaC(c, rx + 50, ry - 4);
+
+    rrC(c, rx - 48, ry - hh - 8, 96, 16, isVipSuite ? '#7e22ce' : '#1e293b', 6);
+    c.fillStyle = '#fde047'; c.font = '900 9.5px "Nunito",sans-serif'; c.textAlign = 'center';
+    c.fillText((isVipSuite ? '👑 VIP ' : 'IZBA ') + (r + 1) + ' ' + '★'.repeat(lvl), rx, ry - hh + 3);
+  }
+
+  bgDirty = false;
+}
+
+function drawCashPile(px, py, amt){
+  if(amt <= 0) return;
+  const count = Math.min(5, 1 + Math.floor(amt / 45));
+  for(let i = 0; i < count; i++){
+    const oy = py - i * 3.5;
+    box25D(px - 12, oy - 6, 24, 12, '#4ade80', '#15803d', 3, 3, '#1e293b');
+    rr(px - 4, oy - 6, 8, 12, '#fde047', 1);
+  }
+  rr(px - 20, py - count * 3.5 - 19, 40, 14, 'rgba(15,23,42,0.9)', 6);
+  x.fillStyle = '#86efac'; x.font = '900 9.5px "Nunito",sans-serif'; x.textAlign = 'center';
+  x.fillText('$' + Math.floor(amt), px, py - count * 3.5 - 9);
+}
+
+function drawRoomBadge(bx, by, text, bg = 'rgba(15,23,42,0.94)', fg = '#fde047', border = '#475569'){
+  x.font = '900 9.5px "Nunito",sans-serif';
+  const tw = Math.ceil(x.measureText(text).width) + 12;
+  const bh = 16;
+  rr(bx - tw / 2, by - bh / 2, tw, bh, bg, 6);
+  rrStroke(bx - tw / 2, by - bh / 2, tw, bh, border, 1.5, 6);
+  x.fillStyle = fg;
+  x.textAlign = 'center';
+  x.fillText(text, bx, by + 3.5);
+}
+
+function drawPerson(px, py, shirtColor, walkPhase, moving, label, skinColor = '#fcd34d', pantsColor = '#1e293b', hatType = '', carry = {}){
+  const bob = moving ? Math.abs(Math.sin(walkPhase)) * 3.5 : 0;
+  const swing = moving ? Math.sin(walkPhase) * 4.2 : 0;
+
+  x.fillStyle = 'rgba(15,23,42,0.28)'; x.beginPath(); x.ellipse(px, py + 11, 12, 5.2, 0, 0, Math.PI * 2); x.fill();
+
+  rr(px - 6.5, py + 1 - swing * .4, 5.5, 9, pantsColor, 2.5); rrStroke(px - 6.5, py + 1 - swing * .4, 5.5, 9, '#0f172a', 1.8, 2.5);
+  rr(px + 1, py + 1 + swing * .4, 5.5, 9, pantsColor, 2.5); rrStroke(px + 1, py + 1 + swing * .4, 5.5, 9, '#0f172a', 1.8, 2.5);
+
+  const by = py - bob;
+  rr(px - 9.5, by - 13, 19, 15.5, shirtColor, 6); rrStroke(px - 9.5, by - 13, 19, 15.5, '#0f172a', 2, 6);
+
+  if(hatType === 'tie'){
+    x.fillStyle = '#fff'; x.beginPath(); x.moveTo(px - 4, by - 13); x.lineTo(px + 4, by - 13); x.lineTo(px, by - 7); x.fill();
+    x.fillStyle = '#ef4444'; x.beginPath(); x.moveTo(px - 1.5, by - 12); x.lineTo(px + 1.5, by - 12); x.lineTo(px, by - 4); x.fill();
+  }else if(hatType === 'bellboy'){
+    x.fillStyle = '#fde047';
+    x.fillRect(px - 3, by - 11, 1.8, 1.8); x.fillRect(px + 1.2, by - 11, 1.8, 1.8);
+    x.fillRect(px - 3, by - 7, 1.8, 1.8); x.fillRect(px + 1.2, by - 7, 1.8, 1.8);
+  }else if(hatType === 'hero'){
+    x.fillStyle = '#fde047'; x.beginPath(); x.moveTo(px, by - 10); x.lineTo(px + 3, by - 6); x.lineTo(px, by - 3); x.lineTo(px - 3, by - 6); x.fill();
+  }else if(hatType === 'sec'){
+    x.fillStyle = '#fde047'; x.beginPath(); x.arc(px + 4, by - 8, 2.5, 0, Math.PI * 2); x.fill();
+  }
+
+  rr(px - 13, by - 11 + swing * .3, 4.5, 10, skinColor, 2.2); rrStroke(px - 13, by - 11 + swing * .3, 4.5, 10, '#0f172a', 1.7, 2.2);
+  rr(px + 8.5, by - 11 - swing * .3, 4.5, 10, skinColor, 2.2); rrStroke(px + 8.5, by - 11 - swing * .3, 4.5, 10, '#0f172a', 1.7, 2.2);
+
+  x.fillStyle = skinColor; x.strokeStyle = '#0f172a'; x.lineWidth = 2;
+  x.beginPath(); x.arc(px, by - 21, 9.5, 0, Math.PI * 2); x.fill(); x.stroke();
+  x.fillStyle = '#0f172a'; x.beginPath(); x.arc(px - 3.2, by - 21.5, 1.4, 0, Math.PI * 2); x.arc(px + 3.2, by - 21.5, 1.4, 0, Math.PI * 2); x.fill();
+
+  if(hatType === 'chef'){
+    rr(px - 8, by - 35, 16, 8, '#fff', 4); rrStroke(px - 8, by - 35, 16, 8, '#0f172a', 1.8, 4);
+  }else if(hatType === 'bellboy'){
+    rr(px - 7, by - 33, 14, 6, '#dc2626', 2); rrStroke(px - 7, by - 33, 14, 6, '#fde047', 1.6, 2);
+  }else if(hatType === 'cap'){
+    rr(px - 8, by - 31, 16, 5, '#dc2626', 3); rr(px - 2, by - 28, 12, 2.5, '#dc2626', 1.5);
+  }else if(hatType === 'beanie'){
+    rr(px - 8.5, by - 32, 17, 6, '#f59e0b', 4); rrStroke(px - 8.5, by - 32, 17, 6, '#0f172a', 1.6, 4);
+  }else if(hatType === 'hero'){
+    rr(px - 9.5, by - 24, 19, 4.5, '#1e293b', 2);
+  }else if(hatType === 'crown' || hatType === 'vip'){
+    x.fillStyle = '#fde047'; x.strokeStyle = '#1e293b'; x.lineWidth = 1.6;
+    x.beginPath(); x.moveTo(px - 7, by - 29); x.lineTo(px - 5, by - 36); x.lineTo(px, by - 32); x.lineTo(px + 5, by - 36); x.lineTo(px + 7, by - 29); x.closePath(); x.fill(); x.stroke();
+  }else if(hatType === 'maid'){
+    rr(px - 7, by - 32, 14, 4, '#fff', 2); rrStroke(px - 7, by - 32, 14, 4, '#1e293b', 1.4, 2);
+  }else if(hatType === 'thief'){
+    rr(px - 9.5, by - 24, 19, 5, '#0f172a', 2);
+    x.fillStyle = '#fff'; x.fillRect(px - 5, by - 22.5, 3, 2); x.fillRect(px + 2, by - 22.5, 3, 2);
+  }
+
+  let stackY = by - 34;
+  for(let k = 0; k < Math.min(4, carry.st || 0); k++){
+    rr(px - 6, stackY - 6, 12, 6, '#fff', 2); rrStroke(px - 6, stackY - 6, 12, 6, '#1e293b', 1.5, 2); stackY -= 6;
+  }
+  for(let k = 0; k < Math.min(4, carry.towels || 0); k++){
+    rr(px - 7, stackY - 6, 14, 6, '#38bdf8', 2); rrStroke(px - 7, stackY - 6, 14, 6, '#0369a1', 1.5, 2); stackY -= 6;
+  }
+  for(let k = 0; k < Math.min(3, carry.food || 0); k++){
+    rr(px - 7, stackY - 5, 14, 5, '#fde047', 2.5); rrStroke(px - 7, stackY - 5, 14, 5, '#1e293b', 1.5, 2.5); stackY -= 5;
+  }
+  for(let k = 0; k < Math.min(3, carry.trash || 0); k++){
+    rr(px - 6, stackY - 6, 12, 6, '#16a34a', 3); rrStroke(px - 6, stackY - 6, 12, 6, '#1e293b', 1.5, 3); stackY -= 6;
+  }
+  if(carry.bagRoom !== undefined && carry.bagRoom >= 0){
+    box25D(px + 10, by - 12, 12, 14, '#d97706', '#92400e', 3, 3, '#1e293b');
+    x.fillStyle = '#fde047'; x.font = '900 8px "Nunito",sans-serif'; x.textAlign = 'center';
+    x.fillText('#' + (carry.bagRoom + 1), px + 16, by - 3);
+  }
+  if(label){
+    x.font = '800 9.5px "Nunito",sans-serif'; x.textAlign = 'center';
+    x.fillStyle = '#0f172a'; x.fillText(label, px + 1, stackY - 3);
+    x.fillStyle = '#fff'; x.fillText(label, px, stackY - 4);
+  }
+}
+
+function drawVehicle(vx, vy, bodyColor, isBus, label){
+  const vw = isBus ? 146 : 74, vh = isBus ? 46 : 34;
+  rr(vx - vw / 2 + 4, vy + 6, vw, vh, 'rgba(15,23,42,0.35)', 10);
+  box25D(vx - vw / 2, vy - vh / 2, vw, vh, bodyColor, '#1e293b', 8, 10, '#0f172a');
+  rr(vx - vw / 2 + 10, vy - vh / 2 + 5, vw - 20, 12, '#bae6fd', 4);
+  if(!isBus && bodyColor === '#facc15'){
+    rr(vx - 12, vy - vh / 2 - 4, 24, 6, '#0f172a', 2);
+    x.fillStyle = '#fde047'; x.font = '900 6px "Nunito",sans-serif'; x.textAlign = 'center'; x.fillText('TAXI', vx, vy - vh / 2 + 1);
+  }
+  if(label){
+    x.fillStyle = '#fff'; x.font = '900 9px "Nunito",sans-serif'; x.textAlign = 'center';
+    x.fillText(label, vx, vy + 8);
+  }
+  const wheels = isBus ? [-48, 0, 48] : [-20, 20];
+  wheels.forEach(wx => {
+    x.fillStyle = '#0f172a'; x.beginPath(); x.arc(vx + wx, vy + vh / 2 + 5, 7, 0, Math.PI * 2); x.fill();
+    x.fillStyle = '#94a3b8'; x.beginPath(); x.arc(vx + wx, vy + vh / 2 + 5, 3, 0, Math.PI * 2); x.fill();
+  });
+}
+
+function draw(dt = 0.016){
+  if(!G){
+    x.setTransform(DPR, 0, 0, DPR, 0, 0);
+    x.fillStyle = '#0f172a';
+    x.fillRect(0, 0, W, H);
+    return;
+  }
+  const S = G.S, now = nowt() / 1000;
+
+  const targetP = (role === 'guest' && VM['p' + myId]) ? VM['p' + myId] : G.p[myId];
+  if(targetP && !inMenu()){
+    const smooth = 1 - Math.exp(-9 * dt);
+    camX += (targetP.x - camX) * smooth;
+    camY += (targetP.y - camY) * smooth;
+  }
+  camZoom += (targetZoom - camZoom) * (1 - Math.exp(-10 * dt));
+
+  x.setTransform(DPR, 0, 0, DPR, 0, 0);
+  x.fillStyle = '#0f172a'; x.fillRect(0, 0, W, H);
+
+  if(shake > 0){
+    x.translate((Math.random() - .5) * 14 * shake, (Math.random() - .5) * 14 * shake);
+    shake = Math.max(0, shake - dt);
+  }
+
+  x.save();
+  x.translate(W / 2, H / 2);
+  x.scale(camZoom, camZoom);
+  x.translate(-camX, -camY);
+
+  const wId = curWorldId();
+  const bgSig = `${wId}_${curBuilt()}_${curRl().join(',')}`;
+  if(!bgCanvas || bgDirty || bgSig !== lastBgSig){
+    lastBgSig = bgSig;
+    rebuildStaticBg();
+  }
+  x.drawImage(bgCanvas, 0, 0);
+
+  drawRoomBadge(SUP_ROOM.x + 88, SUP_ROOM.y + 84, '🧻 ZÁSOBY: ∞', 'rgba(15,23,42,0.92)', '#fde047', '#f59e0b');
+
+  WC_STALLS.forEach((st, idx) => {
+    const curSt = (G.wcStalls && G.wcStalls[idx]) ? G.wcStalls[idx] : st;
+    box25D(curSt.x - 16, curSt.y - 14, 32, 28, curSt.dirty ? '#a16207' : '#fff', curSt.dirty ? '#713f12' : '#cbd5e1', 5, 5, '#1e293b');
+    x.font = '15px serif'; x.textAlign = 'center'; x.fillText(curSt.dirty ? '💩' : '🚽', curSt.x, curSt.y + 5);
+  });
+  drawRoomBadge(WC_PAPER_RACK[0], WC_PAPER_RACK[1] - 24, `🧻 ${S.wp}/15`, S.wp <= 3 ? '#991b1b' : 'rgba(15,23,42,0.94)', S.wp <= 3 ? '#fecaca' : '#86efac', S.wp <= 3 ? '#ef4444' : '#22c55e');
+
+  const laun = G.laundry ? G.laundry : { dirty: 0, timer: 0, clean: 4 };
+  LAUNDRY_WASHERS.forEach(([wx, wy], wi) => {
+    const activeWash = laun.dirty > 0 && wi === 0;
+    box25D(wx - 28, wy - 18, 56, 40, activeWash ? '#38bdf8' : '#e2e8f0', '#64748b', 6, 6, '#1e293b');
+    x.fillStyle = activeWash ? '#0284c7' : '#334155'; x.beginPath(); x.arc(wx, wy + 2, 11, 0, Math.PI * 2); x.fill();
+    if(activeWash){
+      x.strokeStyle = '#fff'; x.lineWidth = 2; x.beginPath(); x.arc(wx, wy + 2, 7, now * 6, now * 6 + 3.2); x.stroke();
+    }
+  });
+  drawRoomBadge(LAUNDRY_BASKET[0], LAUNDRY_BASKET[1] - 24, `🧺 Špinavé: ${laun.dirty}`, 'rgba(15,23,42,0.94)', '#fca5a5', '#ef4444');
+  box25D(LAUNDRY_SHELF[0] - 18, LAUNDRY_SHELF[1] - 12, 36, 24, '#38bdf8', '#0284c7', 5, 5, '#1e293b');
+  drawRoomBadge(LAUNDRY_SHELF[0], LAUNDRY_SHELF[1] - 24, `✨ Čisté: ${laun.clean}`, 'rgba(15,23,42,0.94)', '#7dd3fc', '#38bdf8');
+
+  const vibOff = (G.recycler && G.recycler.vib > 0) ? Math.sin(now * 60) * 3.5 : 0;
+  box25D(RECYCLER_COMPACTOR[0] - 35 + vibOff, RECYCLER_COMPACTOR[1] - 30, 70, 56, '#22c55e', '#15803d', 8, 8, '#1e293b');
+  x.font = '22px serif'; x.textAlign = 'center'; x.fillText('⚙️', RECYCLER_COMPACTOR[0] + vibOff, RECYCLER_COMPACTOR[1] + 5);
+  box25D(RECYCLER_BINS[0] - 28, RECYCLER_BINS[1] - 18, 56, 36, '#38bdf8', '#0284c7', 6, 6, '#1e293b');
+  x.font = '18px serif'; x.fillText('♻️', RECYCLER_BINS[0], RECYCLER_BINS[1] + 5);
+  if(G.recycler && G.recycler.cash > 0) drawCashPile(RECYCLER_CASH[0], RECYCLER_CASH[1], G.recycler.cash);
+
+  if(Array.isArray(G.luggage)) G.luggage.forEach(lg => {
+    box25D(lg.x - 10, lg.y - 8, 20, 16, '#d97706', '#92400e', 4, 4, '#1e293b');
+    drawRoomBadge(lg.x, lg.y - 18, `Izba ${lg.room + 1}`, 'rgba(15,23,42,0.92)', '#fde047', '#d97706');
+  });
+
+  if(G.S && G.S.rate >= 4.8){
+    box25D(695, 1110, 32, 24, '#facc15', '#ca8a04', 6, 6, '#1e293b');
+    x.font = '22px serif'; x.fillText('🏆', 711, 1114);
+  }
+
+  if(hasT('shw')){
+    G.showers.forEach(sh => {
+      if(sh.st === 2){ rr(sh.x - 16, sh.y + 8, 32, 22, 'rgba(161,98,7,0.75)', 8); x.font = '14px serif'; x.fillText('💦', sh.x, sh.y + 23); }
+      if(sh.cash > 0) drawCashPile(sh.x, sh.y + 42, sh.cash);
+    });
+    drawRoomBadge(SHW_ROOM.x + 95, SHW_ROOM.y - 2, `🚿 SPRCHY · 🧺 ${S.towels || 0}/10`, (S.towels || 0) <= 3 ? '#991b1b' : '#1e293b', '#bae6fd', '#0284c7');
+  }
+  if(hasT('gym')){
+    G.gym.forEach(gm => { if(gm.cash > 0) drawCashPile(gm.x, gm.y + 42, gm.cash); });
+  }
+  if(hasT('rest')){
+    cKitchenDraw();
+    (G.tables || []).forEach(tbl => {
+      if(tbl.dish){ x.fillStyle = '#fff'; x.beginPath(); x.arc(tbl.x, tbl.y - 2, 7, 0, Math.PI * 2); x.fill(); x.font = '12px serif'; x.fillText('🍸', tbl.x, tbl.y + 2); }
+      else if(tbl.dirty){ x.font = '13px serif'; x.fillText('🧽', tbl.x, tbl.y + 2); }
+      if(tbl.cash > 0) drawCashPile(tbl.x + 18, tbl.y - 16, tbl.cash);
+    });
+  }
+  if(hasT('pool')){
+    box25D(145, 55, 360, 110, '#0284c7', '#0369a1', 8, 14, '#1e293b');
+    rr(155, 63, 340, 94, '#38bdf8', 10);
+    x.strokeStyle = 'rgba(255,255,255,0.45)'; x.lineWidth = 2;
+    for(let wy = 82; wy <= 138; wy += 24){ x.beginPath(); x.moveTo(175 + Math.sin(now * 2 + wy) * 8, wy); x.lineTo(475 + Math.sin(now * 2 + wy) * 8, wy); x.stroke(); }
+    x.font = '20px serif'; x.fillStyle = '#fff'; x.fillText('🏊 BAZÉN & PLÁŽ', 325, 115);
+    G.pool.forEach(pl => { if(pl.cash > 0) drawCashPile(pl.x, pl.y + 15, pl.cash); });
+  }
+  if(hasT('sauna')){
+    G.sauna.forEach(sn => { if(sn.cash > 0) drawCashPile(sn.x, sn.y + 15, sn.cash); });
+  }
+
+  const ws = getWorldState(), rl = ws.rl || [1,1,1,1,1,1,1,1];
+  for(let r = 0; r < nrooms(); r++){
+    const [rx, ry] = ROOMX[r], lvl = rl[r] || 1, rm = G.rooms[r];
+    if(rm.st === 2){
+      rr(rx - 30, ry - 12, 62, 34, 'rgba(161,98,7,0.75)', 10);
+      x.font = '18px serif'; x.textAlign = 'center'; x.fillText('🧹🧺', rx, ry + 11);
+    }else if(rm.st === 1 && rm.t > 0){
+      rr(rx - 32, ry - 20, 64, 9, '#0f172a', 4);
+      rr(rx - 30, ry - 18, Math.max(4, 60 * (1 - rm.t / rm.m)), 5, '#4ade80', 3);
+    }
+    if(rm.cash > 0) drawCashPile(PILE(r)[0], PILE(r)[1], rm.cash);
+
+    if(lvl < 3){
+      const [px, py] = PAD(r), uc = ucost(r), paid = (ws.rp && ws.rp[r]) || 0;
+      rr(px - 28, py - 14, 56, 28, 'rgba(168,85,247,0.22)', 8);
+      rrStroke(px - 28, py - 14, 56, 28, '#a855f7', 2, 8);
+      x.fillStyle = '#6b21a8'; x.font = '900 8.5px "Nunito",sans-serif'; x.textAlign = 'center';
+      x.fillText('⬆️ $' + Math.max(0, Math.ceil(uc - paid)), px, py + 3);
+    }
+  }
+
+  if(ws.built < bl().length){
+    const b = bl()[ws.built], [bx, by, bw, bh] = buildSpot(), rem = Math.max(0, Math.ceil(b[1] - (ws.paid || 0)));
+    rr(bx - bw / 2, by - bh / 2, bw, bh, 'rgba(250,204,21,0.16)', 14);
+    x.save(); x.setLineDash([7, 5]); rrStroke(bx - bw / 2, by - bh / 2, bw, bh, '#facc15', 3, 14); x.restore();
+    drawRoomBadge(bx, by - 8, '🏗️ ' + b[0], 'rgba(15,23,42,0.95)', '#fde047', '#facc15');
+    drawRoomBadge(bx, by + 12, '💵 $' + rem, 'rgba(15,23,42,0.95)', '#86efac', '#22c55e');
+  }
+
+  if(G.desk > 0) drawCashPile(655, 855, G.desk);
+  if((G.tipsJar || 0) > 0) drawCashPile(TIPS_JAR[0], TIPS_JAR[1] + 14, G.tipsJar);
+
+  if(G.suitcase && G.suitcase.active){
+    const sy = G.suitcase.y + Math.sin(now * 5) * 4;
+    box25D(G.suitcase.x - 14, sy - 10, 28, 20, '#f59e0b', '#b45309', 5, 5, '#1e293b');
+    x.font = '15px serif'; x.textAlign = 'center'; x.fillText('🧳', G.suitcase.x, sy + 5);
+  }
+  if(Array.isArray(G.trash)) G.trash.forEach(tr => {
+    x.font = '16px serif'; x.textAlign = 'center';
+    x.fillText(tr.k === 'can' ? '🥫' : tr.k === 'cup' ? '🥤' : '📦', tr.x, tr.y + 5);
+  });
+
+  if(Array.isArray(G.cars)) G.cars.forEach(c => drawVehicle(c.x, c.y, c.color, false, c.isTaxi ? 'TAXI' : ''));
+  if(G.bus && G.bus.active) drawVehicle(G.bus.x, G.bus.y, '#0284c7', true, 'TOUR BUS');
+
+  const ents = [];
+  G.gs.forEach(g => ents.push({ y: g.y, fn: () => {
+    const vg = V('g' + g.id, g);
+    drawPerson(vg.x, vg.y, g.vip ? '#9333ea' : g.bus ? '#0284c7' : g.rich ? '#eab308' : '#64748b', vg.w || 0, g.mode !== 'sleep' && g.mode !== 'eat' && g.mode !== 'wc', g.vip ? '👑 VIP' : '', '#fed7aa', '#1e293b', g.vip ? 'vip' : '');
+  }}));
+  G.npc.forEach(n => ents.push({ y: n.y, fn: () => {
+    const vn = V('n' + n.k, n);
+    const colN = n.k === 'rec' ? '#0284c7' : n.k === 'mai' ? '#ec4899' : n.k === 'bel' ? '#dc2626' : n.k === 'wai' ? '#f59e0b' : '#1e293b';
+    const hatN = n.k === 'mai' ? 'maid' : n.k === 'bel' ? 'bellboy' : n.k === 'wai' ? 'chef' : n.k === 'sec' ? 'sec' : 'tie';
+    const lblN = n.k === 'rec' ? 'Recepcia' : n.k === 'mai' ? 'Upratovačka' : n.k === 'bel' ? 'Poslíček' : n.k === 'wai' ? 'Čašník' : 'SBS';
+    drawPerson(vn.x, vn.y, colN, vn.w || 0, true, lblN, '#fcd34d', '#0f172a', hatN, { st: n.carry, towels: n.towels, trash: n.trash, bagRoom: n.bagRoom });
+  }}));
+  if(G.th) ents.push({ y: G.th.y, fn: () => {
+    const vt = V('th', G.th);
+    drawPerson(vt.x, vt.y, '#18181b', vt.w || 0, true, '🚨 ZLODEJ', '#fed7aa', '#09090b', 'thief');
+  }});
+  G.p.forEach((p, idx) => {
+    if(idx === 1 && (!net || !connected())) return;
+    ents.push({ y: p.y, fn: () => {
+      const vp = V('p' + idx, p), out = getOutfit(idx);
+      drawPerson(vp.x, vp.y, out.color, vp.ph || 0, vp.mv, PLAYER_META[idx].name, '#fcd34d', '#1e293b', out.hat, { st: p.st, towels: p.towels, food: p.food, trash: p.trash, bagRoom: p.bagRoom });
+      if(p.pr > 0){
+        x.strokeStyle = '#fde047'; x.lineWidth = 4;
+        x.beginPath(); x.arc(vp.x, vp.y - 44, 11, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * Math.min(1, p.pr)); x.stroke();
+      }
+    }});
+  });
+
+  ents.sort((a, b) => a.y - b.y);
+  for(let i = 0; i < ents.length; i++) ents[i].fn();
+
+  G.bl.forEach(b => {
+    if(b.t < 0) return;
+    const k = cl(b.t / b.d, 0, 1), tp = V('p' + b.p, G.p[b.p]);
+    const bx = b.x + (tp.x - b.x) * k, by = b.y + (tp.y - 16 - b.y) * k - Math.sin(k * Math.PI) * 28;
+    rr(bx - 8, by - 4, 16, 8, '#4ade80', 2);
+  });
+  G.it.forEach(it => {
+    const k = cl(it.t / .45, 0, 1);
+    const ix = it.x + (it.tx - it.x) * k, iy = it.y + (it.ty - it.y) * k - Math.sin(k * Math.PI) * 24;
+    x.font = '14px serif'; x.textAlign = 'center'; x.fillText(it.kind === 'recycle' ? '♻️' : '✨', ix, iy);
+  });
+  G.fx.forEach(f => {
+    x.globalAlpha = 1 - f.t;
+    x.font = '900 13px "Nunito",sans-serif'; x.textAlign = 'center';
+    const txt = typeof f.v === 'number' ? '+$' + f.v : String(f.v);
+    x.fillStyle = '#0f172a'; x.fillText(txt, f.x + 1, f.y - f.t * 32 + 1);
+    x.fillStyle = '#fde047'; x.fillText(txt, f.x, f.y - f.t * 32);
+    x.globalAlpha = 1;
+  });
+
+  for(let i = parts.length - 1; i >= 0; i--){
+    const pt = parts[i]; pt.x += pt.vx * dt; pt.y += pt.vy * dt; pt.vy += 220 * dt; pt.t -= dt;
+    if(pt.t <= 0){ parts.splice(i, 1); continue; }
+    x.globalAlpha = Math.min(1, pt.t * 2); x.fillStyle = pt.c;
+    x.beginPath(); x.arc(pt.x, pt.y, pt.size * .5, 0, Math.PI * 2); x.fill();
+  }
+  x.globalAlpha = 1;
+
+  mapPins.forEach(pn => {
+    const pulse = 14 + Math.sin(pn.t * 10) * 5;
+    x.strokeStyle = pn.pid === 0 ? '#38bdf8' : '#f472b6'; x.lineWidth = 3;
+    x.beginPath(); x.arc(pn.x, pn.y, pulse, 0, Math.PI * 2); x.stroke();
+    x.font = '20px serif'; x.textAlign = 'center'; x.fillText('📍', pn.x, pn.y - 8);
+  });
+
+  chatBubbles.forEach(b => {
+    const tp = V('p' + b.pid, G.p[b.pid]);
+    if(!tp) return;
+    drawRoomBadge(tp.x, tp.y - 54, b.text, 'rgba(15,23,42,0.95)', '#fff', '#38bdf8');
+  });
+
+  x.restore();
+
+  const mStr = '💵 $' + Math.floor(S.money);
+  if(mStr !== lastHudMoney){ lastHudMoney = mStr; $('hudMoney').textContent = mStr; }
+  const rStr = '⭐ ' + S.rate.toFixed(1);
+  if(rStr !== lastHudRate){ lastHudRate = rStr; $('hudRate').textContent = rStr; }
+  const wStr = getWorld().icon;
+  if(wStr !== lastHudWorld){ lastHudWorld = wStr; $('hudWorld').textContent = wStr; }
+  updateQuestUI();
+}
+
+function cKitchenDraw(){
+  const stk = G && G.kitchen ? G.kitchen.stock : 4;
+  drawRoomBadge(960, 694, `🍸 BAR & KUCHYŇA: ${stk}/6`, 'rgba(15,23,42,0.94)', '#fde047', '#f59e0b');
+}
