@@ -1,0 +1,25 @@
+{
+  "name": "Hotel Tycoon 2.5D Co-op",
+  "short_name": "Hotel Tycoon",
+  "description": "Rozšírený 2.5D hotelový tycoon s Co-op režimom",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "orientation": "any",
+  "background_color": "#0f172a",
+  "theme_color": "#0f172a",
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
