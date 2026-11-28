@@ -1,8 +1,8 @@
-let lastFrame = nowt(), lastNetSend = 0, lastUiTick = 0;
+let lastFrame = nowt(), lastNetSend = 0, lastUiTick = 0, loopRunning = false;
 
 function loop0(){
   lastFrame = nowt();
-  requestAnimationFrame(loop);
+  if(!loopRunning){ loopRunning = true; requestAnimationFrame(loop); }
 }
 
 function loop(now){
@@ -143,7 +143,7 @@ function loop(now){
     dbg.active = !dbg.active;
     $('dbgBotToggle').textContent = dbg.active ? '⏸️ Pauza' : '▶️ Štart';
     $('dbgBotToggle').style.background = dbg.active ? '#16a34a' : '#d97706';
-    if(!dbg.active) jv = [0, 0];
+    if(!dbg.active && !joy) jv = [0, 0];
   };
 
   const updateSpeedBtn = () => {
@@ -185,6 +185,13 @@ function loop(now){
 
   function stepDebugBot(dt){
     if(!dbg.active) return;
+
+    if(joy || keysDown.size){
+      dbg.active = false;
+      $('dbgBotToggle').textContent = '▶️ Štart';
+      $('dbgBotToggle').style.background = '#d97706';
+      return;
+    }
 
     const nowMs = performance.now();
     let currentTaskKey = 'init';
@@ -473,6 +480,9 @@ function loop(now){
       const elapsedSec = (now - dbg.startTime) / 1000;
       $('dbgTime').textContent = fmtTime(elapsedSec);
       $('dbgFpsErr').textContent = `${dbg.fpsVal} FPS | ${dbg.errors.length} err`;
+      if(!dbg.active){
+        $('dbgState').textContent = `Ručne: jv=[${jv[0].toFixed(2)}, ${jv[1].toFixed(2)}]`;
+      }
       if(G){
         const ws = getWorldState();
         $('dbgHotel').textContent = `Stavby: ${ws.built}/${bl().length} | Izby: ${nrooms()}`;
@@ -499,4 +509,4 @@ window.addEventListener('load', () => {
   }
 });
 
-requestAnimationFrame(loop);
+loop0();
