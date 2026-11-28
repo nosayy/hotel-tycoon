@@ -3,6 +3,9 @@ function makeShowers(){ return [0,1,2].map(i => ({ id: i, x: 295 + i * 60, y: 74
 function makeGymMachines(){ return [{ id: 0, type: 'treadmill', x: 305, y: 1045, st: 0, t: 0, cash: 0, guestId: null }, { id: 1, type: 'weights', x: 405, y: 1045, st: 0, t: 0, cash: 0, guestId: null }]; }
 function makePoolSpots(){ return [0,1].map(i => ({ id: i, x: 260 + i * 130, y: 185, st: 0, t: 0, cash: 0, guestId: null })); }
 function makeSaunaSpots(){ return [0,1].map(i => ({ id: i, x: 770 + i * 130, y: 185, st: 0, t: 0, cash: 0, guestId: null })); }
+function makeCinemaSpots(){ return [0,1].map(i => ({ id: i, x: 1235 + i * 90, y: 315, st: 0, t: 0, cash: 0, guestId: null })); }
+function makeCasinoSpots(){ return [0,1].map(i => ({ id: i, x: 1235 + i * 90, y: 525, st: 0, t: 0, cash: 0, guestId: null })); }
+function makeSkybarSpots(){ return [0,1].map(i => ({ id: i, x: 1235 + i * 90, y: 765, st: 0, t: 0, cash: 0, guestId: null })); }
 function makeWcStalls(){ return WC_STALLS.map(s => ({ ...s })); }
 function mk(a, b){ return { x: a, y: b, st: 0, towels: 0, food: 0, trash: 0, bagRoom: -1, bagReward: 0, z: '', pr: 0, ph: 0, mv: 0, j: [0, 0], warn: '', warnT: 0, sprint: 0 }; }
 function makeQuests(){ return QUEST_DEFS.map(q => ({ id: q.id, firstLabel: q.firstLabel, label: q.label, cur: 0, target: q.firstTarget, reward: q.reward, inc: q.inc, step: q.step, doneCount: 0 })); }
@@ -13,7 +16,7 @@ function fresh(){
     S: {
       money: 0, rate: 3, wp: 10, towels: 10, worldId: 0, unlockedWorlds: [1,0,0,0],
       worlds: makeDefaultWorldsState(), outfit: ['manager','manager'], ownedOutfits: ['manager'],
-      up: { spd: 0, cap: 0, prof: 0, mag: 0, rec: 0, mai: 0, bel: 0, wai: 0, sec: 0 },
+      up: { spd: 0, cap: 0, prof: 0, mag: 0, rec: 0, mai: 0, bel: 0, lif: 0, wai: 0, sec: 0 },
       stats: makeDefaultStats()
     },
     p: [mk(520, 1020), mk(640, 1020)],
@@ -21,6 +24,7 @@ function fresh(){
     wcStalls: makeWcStalls(),
     showers: makeShowers(), gym: makeGymMachines(),
     pool: makePoolSpots(), sauna: makeSaunaSpots(),
+    cinema: makeCinemaSpots(), casino: makeCasinoSpots(), skybar: makeSkybarSpots(),
     kitchen: { stock: 4, timer: 0 }, tables: TABLES.map(t => ({ ...t })),
     laundry: { dirty: 0, timer: 0, clean: 4 },
     luggage: [],
@@ -104,6 +108,7 @@ function loadSavedDataIntoG(savedObj){
   if(!Array.isArray(S.ownedOutfits) || !S.ownedOutfits.length) S.ownedOutfits = ['manager'];
   if(!S.stats) S.stats = makeDefaultStats();
   if(S.up.bel === undefined) S.up.bel = 0;
+  if(S.up.lif === undefined) S.up.lif = 0;
 }
 
 const getOutfit = pid => OUTFITS.find(o => o.id === ((G && G.S && G.S.outfit && G.S.outfit[pid]) || 'manager')) || OUTFITS[0];
@@ -113,7 +118,8 @@ const pr = () => {
   const boostMult = (G.boost && G.boost.rem > 0 && G.boost.type === 'money') ? 2 : 1;
   const feverMult = (G.fever && G.fever.rem > 0) ? 2 : 1;
   const prestigeMult = s.rate >= 4.5 ? 1.25 : 1.0;
-  return (15 + curBuilt() * 4.5) * (1 + .16 * (s.up.prof || 0) + .09 * done().filter(b => b[2] === 'pool' || b[2] === 'sauna' || b[2] === 'shw' || b[2] === 'gym').length) * getWorld().payMult * boostMult * feverMult * prestigeMult;
+  const luxCount = done().filter(b => ['pool','sauna','shw','gym','cinema','casino','skybar'].includes(b[2])).length;
+  return (15 + curBuilt() * 4.5) * (1 + .16 * (s.up.prof || 0) + .09 * luxCount) * getWorld().payMult * boostMult * feverMult * prestigeMult;
 };
 const spd = (pid = myId) => {
   const spMult = ((G.p[pid] && G.p[pid].sprint > 0) || (pid === myId && sprintLocal.active > 0)) ? 1.65 : 1;
@@ -232,6 +238,7 @@ function doSelectWorld(wId, aid){
   G.wcStalls = makeWcStalls();
   G.showers = makeShowers(); G.gym = makeGymMachines();
   G.pool = makePoolSpots(); G.sauna = makeSaunaSpots();
+  G.cinema = makeCinemaSpots(); G.casino = makeCasinoSpots(); G.skybar = makeSkybarSpots();
   G.tables.forEach(t => { t.dish = false; t.dirty = false; t.cash = 0; t.guestId = null; t.eatT = 0; t.waitEatT = 0; });
   G.laundry = { dirty: 0, timer: 0, clean: 4 };
   G.luggage = [];
@@ -242,8 +249,8 @@ function doSelectWorld(wId, aid){
   G.rush = { active: false, timer: 120, rem: 0 };
   G.fever = { rem: 0, streak: 0, streakT: 0 };
   (G.npc || []).forEach(n => {
-    const sx = n.k === 'wai' ? 785 : n.k === 'rec' ? 690 : n.k === 'bel' ? 485 : 580;
-    const sy = n.k === 'wai' ? 855 : n.k === 'rec' ? 845 : n.k === 'bel' ? 955 : 995;
+    const sx = n.k === 'wai' ? 785 : n.k === 'rec' ? 690 : n.k === 'bel' ? 485 : n.k === 'lif' ? 355 : 580;
+    const sy = n.k === 'wai' ? 855 : n.k === 'rec' ? 845 : n.k === 'bel' ? 955 : n.k === 'lif' ? 955 : 995;
     n.x = sx; n.y = sy; n.t = 0;
     n.carry = 0; n.towels = 0; n.trash = 0;
     n.bagRoom = -1; n.bagReward = 0;
@@ -272,10 +279,10 @@ function doEquipOrBuyOutfit(oid, pid, aid){
 function npcSync(){
   const u = G.S.up;
   G.npc = G.npc.filter(n => (u[n.k] || 0) > 0);
-  ['rec', 'mai', 'bel', 'wai', 'sec'].forEach(k => {
+  ['rec', 'mai', 'bel', 'lif', 'wai', 'sec'].forEach(k => {
     if((u[k] || 0) > 0 && !G.npc.find(n => n.k === k)){
-      const sx = k === 'wai' ? 785 : k === 'rec' ? 690 : k === 'bel' ? 485 : 580;
-      const sy = k === 'wai' ? 855 : k === 'rec' ? 845 : k === 'bel' ? 955 : 995;
+      const sx = k === 'wai' ? 785 : k === 'rec' ? 690 : k === 'bel' ? 485 : k === 'lif' ? 355 : 580;
+      const sy = k === 'wai' ? 855 : k === 'rec' ? 845 : k === 'bel' ? 955 : k === 'lif' ? 955 : 995;
       G.npc.push({ k, x: sx, y: sy, t: 0, carry: 0, towels: 0, trash: 0, bagRoom: -1, bagReward: 0, inZone: '', wps: [], navKey: '', chkX: sx, chkY: sy, chkT: 0 });
     }
   });
