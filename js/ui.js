@@ -131,6 +131,45 @@ function renderChangelogModal(){
   });
 }
 
+function setBkStatus(txt, ok = true){
+  const el = $('bkStatus');
+  el.textContent = txt;
+  el.style.color = ok ? '#4ade80' : '#f87171';
+  el.style.display = txt ? 'block' : 'none';
+}
+$('bbk').onclick = () => {
+  setBkStatus('');
+  $('backupText').value = '';
+  document.body.classList.add('modal-backup');
+};
+$('bkClose').onclick = () => document.body.classList.remove('modal-backup');
+$('bkExportBtn').onclick = () => {
+  try{
+    if(G && role === 'solo') save();
+    const data = (G && role === 'solo') ? { S: G.S, quests: G.quests, qi: G.qi, reviews: G.reviews } : readSaved(false);
+    if(!data || !data.S){ setBkStatus('Zatiaľ nemáš žiadny uložený hotel!', false); return; }
+    const b64 = btoa(unescape(encodeURIComponent(JSON.stringify(data))));
+    $('backupText').value = b64;
+    if(navigator.clipboard) navigator.clipboard.writeText(b64).catch(() => {});
+    setBkStatus('✅ Kód vygenerovaný a skopírovaný do schránky!');
+  }catch(_){ setBkStatus('❌ Nepodarilo sa exportovať zálohu.', false); }
+};
+$('bkImportBtn').onclick = () => {
+  const raw = $('backupText').value.trim();
+  if(!raw){ setBkStatus('Vlož najprv kód zálohy do rámčeka!', false); return; }
+  try{
+    const jsonStr = raw.startsWith('{') ? raw : decodeURIComponent(escape(atob(raw)));
+    const parsed = JSON.parse(jsonStr);
+    if(!parsed || !parsed.S || !Array.isArray(parsed.S.worlds)){
+      setBkStatus('❌ Neplatný formát kódu zálohy.', false); return;
+    }
+    localStorage.setItem('mph_ult_1160', JSON.stringify(parsed));
+    refreshSaveButton();
+    if(G && role === 'solo'){ loadSavedDataIntoG(parsed); clearVisualCache(); }
+    setBkStatus('✅ Hotel úspešne načítaný! Klikni na ▶ Pokračovať.');
+  }catch(_){ setBkStatus('❌ Chybný alebo poškodený kód zálohy.', false); }
+};
+
 $('worldBtn').onclick = () => { if(!G || inMenu()) return; jEnd(); manualUpOpen = false; lastWorldSig = ''; renderWorldModal(); document.body.classList.add('modal-world'); };
 $('worldClose').onclick = () => document.body.classList.remove('modal-world');
 $('wardrobeBtn').onclick = () => { if(!G || inMenu()) return; jEnd(); manualUpOpen = false; lastWardrobeSig = ''; renderWardrobeModal(); document.body.classList.add('modal-wardrobe'); };
@@ -198,6 +237,14 @@ function upUI(){
   document.body.classList.toggle('has-fever', !!hasFever);
   if(hasFever) $('feverBanner').textContent = `⚡ CO-OP FEVER (2x ZISK) · ${Math.max(0, Math.ceil(G.fever.rem))}s`;
 
+  const hasParty = activeGame && G.party && G.party.active;
+  document.body.classList.toggle('has-party', !!hasParty);
+  if(hasParty) $('partyBanner').textContent = `🎉 VIP PÁRTY (+50% ZISK) · ${Math.max(0, Math.ceil(G.party.rem))}s`;
+
+  const hasHyg = activeGame && G.hygiene && G.hygiene.active;
+  document.body.classList.toggle('has-hygiene', !!hasHyg);
+  if(hasHyg) $('hygieneBanner').textContent = `🧼 HYGIENICKÁ KONTROLA ZA ${Math.max(0, Math.ceil(G.hygiene.rem))}s!`;
+
   const me = G.p[myId];
   const hasAlert = activeGame && me && me.warn && me.warnT > 0;
   document.body.classList.toggle('has-alert', !!hasAlert);
@@ -242,16 +289,12 @@ function applyKeysToJv(){
   jv = km > 0 ? [kx / km, ky / km] : [0, 0];
 }
 window.addEventListener('keydown', e => {
-  if(inMenu() || isModalOpen() || (document.activeElement && document.activeElement.tagName === 'INPUT')) return;
+  if(inMenu() || isModalOpen() || (document.activeElement && (document.activeElement.tagName === 'INPUT' || document.activeElement.tagName === 'TEXTAREA'))) return;
   if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','KeyA','KeyD','KeyW','KeyS'].includes(e.code)){
-    e.preventDefault();
-    keysDown.add(e.code);
-    applyKeysToJv();
+    e.preventDefault(); keysDown.add(e.code); applyKeysToJv();
   }
 });
-window.addEventListener('keyup', e => {
-  if(keysDown.delete(e.code)) applyKeysToJv();
-});
+window.addEventListener('keyup', e => { if(keysDown.delete(e.code)) applyKeysToJv(); });
 
 function jEnd(){
   joy = null;
@@ -288,8 +331,7 @@ $('bh').onclick = () => startNet(true);
 $('bj').onclick = () => startNet(false);
 $('rc').onclick = () => { if(role === 'guest'){ autoRetry = true; gConnect(); } };
 $('bd').onclick = () => {
-  save();
-  closeNet(); role = 'solo'; net = null; myId = 0; code = '';
+  save(); closeNet(); role = 'solo'; net = null; myId = 0; code = '';
   setMsg('Co-op bol ukončený'); $('cp').style.display = 'none'; $('bs').style.display = 'none';
   updateTopBarsVisibility();
 };
