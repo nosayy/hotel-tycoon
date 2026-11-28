@@ -6,6 +6,7 @@ function makeSaunaSpots(){ return [0,1].map(i => ({ id: i, x: 770 + i * 130, y: 
 function makeCinemaSpots(){ return [0,1].map(i => ({ id: i, x: 1235 + i * 90, y: 315, st: 0, t: 0, cash: 0, guestId: null })); }
 function makeCasinoSpots(){ return [0,1].map(i => ({ id: i, x: 1235 + i * 90, y: 525, st: 0, t: 0, cash: 0, guestId: null })); }
 function makeSkybarSpots(){ return [0,1].map(i => ({ id: i, x: 1235 + i * 90, y: 765, st: 0, t: 0, cash: 0, guestId: null })); }
+function makeHeliSpots(){ return [{ id: 0, x: 1280, y: 1005, st: 0, t: 0, cash: 0, guestId: null }]; }
 function makeWcStalls(){ return WC_STALLS.map(s => ({ ...s })); }
 function mk(a, b){ return { x: a, y: b, st: 0, towels: 0, food: 0, trash: 0, bagRoom: -1, bagReward: 0, z: '', pr: 0, ph: 0, mv: 0, j: [0, 0], warn: '', warnT: 0, sprint: 0 }; }
 function makeQuests(){ return QUEST_DEFS.map(q => ({ id: q.id, firstLabel: q.firstLabel, label: q.label, cur: 0, target: q.firstTarget, reward: q.reward, inc: q.inc, step: q.step, doneCount: 0 })); }
@@ -25,6 +26,7 @@ function fresh(){
     showers: makeShowers(), gym: makeGymMachines(),
     pool: makePoolSpots(), sauna: makeSaunaSpots(),
     cinema: makeCinemaSpots(), casino: makeCasinoSpots(), skybar: makeSkybarSpots(),
+    heli: makeHeliSpots(),
     kitchen: { stock: 4, timer: 0 }, tables: TABLES.map(t => ({ ...t })),
     laundry: { dirty: 0, timer: 0, clean: 4 },
     luggage: [],
@@ -38,6 +40,8 @@ function fresh(){
     bus: { active: false, x: -180, y: 1320, state: 'idle', timer: 195, waitT: 0, batchId: 0, total: 0, served: 0, rewardGiven: false },
     vip: { active: false, timer: 150, rem: 0, max: 42 },
     rush: { active: false, timer: 120, rem: 0 },
+    party: { active: false, timer: 165, rem: 0 },
+    hygiene: { active: false, timer: 140, rem: 0 },
     gs: [], q: [], wq: [], sq: [], desk: 0, tipsJar: 0, th: null, npc: [],
     tt: { t: 65, car: 9, trash: 8 }, fx: [], bl: [], it: [], ev: [], bubbles: [], pins: [],
     quests: makeQuests(), qi: 0, c1: 0
@@ -117,9 +121,10 @@ const pr = () => {
   const s = G.S;
   const boostMult = (G.boost && G.boost.rem > 0 && G.boost.type === 'money') ? 2 : 1;
   const feverMult = (G.fever && G.fever.rem > 0) ? 2 : 1;
+  const partyMult = (G.party && G.party.active) ? 1.5 : 1;
   const prestigeMult = s.rate >= 4.5 ? 1.25 : 1.0;
-  const luxCount = done().filter(b => ['pool','sauna','shw','gym','cinema','casino','skybar'].includes(b[2])).length;
-  return (15 + curBuilt() * 4.5) * (1 + .16 * (s.up.prof || 0) + .09 * luxCount) * getWorld().payMult * boostMult * feverMult * prestigeMult;
+  const luxCount = done().filter(b => ['pool','sauna','shw','gym','cinema','casino','skybar','heli'].includes(b[2])).length;
+  return (15 + curBuilt() * 4.5) * (1 + .16 * (s.up.prof || 0) + .09 * luxCount) * getWorld().payMult * boostMult * feverMult * partyMult * prestigeMult;
 };
 const spd = (pid = myId) => {
   const spMult = ((G.p[pid] && G.p[pid].sprint > 0) || (pid === myId && sprintLocal.active > 0)) ? 1.65 : 1;
@@ -218,7 +223,7 @@ function updateTopBarsVisibility(){
   const activeGame = !inMenu() && !!G;
   document.body.classList.toggle('game-active', activeGame);
   document.body.classList.toggle('has-net', activeGame && !!net);
-  if(!activeGame) document.body.classList.remove('has-boost','has-bus','has-vip','has-rush','has-fever','has-alert','up-open','emote-open');
+  if(!activeGame) document.body.classList.remove('has-boost','has-bus','has-vip','has-rush','has-fever','has-party','has-hygiene','has-alert','up-open','emote-open');
   else updateQuestUI();
 }
 
@@ -239,6 +244,7 @@ function doSelectWorld(wId, aid){
   G.showers = makeShowers(); G.gym = makeGymMachines();
   G.pool = makePoolSpots(); G.sauna = makeSaunaSpots();
   G.cinema = makeCinemaSpots(); G.casino = makeCasinoSpots(); G.skybar = makeSkybarSpots();
+  G.heli = makeHeliSpots();
   G.tables.forEach(t => { t.dish = false; t.dirty = false; t.cash = 0; t.guestId = null; t.eatT = 0; t.waitEatT = 0; });
   G.laundry = { dirty: 0, timer: 0, clean: 4 };
   G.luggage = [];
@@ -247,6 +253,8 @@ function doSelectWorld(wId, aid){
   G.bus = { active: false, x: -180, y: 1320, state: 'idle', timer: 195, waitT: 0, batchId: 0, total: 0, served: 0, rewardGiven: false };
   G.vip = { active: false, timer: 150, rem: 0, max: 42 };
   G.rush = { active: false, timer: 120, rem: 0 };
+  G.party = { active: false, timer: 165, rem: 0 };
+  G.hygiene = { active: false, timer: 140, rem: 0 };
   G.fever = { rem: 0, streak: 0, streakT: 0 };
   (G.npc || []).forEach(n => {
     const sx = n.k === 'wai' ? 785 : n.k === 'rec' ? 690 : n.k === 'bel' ? 485 : n.k === 'lif' ? 355 : 580;
