@@ -7,7 +7,7 @@ const NAV_NODES = [
   [1045, 895], [960, 775],  [325, 200], [835, 200], [580, 415],
   [485, 955],  [310, 415],  [310, 200], [580, 200], [850, 415],
   [850, 200],  [1125, 415], [1125, 640],[1125, 320],[1125, 545],
-  [1125, 775]
+  [1125, 775], [1125, 1015]
 ];
 
 const NAV_EDGES = [
@@ -16,7 +16,7 @@ const NAV_EDGES = [
   [7,6],[6,9],[9,10],[7,8],
   [6,29],[12,31],[31,11],[11,29],[29,13],[13,34],[34,14],
   [31,32],[32,27],[29,33],[33,27],[33,28],[34,35],[35,28],[27,28],
-  [14,36],[8,37],[38,36],[36,39],[39,37],[37,40],
+  [14,36],[8,37],[38,36],[36,39],[39,37],[37,40],[40,41],
   [23,24],[24,25],[24,26],[25,26]
 ];
 const NAV_ADJ = NAV_NODES.map(() => []);
@@ -72,6 +72,7 @@ function getZoneExitPoints(zone){
   if(zone === 'cinema') return [{ x: 1145, y: 320 }, { x: 1125, y: 320, clearZone: true }];
   if(zone === 'casino') return [{ x: 1145, y: 545 }, { x: 1125, y: 545, clearZone: true }];
   if(zone === 'skybar') return [{ x: 1145, y: 775 }, { x: 1125, y: 775, clearZone: true }];
+  if(zone === 'heli') return [{ x: 1145, y: 1015 }, { x: 1125, y: 1015, clearZone: true }];
   if(zone.startsWith('rest_t') || zone === 'rest_k') return [{ x: 815, y: 855 }, { x: 785, y: 855, clearZone: true }];
   if(zone === 'deskback') return [{ x: 690, y: 845, clearZone: true }];
   if(zone === 'recyc') return [{ x: 815, y: 1055 }, { x: 785, y: 1055, clearZone: true }];
@@ -92,6 +93,7 @@ function detectEntityZone(px, py){
   if(hasT('cinema') && px > CINEMA_ROOM.x && px < CINEMA_ROOM.x + CINEMA_ROOM.w && py > CINEMA_ROOM.y && py < CINEMA_ROOM.y + CINEMA_ROOM.h) return 'cinema';
   if(hasT('casino') && px > CASINO_ROOM.x && px < CASINO_ROOM.x + CASINO_ROOM.w && py > CASINO_ROOM.y && py < CASINO_ROOM.y + CASINO_ROOM.h) return 'casino';
   if(hasT('skybar') && px > SKYBAR_ROOM.x && px < SKYBAR_ROOM.x + SKYBAR_ROOM.w && py > SKYBAR_ROOM.y && py < SKYBAR_ROOM.y + SKYBAR_ROOM.h) return 'skybar';
+  if(hasT('heli') && px > HELI_ROOM.x && px < HELI_ROOM.x + HELI_ROOM.w && py > HELI_ROOM.y && py < HELI_ROOM.y + HELI_ROOM.h) return 'heli';
   for(let r = 0; r < nrooms(); r++){
     const [rx, ry] = ROOMX[r];
     if(Math.abs(px - rx) < ROOM_W / 2 && Math.abs(py - ry) < ROOM_H / 2) return 'r' + r;
@@ -240,6 +242,10 @@ function obs(){
   if(hasT('skybar')){
     addRoomWalls(o, SKYBAR_ROOM.x, SKYBAR_ROOM.y, SKYBAR_ROOM.w, SKYBAR_ROOM.h, 'left', SKYBAR_ROOM.doorY, 58);
     o.push([1205, 688, 150, 34], [1215, 748, 40, 26], [1305, 748, 40, 26]);
+  }
+  if(hasT('heli')){
+    addRoomWalls(o, HELI_ROOM.x, HELI_ROOM.y, HELI_ROOM.w, HELI_ROOM.h, 'left', HELI_ROOM.doorY, 62);
+    o.push([1360, 930, 36, 36]);
   }
 
   for(let r = 0; r < nrooms(); r++){
