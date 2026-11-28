@@ -1,0 +1,168 @@
+/* Touch-friendly controls and responsive HUD refinements. Load after style.css. */
+button {
+  min-height: 44px;
+  touch-action: manipulation;
+}
+
+#hudTop .icon-btn {
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 17px;
+  flex: 0 0 44px;
+}
+
+.pill {
+  min-height: 40px;
+  display: inline-flex;
+  align-items: center;
+}
+
+.zoom-btn {
+  width: 44px;
+  height: 44px;
+  min-height: 44px;
+  font-size: 18px;
+}
+
+.fab-btn {
+  width: 54px;
+  height: 54px;
+  min-height: 54px;
+  font-size: 22px;
+}
+
+#netBar button {
+  min-height: 44px !important;
+  padding: 8px 12px !important;
+  font-size: 13px !important;
+}
+
+#emoteBar button,
+.item-act,
+.up-tab,
+#upClose,
+#worldClose,
+#wardrobeClose,
+#reviewsClose,
+#statsClose,
+#changelogClose,
+#bkClose,
+#confNo,
+#confYes,
+#bkExportBtn,
+#bkImportBtn {
+  min-height: 44px;
+}
+
+#emoteBar button { padding: 9px 12px; }
+.item-act { padding: 9px 12px; font-size: 13px; }
+
+@media (max-width: 520px) {
+  #hudOverlay {
+    left: max(8px, env(safe-area-inset-left));
+    right: max(8px, env(safe-area-inset-right));
+    gap: 5px;
+  }
+
+  #hudTop {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 5px;
+  }
+
+  #hudTop .hud-group:first-child {
+    width: 100%;
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+  }
+
+  #hudTop .hud-group:last-child {
+    width: 100%;
+    max-width: 100%;
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+    padding-bottom: 2px;
+  }
+
+  #hudTop .hud-group:last-child::-webkit-scrollbar { display: none; }
+
+  #hudSubRow { gap: 6px; }
+  #hudLeftCol { max-width: calc(100% - 54px); }
+  #quest { padding: 7px 10px; line-height: 1.25; }
+  #bannersStack { max-width: 100%; }
+  #bannersStack > div { max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+
+  #zoomControls { gap: 6px; }
+
+  #actionStack {
+    right: max(12px, env(safe-area-inset-right));
+    bottom: max(12px, env(safe-area-inset-bottom));
+    gap: 8px;
+  }
+
+  #netBar {
+    left: max(8px, env(safe-area-inset-left));
+    right: calc(max(12px, env(safe-area-inset-right)) + 62px);
+    bottom: max(8px, env(safe-area-inset-bottom));
+    max-width: none;
+    white-space: normal;
+    flex-wrap: wrap;
+    gap: 4px;
+    padding: 6px;
+  }
+
+  #netBar #st {
+    min-width: 0;
+    flex: 1 1 100%;
+    overflow-wrap: anywhere;
+  }
+
+  #netBar button { flex: 1 1 auto; }
+  #alertToast { bottom: calc(max(12px, env(safe-area-inset-bottom)) + 112px); }
+
+  .modal-bg {
+    padding: max(10px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right)) max(10px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left));
+  }
+
+  .modal-box {
+    max-height:  min(84dvh, 680px);
+    padding: 14px;
+    gap: 9px;
+  }
+
+  .item-row { flex-wrap: wrap; }
+  .item-info { min-width: 0; }
+  .item-act { white-space: normal; }
+
+  #up {
+    bottom: max(8px, env(safe-area-inset-bottom));
+    max-height: 68dvh;
+    padding: 12px;
+  }
+
+  #upList button { min-height: 46px; }
+
+  #emoteBar {
+    right: calc(max(12px, env(safe-area-inset-right)) + 62px);
+    bottom: max(12px, env(safe-area-inset-bottom));
+    max-height: 70dvh;
+    overflow-y: auto;
+  }
+}
+
+@media (max-width: 360px) {
+  .pill { padding-inline: 8px; font-size: 11.5px; }
+  #hudTop .icon-btn { width: 42px; min-width: 42px; flex-basis: 42px; height: 44px; }
+  #netBar { right: calc(max(12px, env(safe-area-inset-right)) + 58px); }
+  #actionStack { gap: 6px; }
+  .fab-btn { width: 50px; height: 50px; min-height: 50px; }
+}
