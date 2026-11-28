@@ -254,7 +254,6 @@ function rebuildStaticBg(){
     c.font = '20px serif'; c.fillStyle = '#fff'; c.fillText('🧖 SAUNA & WELLNESS', 835, 115);
   }
 
-  /* Východné krídlo: VIP Kino, Kasíno, Sky Lounge Bar */
   if(hasT('cinema')){
     const { x: rx, y: ry, w: rw, h: rh, doorY } = CINEMA_ROOM;
     rrC(c, rx, ry, rw, rh, '#2e1065', 8);
@@ -293,6 +292,22 @@ function rebuildStaticBg(){
     rrC(c, rx + 55, ry - 8, 160, 16, '#1e293b', 6);
     c.fillStyle = '#fbcfe8'; c.font = '900 9.5px "Nunito",sans-serif';
     c.fillText('🍹 SKY LOUNGE BAR', rx + 135, ry + 3);
+  }
+  if(hasT('heli')){
+    const { x: rx, y: ry, w: rw, h: rh, doorY } = HELI_ROOM;
+    rrC(c, rx, ry, rw, rh, '#334155', 8);
+    drawRoomShellC(c, rx, ry, rw, rh, '#facc15', '#a16207', 'left', doorY, 62);
+    c.save();
+    c.strokeStyle = '#fde047'; c.lineWidth = 4; c.setLineDash([10, 8]);
+    c.beginPath(); c.arc(1280, 1005, 58, 0, Math.PI * 2); c.stroke();
+    c.restore();
+    c.fillStyle = 'rgba(250,204,21,0.38)'; c.font = '900 42px "Nunito",sans-serif'; c.textAlign = 'center';
+    c.fillText('H', 1280, 1020);
+    box25DC(c, 1360, 930, 36, 36, '#0284c7', '#0369a1', 5, 6, '#1e293b');
+    c.font = '15px serif'; c.fillText('🛋️', 1378, 953);
+    rrC(c, rx + 45, ry - 8, 180, 16, '#1e293b', 6);
+    c.fillStyle = '#fde047'; c.font = '900 9.5px "Nunito",sans-serif';
+    c.fillText('🚁 STREŠNÝ HELIPORT', rx + 135, ry + 3);
   }
 
   for(let r = 0; r < nrooms(); r++){
@@ -452,6 +467,62 @@ function drawVehicle(vx, vy, bodyColor, isBus, label){
   });
 }
 
+function drawEdgeArrows(now){
+  if(!G || inMenu() || isModalOpen()) return;
+  const targets = [];
+  if(G.th) targets.push({ x: G.th.x, y: G.th.y, icon: '🚨', col: '#ef4444', lbl: 'ZLODEJ' });
+  if((G.S.wp || 0) <= 1 || G.wcStalls.some(s => s.dirty)) targets.push({ x: WC_PAPER_RACK[0], y: WC_PAPER_RACK[1], icon: '🧻', col: '#f97316', lbl: 'WC' });
+  if(hasT('shw') && (G.S.towels || 0) <= 1) targets.push({ x: SHOWER_ZONE[0], y: SHOWER_ZONE[1], icon: '🧺', col: '#38bdf8', lbl: 'UTERÁKY' });
+  if(G.q.length >= 3) targets.push({ x: DESK[0], y: DESK[1], icon: '🛎️', col: '#eab308', lbl: G.q.length + '×' });
+
+  let bestCash = 120, bestSpot = null;
+  if(G.desk >= bestCash){ bestCash = G.desk; bestSpot = [655, 855]; }
+  G.rooms.forEach((r, i) => { if(i < nrooms() && r.cash >= bestCash){ bestCash = r.cash; bestSpot = PILE(i); } });
+  if(hasT('casino')) G.casino.forEach(c => { if(c.cash >= bestCash){ bestCash = c.cash; bestSpot = [c.x, c.y + 42]; } });
+  if(hasT('skybar')) G.skybar.forEach(b => { if(b.cash >= bestCash){ bestCash = b.cash; bestSpot = [b.x, b.y + 40]; } });
+  if(hasT('heli')) G.heli.forEach(h => { if(h.cash >= bestCash){ bestCash = h.cash; bestSpot = [h.x, h.y + 42]; } });
+  if(hasT('pool')) G.pool.forEach(p => { if(p.cash >= bestCash){ bestCash = p.cash; bestSpot = [p.x, p.y + 15]; } });
+  if(hasT('sauna')) G.sauna.forEach(s => { if(s.cash >= bestCash){ bestCash = s.cash; bestSpot = [s.x, s.y + 15]; } });
+  if(bestSpot) targets.push({ x: bestSpot[0], y: bestSpot[1], icon: '💵', col: '#22c55e', lbl: '$' + Math.floor(bestCash) });
+
+  let shown = 0;
+  for(let i = 0; i < targets.length && shown < 3; i++){
+    const tg = targets[i];
+    const sx = (tg.x - camX) * camZoom + W / 2;
+    const sy = (tg.y - camY) * camZoom + H / 2;
+    if(sx >= 16 && sx <= W - 16 && sy >= 84 && sy <= H - 24) continue;
+
+    const cx = W / 2, cy = H / 2, dx = sx - cx, dy = sy - cy;
+    const padL = 28, padR = W - 28, padT = 112, padB = H - 84;
+    let tMax = 1;
+    if(dx > 0.1) tMax = Math.min(tMax, (padR - cx) / dx);
+    else if(dx < -0.1) tMax = Math.min(tMax, (padL - cx) / dx);
+    if(dy > 0.1) tMax = Math.min(tMax, (padB - cy) / dy);
+    else if(dy < -0.1) tMax = Math.min(tMax, (padT - cy) / dy);
+
+    const ax = cx + dx * tMax, ay = cy + dy * tMax;
+    const ang = Math.atan2(dy, dx), pulse = 1 + Math.sin(now * 7) * 0.08;
+
+    x.save();
+    x.translate(ax, ay);
+    x.scale(pulse, pulse);
+    x.fillStyle = tg.col; x.strokeStyle = '#0f172a'; x.lineWidth = 2.5;
+    x.beginPath(); x.arc(0, 0, 17, 0, Math.PI * 2); x.fill(); x.stroke();
+
+    x.save();
+    x.rotate(ang);
+    x.fillStyle = '#fff'; x.strokeStyle = '#0f172a'; x.lineWidth = 1.5;
+    x.beginPath(); x.moveTo(24, 0); x.lineTo(15, -6); x.lineTo(15, 6); x.closePath(); x.fill(); x.stroke();
+    x.restore();
+
+    x.font = '14px serif'; x.textAlign = 'center'; x.fillText(tg.icon, 0, 5);
+    rr(-18, 17, 36, 12, 'rgba(15,23,42,0.9)', 5);
+    x.fillStyle = '#fff'; x.font = '900 8px "Nunito",sans-serif'; x.fillText(tg.lbl, 0, 26);
+    x.restore();
+    shown++;
+  }
+}
+
 function draw(dt = 0.016){
   if(!G){
     x.setTransform(DPR, 0, 0, DPR, 0, 0);
@@ -570,6 +641,18 @@ function draw(dt = 0.016){
   if(hasT('skybar')){
     G.skybar.forEach(sb => { if(sb.cash > 0) drawCashPile(sb.x, sb.y + 40, sb.cash); });
   }
+  if(hasT('heli')){
+    G.heli.forEach(hl => {
+      const hy = hl.st === 1 ? (hl.y - 24 + Math.sin(now * 6) * 4) : (hl.y - 16);
+      box25D(hl.x - 24, hy - 14, 48, 22, '#0284c7', '#1e293b', 6, 8, '#fde047');
+      x.save(); x.translate(hl.x, hy - 4);
+      if(hl.st === 1) x.rotate(now * 16);
+      x.strokeStyle = '#e2e8f0'; x.lineWidth = 3;
+      x.beginPath(); x.moveTo(-36, 0); x.lineTo(36, 0); x.moveTo(0, -36); x.lineTo(0, 36); x.stroke();
+      x.restore();
+      if(hl.cash > 0) drawCashPile(hl.x, hl.y + 42, hl.cash);
+    });
+  }
 
   const ws = getWorldState(), rl = ws.rl || [1,1,1,1,1,1,1,1];
   for(let r = 0; r < nrooms(); r++){
@@ -619,7 +702,7 @@ function draw(dt = 0.016){
   const ents = [];
   G.gs.forEach(g => ents.push({ y: g.y, fn: () => {
     const vg = V('g' + g.id, g);
-    const activeSit = !['sleep','eat','wc','cinema','skybar'].includes(g.mode);
+    const activeSit = !['sleep','eat','wc','cinema','skybar','heli'].includes(g.mode);
     drawPerson(vg.x, vg.y, g.vip ? '#9333ea' : g.bus ? '#0284c7' : g.rich ? '#eab308' : '#64748b', vg.w || 0, activeSit, g.vip ? '👑 VIP' : '', '#fed7aa', '#1e293b', g.vip ? 'vip' : '');
   }}));
   G.npc.forEach(n => ents.push({ y: n.y, fn: () => {
@@ -690,6 +773,8 @@ function draw(dt = 0.016){
   });
 
   x.restore();
+
+  drawEdgeArrows(now);
 
   if(joy && !inMenu() && !isModalOpen()){
     x.save();
