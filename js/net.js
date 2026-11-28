@@ -182,7 +182,16 @@ function hookConn(c){
 
 function mkPeer(id){
   if(peer) try{ peer.destroy(); }catch(_){}
-  const opts = { config: { iceServers: [{ urls: 'stun:stun.l.google.com:19302' }, { urls: 'stun:global.stun.twilio.com:3478' }] } };
+  const opts = {
+    config: {
+      iceServers: [
+        { urls: 'stun:stun.l.google.com:19302' },
+        { urls: 'stun:stun1.l.google.com:19302' },
+        { urls: 'stun:global.stun.twilio.com:3478' },
+        { urls: 'turn:eu-0.turn.peerjs.com:3478', username: 'peerjs', credential: 'peerjsp' }
+      ]
+    }
+  };
   peer = id ? new Peer(id, opts) : new Peer(opts);
   peer.on('error', e => {
     connecting = false;
