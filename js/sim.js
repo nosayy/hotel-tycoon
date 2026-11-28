@@ -788,7 +788,7 @@ function sim(dt){
       const floorTrash = G.trash.length > 0 ? G.trash[0] : null;
       const urgent = dirtyWc || dirtyShw || dirtyRoomIdx >= 0 || S.wp <= 4 || (hasT('shw') && (S.towels || 0) <= 4);
 
-      if((n.trash || 0) >= 3 || ((n.trash || 0) > 0 && !urgent && !floorTrash)){
+      if((n.trash || 0) >= 3 || ((n.trash || 0) > 0 && !urgent && !poolCash && !saunaCash && !floorTrash)){
         setNavTarget(n, 'mai_recyc', { zone: 'recyc', entry: [785, 1055], door: [815, 1055], target: [865, 1035] });
         if(followWaypoints(n, npcSpeed, dt)) n.w = (n.w || 0) + dt * 11;
         else{
@@ -808,6 +808,14 @@ function sim(dt){
             n.navKey = ''; n.wps = [];
           }
         }
+      }else if(n.y < 430 && poolCash){
+        setNavTarget(n, 'mai_pool_' + poolCash.id, { zone: 'pool', entry: [325, 200], target: [poolCash.x, poolCash.y + 10] });
+        if(followWaypoints(n, npcSpeed, dt)) n.w = (n.w || 0) + dt * 11;
+        else{ n.w = 0; wantToMove = false; if(n.t <= 0){ n.t = 0.25 / u; money(poolCash.cash, n.x, n.y); poolCash.cash = 0; snd('cash', n.x, n.y); n.navKey = ''; } }
+      }else if(n.y < 430 && saunaCash){
+        setNavTarget(n, 'mai_sauna_' + saunaCash.id, { zone: 'sauna', entry: [835, 200], target: [saunaCash.x, saunaCash.y + 10] });
+        if(followWaypoints(n, npcSpeed, dt)) n.w = (n.w || 0) + dt * 11;
+        else{ n.w = 0; wantToMove = false; if(n.t <= 0){ n.t = 0.25 / u; money(saunaCash.cash, n.x, n.y); saunaCash.cash = 0; snd('cash', n.x, n.y); n.navKey = ''; } }
       }else if(needSupply && (n.carry || 0) < 2){
         setNavTarget(n, 'mai_sup', { zone: 'sup', entry: [246, 715], door: [217, 715], target: [165, 715] });
         if(followWaypoints(n, npcSpeed, dt)) n.w = (n.w || 0) + dt * 11;
@@ -837,18 +845,18 @@ function sim(dt){
         setNavTarget(n, 'mai_rm_' + dirtyRoomIdx, { zone: 'r' + dirtyRoomIdx, entry: ROOM_ENTRY(dirtyRoomIdx), door: ROOM_DOOR(dirtyRoomIdx), target: [rx + 20, ry + 26] });
         if(followWaypoints(n, npcSpeed, dt)) n.w = (n.w || 0) + dt * 11;
         else{ n.w = 0; wantToMove = false; if(n.t <= 0){ n.t = 1.8 / u; const r = G.rooms[dirtyRoomIdx]; if(r.cash > 0){ money(r.cash, n.x, n.y); r.cash = 0; snd('cash', n.x, n.y); } if(r.st === 2){ r.st = 0; r.dirtyLinen = false; if((n.towels || 0) > 0) n.towels--; if(S.stats) S.stats.cleaned = (S.stats.cleaned || 0) + 1; spawnSparks(rx, ry, 12, 'star'); snd('clean', rx, ry); } n.navKey = ''; } }
-      }else if(gymCash){
-        setNavTarget(n, 'mai_gym_' + gymCash.id, { zone: 'gm' + gymCash.id, entry: [355, 955], door: [355, 978], target: [gymCash.x, gymCash.y + 42] });
-        if(followWaypoints(n, npcSpeed, dt)) n.w = (n.w || 0) + dt * 11;
-        else{ n.w = 0; wantToMove = false; if(n.t <= 0){ n.t = 1.4 / u; money(gymCash.cash, n.x, n.y); gymCash.cash = 0; snd('cash', n.x, n.y); n.navKey = ''; } }
       }else if(poolCash){
         setNavTarget(n, 'mai_pool_' + poolCash.id, { zone: 'pool', entry: [325, 200], target: [poolCash.x, poolCash.y + 10] });
         if(followWaypoints(n, npcSpeed, dt)) n.w = (n.w || 0) + dt * 11;
-        else{ n.w = 0; wantToMove = false; if(n.t <= 0){ n.t = 1.4 / u; money(poolCash.cash, n.x, n.y); poolCash.cash = 0; snd('cash', n.x, n.y); n.navKey = ''; } }
+        else{ n.w = 0; wantToMove = false; if(n.t <= 0){ n.t = 0.25 / u; money(poolCash.cash, n.x, n.y); poolCash.cash = 0; snd('cash', n.x, n.y); n.navKey = ''; } }
       }else if(saunaCash){
         setNavTarget(n, 'mai_sauna_' + saunaCash.id, { zone: 'sauna', entry: [835, 200], target: [saunaCash.x, saunaCash.y + 10] });
         if(followWaypoints(n, npcSpeed, dt)) n.w = (n.w || 0) + dt * 11;
-        else{ n.w = 0; wantToMove = false; if(n.t <= 0){ n.t = 1.4 / u; money(saunaCash.cash, n.x, n.y); saunaCash.cash = 0; snd('cash', n.x, n.y); n.navKey = ''; } }
+        else{ n.w = 0; wantToMove = false; if(n.t <= 0){ n.t = 0.25 / u; money(saunaCash.cash, n.x, n.y); saunaCash.cash = 0; snd('cash', n.x, n.y); n.navKey = ''; } }
+      }else if(gymCash){
+        setNavTarget(n, 'mai_gym_' + gymCash.id, { zone: 'gm' + gymCash.id, entry: [355, 955], door: [355, 978], target: [gymCash.x, gymCash.y + 42] });
+        if(followWaypoints(n, npcSpeed, dt)) n.w = (n.w || 0) + dt * 11;
+        else{ n.w = 0; wantToMove = false; if(n.t <= 0){ n.t = 0.25 / u; money(gymCash.cash, n.x, n.y); gymCash.cash = 0; snd('cash', n.x, n.y); n.navKey = ''; } }
       }else if(dirtyTbl){
         const tIdx = G.tables.indexOf(dirtyTbl);
         setNavTarget(n, 'mai_tbl_' + tIdx, { zone: 'rest_t' + tIdx, entry: [785, 855], door: [815, 855], target: [dirtyTbl.x, dirtyTbl.y + 28] });
@@ -889,30 +897,31 @@ function sim(dt){
       }
     }else{
       if(G.th){
-        const catchRadius = 36 + u * 5;
-        const pursueSpeed = npcSpeed * (1.38 + u * 0.06);
+        const catchRadius = 40 + u * 5;
+        const pursueSpeed = npcSpeed * (1.55 + u * 0.08);
         const dxTh = G.th.x - n.x, dyTh = G.th.y - n.y, dTh = Math.hypot(dxTh, dyTh);
         if(dTh <= catchRadius){
           money(Math.round(45 * pr() / 14 * 10), G.th.x, G.th.y);
           if(S.stats) S.stats.thieves = (S.stats.thieves || 0) + 1;
           spawnSparks(G.th.x, G.th.y, 14, 'star'); progQuest('thief', 1);
           snd('cash', G.th.x, G.th.y); G.th = null; n.navKey = ''; n.wps = []; n.w = 0; wantToMove = false;
+        }else if(n.y < 885 && Math.abs(n.x - 580) < 75){
+          setNavTarget(n, 'sec_around', { zone: '', entry: [690, 965], target: [690, 965] });
+          if(followWaypoints(n, pursueSpeed, dt)) n.w = (n.w || 0) + dt * 13;
         }else{
-          setNavTarget(n, 'sec_th_' + Math.round(G.th.x / 20) + '_' + Math.round(G.th.y / 20), { zone: '', entry: [580, 1095], target: [G.th.x, G.th.y] });
-          const movedWp = followWaypoints(n, pursueSpeed, dt);
-          if(dTh < 220){
-            const step = Math.min(dTh, pursueSpeed * dt);
-            if(dTh > 0.01){ n.x += (dxTh / dTh) * step; n.y += (dyTh / dTh) * step; }
+          n.navKey = ''; n.wps = [];
+          const step = Math.min(dTh, pursueSpeed * dt);
+          if(dTh > 0.01){
+            n.x += (dxTh / dTh) * step;
+            n.y += (dyTh / dTh) * step;
           }
+          col(n, OB, 9);
+          n.w = (n.w || 0) + dt * 14;
           if(Math.hypot(G.th.x - n.x, G.th.y - n.y) <= catchRadius){
             money(Math.round(45 * pr() / 14 * 10), G.th.x, G.th.y);
             if(S.stats) S.stats.thieves = (S.stats.thieves || 0) + 1;
             spawnSparks(G.th.x, G.th.y, 14, 'star'); progQuest('thief', 1);
-            snd('cash', G.th.x, G.th.y); G.th = null; n.navKey = ''; n.wps = []; n.w = 0; wantToMove = false;
-          }else if(movedWp || dTh > 2){
-            n.w = (n.w || 0) + dt * 13;
-          }else{
-            n.w = 0; wantToMove = false;
+            snd('cash', G.th.x, G.th.y); G.th = null; n.w = 0; wantToMove = false;
           }
         }
       }else{
