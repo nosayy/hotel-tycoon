@@ -121,6 +121,16 @@ function renderStatsModal(){
   });
 }
 
+function renderChangelogModal(){
+  const list = $('changelogList'); if(!list) return;
+  list.innerHTML = '';
+  (CHANGELOG || []).forEach(clItem => {
+    const card = document.createElement('div'); card.className = 'review-card';
+    card.innerHTML = `<div style="display:flex;justify-content:space-between;font-weight:900;color:#fde047"><span>🚀 ${clItem.ver}</span><span style="color:#94a3b8;font-size:11.5px">${clItem.date}</span></div><div style="color:#e2e8f0">${clItem.notes}</div>`;
+    list.appendChild(card);
+  });
+}
+
 $('worldBtn').onclick = () => { if(!G || inMenu()) return; jEnd(); manualUpOpen = false; lastWorldSig = ''; renderWorldModal(); document.body.classList.add('modal-world'); };
 $('worldClose').onclick = () => document.body.classList.remove('modal-world');
 $('wardrobeBtn').onclick = () => { if(!G || inMenu()) return; jEnd(); manualUpOpen = false; lastWardrobeSig = ''; renderWardrobeModal(); document.body.classList.add('modal-wardrobe'); };
@@ -130,6 +140,8 @@ $('hudRate').onclick = () => { if(!G || inMenu()) return; jEnd(); manualUpOpen =
 $('reviewsClose').onclick = () => document.body.classList.remove('modal-reviews');
 $('statsBtn').onclick = () => { if(!G || inMenu()) return; jEnd(); manualUpOpen = false; renderStatsModal(); document.body.classList.add('modal-stats'); };
 $('statsClose').onclick = () => document.body.classList.remove('modal-stats');
+$('bcl').onclick = () => { renderChangelogModal(); document.body.classList.add('modal-changelog'); };
+$('changelogClose').onclick = () => document.body.classList.remove('modal-changelog');
 
 function renderUpgradesList(){
   const list = $('upList'); if(!list) return;
