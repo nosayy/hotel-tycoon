@@ -16,22 +16,34 @@
   <!-- Hlavné menu -->
   <div id="menu">
     <div class="menu-card">
-      <h1>🏨 Hotel Tycoon 2.5D</h1>
-      <div class="menu-sub">Grand Hotel Edition v3.4.0 · Heliport, Párty, Šípky &amp; Záloha</div>
-      <button id="bc" class="btn-green" style="display:none">▶ Pokračovať</button>
-      <button id="bn" class="btn-amber">✨ Nová hra</button>
-      <button id="bh" class="btn-purple">👥 Vytvoriť Co-op (Host)</button>
+      <div class="menu-badge">✨ FREE TO PLAY · 2.5D TYCOON</div>
+      <div class="menu-logo-wrap">
+        <div class="menu-icon">🏨</div>
+        <h1>Hotel Tycoon</h1>
+      </div>
+      <div class="menu-sub">Grand Hotel Edition v3.4.0 · Solo &amp; Co-op</div>
+
+      <div class="menu-primary">
+        <button id="bc" class="btn-green btn-hero" style="display:none">▶ Pokračovať v hre</button>
+        <button id="bn" class="btn-amber btn-hero">✨ Nová hra</button>
+      </div>
+
+      <div class="menu-divider"><span>SPOLOČNÉ HRANIE (CO-OP)</span></div>
+
+      <button id="bh" class="btn-purple">👥 Vytvoriť Co-op miestnosť</button>
       <div class="coop-row">
         <input id="code" type="text" maxlength="4" inputmode="numeric" placeholder="Kód">
-        <button id="bj" style="flex:1">🔗 Pripojiť sa</button>
+        <button id="bj" class="btn-blue" style="flex:1">🔗 Pripojiť sa</button>
       </div>
+
       <div id="msg"></div>
       <button id="cp" class="btn-slate" style="display:none">📋 Skopírovať kód</button>
       <button id="bs" class="btn-green" style="display:none">🚀 Spustiť hru</button>
-      <button id="bd" class="btn-slate" style="display:none;background:#dc2626">🚪 Odpojiť Co-op</button>
-      <div class="coop-row">
-        <button id="bbk" class="btn-slate" type="button" style="flex:1;font-size:12.5px;padding:9px 8px">💾 Záloha / Prenos</button>
-        <button id="bcl" class="btn-slate" type="button" style="flex:1;font-size:12.5px;padding:9px 8px">📜 História zmien</button>
+      <button id="bd" class="btn-danger" style="display:none">🚪 Odpojiť Co-op</button>
+
+      <div class="menu-footer-row">
+        <button id="bbk" class="btn-ghost" type="button">💾 Záloha / Prenos</button>
+        <button id="bcl" class="btn-ghost" type="button">📜 Novinky v3.4</button>
       </div>
     </div>
   </div>
@@ -39,13 +51,13 @@
   <!-- Horný HUD -->
   <div id="hudOverlay">
     <div id="hudTop">
-      <div class="hud-group">
-        <div id="hudMoney" class="pill">💵 $0</div>
-        <div id="hudRate" class="pill" style="cursor:pointer" title="Klikni pre recenzie hostí">⭐ 3.0</div>
-        <div id="hudWorld" class="pill">🏙️</div>
+      <div class="hud-group hud-stats">
+        <div id="hudMoney" class="pill pill-money">💵 $0</div>
+        <div id="hudRate" class="pill pill-rate" style="cursor:pointer" title="Klikni pre recenzie hostí">⭐ 3.0</div>
+        <div id="hudWorld" class="pill pill-world">🏙️</div>
       </div>
-      <div class="hud-group">
-        <button id="upHudBtn" class="icon-btn" type="button" title="Kancelária vylepšení">🏢</button>
+      <div class="hud-group hud-actions">
+        <button id="upHudBtn" class="icon-btn icon-btn-accent" type="button" title="Kancelária vylepšení">🏢</button>
         <button id="statsBtn" class="icon-btn" type="button" title="Štatistiky">📊</button>
         <button id="reviewsBtn" class="icon-btn" type="button" title="Recenzie & Prestíž">📝</button>
         <button id="worldBtn" class="icon-btn" type="button" title="Výber hotela">🌍</button>
@@ -75,12 +87,13 @@
       </div>
     </div>
   </div>
+
   <div id="alertToast"></div>
 
   <div id="netBar">
     <span id="st"></span>
-    <button id="tpBtn" type="button" style="padding:4px 8px;font-size:12px;background:#7c3aed" title="Teleportovať sa k partnerovi">🤝 K partnerovi</button>
-    <button id="rc" type="button" style="display:none;padding:4px 8px;font-size:12px">🔄 Znova</button>
+    <button id="tpBtn" type="button" class="net-mini-btn" style="background:#7c3aed" title="Teleportovať sa k partnerovi">🤝 K partnerovi</button>
+    <button id="rc" type="button" class="net-mini-btn" style="display:none">🔄 Znova</button>
   </div>
 
   <div id="actionStack">
@@ -115,10 +128,10 @@
   <div id="confirmModal" class="modal-bg">
     <div class="modal-box">
       <div class="modal-title">⚠️ Naozaj nová hra?</div>
-      <div style="font-size:14px;color:#cbd5e1">Aktuálny uložený postup sa vymaže a začnete odznova.</div>
-      <div style="display:flex;gap:8px;justify-content:flex-end">
+      <div style="font-size:14px;color:#cbd5e1;line-height:1.4">Aktuálny uložený postup sa vymaže a začnete budovať hotel odznova.</div>
+      <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:4px">
         <button id="confNo" class="btn-slate" type="button">Zrušiť</button>
-        <button id="confYes" style="background:#dc2626" type="button">Áno, nová hra</button>
+        <button id="confYes" class="btn-danger" type="button">Áno, nová hra</button>
       </div>
     </div>
   </div>
@@ -195,6 +208,5 @@
   <script src="js/ui.js"></script>
   <script src="js/main.js"></script>
   <script src="js/lang.js"></script>
-
 </body>
 </html>
