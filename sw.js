@@ -1,9 +1,11 @@
-const CACHE_NAME = 'hotel-tycoon-v3.4.0';
+const CACHE_NAME = 'hotel-tycoon-v3.4.1';
 const ASSETS = [
   './',
   './index.html',
   './style.css',
+  './touch.css',
   './manifest.json',
+  './js/lang.js',
   './js/config.js',
   './js/audio.js',
   './js/state.js',
