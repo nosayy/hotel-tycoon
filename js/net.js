@@ -1,0 +1,249 @@
+function pushLocalBubble(pid, text){
+  if(!text) return;
+  chatBubbles = chatBubbles.filter(b => b.pid !== pid);
+  chatBubbles.push({ pid, text: String(text).slice(0, 28), t: 0, ttl: 2.8 });
+}
+function pushLocalPin(pid, px, py){
+  mapPins = mapPins.filter(p => p.pid !== pid);
+  mapPins.push({ pid, x: px, y: py, t: 0, ttl: 5.5 });
+}
+
+function sendEmote(text){
+  if(!G || inMenu()) return;
+  const aid = 'em_' + sessionTag + '_' + myId + '_' + (++gseq);
+  claimId(aid);
+  pushLocalBubble(myId, text);
+  if(sfx.emote) sfx.emote();
+  vibe(20);
+  if(role === 'guest'){
+    if(conn && conn.open) try{ conn.send({ em: text, pid: myId, aid }); }catch(_){}
+  }else if(role === 'host'){
+    G.bubbles.push({ pid: myId, text, id: aid });
+    if(conn && conn.open) try{ conn.send({ em: text, pid: myId, aid }); }catch(_){}
+  }
+}
+
+function sendPing(){
+  if(!G || inMenu() || !net) return;
+  const me = (role === 'guest' && VM['p' + myId]) ? VM['p' + myId] : G.p[myId];
+  if(!me) return;
+  const aid = 'pn_' + sessionTag + '_' + myId + '_' + (++gseq);
+  claimId(aid);
+  pushLocalPin(myId, me.x, me.y);
+  if(sfx.ping) sfx.ping();
+  vibe([25, 25, 25]);
+  if(role === 'guest'){
+    if(conn && conn.open) try{ conn.send({ pin: [Math.round(me.x), Math.round(me.y)], pid: myId, aid }); }catch(_){}
+  }else if(role === 'host'){
+    G.pins.push({ pid: myId, x: Math.round(me.x), y: Math.round(me.y), id: aid });
+    if(conn && conn.open) try{ conn.send({ pin: [Math.round(me.x), Math.round(me.y)], pid: myId, aid }); }catch(_){}
+  }
+}
+
+function triggerSprint(){
+  if(!G || inMenu() || sprintLocal.cd > 0) return;
+  sprintLocal.active = 2.6;
+  sprintLocal.cd = 8.0;
+  if(G.p[myId]) G.p[myId].sprint = 2.6;
+  const me = G.p[myId];
+  if(me){ spawnSparks(me.x, me.y, 10, 'star'); fx(me.x, me.y - 30, '⚡ ŠPRINT!'); }
+  if(sfx.pick) sfx.pick();
+  vibe(30);
+  if(role === 'guest' && conn && conn.open){
+    try{ conn.send({ sp: 1 }); }catch(_){}
+  }
+}
+
+function teleportToPartner(){
+  if(!G || inMenu() || !net || !connected()) return;
+  const pid = myId, otherId = 1 - pid;
+  const target = G.p[otherId];
+  if(!target) return;
+  const OB = obs(true);
+  const [nx, ny] = findNearestFree(target.x, target.y, OB, 10);
+  if(role === 'guest'){
+    if(conn && conn.open) try{ conn.send({ tp: 1 }); }catch(_){}
+    if(VM['p' + pid]){ VM['p' + pid].x = nx; VM['p' + pid].y = ny; }
+    camX = nx; camY = ny;
+  }else if(role === 'host'){
+    G.p[pid].x = nx; G.p[pid].y = ny;
+    camX = nx; camY = ny;
+  }
+  spawnSparks(nx, ny, 12, 'star');
+  if(sfx.emote) sfx.emote();
+  vibe(30);
+}
+
+function setMsg(t){ $('msg').textContent = t; $('msg').style.display = t ? 'block' : 'none'; }
+const connected = () => !!(conn && conn.open && nowt() - lastRx < 6000);
+
+function closeNet(){
+  connecting = false; autoRetry = false; gotFirstState = false;
+  if(conn){ try{ conn.close(); }catch(_){} conn = null; }
+  if(peer){ try{ peer.destroy(); }catch(_){} peer = null; }
+  $('bd').style.display = 'none';
+}
+
+function packState(g){
+  return {
+    ...g,
+    gs: g.gs.map(({ wps, navKey, ...rest }) => rest),
+    npc: g.npc.map(({ wps, navKey, chkX, chkY, chkT, ...rest }) => rest),
+    th: g.th ? (({ wps, navKey, ...rest }) => rest)(g.th) : null
+  };
+}
+
+function hookConn(c){
+  if(conn && conn !== c) try{ conn.close(); }catch(_){}
+  conn = c; lastRx = nowt();
+  const onOpen = () => {
+    lastRx = nowt(); connecting = false; clearVisualCache();
+    if(!userPausedInMenu){ $('menu').style.display = 'none'; updateTopBarsVisibility(); }
+    if(role === 'host'){
+      setMsg('Hráč 2 pripojený! Kód: ' + code);
+      $('bs').textContent = '▶ Pokračovať v hre';
+    }
+    requestWakeLock();
+  };
+  c.on('open', onOpen); if(c.open) onOpen();
+  c.on('data', d => {
+    lastRx = nowt();
+    if(!d || typeof d !== 'object') return;
+    if(d.em && typeof d.em === 'string'){
+      if(claimId(d.aid)){
+        const sPid = (typeof d.pid === 'number') ? d.pid : (role === 'host' ? 1 : 0);
+        pushLocalBubble(sPid, d.em); if(sfx.emote) sfx.emote(); vibe(25);
+        if(role === 'host' && G) G.bubbles.push({ pid: sPid, text: d.em, id: d.aid });
+      }
+    }
+    if(d.pin && Array.isArray(d.pin) && d.pin.length === 2){
+      if(claimId(d.aid)){
+        const pPid = (typeof d.pid === 'number') ? d.pid : (role === 'host' ? 1 : 0);
+        pushLocalPin(pPid, +d.pin[0] || 580, +d.pin[1] || 960);
+        if(sfx.ping) sfx.ping(); vibe([25, 25, 25]);
+        if(role === 'host' && G) G.pins.push({ pid: pPid, x: +d.pin[0] || 580, y: +d.pin[1] || 960, id: d.aid });
+      }
+    }
+    if(role === 'host'){
+      if(d.j && Array.isArray(d.j) && G && G.p[1]) G.p[1].j = [cl(+d.j[0] || 0, -1, 1), cl(+d.j[1] || 0, -1, 1)];
+      if(d.sp && G && G.p[1]){ G.p[1].sprint = 2.6; spawnSparks(G.p[1].x, G.p[1].y, 10, 'star'); }
+      if(d.tp && G && G.p[1] && G.p[0]){
+        const [nx, ny] = findNearestFree(G.p[0].x, G.p[0].y, obs(), 10);
+        G.p[1].x = nx; G.p[1].y = ny; spawnSparks(nx, ny, 12, 'star');
+      }
+      if(typeof d.worldId === 'number' && G) doSelectWorld(d.worldId, d.aid);
+      if(typeof d.outfit === 'string' && G) doEquipOrBuyOutfit(d.outfit, typeof d.pid === 'number' ? d.pid : 1, d.aid);
+      if(d.b) doBuy(d.b, d.aid);
+    }else if(d.s && d.s.S){
+      const prevWorld = G && G.S ? G.S.worldId : 0;
+      const prevBuilt = G ? curBuilt() : 0;
+      G = d.s;
+      if(!gotFirstState){
+        gotFirstState = true;
+        camX = G.p[myId].x; camY = G.p[myId].y;
+      }
+      if(G.S.worldId !== prevWorld || curBuilt() !== prevBuilt) clearVisualCache();
+      if(Array.isArray(G.bubbles)) G.bubbles.forEach(b => {
+        if(b && b.text && claimId(b.id)){
+          if(b.pid !== myId){ pushLocalBubble(b.pid, b.text); if(sfx.emote) sfx.emote(); }
+        }
+      });
+      if(Array.isArray(G.pins)) G.pins.forEach(p => {
+        if(p && claimId(p.id)){
+          if(p.pid !== myId){ pushLocalPin(p.pid, p.x, p.y); if(sfx.ping) sfx.ping(); }
+        }
+      });
+      (G.ev || []).forEach(ev => {
+        const name = typeof ev === 'string' ? ev : ev.n;
+        const ex = typeof ev === 'object' ? ev.x : undefined;
+        const ey = typeof ev === 'object' ? ev.y : undefined;
+        if(sfx[name]) sfx[name]();
+        if(name === 'build') burst(ex, ey);
+        else if(name === 'cash' && ex !== undefined) spawnSparks(ex, ey, 8, 'cash');
+        else if(name === 'clean' && ex !== undefined) spawnSparks(ex, ey, 10, 'star');
+        else if(name === 'recycle' && ex !== undefined) spawnSparks(ex, ey, 8, 'recycle');
+        else if((name === 'quest' || name === 'boost') && ex !== undefined) spawnSparks(ex, ey, 16, 'star');
+      });
+      if(role === 'guest' && $('bs').style.display === 'none'){
+        $('bs').style.display = '';
+        $('bs').textContent = '▶ Pokračovať v hre';
+        $('bs').onclick = () => { userPausedInMenu = false; $('menu').style.display = 'none'; updateTopBarsVisibility(); };
+      }
+    }
+  });
+  c.on('close', () => {
+    if(conn === c){
+      conn = null; connecting = false;
+      if(role === 'host' && G) G.p[1].j = [0, 0];
+    }
+  });
+  c.on('error', () => { if(conn === c) connecting = false; });
+}
+
+function mkPeer(id){
+  if(peer) try{ peer.destroy(); }catch(_){}
+  const opts = { config: { iceServers: [{ urls: 'stun:stun.l.google.com:19302' }, { urls: 'stun:global.stun.twilio.com:3478' }] } };
+  peer = id ? new Peer(id, opts) : new Peer(opts);
+  peer.on('error', e => {
+    connecting = false;
+    if(e.type === 'peer-unavailable'){
+      setMsg('Miestnosť ' + code + ' sa nenašla (skontroluj kód)');
+      if(inMenu()) autoRetry = false;
+    }else if(e.type === 'unavailable-id'){
+      setMsg('Kód je obsadený, skús znova');
+    }else{
+      setMsg('Chyba spojenia: ' + e.type);
+    }
+  });
+}
+
+function gConnect(){
+  if(role !== 'guest' || !code) return;
+  lastTry = nowt(); connecting = true;
+  mkPeer();
+  if(inMenu()) setMsg('Pripájam sa…');
+  peer.on('open', () => {
+    if(peer && !peer.destroyed && role === 'guest'){
+      hookConn(peer.connect('mphotel' + code, { reliable: true }));
+    }
+  });
+}
+
+function startNet(isHost){
+  code = isHost ? String(1000 + Math.floor(Math.random() * 9000)) : $('code').value.trim();
+  if(!/^\d{4}$/.test(code)){ setMsg('Zadaj 4-miestny kód'); return; }
+  if(typeof Peer === 'undefined'){ setMsg('PeerJS sa nenačítal (potrebný internet)'); return; }
+  closeNet();
+  role = isHost ? 'host' : 'guest'; myId = isHost ? 0 : 1; net = 1;
+  lastRx = 0; lastTry = 0; userPausedInMenu = false; gotFirstState = false;
+  claimedActionIds.clear(); clearVisualCache(); chatBubbles = []; mapPins = []; gseq = 0;
+  G = fresh();
+  if(isHost){
+    const coopSave = readSaved(true);
+    if(coopSave) loadSavedDataIntoG(coopSave);
+  }
+  G.p[0] = mk(520, 1020); G.p[1] = mk(640, 1020);
+  camX = G.p[myId].x; camY = G.p[myId].y; camZoom = 1.05; targetZoom = 1.05; requestWakeLock();
+  $('bd').style.display = '';
+  if(isHost){
+    mkPeer('mphotel' + code); peer.on('connection', hookConn);
+    setMsg('Kód miestnosti: ' + code + ' – čakám na hráča 2…');
+    $('cp').style.display = ''; $('cp').onclick = () => { if(navigator.clipboard) navigator.clipboard.writeText(code).catch(() => {}); setMsg('Skopírované: ' + code); };
+    $('bs').style.display = ''; $('bs').textContent = '🚀 Spustiť hru';
+    $('bs').onclick = () => { userPausedInMenu = false; $('menu').style.display = 'none'; updateTopBarsVisibility(); };
+  }else{
+    autoRetry = true;
+    $('cp').style.display = 'none'; $('bs').style.display = 'none';
+    gConnect();
+  }
+  updateTopBarsVisibility(); loop0();
+}
+
+function netUI(){
+  let t = '', b = false;
+  if(role === 'host') t = connected() ? '🟢 Co-op · kód ' + code : (G && G.c1 === 0 && lastRx ? '🔴 Hráč 2 odpojený · ' + code : '🟡 Čakám na H2 · ' + code);
+  else if(role === 'guest'){ t = connected() ? '🟢 Co-op' : (connecting ? '🟡 Pripájam…' : '🔴 Odpojený'); b = !connected(); }
+  if(t !== lastNetSt){ lastNetSt = t; $('st').textContent = t; }
+  $('rc').style.display = b ? 'inline-block' : 'none';
+  $('tpBtn').style.display = connected() ? 'inline-block' : 'none';
+}
