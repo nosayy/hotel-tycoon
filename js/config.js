@@ -1,4 +1,11 @@
 'use strict';
+const APP_VERSION = 'v3.3.0';
+const CHANGELOG = [
+  { ver: 'v3.3.0', date: '28.11.2026 13:04', notes: 'Pridaný AI Plavčík & Wellness (Bazén, Sauna, Fitko, Sprchy), 3 nové atrakcie (VIP Kino, Kasíno, Sky Lounge Bar) a Change log v menu.' },
+  { ver: 'v3.2.5', date: '28.11.2026 12:30', notes: 'Opravený SBS (chytá zlodeja priamo), zlepšené trasy k bazénu a saune a opravené ťahanie prstom na mobile.' },
+  { ver: 'v3.2.4', date: '27.11.2026 18:00', notes: 'Rozdelenie hry do modulov pre GitHub PWA, práčovňa, poslíček a vylepšené trasy AI.' }
+];
+
 const $ = id => document.getElementById(id);
 const cv = $('c'), x = cv.getContext('2d', { alpha: false });
 
@@ -16,7 +23,7 @@ if(typeof CanvasRenderingContext2D !== 'undefined' && !CanvasRenderingContext2D.
   };
 }
 
-const WORLD_W = 1160, WORLD_H = 1460;
+const WORLD_W = 1460, WORLD_H = 1460;
 let W = 360, H = 640, DPR = 1;
 let targetZoom = 1.15, camZoom = 1.15, camX = 580, camY = 960;
 
@@ -27,10 +34,10 @@ let floorPatterns = ['#f8fafc', '#fef08a', '#e0f2fe', '#3b0764'];
 const woodPattern = '#d49a60', bathPattern = '#e0f2fe', gymPattern = '#cbd5e1', techPattern = '#e2e8f0';
 
 const WORLDS = [
-  { id: 0, name: 'Mestský Grand Hotel', icon: '🏙️', unlockCost: 0, payMult: 1.0, desc: 'Rozšírený 8-izbový hotel so samostatným WC, Práčovňou, Recyklovňou, Fitness a Bazénom.' },
-  { id: 1, name: 'Plážový Rezort', icon: '🏝️', unlockCost: 12000, payMult: 1.55, desc: 'Palmy, lagúna, sprchy a plážový bar s 8 luxusnými bungalovmi.' },
-  { id: 2, name: 'Horský Ski Rezort', icon: '🏔️', unlockCost: 35000, payMult: 2.25, desc: 'Sneh, drevené chaty, horúce termálne kúpele a alpské apartmány.' },
-  { id: 3, name: 'Kráľovský Luxusný Palác', icon: '👑', unlockCost: 85000, payMult: 3.3, desc: 'Zlaté koberce, kráľovské apartmány s vírivkami a maximálny zisk.' }
+  { id: 0, name: 'Mestský Grand Hotel', icon: '🏙️', unlockCost: 0, payMult: 1.0, desc: 'Rozšírený 8-izbový hotel s WC, Práčovňou, Recyklovňou, Fitkom, Bazénom, Kinom, Kasínom a Sky Barom.' },
+  { id: 1, name: 'Plážový Rezort', icon: '🏝️', unlockCost: 12000, payMult: 1.55, desc: 'Palmy, lagúna, letné kino, plážové kasíno a sunset sky bar s 8 bungalovmi.' },
+  { id: 2, name: 'Horský Ski Rezort', icon: '🏔️', unlockCost: 35000, payMult: 2.25, desc: 'Sneh, drevené chaty, termálne kúpele, horské kino a panoramatický sky bar.' },
+  { id: 3, name: 'Kráľovský Luxusný Palác', icon: '👑', unlockCost: 85000, payMult: 3.3, desc: 'Zlaté koberce, vírivky, kráľovské kino, kasíno royale a maximálny zisk.' }
 ];
 
 const OUTFITS = [
@@ -62,7 +69,10 @@ const WORLD_BUILDS = [
     ['Izba 6', 5400, 'r', 445, 535, 220, 180, 5],
     ['Sauna & Wellness', 6800, 'sauna', 835, 120, 390, 150, 0],
     ['Izba 7', 8400, 'r', 715, 535, 220, 180, 6],
-    ['Kráľovský Apartmán 8', 10500, 'r', 985, 535, 220, 180, 7]
+    ['Kráľovský Apartmán 8', 10500, 'r', 985, 535, 220, 180, 7],
+    ['VIP Kino', 13500, 'cinema', 1280, 320, 270, 200, 0],
+    ['Hotelové Kasíno', 17500, 'casino', 1280, 545, 270, 200, 0],
+    ['Sky Lounge Bar', 23000, 'skybar', 1280, 775, 270, 210, 0]
   ],
   [
     ['Plážové Sprchy', 1600, 'shw', 355, 755, 190, 145, 0],
@@ -77,7 +87,10 @@ const WORLD_BUILDS = [
     ['Bungalov 6', 21500, 'r', 445, 535, 220, 180, 5],
     ['Plážové Lehátka & Spa', 26500, 'sauna', 835, 120, 390, 150, 0],
     ['Bungalov 7', 32000, 'r', 715, 535, 220, 180, 6],
-    ['Kráľovská Vila 8', 39000, 'r', 985, 535, 220, 180, 7]
+    ['Kráľovská Vila 8', 39000, 'r', 985, 535, 220, 180, 7],
+    ['Letné Kino pod Palmami', 48000, 'cinema', 1280, 320, 270, 200, 0],
+    ['Plážové Kasíno', 60000, 'casino', 1280, 545, 270, 200, 0],
+    ['Sunset Sky Bar', 75000, 'skybar', 1280, 775, 270, 210, 0]
   ],
   [
     ['Termálne Sprchy', 4600, 'shw', 355, 755, 190, 145, 0],
@@ -92,7 +105,10 @@ const WORLD_BUILDS = [
     ['Chata 6', 52000, 'r', 445, 535, 220, 180, 5],
     ['Fínska Sauna', 62000, 'sauna', 835, 120, 390, 150, 0],
     ['Chata 7', 73000, 'r', 715, 535, 220, 180, 6],
-    ['Panoramatický Apartmán 8', 86000, 'r', 985, 535, 220, 180, 7]
+    ['Panoramatický Apartmán 8', 86000, 'r', 985, 535, 220, 180, 7],
+    ['Horské 3D Kino', 102000, 'cinema', 1280, 320, 270, 200, 0],
+    ['Alpské Kasíno', 122000, 'casino', 1280, 545, 270, 200, 0],
+    ['Panoramatický Sky Bar', 148000, 'skybar', 1280, 775, 270, 210, 0]
   ],
   [
     ['Mramorové Sprchy', 11500, 'shw', 355, 755, 190, 145, 0],
@@ -107,7 +123,10 @@ const WORLD_BUILDS = [
     ['Zlatá Izba 6', 125000, 'r', 445, 535, 220, 180, 5],
     ['Kráľovské Kúpele', 148000, 'sauna', 835, 120, 390, 150, 0],
     ['Zlatá Izba 7', 172000, 'r', 715, 535, 220, 180, 6],
-    ['Diamantový Palác 8', 200000, 'r', 985, 535, 220, 180, 7]
+    ['Diamantový Palác 8', 200000, 'r', 985, 535, 220, 180, 7],
+    ['Kráľovské VIP Kino', 235000, 'cinema', 1280, 320, 270, 200, 0],
+    ['Zlaté Kasíno Royale', 280000, 'casino', 1280, 545, 270, 200, 0],
+    ['Diamantový Sky Bar', 340000, 'skybar', 1280, 775, 270, 210, 0]
   ]
 ];
 
@@ -119,6 +138,7 @@ const UPS = {
   rec: { name: 'AI Recepčný', base: 750, max: 5, tab: 'staff', icon: '🛎️' },
   mai: { name: 'AI Upratovačka', base: 900, max: 5, tab: 'staff', icon: '🧹' },
   bel: { name: 'AI Poslíček (Kufre)', base: 850, max: 5, tab: 'staff', icon: '🧳' },
+  lif: { name: 'AI Plavčík & Wellness', base: 950, max: 5, tab: 'staff', icon: '🛟' },
   wai: { name: 'AI Čašník & Barman', base: 1050, max: 5, tab: 'staff', icon: '🍸', reqRest: true },
   sec: { name: 'AI Bezpečnosť', base: 1200, max: 5, tab: 'staff', icon: '🛡️' }
 };
@@ -135,9 +155,9 @@ const QUEST_DEFS = [
 
 const FUNNY_REVIEWS_GOOD = [
   { name: 'Jožo K.', stars: 5, text: '„Rýchlejší check-in než na letisku! A tie voňavé uteráky z práčovne, topka.“' },
-  { name: 'Lucia M.', stars: 5, text: '„Drink v kaviarni ma zachránil, poslíček mi odniesol kufor až do postele!“' },
-  { name: 'Pán Novák', stars: 5, text: '„VIP apartmán s vírivkou je čistý luxus. Dávam 5 hviezd a tučné sprepitné!“' },
-  { name: 'Zuzana V.', stars: 5, text: '„Toalety žiaria čistotou a hotel triedi odpad. Prídem zas!“' },
+  { name: 'Lucia M.', stars: 5, text: '„Drink v Sky Bare ma zachránil, poslíček mi odniesol kufor až do postele!“' },
+  { name: 'Pán Novák', stars: 5, text: '„VIP Kino a Kasíno sú čistý luxus. Dávam 5 hviezd a tučné sprepitné!“' },
+  { name: 'Zuzana V.', stars: 5, text: '„Toalety žiaria čistotou a plavčík pri bazéne stíha všetko. Prídem zas!“' },
   { name: 'VIP Inšpektor', stars: 5, text: '„Bezchybný servis v celom grand hoteli! Zaslužíte si zlatú medailu.“' }
 ];
 const FUNNY_REVIEWS_BAD = [
@@ -154,14 +174,17 @@ const DESK = [580, 885], DESK_BACK = [580, 845];
 const TIPS_JAR = [635, 860];
 const LUGGAGE_PAD = [485, 920];
 
-const SUP_ROOM   = { x: 42, y: 660, w: 175, h: 110, doorX: 217, doorY: 715 };
-const WC_ROOM    = { x: 42, y: 785, w: 175, h: 165, doorX: 217, doorY: 865 };
-const LAUN_ROOM  = { x: 42, y: 965, w: 175, h: 175, doorX: 217, doorY: 1050 };
-const OFF_ZONE   = [725, 1085];
-const RECYC_ROOM = { x: 815, y: 970, w: 290, h: 170, doorX: 815, doorY: 1055 };
-const REST_ROOM  = { x: 815, y: 685, w: 290, h: 260, doorX: 815, doorY: 855 };
-const SHW_ROOM   = { x: 260, y: 682, w: 190, h: 145, doorX: 355, doorY: 827 };
-const GYM_ROOM   = { x: 260, y: 978, w: 190, h: 165, doorX: 355, doorY: 978 };
+const SUP_ROOM    = { x: 42, y: 660, w: 175, h: 110, doorX: 217, doorY: 715 };
+const WC_ROOM     = { x: 42, y: 785, w: 175, h: 165, doorX: 217, doorY: 865 };
+const LAUN_ROOM   = { x: 42, y: 965, w: 175, h: 175, doorX: 217, doorY: 1050 };
+const OFF_ZONE    = [725, 1085];
+const RECYC_ROOM  = { x: 815, y: 970, w: 290, h: 170, doorX: 815, doorY: 1055 };
+const REST_ROOM   = { x: 815, y: 685, w: 290, h: 260, doorX: 815, doorY: 855 };
+const SHW_ROOM    = { x: 260, y: 682, w: 190, h: 145, doorX: 355, doorY: 827 };
+const GYM_ROOM    = { x: 260, y: 978, w: 190, h: 165, doorX: 355, doorY: 978 };
+const CINEMA_ROOM = { x: 1145, y: 220, w: 270, h: 200, doorX: 1145, doorY: 320 };
+const CASINO_ROOM = { x: 1145, y: 445, w: 270, h: 200, doorX: 1145, doorY: 545 };
+const SKYBAR_ROOM = { x: 1145, y: 670, w: 270, h: 210, doorX: 1145, doorY: 775 };
 
 const SUP = [115, 715];
 const WC_STALLS = [
@@ -227,7 +250,7 @@ const done = () => bl().slice(0, curBuilt());
 const has = n => done().some(b => b[0] === n);
 const hasT = t => t === 'w' ? true : done().some(b => b[2] === t);
 const inMenu = () => $('menu').style.display !== 'none';
-const isModalOpen = () => document.body.classList.contains('modal-confirm') || document.body.classList.contains('modal-world') || document.body.classList.contains('modal-wardrobe') || document.body.classList.contains('modal-reviews') || document.body.classList.contains('modal-stats');
+const isModalOpen = () => document.body.classList.contains('modal-confirm') || document.body.classList.contains('modal-world') || document.body.classList.contains('modal-wardrobe') || document.body.classList.contains('modal-reviews') || document.body.classList.contains('modal-stats') || document.body.classList.contains('modal-changelog');
 const buildSpot = () => { const b = bl()[Math.min(curBuilt(), bl().length - 1)]; return [b[3], b[4], b[5], b[6]]; };
 
 function clearVisualCache(){ for(const k in VM) delete VM[k]; markBgDirty(); }
