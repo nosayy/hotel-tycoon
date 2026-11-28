@@ -146,14 +146,14 @@ function rebuildStaticBg(){
   rrC(c, 20, 35, WORLD_W - 40, 1135, floorPatterns[wId] || '#f8fafc', 18);
   drawFloorTilesC(c, 20, 35, WORLD_W - 40, 1135, wId === 3 ? 'rgba(250,204,21,0.06)' : 'rgba(148,163,184,0.13)', 48);
 
-  [[280,415],[580,415],[880,415],[280,640],[580,640],[880,640],[450,955],[710,955]].forEach(([lx, ly]) => drawWallLampC(c, lx, ly, 44));
+  [[280,415],[580,415],[880,415],[1125,415],[280,640],[580,640],[880,640],[1125,640],[450,955],[710,955]].forEach(([lx, ly]) => drawWallLampC(c, lx, ly, 44));
 
   const wallTop = wId === 3 ? '#581c87' : '#334155', wallFront = wId === 3 ? '#3b0764' : '#1e293b';
   box25DC(c, 20, 26, WORLD_W - 40, 16, wallTop, wallFront, 9, 6, '#0f172a');
   box25DC(c, 20, 26, 16, 1144, wallTop, wallFront, 8, 6, '#0f172a');
   box25DC(c, WORLD_W - 36, 26, 16, 1144, wallTop, wallFront, 8, 6, '#0f172a');
   box25DC(c, 20, 1148, 505, 18, wallTop, wallFront, 9, 6, '#0f172a');
-  box25DC(c, 635, 1148, 505, 18, wallTop, wallFront, 9, 6, '#0f172a');
+  box25DC(c, 635, 1148, WORLD_W - 655, 18, wallTop, wallFront, 9, 6, '#0f172a');
 
   box25DC(c, 480, 1132, 200, 26, '#1e293b', '#0f172a', 6, 8, '#fde047');
   c.fillStyle = '#fde047'; c.font = '900 12px "Nunito",sans-serif'; c.textAlign = 'center';
@@ -252,6 +252,47 @@ function rebuildStaticBg(){
     box25DC(c, 655, 55, 360, 110, '#9a3412', '#7c2d12', 8, 14, '#1e293b');
     rrC(c, 665, 63, 340, 94, '#d97706', 10);
     c.font = '20px serif'; c.fillStyle = '#fff'; c.fillText('🧖 SAUNA & WELLNESS', 835, 115);
+  }
+
+  /* Východné krídlo: VIP Kino, Kasíno, Sky Lounge Bar */
+  if(hasT('cinema')){
+    const { x: rx, y: ry, w: rw, h: rh, doorY } = CINEMA_ROOM;
+    rrC(c, rx, ry, rw, rh, '#2e1065', 8);
+    drawRoomShellC(c, rx, ry, rw, rh, '#a855f7', '#6b21a8', 'left', doorY, 56);
+    box25DC(c, 1185, 234, 190, 22, '#e2e8f0', '#475569', 5, 4, '#0f172a');
+    rrC(c, 1192, 238, 176, 13, '#38bdf8', 3);
+    (G.cinema || []).forEach(cn => {
+      box25DC(c, cn.x - 22, cn.y - 20, 44, 24, '#e11d48', '#881337', 5, 6, '#1e293b');
+      c.font = '14px serif'; c.fillText('🍿', cn.x, cn.y - 4);
+    });
+    rrC(c, rx + 70, ry - 8, 130, 16, '#1e293b', 6);
+    c.fillStyle = '#e9d5ff'; c.font = '900 9.5px "Nunito",sans-serif';
+    c.fillText('🎬 VIP KINO', rx + 135, ry + 3);
+  }
+  if(hasT('casino')){
+    const { x: rx, y: ry, w: rw, h: rh, doorY } = CASINO_ROOM;
+    rrC(c, rx, ry, rw, rh, '#064e3b', 8);
+    drawRoomShellC(c, rx, ry, rw, rh, '#eab308', '#a16207', 'left', doorY, 56);
+    (G.casino || []).forEach((cs, idx) => {
+      box25DC(c, cs.x - 22, cs.y - 22, 44, 34, '#16a34a', '#14532d', 6, 9, '#fde047');
+      c.font = '16px serif'; c.fillText(idx === 0 ? '🎰' : '🃏', cs.x, cs.y - 1);
+    });
+    rrC(c, rx + 65, ry - 8, 140, 16, '#1e293b', 6);
+    c.fillStyle = '#fde047'; c.font = '900 9.5px "Nunito",sans-serif';
+    c.fillText('🎰 KASÍNO & RULETA', rx + 135, ry + 3);
+  }
+  if(hasT('skybar')){
+    const { x: rx, y: ry, w: rw, h: rh, doorY } = SKYBAR_ROOM;
+    rrC(c, rx, ry, rw, rh, '#1e293b', 8);
+    drawRoomShellC(c, rx, ry, rw, rh, '#ec4899', '#9d174d', 'left', doorY, 58);
+    box25DC(c, 1205, 688, 150, 34, '#f472b6', '#be185d', 7, 8, '#fde047');
+    c.font = '16px serif'; c.fillText('🍸 🎶 🍹', 1280, 710);
+    (G.skybar || []).forEach(sb => {
+      box25DC(c, sb.x - 20, sb.y - 17, 40, 26, '#38bdf8', '#0284c7', 5, 7, '#1e293b');
+    });
+    rrC(c, rx + 55, ry - 8, 160, 16, '#1e293b', 6);
+    c.fillStyle = '#fbcfe8'; c.font = '900 9.5px "Nunito",sans-serif';
+    c.fillText('🍹 SKY LOUNGE BAR', rx + 135, ry + 3);
   }
 
   for(let r = 0; r < nrooms(); r++){
@@ -517,6 +558,18 @@ function draw(dt = 0.016){
   if(hasT('sauna')){
     G.sauna.forEach(sn => { if(sn.cash > 0) drawCashPile(sn.x, sn.y + 15, sn.cash); });
   }
+  if(hasT('cinema')){
+    if(G.cinema.some(c => c.st === 1)){
+      rr(1192, 238, 176, 13, Math.sin(now * 8) > 0 ? '#7dd3fc' : '#f472b6', 3);
+    }
+    G.cinema.forEach(cn => { if(cn.cash > 0) drawCashPile(cn.x, cn.y + 38, cn.cash); });
+  }
+  if(hasT('casino')){
+    G.casino.forEach(cs => { if(cs.cash > 0) drawCashPile(cs.x, cs.y + 42, cs.cash); });
+  }
+  if(hasT('skybar')){
+    G.skybar.forEach(sb => { if(sb.cash > 0) drawCashPile(sb.x, sb.y + 40, sb.cash); });
+  }
 
   const ws = getWorldState(), rl = ws.rl || [1,1,1,1,1,1,1,1];
   for(let r = 0; r < nrooms(); r++){
@@ -566,13 +619,14 @@ function draw(dt = 0.016){
   const ents = [];
   G.gs.forEach(g => ents.push({ y: g.y, fn: () => {
     const vg = V('g' + g.id, g);
-    drawPerson(vg.x, vg.y, g.vip ? '#9333ea' : g.bus ? '#0284c7' : g.rich ? '#eab308' : '#64748b', vg.w || 0, g.mode !== 'sleep' && g.mode !== 'eat' && g.mode !== 'wc', g.vip ? '👑 VIP' : '', '#fed7aa', '#1e293b', g.vip ? 'vip' : '');
+    const activeSit = !['sleep','eat','wc','cinema','skybar'].includes(g.mode);
+    drawPerson(vg.x, vg.y, g.vip ? '#9333ea' : g.bus ? '#0284c7' : g.rich ? '#eab308' : '#64748b', vg.w || 0, activeSit, g.vip ? '👑 VIP' : '', '#fed7aa', '#1e293b', g.vip ? 'vip' : '');
   }}));
   G.npc.forEach(n => ents.push({ y: n.y, fn: () => {
     const vn = V('n' + n.k, n);
-    const colN = n.k === 'rec' ? '#0284c7' : n.k === 'mai' ? '#ec4899' : n.k === 'bel' ? '#dc2626' : n.k === 'wai' ? '#f59e0b' : '#1e293b';
-    const hatN = n.k === 'mai' ? 'maid' : n.k === 'bel' ? 'bellboy' : n.k === 'wai' ? 'chef' : n.k === 'sec' ? 'sec' : 'tie';
-    const lblN = n.k === 'rec' ? 'Recepcia' : n.k === 'mai' ? 'Upratovačka' : n.k === 'bel' ? 'Poslíček' : n.k === 'wai' ? 'Čašník' : 'SBS';
+    const colN = n.k === 'rec' ? '#0284c7' : n.k === 'mai' ? '#ec4899' : n.k === 'bel' ? '#dc2626' : n.k === 'lif' ? '#f97316' : n.k === 'wai' ? '#f59e0b' : '#1e293b';
+    const hatN = n.k === 'mai' ? 'maid' : n.k === 'bel' ? 'bellboy' : n.k === 'lif' ? 'cap' : n.k === 'wai' ? 'chef' : n.k === 'sec' ? 'sec' : 'tie';
+    const lblN = n.k === 'rec' ? 'Recepcia' : n.k === 'mai' ? 'Upratovačka' : n.k === 'bel' ? 'Poslíček' : n.k === 'lif' ? 'Plavčík' : n.k === 'wai' ? 'Čašník' : 'SBS';
     drawPerson(vn.x, vn.y, colN, vn.w || 0, true, lblN, '#fcd34d', '#0f172a', hatN, { st: n.carry, towels: n.towels, trash: n.trash, bagRoom: n.bagRoom });
   }}));
   if(G.th) ents.push({ y: G.th.y, fn: () => {
@@ -636,6 +690,19 @@ function draw(dt = 0.016){
   });
 
   x.restore();
+
+  if(joy && !inMenu() && !isModalOpen()){
+    x.save();
+    x.strokeStyle = 'rgba(255,255,255,0.38)';
+    x.fillStyle = 'rgba(15,23,42,0.28)';
+    x.lineWidth = 3;
+    x.beginPath(); x.arc(joy.sx, joy.sy, 50, 0, Math.PI * 2); x.fill(); x.stroke();
+    x.fillStyle = 'rgba(253,224,71,0.88)';
+    x.strokeStyle = '#0f172a';
+    x.lineWidth = 2;
+    x.beginPath(); x.arc(joy.cx, joy.cy, 20, 0, Math.PI * 2); x.fill(); x.stroke();
+    x.restore();
+  }
 
   const mStr = '💵 $' + Math.floor(S.money);
   if(mStr !== lastHudMoney){ lastHudMoney = mStr; $('hudMoney').textContent = mStr; }
