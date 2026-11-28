@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#0f172a">
+  <title>My Perfect Hotel Co-op v3.2.4</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/png" href="icon-192.png">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <canvas id="c"></canvas>
+
+  <!-- Hlavné menu -->
+  <div id="menu">
+    <div class="menu-card">
+      <h1>🏨 Hotel Tycoon 2.5D</h1>
+      <div class="menu-sub">Grand Hotel Edition v3.2.4 · Opravený SBS &amp; Trasy</div>
+      <button id="bc" class="btn-green" style="display:none">▶ Pokračovať</button>
+      <button id="bn" class="btn-amber">✨ Nová hra</button>
+      <button id="bh" class="btn-purple">👥 Vytvoriť Co-op (Host)</button>
+      <div class="coop-row">
+        <input id="code" type="text" maxlength="4" inputmode="numeric" placeholder="Kód">
+        <button id="bj" style="flex:1">🔗 Pripojiť sa</button>
+      </div>
+      <div id="msg"></div>
+      <button id="cp" class="btn-slate" style="display:none">📋 Skopírovať kód</button>
+      <button id="bs" class="btn-green" style="display:none">🚀 Spustiť hru</button>
+      <button id="bd" class="btn-slate" style="display:none;background:#dc2626">🚪 Odpojiť Co-op</button>
+    </div>
+  </div>
+
+  <!-- Horný HUD -->
+  <div id="hudOverlay">
+    <div id="hudTop">
+      <div class="hud-group">
+        <div id="hudMoney" class="pill">💵 $0</div>
+        <div id="hudRate" class="pill" style="cursor:pointer" title="Klikni pre recenzie hostí">⭐ 3.0</div>
+        <div id="hudWorld" class="pill">🏙️</div>
+      </div>
+      <div class="hud-group">
+        <button id="upHudBtn" class="icon-btn" type="button" title="Kancelária vylepšení">🏢</button>
+        <button id="statsBtn" class="icon-btn" type="button" title="Štatistiky">📊</button>
+        <button id="reviewsBtn" class="icon-btn" type="button" title="Recenzie & Prestíž">📝</button>
+        <button id="worldBtn" class="icon-btn" type="button" title="Výber hotela">🌍</button>
+        <button id="wardrobeBtn" class="icon-btn" type="button" title="Šatník & Obleky">👔</button>
+        <button id="mute" class="icon-btn" type="button" title="Zvuk">🔊</button>
+        <button id="menuBtn" class="icon-btn" type="button" title="Menu">⚙️</button>
+      </div>
+    </div>
+
+    <div id="hudSubRow">
+      <div id="hudLeftCol">
+        <div id="quest"></div>
+        <div id="bannersStack">
+          <div id="boostHud"></div>
+          <div id="bonus-banner"></div>
+          <div id="vipBanner"></div>
+          <div id="rushBanner"></div>
+          <div id="feverBanner"></div>
+        </div>
+      </div>
+
+      <div id="zoomControls">
+        <button id="zoomInBtn" class="zoom-btn" type="button" title="Priblížiť">➕</button>
+        <button id="zoomOutBtn" class="zoom-btn" type="button" title="Oddialiť">➖</button>
+      </div>
+    </div>
+  </div>
+  <div id="alertToast"></div>
+
+  <div id="netBar">
+    <span id="st"></span>
+    <button id="tpBtn" type="button" style="padding:4px 8px;font-size:12px;background:#7c3aed" title="Teleportovať sa k partnerovi">🤝 K partnerovi</button>
+    <button id="rc" type="button" style="display:none;padding:4px 8px;font-size:12px">🔄 Znova</button>
+  </div>
+
+  <div id="actionStack">
+    <button id="sprintBtn" class="fab-btn" type="button" title="Šprint">⚡</button>
+    <button id="pingBtn" class="fab-btn" type="button" title="Označiť miesto partnerovi">📍</button>
+    <button id="emoteBtn" class="fab-btn" type="button" title="Rýchle správy">💬</button>
+  </div>
+  <div id="emoteBar"></div>
+  <div id="up"></div>
+
+  <!-- Debug & Auto-Bot Panel (?debug=1) -->
+  <div id="dbgPanel">
+    <div class="dbg-hdr">
+      <span id="dbgTitle">🤖 DEBUG &amp; AUTO-BOT</span>
+      <span id="dbgTime">00:00</span>
+    </div>
+    <div class="dbg-row"><span>Stav:</span><b id="dbgState" style="color:#fde047">Čakám...</b></div>
+    <div class="dbg-row"><span>FPS / Chyby:</span><b id="dbgFpsErr">60 FPS | 0 err</b></div>
+    <div class="dbg-row"><span>Hotel / Izby:</span><b id="dbgHotel">Stavby: 0 | Izby: 1</b></div>
+    <div class="dbg-row"><span>Zásoby / Prádlo:</span><b id="dbgRes">🧻10 | 🧺4 | 🗑️0</b></div>
+    <div class="dbg-btns">
+      <button id="dbgBotToggle" type="button" style="background:#16a34a">⏸️ Pauza</button>
+      <button id="dbgSpeedBtn" type="button" style="background:#d97706">⚡ 1x</button>
+      <button id="dbgCopyBtn" type="button" style="background:#2563eb">📋 Výpis</button>
+    </div>
+    <div id="dbgLog"><span class="dbg-ok">✅ Žiadne chyby. Bot pripravený.</span></div>
+  </div>
+
+  <!-- Potvrdenie novej hry -->
+  <div id="confirmModal" class="modal-bg">
+    <div class="modal-box">
+      <div class="modal-title">⚠️ Naozaj nová hra?</div>
+      <div style="font-size:14px;color:#cbd5e1">Aktuálny uložený postup sa vymaže a začnete odznova.</div>
+      <div style="display:flex;gap:8px;justify-content:flex-end">
+        <button id="confNo" class="btn-slate" type="button">Zrušiť</button>
+        <button id="confYes" style="background:#dc2626" type="button">Áno, nová hra</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Svety -->
+  <div id="worldModal" class="modal-bg">
+    <div class="modal-box">
+      <div class="modal-title">🌍 Výber hotela</div>
+      <div id="worldList"></div>
+      <button id="worldClose" class="btn-slate" type="button">Zavrieť</button>
+    </div>
+  </div>
+
+  <!-- Šatník -->
+  <div id="wardrobeModal" class="modal-bg">
+    <div class="modal-box">
+      <div class="modal-title">👔 Šatník & Obleky</div>
+      <div id="wardrobeList"></div>
+      <button id="wardrobeClose" class="btn-slate" type="button">Zavrieť</button>
+    </div>
+  </div>
+
+  <!-- Recenzie & Prestíž -->
+  <div id="reviewsModal" class="modal-bg">
+    <div class="modal-box">
+      <div class="modal-title">⭐ Recenzie hostí & Prestíž</div>
+      <div id="reviewsSummary" style="font-size:13px;color:#fef08a;font-weight:800"></div>
+      <div id="reviewsList" style="display:flex;flex-direction:column;gap:7px"></div>
+      <button id="reviewsClose" class="btn-slate" type="button">Zavrieť</button>
+    </div>
+  </div>
+
+  <!-- Štatistiky hotela -->
+  <div id="statsModal" class="modal-bg">
+    <div class="modal-box">
+      <div class="modal-title">📊 Štatistiky hotela</div>
+      <div id="statsGrid" class="stat-grid"></div>
+      <button id="statsClose" class="btn-slate" type="button">Zavrieť</button>
+    </div>
+  </div>
+
+  <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js" defer></script>
+  <script src="js/config.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/state.js"></script>
+  <script src="js/nav.js"></script>
+  <script src="js/sim.js"></script>
+  <script src="js/net.js"></script>
+  <script src="js/draw.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
