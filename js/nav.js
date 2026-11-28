@@ -6,7 +6,8 @@ const NAV_NODES = [
   [485, 1050], [690, 1055], [785, 1055],[785, 855], [875, 895],
   [1045, 895], [960, 775],  [325, 200], [835, 200], [580, 415],
   [485, 955],  [310, 415],  [310, 200], [580, 200], [850, 415],
-  [850, 200]
+  [850, 200],  [1125, 415], [1125, 640],[1125, 320],[1125, 545],
+  [1125, 775]
 ];
 
 const NAV_EDGES = [
@@ -15,6 +16,7 @@ const NAV_EDGES = [
   [7,6],[6,9],[9,10],[7,8],
   [6,29],[12,31],[31,11],[11,29],[29,13],[13,34],[34,14],
   [31,32],[32,27],[29,33],[33,27],[33,28],[34,35],[35,28],[27,28],
+  [14,36],[8,37],[38,36],[36,39],[39,37],[37,40],
   [23,24],[24,25],[24,26],[25,26]
 ];
 const NAV_ADJ = NAV_NODES.map(() => []);
@@ -67,6 +69,9 @@ function getZoneExitPoints(zone){
   if(zone.startsWith('gm')) return [{ x: 355, y: 978 }, { x: 355, y: 955, clearZone: true }];
   if(zone === 'pool') return [{ x: 325, y: 200, clearZone: true }];
   if(zone === 'sauna') return [{ x: 835, y: 200, clearZone: true }];
+  if(zone === 'cinema') return [{ x: 1145, y: 320 }, { x: 1125, y: 320, clearZone: true }];
+  if(zone === 'casino') return [{ x: 1145, y: 545 }, { x: 1125, y: 545, clearZone: true }];
+  if(zone === 'skybar') return [{ x: 1145, y: 775 }, { x: 1125, y: 775, clearZone: true }];
   if(zone.startsWith('rest_t') || zone === 'rest_k') return [{ x: 815, y: 855 }, { x: 785, y: 855, clearZone: true }];
   if(zone === 'deskback') return [{ x: 690, y: 845, clearZone: true }];
   if(zone === 'recyc') return [{ x: 815, y: 1055 }, { x: 785, y: 1055, clearZone: true }];
@@ -84,6 +89,9 @@ function detectEntityZone(px, py){
   if(hasT('shw') && px > SHW_ROOM.x && px < SHW_ROOM.x + SHW_ROOM.w && py > SHW_ROOM.y && py < SHW_ROOM.y + SHW_ROOM.h) return 'sh0';
   if(hasT('gym') && px > GYM_ROOM.x && px < GYM_ROOM.x + GYM_ROOM.w && py > GYM_ROOM.y && py < GYM_ROOM.y + GYM_ROOM.h) return 'gm0';
   if(hasT('rest') && px > REST_ROOM.x && px < REST_ROOM.x + REST_ROOM.w && py > REST_ROOM.y && py < REST_ROOM.y + REST_ROOM.h) return 'rest_k';
+  if(hasT('cinema') && px > CINEMA_ROOM.x && px < CINEMA_ROOM.x + CINEMA_ROOM.w && py > CINEMA_ROOM.y && py < CINEMA_ROOM.y + CINEMA_ROOM.h) return 'cinema';
+  if(hasT('casino') && px > CASINO_ROOM.x && px < CASINO_ROOM.x + CASINO_ROOM.w && py > CASINO_ROOM.y && py < CASINO_ROOM.y + CASINO_ROOM.h) return 'casino';
+  if(hasT('skybar') && px > SKYBAR_ROOM.x && px < SKYBAR_ROOM.x + SKYBAR_ROOM.w && py > SKYBAR_ROOM.y && py < SKYBAR_ROOM.y + SKYBAR_ROOM.h) return 'skybar';
   for(let r = 0; r < nrooms(); r++){
     const [rx, ry] = ROOMX[r];
     if(Math.abs(px - rx) < ROOM_W / 2 && Math.abs(py - ry) < ROOM_H / 2) return 'r' + r;
@@ -191,7 +199,7 @@ function obs(){
   const o = [
     [515, 865, 130, 34],
     [680, 1068, 90, 34],
-    [20, 1148, 505, 22], [635, 1148, 505, 22]
+    [20, 1148, 505, 22], [635, 1148, WORLD_W - 655, 22]
   ];
   addRoomWalls(o, SUP_ROOM.x, SUP_ROOM.y, SUP_ROOM.w, SUP_ROOM.h, 'right', SUP_ROOM.doorY, 54);
   o.push([56, 675, 44, 80]);
@@ -220,6 +228,19 @@ function obs(){
   }
   if(hasT('pool')) o.push([145, 55, 360, 110]);
   if(hasT('sauna')) o.push([655, 55, 360, 110]);
+
+  if(hasT('cinema')){
+    addRoomWalls(o, CINEMA_ROOM.x, CINEMA_ROOM.y, CINEMA_ROOM.w, CINEMA_ROOM.h, 'left', CINEMA_ROOM.doorY, 56);
+    o.push([1185, 234, 190, 22], [1213, 295, 44, 24], [1303, 295, 44, 24]);
+  }
+  if(hasT('casino')){
+    addRoomWalls(o, CASINO_ROOM.x, CASINO_ROOM.y, CASINO_ROOM.w, CASINO_ROOM.h, 'left', CASINO_ROOM.doorY, 56);
+    o.push([1213, 503, 44, 34], [1303, 503, 44, 34]);
+  }
+  if(hasT('skybar')){
+    addRoomWalls(o, SKYBAR_ROOM.x, SKYBAR_ROOM.y, SKYBAR_ROOM.w, SKYBAR_ROOM.h, 'left', SKYBAR_ROOM.doorY, 58);
+    o.push([1205, 688, 150, 34], [1215, 748, 40, 26], [1305, 748, 40, 26]);
+  }
 
   for(let r = 0; r < nrooms(); r++){
     const [rx, ry] = ROOMX[r], hw = ROOM_W / 2, hh = ROOM_H / 2;
