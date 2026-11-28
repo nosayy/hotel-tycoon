@@ -218,17 +218,43 @@ function upUI(){
   }
 }
 
+const keysDown = new Set();
+function applyKeysToJv(){
+  if(joy) return;
+  let kx = 0, ky = 0;
+  if(keysDown.has('ArrowLeft') || keysDown.has('KeyA')) kx -= 1;
+  if(keysDown.has('ArrowRight') || keysDown.has('KeyD')) kx += 1;
+  if(keysDown.has('ArrowUp') || keysDown.has('KeyW')) ky -= 1;
+  if(keysDown.has('ArrowDown') || keysDown.has('KeyS')) ky += 1;
+  const km = Math.hypot(kx, ky);
+  jv = km > 0 ? [kx / km, ky / km] : [0, 0];
+}
+window.addEventListener('keydown', e => {
+  if(inMenu() || isModalOpen() || (document.activeElement && document.activeElement.tagName === 'INPUT')) return;
+  if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','KeyA','KeyD','KeyW','KeyS'].includes(e.code)){
+    e.preventDefault();
+    keysDown.add(e.code);
+    applyKeysToJv();
+  }
+});
+window.addEventListener('keyup', e => {
+  if(keysDown.delete(e.code)) applyKeysToJv();
+});
+
 function jEnd(){
-  joy = null; jv = [0, 0];
-  if(role === 'guest' && conn && conn.open) try{ conn.send({ j: [0, 0] }); }catch(_){}
+  joy = null;
+  if(!keysDown.size) jv = [0, 0];
+  else applyKeysToJv();
+  if(role === 'guest' && conn && conn.open) try{ conn.send({ j: jv }); }catch(_){}
 }
 cv.addEventListener('pointerdown', e => {
   if(document.body.classList.contains('emote-open')) closeEmoteBar();
-  if(inMenu() || isModalOpen() || joy) return;
+  if(inMenu() || isModalOpen()) return;
+  if(joy && !e.isPrimary) return;
   if(AC && AC.state !== 'running') AC.resume().catch(() => {});
   requestWakeLock();
   joy = { id: e.pointerId, sx: e.clientX, sy: e.clientY, cx: e.clientX, cy: e.clientY };
-  try{ cv.setPointerCapture(e.pointerId); }catch(_){}
+  jv = [0, 0];
 });
 window.addEventListener('pointermove', e => {
   if(!joy || joy.id !== e.pointerId) return;
@@ -237,9 +263,11 @@ window.addEventListener('pointermove', e => {
   if(m > 50){ joy.sx = joy.cx - dx / m * 50; joy.sy = joy.cy - dy / m * 50; dx = joy.cx - joy.sx; dy = joy.cy - joy.sy; m = 50; }
   jv = m < 6 ? [0, 0] : [dx / 50, dy / 50];
 });
-['pointerup', 'pointercancel', 'lostpointercapture', 'touchcancel'].forEach(n => window.addEventListener(n, e => { if(!joy || e.pointerId === undefined || joy.id === e.pointerId) jEnd(); }));
-window.addEventListener('blur', jEnd);
-document.addEventListener('mouseleave', jEnd);
+['pointerup', 'pointercancel'].forEach(n => window.addEventListener(n, e => {
+  if(joy && (e.pointerId === undefined || joy.id === e.pointerId)) jEnd();
+}));
+window.addEventListener('blur', () => { keysDown.clear(); jEnd(); });
+document.addEventListener('mouseleave', () => { if(!joy) jEnd(); });
 document.addEventListener('touchstart', e => { if(e.touches.length > 1) e.preventDefault(); }, { passive: false });
 document.addEventListener('touchmove', e => { if(e.target === cv) e.preventDefault(); }, { passive: false });
 ['gesturestart', 'contextmenu'].forEach(n => document.addEventListener(n, e => e.preventDefault()));
@@ -280,7 +308,7 @@ $('confNo').onclick = () => document.body.classList.remove('modal-confirm');
 setInterval(save, 5000);
 window.addEventListener('pagehide', () => { save(); releaseWakeLock(); });
 document.addEventListener('visibilitychange', () => {
-  if(document.hidden){ save(); jEnd(); closeEmoteBar(); releaseWakeLock(); }
+  if(document.hidden){ save(); keysDown.clear(); jEnd(); closeEmoteBar(); releaseWakeLock(); }
   else {
     requestWakeLock();
     if(!mute && AC && AC.state !== 'running') AC.resume().catch(() => {});
