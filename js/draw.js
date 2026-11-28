@@ -27,7 +27,7 @@ function rrPathC(ctx, a, b, w, h, r = 6){
 function rrC(ctx, a, b, w, h, c, r = 6){ if(w <= 0 || h <= 0) return; ctx.fillStyle = c; rrPathC(ctx, a, b, w, h, r); ctx.fill(); }
 function rrStrokeC(ctx, a, b, w, h, stroke = '#1e293b', lw = 2, r = 6){ if(w <= 0 || h <= 0) return; ctx.strokeStyle = stroke; ctx.lineWidth = lw; rrPathC(ctx, a, b, w, h, r); ctx.stroke(); }
 function box25DC(ctx, bx, by, bw, bh, topCol, frontCol, depth = 8, r = 7, outline = '#1e293b'){
-  rrC(ctx, bx + 2, by + depth + 2, bw, bh, 'rgba(15,23,42,0.24)', r + 1);
+  rrC(ctx, bx + 2, by + depth + 3, bw, bh, 'rgba(15,23,42,0.28)', r + 1);
   rrC(ctx, bx, by + depth, bw, bh, frontCol, r);
   rrC(ctx, bx, by, bw, bh, topCol, r);
   ctx.fillStyle = 'rgba(255,255,255,0.28)';
@@ -84,10 +84,10 @@ function drawRoomShellC(ctx, rx, ry, rw, rh, wallTop, wallFront, doorSide, doorP
 }
 
 function drawPlantC(ctx, px, py){
-  ctx.fillStyle = 'rgba(15,23,42,0.26)'; ctx.beginPath(); ctx.ellipse(px, py + 9, 13, 5.5, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = 'rgba(15,23,42,0.28)'; ctx.beginPath(); ctx.ellipse(px, py + 9, 13.5, 5.8, 0, 0, Math.PI * 2); ctx.fill();
   rrC(ctx, px - 8, py - 2, 16, 11, '#d97706', 3); rrStrokeC(ctx, px - 8, py - 2, 16, 11, '#1e293b', 2, 3);
   rrC(ctx, px - 10, py - 5, 20, 5, '#f59e0b', 2); rrStrokeC(ctx, px - 10, py - 5, 20, 5, '#1e293b', 2, 2);
-  ctx.fillStyle = '#22c55e'; ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 2;
+  ctx.fillStyle = '#16a34a'; ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 2;
   ctx.beginPath(); ctx.arc(px - 6, py - 12, 8, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
   ctx.beginPath(); ctx.arc(px + 6, py - 12, 8, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
   ctx.fillStyle = '#4ade80'; ctx.beginPath(); ctx.arc(px, py - 17, 9, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
@@ -101,8 +101,8 @@ function drawLobbySofaC(ctx, sx, sy){
 
 function drawWallLampC(ctx, lx, ly, rad = 28){
   const grad = ctx.createRadialGradient(lx, ly, 2, lx, ly, rad);
-  grad.addColorStop(0, 'rgba(254,240,138,0.85)');
-  grad.addColorStop(0.5, 'rgba(253,224,71,0.3)');
+  grad.addColorStop(0, 'rgba(254,240,138,0.9)');
+  grad.addColorStop(0.5, 'rgba(253,224,71,0.32)');
   grad.addColorStop(1, 'rgba(254,240,138,0)');
   ctx.fillStyle = grad; ctx.beginPath(); ctx.arc(lx, ly, rad, 0, Math.PI * 2); ctx.fill();
   rrC(ctx, lx - 5, ly - 6, 10, 10, '#fde047', 4); rrStrokeC(ctx, lx - 5, ly - 6, 10, 10, '#1e293b', 2, 4);
@@ -116,6 +116,18 @@ function drawWallArtC(ctx, ax, ay, goldFrame){
   ctx.fillStyle = '#22c55e'; ctx.fillRect(ax - 9, ay + 1, 18, 3);
 }
 
+function drawSceneryBushC(ctx, bx, by, wId){
+  ctx.fillStyle = 'rgba(15,23,42,0.22)';
+  ctx.beginPath(); ctx.ellipse(bx, by + 10, 18, 7, 0, 0, Math.PI * 2); ctx.fill();
+  const c1 = wId === 1 ? '#15803d' : wId === 2 ? '#475569' : wId === 3 ? '#6b21a8' : '#16a34a';
+  const c2 = wId === 1 ? '#22c55e' : wId === 2 ? '#94a3b8' : wId === 3 ? '#a855f7' : '#4ade80';
+  ctx.fillStyle = c1; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.arc(bx - 8, by - 2, 10, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+  ctx.beginPath(); ctx.arc(bx + 8, by - 2, 10, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = c2;
+  ctx.beginPath(); ctx.arc(bx, by - 8, 11, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+}
+
 function rebuildStaticBg(){
   if(!bgCanvas){
     bgCanvas = document.createElement('canvas');
@@ -126,25 +138,51 @@ function rebuildStaticBg(){
   const c = bgCtx;
   const wId = curWorldId(), rl = curRl();
   const extThemes = [
-    { out: '#3b6e3c', path: '#64748b', mat: '#dc2626', sign: 'GRAND HOTEL' },
-    { out: '#fde68a', path: '#0ea5e9', mat: '#f97316', sign: 'BEACH RESORT' },
-    { out: '#f1f5f9', path: '#94a3b8', mat: '#15803d', sign: 'ALPINE LODGE' },
-    { out: '#1e1b4b', path: '#4c1d95', mat: '#eab308', sign: 'ROYAL PALACE' }
+    { out: '#2f6f3e', turfAlt: '#387e48', path: '#64748b', mat: '#dc2626', carpet: '#b91c1c', carpetTrim: '#fde047', sign: 'GRAND HOTEL' },
+    { out: '#f6d578', turfAlt: '#edd070', path: '#0284c7', mat: '#f97316', carpet: '#0ea5e9', carpetTrim: '#fef08a', sign: 'BEACH RESORT' },
+    { out: '#dbeafe', turfAlt: '#cbd5e1', path: '#64748b', mat: '#15803d', carpet: '#1d4ed8', carpetTrim: '#bae6fd', sign: 'ALPINE LODGE' },
+    { out: '#24144c', turfAlt: '#311a66', path: '#581c87', mat: '#eab308', carpet: '#7e22ce', carpetTrim: '#fde047', sign: 'ROYAL PALACE' }
   ];
   const thm = extThemes[wId] || extThemes[0];
 
+  // Vonkajší priestor a jemná mriežka trávnika/piesku/snehu
   c.fillStyle = thm.out; c.fillRect(0, 0, WORLD_W, WORLD_H);
+  c.fillStyle = thm.turfAlt;
+  for(let gx = 0; gx < WORLD_W; gx += 64){
+    for(let gy = 0; gy < WORLD_H; gy += 64){
+      if(((gx + gy) / 64) % 2 === 0) c.fillRect(gx, gy, 64, 64);
+    }
+  }
+
+  // Príjazdová cesta a chodník
   c.fillStyle = thm.path; c.fillRect(0, 1245, WORLD_W, 215);
   c.fillStyle = '#475569'; c.fillRect(0, 1245, WORLD_W, 8);
-  c.fillStyle = 'rgba(255,255,255,0.65)';
-  for(let lx = 20; lx < WORLD_W; lx += 76) c.fillRect(lx, 1345, 42, 6);
+  c.fillStyle = '#94a3b8'; c.fillRect(0, 1446, WORLD_W, 14);
+  c.fillStyle = 'rgba(255,255,255,0.72)';
+  for(let lx = 24; lx < WORLD_W; lx += 76) c.fillRect(lx, 1345, 42, 6);
 
-  rrC(c, 490, 1155, 180, 90, '#cbd5e1', 6);
-  rrC(c, 525, 1155, 110, 90, thm.mat, 4);
-  rrStrokeC(c, 525, 1155, 110, 90, '#fde047', 2, 4);
+  // Vstupný chodník a červený koberec od dverí
+  rrC(c, 486, 1155, 188, 92, '#cbd5e1', 8);
+  rrStrokeC(c, 486, 1155, 188, 92, '#475569', 2, 8);
+  rrC(c, 525, 1155, 110, 92, thm.mat, 5);
+  rrStrokeC(c, 525, 1155, 110, 92, '#fde047', 2.5, 5);
 
-  rrC(c, 20, 35, WORLD_W - 40, 1135, floorPatterns[wId] || '#f8fafc', 18);
-  drawFloorTilesC(c, 20, 35, WORLD_W - 40, 1135, wId === 3 ? 'rgba(250,204,21,0.06)' : 'rgba(148,163,184,0.13)', 48);
+  // Dekoratívne kríky pri vstupe a po okrajoch
+  [[445, 1185], [715, 1185], [375, 1195], [785, 1195], [140, 1195], [1040, 1195]].forEach(([bx, by]) => drawSceneryBushC(c, bx, by, wId));
+
+  // Tieň pod budovou hotela
+  rrC(c, 26, 44, WORLD_W - 44, 1138, 'rgba(15,23,42,0.25)', 20);
+
+  // Hlavná podlaha hotela (teplejší, kontrastnejší základ namiesto mdlej šachovnice)
+  const baseFloor = wId === 3 ? '#28154e' : (floorPatterns[wId] || '#f1f5f9');
+  rrC(c, 20, 35, WORLD_W - 40, 1135, baseFloor, 18);
+  drawFloorTilesC(c, 20, 35, WORLD_W - 40, 1135, wId === 3 ? 'rgba(250,204,21,0.08)' : 'rgba(100,116,139,0.14)', 48);
+
+  // Chodbové koberce a recepčný koberec pre lepší orientačný bod pri štarte
+  rrC(c, 528, 895, 104, 245, thm.carpet, 10);
+  rrStrokeC(c, 528, 895, 104, 245, thm.carpetTrim, 2, 10);
+  rrC(c, 120, 405, 920, 22, 'rgba(217,119,6,0.16)', 8);
+  rrC(c, 120, 630, 920, 22, 'rgba(217,119,6,0.16)', 8);
 
   [[280,415],[580,415],[880,415],[1125,415],[280,640],[580,640],[880,640],[1125,640],[450,955],[710,955]].forEach(([lx, ly]) => drawWallLampC(c, lx, ly, 44));
 
@@ -207,9 +245,9 @@ function rebuildStaticBg(){
   box25DC(c, TIPS_JAR[0] - 12, TIPS_JAR[1] - 10, 24, 20, '#fde047', '#ca8a04', 5, 6, '#1e293b');
   c.font = '13px serif'; c.fillText('🫙', TIPS_JAR[0], TIPS_JAR[1] + 4);
 
-  rrC(c, LUGGAGE_PAD[0] - 32, LUGGAGE_PAD[1] - 18, 72, 36, 'rgba(217,119,6,0.18)', 8);
+  rrC(c, LUGGAGE_PAD[0] - 32, LUGGAGE_PAD[1] - 18, 72, 36, 'rgba(217,119,6,0.22)', 8);
   rrStrokeC(c, LUGGAGE_PAD[0] - 32, LUGGAGE_PAD[1] - 18, 72, 36, '#d97706', 2, 8);
-  c.fillStyle = '#b45309'; c.font = '900 7.5px "Nunito",sans-serif';
+  c.fillStyle = '#92400e'; c.font = '900 7.5px "Nunito",sans-serif';
   c.fillText('🧳 KUFRE', LUGGAGE_PAD[0] + 4, LUGGAGE_PAD[1] + 26);
 
   box25DC(c, OFF_ZONE[0] - 45, OFF_ZONE[1] - 17, 90, 34, '#c084fc', '#7e22ce', 8, 8, '#1e293b');
@@ -354,7 +392,7 @@ function drawCashPile(px, py, amt){
     box25D(px - 12, oy - 6, 24, 12, '#4ade80', '#15803d', 3, 3, '#1e293b');
     rr(px - 4, oy - 6, 8, 12, '#fde047', 1);
   }
-  rr(px - 20, py - count * 3.5 - 19, 40, 14, 'rgba(15,23,42,0.9)', 6);
+  rr(px - 20, py - count * 3.5 - 19, 40, 14, 'rgba(15,23,42,0.92)', 6);
   x.fillStyle = '#86efac'; x.font = '900 9.5px "Nunito",sans-serif'; x.textAlign = 'center';
   x.fillText('$' + Math.floor(amt), px, py - count * 3.5 - 9);
 }
@@ -374,7 +412,7 @@ function drawPerson(px, py, shirtColor, walkPhase, moving, label, skinColor = '#
   const bob = moving ? Math.abs(Math.sin(walkPhase)) * 3.5 : 0;
   const swing = moving ? Math.sin(walkPhase) * 4.2 : 0;
 
-  x.fillStyle = 'rgba(15,23,42,0.28)'; x.beginPath(); x.ellipse(px, py + 11, 12, 5.2, 0, 0, Math.PI * 2); x.fill();
+  x.fillStyle = 'rgba(15,23,42,0.3)'; x.beginPath(); x.ellipse(px, py + 11, 12, 5.2, 0, 0, Math.PI * 2); x.fill();
 
   rr(px - 6.5, py + 1 - swing * .4, 5.5, 9, pantsColor, 2.5); rrStroke(px - 6.5, py + 1 - swing * .4, 5.5, 9, '#0f172a', 1.8, 2.5);
   rr(px + 1, py + 1 + swing * .4, 5.5, 9, pantsColor, 2.5); rrStroke(px + 1, py + 1 + swing * .4, 5.5, 9, '#0f172a', 1.8, 2.5);
@@ -668,16 +706,17 @@ function draw(dt = 0.016){
 
     if(lvl < 3){
       const [px, py] = PAD(r), uc = ucost(r), paid = (ws.rp && ws.rp[r]) || 0;
-      rr(px - 28, py - 14, 56, 28, 'rgba(168,85,247,0.22)', 8);
+      rr(px - 28, py - 14, 56, 28, 'rgba(168,85,247,0.25)', 8);
       rrStroke(px - 28, py - 14, 56, 28, '#a855f7', 2, 8);
-      x.fillStyle = '#6b21a8'; x.font = '900 8.5px "Nunito",sans-serif'; x.textAlign = 'center';
+      x.fillStyle = '#581c87'; x.font = '900 8.5px "Nunito",sans-serif'; x.textAlign = 'center';
       x.fillText('⬆️ $' + Math.max(0, Math.ceil(uc - paid)), px, py + 3);
     }
   }
 
   if(ws.built < bl().length){
     const b = bl()[ws.built], [bx, by, bw, bh] = buildSpot(), rem = Math.max(0, Math.ceil(b[1] - (ws.paid || 0)));
-    rr(bx - bw / 2, by - bh / 2, bw, bh, 'rgba(250,204,21,0.16)', 14);
+    const pulseA = 0.14 + Math.sin(now * 4.5) * 0.06;
+    rr(bx - bw / 2, by - bh / 2, bw, bh, `rgba(250,204,21,${pulseA.toFixed(3)})`, 14);
     x.save(); x.setLineDash([7, 5]); rrStroke(bx - bw / 2, by - bh / 2, bw, bh, '#facc15', 3, 14); x.restore();
     drawRoomBadge(bx, by - 8, '🏗️ ' + b[0], 'rgba(15,23,42,0.95)', '#fde047', '#facc15');
     drawRoomBadge(bx, by + 12, '💵 $' + rem, 'rgba(15,23,42,0.95)', '#86efac', '#22c55e');
