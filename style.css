@@ -221,6 +221,12 @@ body.game-active #hudOverlay { display: flex; }
   border-color: #93c5fd;
 }
 
+@media (max-width: 480px) {
+  .hud-group { gap: 3px; }
+  .pill { padding: 4px 8px; font-size: 11.5px; }
+  .icon-btn { width: 29px; height: 29px; font-size: 12.5px; border-radius: 9px; }
+}
+
 #hudSubRow {
   width: 100%;
   display: flex; align-items: flex-start; justify-content: space-between;
