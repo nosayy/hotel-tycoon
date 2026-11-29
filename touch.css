@@ -46,6 +46,8 @@ button {
 .item-act,
 .up-tab,
 #upClose,
+#staffClose,
+#finClose,
 #worldClose,
 #wardrobeClose,
 #reviewsClose,
@@ -57,6 +59,10 @@ button {
 #bkExportBtn,
 #bkImportBtn {
   min-height: 44px;
+}
+
+.seg-btn {
+  min-height: 36px;
 }
 
 #emoteBar button { padding: 9px 12px; }
