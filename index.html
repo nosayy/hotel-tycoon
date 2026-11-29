@@ -4,11 +4,11 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
   <meta name="theme-color" content="#0f172a">
-  <title>My Perfect Hotel Co-op v3.6.1-e1</title>
+  <title>My Perfect Hotel Co-op v3.7.0-a</title>
   <link rel="manifest" href="manifest.json">
   <link rel="icon" type="image/png" href="icon-192.png">
-  <link rel="stylesheet" href="style.css?v=3.6.1-e1">
-  <link rel="stylesheet" href="touch.css?v=3.6.1-e1">
+  <link rel="stylesheet" href="style.css?v=3.7.0-a">
+  <link rel="stylesheet" href="touch.css?v=3.7.0-a">
 </head>
 <body>
   <canvas id="c"></canvas>
@@ -21,7 +21,7 @@
         <div class="menu-icon">🏨</div>
         <h1>Hotel Tycoon</h1>
       </div>
-      <div class="menu-sub">Grand Hotel Edition v3.6.1-e1 · Solo &amp; Co-op</div>
+      <div class="menu-sub">Grand Hotel Edition v3.7.0-a · Solo &amp; Co-op</div>
 
       <div class="menu-primary">
         <button id="bc" class="btn-green btn-hero" style="display:none">▶ Pokračovať v hre</button>
@@ -43,7 +43,7 @@
 
       <div class="menu-footer-row">
         <button id="bbk" class="btn-ghost" type="button">💾 Záloha / Prenos</button>
-        <button id="bcl" class="btn-ghost" type="button">📜 Novinky v3.6</button>
+        <button id="bcl" class="btn-ghost" type="button">📜 Novinky v3.7</button>
       </div>
     </div>
   </div>
@@ -58,6 +58,8 @@
       </div>
       <div class="hud-group hud-actions">
         <button id="upHudBtn" class="icon-btn icon-btn-accent" type="button" title="Kancelária vylepšení">🏢</button>
+        <button id="staffBtn" class="icon-btn" type="button" title="Manažment personálu">👥</button>
+        <button id="finBtn" class="icon-btn" type="button" title="Financie & Ceny">💰</button>
         <button id="statsBtn" class="icon-btn" type="button" title="Štatistiky">📊</button>
         <button id="reviewsBtn" class="icon-btn" type="button" title="Recenzie & Prestíž">📝</button>
         <button id="worldBtn" class="icon-btn" type="button" title="Výber hotela">🌍</button>
@@ -78,6 +80,7 @@
           <div id="feverBanner"></div>
           <div id="partyBanner"></div>
           <div id="hygieneBanner"></div>
+          <div id="eventBanner"></div>
         </div>
       </div>
 
@@ -139,6 +142,29 @@
         <button id="confNo" class="btn-slate" type="button">Zrušiť</button>
         <button id="confYes" class="btn-danger" type="button">Áno, nová hra</button>
       </div>
+    </div>
+  </div>
+
+  <!-- Manažment personálu (Etapa 2) -->
+  <div id="staffModal" class="modal-bg">
+    <div class="modal-box">
+      <div class="modal-title">👥 Manažment personálu</div>
+      <div id="staffControls"></div>
+      <div id="staffList" style="display:flex;flex-direction:column;gap:8px"></div>
+      <button id="staffClose" class="btn-slate" type="button">Zavrieť</button>
+    </div>
+  </div>
+
+  <!-- Financie a ceny (Etapa 3) -->
+  <div id="financeModal" class="modal-bg">
+    <div class="modal-box">
+      <div class="modal-title">💰 Financie &amp; Ceny hotela</div>
+      <div class="up-tabs">
+        <button type="button" id="finTabOver" class="up-tab active">📊 Prehľad</button>
+        <button type="button" id="finTabPrice" class="up-tab">🏷️ Ceny</button>
+      </div>
+      <div id="financeBody" style="display:flex;flex-direction:column;gap:8px"></div>
+      <button id="finClose" class="btn-slate" type="button">Zavrieť</button>
     </div>
   </div>
 
@@ -213,16 +239,18 @@
   </div>
 
   <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js" defer></script>
-  <script src="js/config.js?v=3.6.1-e1"></script>
-  <script src="js/audio.js?v=3.6.1-e1"></script>
-  <script src="js/state.js?v=3.6.1-e1"></script>
-  <script src="js/guests.js?v=3.6.1-e1"></script>
-  <script src="js/nav.js?v=3.6.1-e1"></script>
-  <script src="js/sim.js?v=3.6.1-e1"></script>
-  <script src="js/net.js?v=3.6.1-e1"></script>
-  <script src="js/draw.js?v=3.6.1-e1"></script>
-  <script src="js/ui.js?v=3.6.1-e1"></script>
-  <script src="js/main.js?v=3.6.1-e1"></script>
-  <script src="js/lang.js?v=3.6.1-e1"></script>
+  <script src="js/config.js?v=3.7.0-a"></script>
+  <script src="js/audio.js?v=3.7.0-a"></script>
+  <script src="js/state.js?v=3.7.0-a"></script>
+  <script src="js/guests.js?v=3.7.0-a"></script>
+  <script src="js/economy.js?v=3.7.0-a"></script>
+  <script src="js/events.js?v=3.7.0-a"></script>
+  <script src="js/nav.js?v=3.7.0-a"></script>
+  <script src="js/sim.js?v=3.7.0-a"></script>
+  <script src="js/net.js?v=3.7.0-a"></script>
+  <script src="js/draw.js?v=3.7.0-a"></script>
+  <script src="js/ui.js?v=3.7.0-a"></script>
+  <script src="js/main.js?v=3.7.0-a"></script>
+  <script src="js/lang.js?v=3.7.0-a"></script>
 </body>
 </html>
