@@ -453,7 +453,7 @@ function begin(old){
   closeNet();
   role = 'solo'; net = null; myId = 0; code = ''; userPausedInMenu = false;
   setMsg(''); $('cp').style.display = 'none'; $('bs').style.display = 'none';
-  claimedActionIds.clear(); clearVisualCache(); chatBubbles = []; mapPins = [];
+  clearClaimedIds(); clearVisualCache(); chatBubbles = []; mapPins = [];
   G = fresh();
   if(old && sv){
     loadSavedDataIntoG(sv);
