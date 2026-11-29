@@ -26,7 +26,8 @@ const NAV_NODES = [
   [1660, 1205], /* 57: Stred VIP Parkoviska */
   [1850, 1205], /* 58: Cesta k parkovisku východ */
   [1230, 200],  /* 59: Zimná záhrada */
-  [1445, 640]   /* 60: Stredová spojovacia chodba do Východného krídla */
+  [1445, 640],  /* 60: Stredová spojovacia chodba do Východného krídla */
+  [1445, 246], [1850, 246], [1445, 467], [1850, 467], [1445, 682], [1850, 682], [1445, 897], [1850, 897] /* 61 - 68: Chodby v medzerách medzi miestnosťami */
 ];
 
 const NAV_EDGES = [
@@ -45,7 +46,7 @@ const NAV_EDGES = [
   [37,60],[60,48],[60,49],               /* Hlavný stredový prechod popri Sky Bare */
   [44,56],[56,50],[56,57],[57,58],       /* Spodná chodba popod Heliport k parkovisku */
   [46,47],[47,48],[48,49],[49,50],
-  [46,51],[47,52],[48,53],[49,54],[50,55],
+  [46,61],[61,62],[62,51],[62,52],[47,63],[63,64],[64,52],[64,53],[48,65],[65,66],[66,53],[66,54],[49,67],[67,68],[68,54],[68,55],[61,47],[63,48],[65,49],[67,50],
   [51,52],[52,53],[53,54],[54,55],[55,58]
 ];
 
@@ -306,7 +307,7 @@ function obs(){
   }
 
   /* Stenové prekážky nových stavieb Východného krídla */
-  if(hasT('aquapark')) o.push([AQUA_ROOM.x, AQUA_ROOM.y, AQUA_ROOM.w, AQUA_ROOM.h]);
+  if(hasT('aquapark')) addRoomWalls(o, AQUA_ROOM.x, AQUA_ROOM.y, AQUA_ROOM.w, AQUA_ROOM.h, 'left', AQUA_ROOM.doorY, 56);
   if(hasT('massage')) addRoomWalls(o, MASSAGE_ROOM.x, MASSAGE_ROOM.y, MASSAGE_ROOM.w, MASSAGE_ROOM.h, 'left', MASSAGE_ROOM.doorY, 56);
   if(hasT('kids')) addRoomWalls(o, KIDS_ROOM.x, KIDS_ROOM.y, KIDS_ROOM.w, KIDS_ROOM.h, 'left', KIDS_ROOM.doorY, 56);
   if(hasT('bowling')) addRoomWalls(o, BOWL_ROOM.x, BOWL_ROOM.y, BOWL_ROOM.w, BOWL_ROOM.h, 'left', BOWL_ROOM.doorY, 56);
