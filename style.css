@@ -271,7 +271,7 @@ body.game-active #hudOverlay { display: flex; }
   display: flex; flex-wrap: wrap; align-items: flex-start;
   gap: 4px; pointer-events: none;
 }
-#boostHud, #bonus-banner, #vipBanner, #rushBanner, #feverBanner, #partyBanner, #hygieneBanner {
+#boostHud, #bonus-banner, #vipBanner, #rushBanner, #feverBanner, #partyBanner, #hygieneBanner, #eventBanner {
   position: relative; z-index: 12; display: none;
   padding: 4px 10px; border-radius: 999px;
   font-size: 11px; font-weight: 800; white-space: nowrap;
@@ -299,6 +299,8 @@ body.has-fever #feverBanner { display: block; }
 body.has-party #partyBanner { display: block; }
 #hygieneBanner { background: #10b981; color: #0f172a; }
 body.has-hygiene #hygieneBanner { display: block; }
+#eventBanner { background: linear-gradient(90deg, #ea580c, #dc2626); color: #fef08a; }
+body.has-event #eventBanner { display: block; }
 #alertToast { bottom: 84px; left: 12px; background: #ef4444; color: #fff; }
 body.has-alert #alertToast { display: block; }
 
@@ -358,6 +360,8 @@ body.emote-open #emoteBar { display: flex; }
   padding: 14px;
 }
 body.modal-confirm #confirmModal,
+body.modal-staff #staffModal,
+body.modal-finance #financeModal,
 body.modal-world #worldModal,
 body.modal-prestige #prestigeModal,
 body.modal-wardrobe #wardrobeModal,
@@ -367,7 +371,7 @@ body.modal-changelog #changelogModal,
 body.modal-backup #backupModal { display: flex; }
 
 .modal-box {
-  width: 100%; max-width: 400px; max-height: 82vh; overflow-y: auto;
+  width: 100%; max-width: 410px; max-height: 82vh; overflow-y: auto;
   touch-action: pan-y; -webkit-overflow-scrolling: touch;
   background: linear-gradient(180deg, #1e293b 0%, #0f172a 100%);
   border: 2px solid rgba(148, 163, 184, 0.3);
@@ -414,6 +418,39 @@ body.up-open #up { display: flex; }
 .item-act.g { background: #16a34a; }
 .item-act.gold { background: #ca8a04; }
 .item-act.p { background: #9333ea; }
+
+.seg-row { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 5px; }
+.seg-btn {
+  flex: 1 1 auto;
+  padding: 6px 8px;
+  font-size: 11.5px;
+  border-radius: 9px;
+  background: #1e293b;
+  border: 1px solid #334155;
+  color: #cbd5e1;
+  box-shadow: none;
+}
+.seg-btn.active {
+  background: #0284c7;
+  border-color: #7dd3fc;
+  color: #fff;
+}
+.mini-bar {
+  width: 100%; height: 6px; border-radius: 999px;
+  background: #0f172a; border: 1px solid #334155;
+  overflow: hidden; margin-top: 4px;
+}
+.mini-bar-fill { height: 100%; background: #22c55e; transition: width 0.2s; }
+.fin-card {
+  background: rgba(15, 23, 42, 0.9); border: 1.5px solid #334155;
+  border-radius: 14px; padding: 10px 12px;
+  display: flex; flex-direction: column; gap: 5px;
+}
+.fin-row {
+  display: flex; justify-content: space-between; align-items: center;
+  font-size: 12.5px; color: #cbd5e1;
+}
+.fin-row b { color: #fff; }
 
 .review-card {
   background: rgba(15, 23, 42, 0.9); border: 1.5px solid #334155;
