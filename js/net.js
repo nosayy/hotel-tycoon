@@ -96,6 +96,10 @@ function packState(g){
   };
   if(!sendMeta){
     delete out.reviews;
+    if(out.S){
+      const { eco, returning, ...sRest } = out.S;
+      out.S = sRest;
+    }
   }
   return out;
 }
@@ -146,12 +150,20 @@ function hookConn(c){
       if(typeof d.ps === 'string') doSkill(d.ps, d.aid);
       if(Array.isArray(d.bu)) doBotUp(d.bu[0], d.bu[1], d.aid);
       if(d.ci) doClearInv(typeof d.pid === 'number' ? d.pid : 1, d.aid);
+      if(Array.isArray(d.spc) && d.spc.length === 2 && typeof doSetPrice === 'function') doSetPrice(d.spc[0], d.spc[1], d.aid);
+      if(Array.isArray(d.sz) && d.sz.length === 2 && typeof doSetStaffZone === 'function') doSetStaffZone(d.sz[0], d.sz[1], d.aid);
+      if(d.ab && typeof doToggleAutoBreak === 'function') doToggleAutoBreak(d.aid);
+      if(typeof d.shf === 'string' && typeof doSetShift === 'function') doSetShift(d.shf, d.aid);
     }else if(d.s && d.s.S && Array.isArray(d.s.p)){
       const prevWorld = G && G.S ? G.S.worldId : 0;
       const prevBuilt = G ? curBuilt() : 0;
       const prevReviews = G && Array.isArray(G.reviews) ? G.reviews : [];
+      const prevEco = G && G.S && G.S.eco ? G.S.eco : makeDefaultEco();
+      const prevRet = G && G.S && Array.isArray(G.S.returning) ? G.S.returning : [];
       G = d.s;
       if(!Array.isArray(G.reviews)) G.reviews = prevReviews;
+      if(!G.S.eco) G.S.eco = prevEco;
+      if(!Array.isArray(G.S.returning)) G.S.returning = prevRet;
       if(!gotFirstState){
         gotFirstState = true;
         camX = G.p[myId].x; camY = G.p[myId].y;
