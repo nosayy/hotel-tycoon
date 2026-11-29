@@ -1,5 +1,5 @@
 /* =========================================================
-   ETAPA 1: INTELIGENTNÍ HOSTIA (profily, spokojnosť, návrat)
+   ETAPA 1 + NAPOJENIE CIEN (ETAPA 3) A UDALOSTÍ (ETAPA 4)
    ========================================================= */
 
 function pickGuestType(rich, isBus, isVip){
@@ -39,7 +39,6 @@ function createGuestProfile(opts = {}){
   let isRet = false;
   let visits = 1;
 
-  /* Šanca na príchod vracajúceho sa spokojného hosťa */
   if(!isBus && !isVip && S && Array.isArray(S.returning) && S.returning.length > 0){
     const retChance = S.rate >= 4.2 ? 0.26 : 0.16;
     if(Math.random() < retChance){
@@ -63,6 +62,7 @@ function createGuestProfile(opts = {}){
 
   const cleanStart = cl(86 - Math.max(0, trashCnt - 1) * 6, 52, 95);
   const funStart = cl(64 + prefsAvail * 7 + (built === 0 ? 10 : 0), 55, 92);
+  const priceMod = (typeof getPriceSatMod === 'function') ? getPriceSatMod('roomStd') : 0;
   const baseBudget = rich ? Math.max(1.75, def.budget) : def.budget;
 
   return {
@@ -79,7 +79,7 @@ function createGuestProfile(opts = {}){
       k: 74,
       s: 84,
       f: funStart,
-      p: 82
+      p: cl(82 + priceMod, 40, 98)
     }
   };
 }
@@ -130,12 +130,15 @@ function getGuestPatienceLimit(g){
   return (prof.pat || 30) + starterGrace;
 }
 
-function getGuestPayMult(g){
+function getGuestPayMult(g, roomIdx = -1){
   const prof = ensureGuestProfile(g);
   const base = g.rich ? Math.max(1.75, prof.b || 1.75) : (prof.b || 1);
   const avg = getGuestSatAvg(g);
   const satBonus = avg >= 82 ? 1.12 : avg < 50 ? 0.88 : 1.0;
-  return base * satBonus;
+  const isVipSuite = (roomIdx === 3 || roomIdx === 7);
+  const priceMult = (typeof getPricePayMult === 'function')
+    ? getPricePayMult(isVipSuite ? 'roomVip' : 'roomStd') : 1;
+  return base * satBonus * priceMult;
 }
 
 function applyCheckinSatisfaction(g, roomIdx){
@@ -150,8 +153,13 @@ function applyCheckinSatisfaction(g, roomIdx){
   if((prof.t === 'business' || prof.t === 'millionaire') && lvl === 1 && !isVipSuite) comf -= 7;
   prof.sat.k = cl(comf, 0, 100);
 
+  if(typeof getPriceSatMod === 'function'){
+    prof.sat.p = cl(82 + getPriceSatMod(isVipSuite ? 'roomVip' : 'roomStd'), 35, 100);
+  }
+
   if(G && Array.isArray(G.trash) && G.trash.length >= 3) adjGuestSat(g, 'c', -8);
   if(G && Array.isArray(G.wcStalls) && G.wcStalls.every(s => s.dirty)) adjGuestSat(g, 'c', -10);
+  if(typeof isFireActive === 'function' && isFireActive()) adjGuestSat(g, 'c', -12);
   if(prof.ret){
     fx(g.x, g.y - 44, `🔄 Stály hosť ${prof.nm}!`);
   }else if(isVipSuite && (prof.t === 'millionaire' || prof.t === 'business')){
@@ -164,26 +172,35 @@ function pickNextActivityForGuest(g){
   const prefs = def.prefs || [];
   const opts = [];
   let prefMatched = 0;
+  const pwrOut = (typeof isPowerOut === 'function' && isPowerOut());
+  const wtrOut = (typeof isWaterOut === 'function' && isWaterOut());
+  const storm = (typeof isStormActive === 'function' && isStormActive());
 
   const pushOpt = (typeKey, baseWeight, fn) => {
     const isPref = prefs.includes(typeKey);
     if(isPref) prefMatched++;
-    const w = baseWeight * (isPref ? 3 : 1);
+    let w = baseWeight * (isPref ? 3 : 1);
+    if(storm){
+      if(typeKey === 'pool') w *= 0.4;
+      else if(['cinema', 'casino', 'rest', 'sauna', 'skybar'].includes(typeKey)) w *= 1.6;
+    }
     fn.w = w;
     opts.push(fn);
   };
 
   if(hasT('heli')){ const s = G.heli.find(x => x.st === 0 && !x.guestId); if(s) pushOpt('heli', 3, () => { g.mode = 'heli'; g.heliIdx = s.id; s.guestId = g.id; }); }
   if(hasT('skybar')){ const s = G.skybar.find(x => x.st === 0 && !x.guestId); if(s) pushOpt('skybar', 2, () => { g.mode = 'skybar'; g.skybarIdx = s.id; s.guestId = g.id; }); }
-  if(hasT('casino')){ const s = G.casino.find(x => x.st === 0 && !x.guestId); if(s) pushOpt('casino', 2, () => { g.mode = 'casino'; g.casinoIdx = s.id; s.guestId = g.id; }); }
-  if(hasT('cinema')){ const s = G.cinema.find(x => x.st === 0 && !x.guestId); if(s) pushOpt('cinema', 2, () => { g.mode = 'cinema'; g.cinemaIdx = s.id; s.guestId = g.id; }); }
-  if(hasT('sauna')){ const s = G.sauna.find(x => x.st === 0 && !x.guestId); if(s) pushOpt('sauna', 1, () => { g.mode = 'sauna'; g.saunaIdx = s.id; s.guestId = g.id; }); }
+  if(hasT('casino') && !pwrOut){ const s = G.casino.find(x => x.st === 0 && !x.guestId); if(s) pushOpt('casino', 2, () => { g.mode = 'casino'; g.casinoIdx = s.id; s.guestId = g.id; }); }
+  if(hasT('cinema') && !pwrOut){ const s = G.cinema.find(x => x.st === 0 && !x.guestId); if(s) pushOpt('cinema', 2, () => { g.mode = 'cinema'; g.cinemaIdx = s.id; s.guestId = g.id; }); }
+  if(hasT('sauna') && !pwrOut){ const s = G.sauna.find(x => x.st === 0 && !x.guestId); if(s) pushOpt('sauna', 1, () => { g.mode = 'sauna'; g.saunaIdx = s.id; s.guestId = g.id; }); }
   if(hasT('pool')){ const s = G.pool.find(x => x.st === 0 && !x.guestId); if(s) pushOpt('pool', 1, () => { g.mode = 'pool'; g.poolIdx = s.id; s.guestId = g.id; }); }
-  if(hasT('shw')){ const s = G.showers.find(x => x.st === 0 && !x.guestId); if(s) pushOpt('shower', 1, () => { g.mode = 'shower'; g.showerIdx = s.id; s.guestId = g.id; }); }
+  if(hasT('shw') && !wtrOut){ const s = G.showers.find(x => x.st === 0 && !x.guestId); if(s) pushOpt('shower', 1, () => { g.mode = 'shower'; g.showerIdx = s.id; s.guestId = g.id; }); }
   if(hasT('rest')){ const s = (G.tables || []).find(t => !t.guestId && !t.dirty && !t.dish && t.cash <= 0); if(s) pushOpt('rest', 1, () => { g.mode = 'eat'; s.guestId = g.id; s.dish = true; s.eatT = 0; s.waitEatT = 0; }); }
   if(hasT('gym')){ const s = G.gym.find(x => x.st === 0 && !x.guestId); if(s) pushOpt('gym', 1, () => { g.mode = 'gym'; g.gymIdx = s.id; s.guestId = g.id; }); }
-  const freeWc = G.wcStalls.find(s => !s.guestId && !s.dirty);
-  if(freeWc) pushOpt('wc', 1, () => { g.mode = 'wc'; g.wcStall = freeWc.id; freeWc.guestId = g.id; G.wq.push(g.id); });
+  if(!wtrOut){
+    const freeWc = G.wcStalls.find(s => !s.guestId && !s.dirty);
+    if(freeWc) pushOpt('wc', 1, () => { g.mode = 'wc'; g.wcStall = freeWc.id; freeWc.guestId = g.id; G.wq.push(g.id); });
+  }
 
   if(prefMatched === 0 && curBuilt() >= 2){
     adjGuestSat(g, 'f', -8);
@@ -221,7 +238,7 @@ function buildDetailedReview(g, avg, reason = ''){
 
   let txt = '';
   if(reason){
-    txt = `„Odišiel som bez ubytovania – ${reason}.“`;
+    txt = `„Odišiel som predčasne – ${reason}.“`;
   }else if(stars >= 4){
     txt = `„${best[2].charAt(0).toUpperCase() + best[2].slice(1)}!` + (prof.ret ? ' Rád sa sem opäť vraciam.' : ' Určite sa vrátim.') + `“`;
   }else if(stars === 3){
@@ -230,13 +247,13 @@ function buildDetailedReview(g, avg, reason = ''){
     txt = `„Som sklamaný – ${worst[3]}.“`;
   }
 
-  const label = `${def.icon} ${prof.nm}${prof.ret ? ' 🔄' : ''} (${def.name})`;
+  const label = g.celeb ? `🌟 ${prof.nm} (Celebrita)` : `${def.icon} ${prof.nm}${prof.ret ? ' 🔄' : ''} (${def.name})`;
   G.reviews.unshift({ id: nid++, name: label, stars, text: txt });
   if(G.reviews.length > 10) G.reviews.length = 10;
 }
 
 function registerReturningGuest(g, avg){
-  if(!G || !G.S || g.bus || g.vip || avg < 78) return;
+  if(!G || !G.S || g.bus || g.vip || g.celeb || avg < 78) return;
   if(!Array.isArray(G.S.returning)) G.S.returning = [];
   const prof = ensureGuestProfile(g);
   const existing = G.S.returning.find(r => r.name === prof.nm && r.type === prof.t);
@@ -270,7 +287,14 @@ function finishGuestSatisfaction(g, reason = ''){
     fx(g.x, g.y - 36, '😡 -⭐');
   }
 
-  /* Prepitné do pohára podľa spokojnosti, rozpočtu a návratu */
+  if(g.celeb && avg >= 68){
+    const celebBon = Math.round(280 * getWorld().payMult);
+    if(typeof moneyCat === 'function') moneyCat(celebBon, g.x, g.y - 54, 'events');
+    else money(celebBon, g.x, g.y - 54);
+    G.S.rate = cl(G.S.rate + 0.18, 1, 5);
+    fx(g.x, g.y - 72, `🌟 CELEBRITA NADŠENÁ! +$${celebBon}`);
+  }
+
   if(avg >= 74 || G.S.rate >= 4.5){
     const tipMult = avg >= 86 ? 0.32 : 0.18;
     const retMult = prof.ret ? 1.3 : 1.0;
@@ -279,7 +303,7 @@ function finishGuestSatisfaction(g, reason = ''){
   }
 
   registerReturningGuest(g, avg);
-  if(reason || avg < 50 || Math.random() < 0.42){
+  if(reason || g.celeb || avg < 50 || Math.random() < 0.42){
     buildDetailedReview(g, avg, reason);
   }
 }
