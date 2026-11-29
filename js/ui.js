@@ -35,8 +35,9 @@ $('pingBtn').onclick = sendPing;
 { const cib = $('clearInvBtn'); if(cib) cib.onclick = clearInv; }
 $('sprintBtn').onclick = triggerSprint;
 $('tpBtn').onclick = teleportToPartner;
+{ const crb = $('coopRoleBtn'); if(crb) crb.onclick = cycleCoopRole; }
 
-/* ===== ETAPA 2: MANAŽMENT PERSONÁLU ===== */
+/* ===== MANAŽMENT PERSONÁLU (ETAPA 2) ===== */
 function renderStaffModal(){
   if(!G) return;
   const ctrl = $('staffControls'), list = $('staffList');
@@ -51,7 +52,7 @@ function renderStaffModal(){
   const topCard = document.createElement('div'); topCard.className = 'fin-card';
   const mgrBon = typeof getMgrTeamBonus === 'function' ? Math.round(getMgrTeamBonus() * 100) : 0;
   topCard.innerHTML = `<div class="item-name">⚙️ Pracovný režim &amp; prestávky</div>` +
-    `<div class="item-desc">Smena ovplyvňuje rýchlosť, únavu a mzdy.${mgrBon > 0 ? ` 👔 Vedúci dáva tímu +${mgrBon}% výkon &amp; -25% únavu.` : ''}</div>`;
+    `<div class="item-desc">Smena ovplyvňuje tempo, únavu a mzdy.${mgrBon > 0 ? ` 👔 Vedúci dáva tímu +${mgrBon}% výkon &amp; -25% únavu.` : ''}</div>`;
 
   const shRow = document.createElement('div'); shRow.className = 'seg-row';
   Object.keys(SHIFT_MODES).forEach(sid => {
@@ -115,7 +116,7 @@ function renderStaffModal(){
   }
 }
 
-/* ===== ETAPA 3: FINANCIE & CENY ===== */
+/* ===== FINANCIE & CENY (ETAPA 3) ===== */
 let activeFinTab = 'over';
 function renderFinanceModal(){
   if(!G) return;
@@ -166,8 +167,8 @@ function renderFinanceModal(){
   const incLabels = [
     ['rooms', '🛏️ Ubytovanie'], ['rest', '🍽️ Reštaurácia'], ['wellness', '🧖 Wellness & Bazén'],
     ['gym', '💪 Fitness'], ['cinema', '🎬 Kino'], ['casino', '🎰 Kasíno'],
-    ['skybar', '🍹 Sky Bar'], ['heli', '🚁 Heliport'], ['tips', '🫙 Prepitné & Kufre'],
-    ['recycle', '♻️ Recyklácia'], ['events', '🎉 Špeciálne udalosti']
+    ['skybar', '🍹 Sky Bar'], ['heli', '🚁 Heliport'], ['east', '🏰 Východné krídlo'],
+    ['tips', '🫙 Prepitné & Kufre'], ['recycle', '♻️ Recyklácia'], ['events', '🎉 Špeciálne udalosti']
   ];
   incLabels.forEach(([k, lbl]) => {
     const v = Math.round(eco.income[k] || 0);
@@ -204,6 +205,59 @@ $('finTabPrice').onclick = () => {
   renderFinanceModal();
 };
 
+/* ===== ÚSPECHY & FARBY HOTELA (ETAPA 8) ===== */
+let activeAchTab = 'list';
+function renderAchModal(){
+  if(!G) return;
+  const body = $('achBody'); if(!body) return;
+  body.innerHTML = '';
+
+  if(activeAchTab === 'theme'){
+    const curTheme = (G.S && G.S.theme) || 'default';
+    HOTEL_THEMES.forEach(th => {
+      const owned = !th.reqAch || (G.S.achievements && G.S.achievements.claimed && G.S.achievements.claimed[th.reqAch]);
+      const active = curTheme === th.id;
+      const row = document.createElement('div'); row.className = 'item-row';
+      const info = document.createElement('div'); info.className = 'item-info';
+      info.innerHTML = `<div class="item-name">${th.icon} ${th.name}</div><div class="item-desc">${th.desc}</div>`;
+      const btn = document.createElement('button'); btn.type = 'button';
+      btn.className = 'item-act ' + (active ? 's' : owned ? 'g' : 'gold');
+      if(active){ btn.textContent = 'Aktívna'; btn.disabled = true; }
+      else if(owned){ btn.textContent = 'Nastaviť'; btn.onclick = () => equipTheme(th.id); }
+      else{ btn.textContent = '🔒 Zamknuté'; btn.disabled = true; }
+      row.appendChild(info); row.appendChild(btn); body.appendChild(row);
+    });
+    return;
+  }
+
+  const ach = (G.S && G.S.achievements) || makeDefaultAchievements();
+  ACHIEVEMENTS.forEach(ac => {
+    const unlocked = !!(ach.unlocked && ach.unlocked[ac.id]);
+    const claimed = !!(ach.claimed && ach.claimed[ac.id]);
+    const row = document.createElement('div'); row.className = 'item-row';
+    const info = document.createElement('div'); info.className = 'item-info';
+    info.innerHTML = `<div class="item-name">${ac.icon} ${ac.name} ${claimed ? '✅' : unlocked ? '⭐' : '🔒'}</div>` +
+      `<div class="item-desc">${ac.desc}<br><b style="color:#86efac">Odmena: +$${ac.cash} &amp; +${ac.pts} Prestige b.</b></div>`;
+    const btn = document.createElement('button'); btn.type = 'button';
+    btn.className = 'item-act ' + (claimed ? 's' : unlocked ? 'gold' : 's');
+    if(claimed){ btn.textContent = 'Prevzaté'; btn.disabled = true; }
+    else if(unlocked){ btn.textContent = '🎁 Prevziať'; btn.onclick = () => claimAchievement(ac.id); }
+    else{ btn.textContent = 'Nedokončené'; btn.disabled = true; }
+    row.appendChild(info); row.appendChild(btn); body.appendChild(row);
+  });
+}
+
+$('achTabList').onclick = () => {
+  activeAchTab = 'list';
+  $('achTabList').classList.add('active'); $('achTabTheme').classList.remove('active');
+  renderAchModal();
+};
+$('achTabTheme').onclick = () => {
+  activeAchTab = 'theme';
+  $('achTabTheme').classList.add('active'); $('achTabList').classList.remove('active');
+  renderAchModal();
+};
+
 let prConfirmUntil = 0;
 function renderWorldModal(){
   if(!G) return;
@@ -231,7 +285,7 @@ function renderWorldModal(){
 
   WORLDS.forEach(w => {
     const unlocked = !!G.S.unlockedWorlds[w.id], active = curWorldId() === w.id, ws = getWorldState(w.id);
-    const mB = WORLD_BUILDS[w.id].length, bankAmt = Math.floor(ws.bank || 0);
+    const mB = (WORLD_BUILDS[w.id] || []).length, bankAmt = Math.floor(ws.bank || 0);
     const row = document.createElement('div'); row.className = 'item-row';
     const info = document.createElement('div'); info.className = 'item-info';
     const progTxt = unlocked ? ` · Stavby: ${ws.built}/${mB}${bankAmt > 0 ? ' · 💵 $' + bankAmt : ''}` : '';
@@ -294,6 +348,10 @@ function renderWardrobeModal(){
     }else if(o.costType === 'stars'){
       btn.textContent = `⭐ ${o.cost.toFixed(1)}`; btn.disabled = G.S.rate < o.cost;
       btn.onclick = () => { const a = 'o_' + sessionTag + '_' + myId + '_' + (++gseq); if(role === 'guest' && conn && conn.open) conn.send({ outfit: o.id, pid: myId, aid: a }); else doEquipOrBuyOutfit(o.id, myId, a); };
+    }else if(o.costType === 'ach'){
+      const achDone = G.S.achievements && G.S.achievements.claimed && G.S.achievements.claimed[o.cost];
+      btn.textContent = achDone ? 'Prevziať' : '🔒 Úspech'; btn.disabled = !achDone;
+      btn.onclick = () => { const a = 'o_' + sessionTag + '_' + myId + '_' + (++gseq); if(role === 'guest' && conn && conn.open) conn.send({ outfit: o.id, pid: myId, aid: a }); else doEquipOrBuyOutfit(o.id, myId, a); };
     }else{
       btn.textContent = `Kúpiť $${o.cost}`; btn.disabled = G.S.money < o.cost;
       btn.onclick = () => { const a = 'o_' + sessionTag + '_' + myId + '_' + (++gseq); if(role === 'guest' && conn && conn.open) conn.send({ outfit: o.id, pid: myId, aid: a }); else doEquipOrBuyOutfit(o.id, myId, a); };
@@ -348,8 +406,8 @@ function renderStatsModal(){
     { val: st.recycled || 0, lbl: '♻️ Zrecyklovaný odpad' },
     { val: st.bags || 0, lbl: '🧳 Doručené kufre' },
     { val: st.thieves || 0, lbl: '🚨 Chytení zlodeji' },
-    { val: retCount, lbl: '🔄 Stáli hostia' },
-    { val: '⭐ ' + G.S.rate.toFixed(2), lbl: '⭐ Hodnotenie hotela' }
+    { val: st.coopTasks || 0, lbl: '🤝 Dokončené Co-op úlohy' },
+    { val: retCount, lbl: '🔄 Stáli hostia' }
   ];
   const grid = $('statsGrid'); grid.innerHTML = '';
   items.forEach(it => {
@@ -384,8 +442,8 @@ $('bkClose').onclick = () => document.body.classList.remove('modal-backup');
 $('bkExportBtn').onclick = () => {
   try{
     if(G && role === 'solo') save();
-    const sVer = typeof SAVE_VERSION !== 'undefined' ? SAVE_VERSION : 3;
-    const aVer = typeof APP_VERSION !== 'undefined' ? APP_VERSION : 'v3.7.0-a';
+    const sVer = typeof SAVE_VERSION !== 'undefined' ? SAVE_VERSION : 4;
+    const aVer = typeof APP_VERSION !== 'undefined' ? APP_VERSION : 'v3.8.0';
     const data = (G && role === 'solo')
       ? { saveVersion: sVer, appVersion: aVer, S: G.S, quests: G.quests, qi: G.qi, reviews: G.reviews }
       : readSaved(false);
@@ -417,6 +475,8 @@ $('staffBtn').onclick = () => { if(!G || inMenu()) return; jEnd(); manualUpOpen 
 $('staffClose').onclick = () => document.body.classList.remove('modal-staff');
 $('finBtn').onclick = () => { if(!G || inMenu()) return; jEnd(); manualUpOpen = false; lastFinSig = ''; renderFinanceModal(); document.body.classList.add('modal-finance'); };
 $('finClose').onclick = () => document.body.classList.remove('modal-finance');
+$('achBtn').onclick = () => { if(!G || inMenu()) return; jEnd(); manualUpOpen = false; renderAchModal(); document.body.classList.add('modal-ach'); };
+$('achClose').onclick = () => document.body.classList.remove('modal-ach');
 $('worldBtn').onclick = () => { if(!G || inMenu()) return; jEnd(); manualUpOpen = false; lastWorldSig = ''; renderWorldModal(); document.body.classList.add('modal-world'); };
 $('worldClose').onclick = () => document.body.classList.remove('modal-world');
 { const pcb = $('prestigeClose'); if(pcb) pcb.onclick = () => { document.body.classList.remove('modal-prestige'); lastWorldSig = ''; renderWorldModal(); document.body.classList.add('modal-world'); }; }
@@ -489,6 +549,24 @@ $('menuBtn').onclick = () => {
 function upUI(){
   if(!G) return;
   const activeGame = !inMenu();
+
+  if(activeGame && typeof checkAchievements === 'function') checkAchievements();
+
+  const hasCoopTask = activeGame && net && connected() && G.S && G.S.coopTask;
+  document.body.classList.toggle('has-coop-task', !!hasCoopTask);
+  if(hasCoopTask){
+    const ct = G.S.coopTask;
+    const banner = $('coopTaskBanner');
+    if(banner) banner.textContent = `🤝 ${ct.label}: ${ct.cur}/${ct.target} (+$${ct.reward})`;
+  }
+
+  const roleBtn = $('coopRoleBtn');
+  if(roleBtn){
+    const curR = (G.S && G.S.coopRoles && G.S.coopRoles[myId]) || 'all';
+    const defR = COOP_ROLES[curR] || COOP_ROLES.all;
+    roleBtn.textContent = defR.label.split(' ')[0] + ' Rola';
+  }
+
   const hasBoost = activeGame && G.boost && G.boost.rem > 0;
   document.body.classList.toggle('has-boost', !!hasBoost);
   if(hasBoost) $('boostHud').textContent = `🧳 ${G.boost.type === 'speed' ? '⚡ 2x Rýchlosť' : '💰 2x Zárobok'} · ${Math.ceil(G.boost.rem)}s`;
