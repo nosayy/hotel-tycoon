@@ -8,17 +8,17 @@ function rs(){
 window.addEventListener('resize', rs);
 window.addEventListener('orientationchange', () => setTimeout(rs, 120));
 
-$('zoomInBtn').onclick = () => { targetZoom = cl(targetZoom + 0.18, 0.6, 2.4); };
-$('zoomOutBtn').onclick = () => { targetZoom = cl(targetZoom - 0.18, 0.6, 2.4); };
+$('zoomInBtn').onclick = () => { targetZoom = cl(targetZoom + 0.18, 0.72, 1.65); };
+$('zoomOutBtn').onclick = () => { targetZoom = cl(targetZoom - 0.18, 0.72, 1.65); };
 cv.addEventListener('wheel', e => {
   if(inMenu() || isModalOpen()) return;
   e.preventDefault();
-  targetZoom = cl(targetZoom + (e.deltaY < 0 ? 0.1 : -0.1), 0.6, 2.4);
+  targetZoom = cl(targetZoom + (e.deltaY < 0 ? 0.1 : -0.1), 0.72, 1.65);
 }, { passive: false });
 
 $('mute').onclick = () => {
   mute = !mute; $('mute').textContent = mute ? '🔇' : '🔊';
-  if(!mute && typeof initAudio === 'function') initAudio();
+  if(!mute && AC && AC.state !== 'running') AC.resume().catch(() => {});
 };
 
 function closeEmoteBar(){ document.body.classList.remove('emote-open'); }
@@ -37,7 +37,7 @@ $('sprintBtn').onclick = triggerSprint;
 $('tpBtn').onclick = teleportToPartner;
 { const crb = $('coopRoleBtn'); if(crb) crb.onclick = cycleCoopRole; }
 
-/* ===== MANAŽMENT PERSONÁLU ===== */
+/* ===== MANAŽMENT PERSONÁLU (ETAPA 2) ===== */
 function renderStaffModal(){
   if(!G) return;
   const ctrl = $('staffControls'), list = $('staffList');
@@ -116,7 +116,7 @@ function renderStaffModal(){
   }
 }
 
-/* ===== FINANCIE & CENY ===== */
+/* ===== FINANCIE & CENY (ETAPA 3) ===== */
 let activeFinTab = 'over';
 function renderFinanceModal(){
   if(!G) return;
@@ -205,7 +205,7 @@ $('finTabPrice').onclick = () => {
   renderFinanceModal();
 };
 
-/* ===== ÚSPECHY & FARBY ===== */
+/* ===== ÚSPECHY & FARBY HOTELA (ETAPA 8) ===== */
 let activeAchTab = 'list';
 function renderAchModal(){
   if(!G) return;
@@ -443,7 +443,7 @@ $('bkExportBtn').onclick = () => {
   try{
     if(G && role === 'solo') save();
     const sVer = typeof SAVE_VERSION !== 'undefined' ? SAVE_VERSION : 4;
-    const aVer = typeof APP_VERSION !== 'undefined' ? APP_VERSION : 'v3.9.0';
+    const aVer = typeof APP_VERSION !== 'undefined' ? APP_VERSION : 'v3.8.0';
     const data = (G && role === 'solo')
       ? { saveVersion: sVer, appVersion: aVer, S: G.S, quests: G.quests, qi: G.qi, reviews: G.reviews }
       : readSaved(false);
@@ -695,102 +695,27 @@ function jEnd(){
   else applyKeysToJv();
   if(role === 'guest' && conn && conn.open) try{ conn.send({ j: jv }); }catch(_){}
 }
-
-/* ============================================================
-   OVLÁDANIE NA CANVASE (2.5D): JOYSTICK + DRAG KAMERY + PINCH ZOOM
-   ============================================================ */
-const activePointers = new Map(); // pointerId -> {x, y, type}
-let camDrag = null;               // {sx, sy, camX, camY}
-let pinchStart = 0;               // začiatočná vzdialenosť
-let pinchStartZoom = 1;
-let isPinching = false;
-
 cv.addEventListener('pointerdown', e => {
   if(document.body.classList.contains('emote-open')) closeEmoteBar();
   if(inMenu() || isModalOpen()) return;
-
-  if(typeof initAudio === 'function') initAudio();
+  if(joy && !e.isPrimary) return;
+  if(AC && AC.state !== 'running') AC.resume().catch(() => {});
   requestWakeLock();
-
-  activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY, type: e.pointerType });
-
-  // --- PINCH START (2 prsty) ---
-  if(activePointers.size === 2){
-    const pts = [...activePointers.values()];
-    pinchStart = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
-    pinchStartZoom = targetZoom;
-    isPinching = true;
-    // zruš drag aj joystick
-    camDrag = null; joy = null; jv = [0, 0];
-    return;
-  }
-
-  // --- 1 prst ---
-  if(activePointers.size === 1){
-    // Ťuknutie na pravú dolnú štvrtinu obrazovky = drag kamery, inak = joystick
-    const isDragZone = e.clientX > W * 0.55 && e.clientY > H * 0.55;
-    if(isDragZone){
-      camDrag = { sx: e.clientX, sy: e.clientY, camX: camX, camY: camY };
-      joy = null; jv = [0, 0];
-    }else{
-      joy = { id: e.pointerId, sx: e.clientX, sy: e.clientY, cx: e.clientX, cy: e.clientY };
-      jv = [0, 0];
-    }
-  }
+  joy = { id: e.pointerId, sx: e.clientX, sy: e.clientY, cx: e.clientX, cy: e.clientY };
+  jv = [0, 0];
 });
-
 window.addEventListener('pointermove', e => {
-  if(!activePointers.has(e.pointerId)) return;
-  activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY, type: e.pointerType });
-
-  // --- PINCH MOVE ---
-  if(isPinching && activePointers.size === 2){
-    const pts = [...activePointers.values()];
-    const d = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
-    if(pinchStart > 10){
-      const ratio = d / pinchStart;
-      targetZoom = cl(pinchStartZoom * ratio, 0.6, 2.4);
-    }
-    return;
-  }
-
-  // --- DRAG MOVE (kamera) ---
-  if(camDrag){
-    const dx = e.clientX - camDrag.sx;
-    const dy = e.clientY - camDrag.sy;
-    camX = camDrag.camX - dx / camZoom;
-    camY = camDrag.camY - dy / camZoom;
-    return;
-  }
-
-  // --- JOYSTICK MOVE ---
   if(!joy || joy.id !== e.pointerId) return;
   joy.cx = e.clientX; joy.cy = e.clientY;
   let dx = joy.cx - joy.sx, dy = joy.cy - joy.sy, m = Math.hypot(dx, dy);
   if(m > 50){ joy.sx = joy.cx - dx / m * 50; joy.sy = joy.cy - dy / m * 50; dx = joy.cx - joy.sx; dy = joy.cy - joy.sy; m = 50; }
   jv = m < 6 ? [0, 0] : [dx / 50, dy / 50];
 });
-
 ['pointerup', 'pointercancel'].forEach(n => window.addEventListener(n, e => {
-  activePointers.delete(e.pointerId);
-
-  if(isPinching){
-    if(activePointers.size < 2){ isPinching = false; }
-    if(activePointers.size === 0){
-      camDrag = null; joy = null; jv = [0, 0];
-    }
-    return;
-  }
-
-  if(camDrag){ camDrag = null; return; }
   if(joy && (e.pointerId === undefined || joy.id === e.pointerId)) jEnd();
 }));
-
-window.addEventListener('blur', () => {
-  keysDown.clear(); jEnd();
-  camDrag = null; isPinching = false; activePointers.clear();
-});
-document.addEventListener('mouseleave', () => { if(!joy && !camDrag) jEnd(); });
+window.addEventListener('blur', () => { keysDown.clear(); jEnd(); });
+document.addEventListener('mouseleave', () => { if(!joy) jEnd(); });
 document.addEventListener('touchstart', e => { if(e.touches.length > 1) e.preventDefault(); }, { passive: false });
 document.addEventListener('touchmove', e => { if(e.target === cv) e.preventDefault(); }, { passive: false });
 ['gesturestart', 'contextmenu'].forEach(n => document.addEventListener(n, e => e.preventDefault()));
@@ -834,6 +759,6 @@ document.addEventListener('visibilitychange', () => {
   if(document.hidden){ save(); keysDown.clear(); jEnd(); closeEmoteBar(); releaseWakeLock(); }
   else {
     requestWakeLock();
-    if(!mute && typeof initAudio === 'function') initAudio();
+    if(!mute && AC && AC.state !== 'running') AC.resume().catch(() => {});
   }
 });

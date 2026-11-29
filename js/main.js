@@ -26,18 +26,15 @@ function loop(now){
   if(window.__debugHudTick) window.__debugHudTick(now, dt);
 
   if(G && !inMenu()){
-    // 2.5D: prevod joysticku (obrazovka) na svetové smery
-    const wj = joyToWorld(jv[0], jv[1]);
-
     if(role === 'solo'){
       const steps = debugSimSpeed || 1;
       for(let s = 0; s < steps; s++){
         if(window.__debugStep) window.__debugStep(dt);
-        if(!G.p[0].botMove) G.p[0].j = [wj.x, wj.y];
+        if(!G.p[0].botMove) G.p[0].j = jv;
         sim(dt);
       }
     }else if(role === 'host'){
-      G.p[0].j = [wj.x, wj.y];
+      G.p[0].j = jv;
       G.c1 = connected() ? 1 : 0;
       sim(dt);
       if(connected() && now - lastNetSend >= 45){
@@ -48,7 +45,7 @@ function loop(now){
     }else if(role === 'guest'){
       if(connected() && now - lastNetSend >= 45){
         lastNetSend = now;
-        try{ conn.send({ j: [wj.x, wj.y] }); }catch(_){}
+        try{ conn.send({ j: jv }); }catch(_){}
       }
       if(!connected() && autoRetry && now - lastTry > 4500) gConnect();
     }
@@ -247,6 +244,7 @@ function loop(now){
     if(hasT('heli')){ const h = G.heli.find(x => x.cash > 0); if(h) return { label: 'Peniaze: Heliport', zone: 'heli', entry: [1125, 1015], door: [1145, 1015], target: [h.x, h.y + 42] }; }
     if(hasT('rest')){ const tIdx = (G.tables || []).findIndex(t => t.cash > 0); if(tIdx >= 0) return { label: 'Peniaze: Reštaurácia', zone: 'rest_t' + tIdx, entry: [785, 855], door: [815, 855], target: [G.tables[tIdx].x + 18, G.tables[tIdx].y - 16] }; }
 
+    /* Výber tržieb Východného krídla botom */
     if(hasT('aquapark')){ const a = G.aquapark.find(x => x.cash > 0); if(a) return { label: 'Peniaze: Aquapark', zone: 'aquapark', entry: [1445, 165], door: [1490, 165], target: [a.x, a.y + 20] }; }
     if(hasT('massage')){ const m = G.massage.find(x => x.cash > 0); if(m) return { label: 'Peniaze: Masáže', zone: 'massage', entry: [1445, 360], door: [1490, 360], target: [m.x, m.y + 30] }; }
     if(hasT('kids')){ const k = G.kids.find(x => x.cash > 0); if(k) return { label: 'Peniaze: Detský klub', zone: 'kids', entry: [1445, 575], door: [1490, 575], target: [k.x, k.y + 30] }; }

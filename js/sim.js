@@ -43,6 +43,7 @@ function serve(byPlayer = false){
   if(S.stats) S.stats.guests = (S.stats.guests || 0) + 1;
   if(g.wt < 10) mood(g, 1); else if(g.wt > 26) mood(g, 0);
 
+  /* Započítanie do spoločných úloh Co-opu */
   if(typeof progCoopTask === 'function') progCoopTask('checkin', 1);
 
   if(byPlayer && role === 'host' && connected() && G.fever){
@@ -244,6 +245,7 @@ function sim(dt){
     if(G.luggage[li].ttl <= 0) G.luggage.splice(li, 1);
   }
 
+  /* VIP Parkovisko: autá prichádzajú, parkujú v boxoch a platia parkovné */
   if(hasT('parking') && Array.isArray(G.parking)){
     if(!G.parkTimer) G.parkTimer = 8;
     G.parkTimer -= dt;
@@ -578,6 +580,7 @@ function sim(dt){
     }
   });
 
+  /* Simulácia nových budov Východného krídla */
   const simEastSpot = (arr, typeName, baseRew, satKey, satAmt, catName = 'east') => {
     if(!Array.isArray(arr) || !hasT(typeName)) return;
     arr.forEach(sp => {
@@ -611,6 +614,7 @@ function sim(dt){
 
   if(!Array.isArray(G.wcStalls)) G.wcStalls = makeWcStalls();
 
+  /* Guests AI */
   G.gs.forEach(g => {
     if(g.medLock){ g.w = 0; return; }
     if(g.mode === 'q'){
@@ -658,6 +662,7 @@ function sim(dt){
       return;
     }
 
+    /* Pôvodné atrakcie pohyb */
     const handleAttractionArrival = (spKey, idxKey, spotArr, defTarget, entryPt, doorPt, zName, duration, checkPwr = false, checkWtr = false) => {
       const sp = spotArr ? spotArr[g[idxKey]] : null;
       if(!sp || sp.guestId !== g.id){ finishGuestSatisfaction(g); g.mode = 'leave'; g.navKey = ''; g.wps = []; return; }
@@ -679,6 +684,7 @@ function sim(dt){
     if(g.mode === 'skybar') return handleAttractionArrival('skybar', 'skybarIdx', G.skybar, s => [s.x, s.y + 24], [1125, 775], [1145, 775], 'skybar', 6.0);
     if(g.mode === 'heli')   return handleAttractionArrival('heli', 'heliIdx', G.heli, s => [s.x, s.y + 32], [1125, 1015], [1145, 1015], 'heli', 6.5);
 
+    /* Východné krídlo pohyb */
     if(g.mode === 'aquapark') return handleAttractionArrival('aqua', 'aquaIdx', G.aquapark, null, [1445, 165], [1490, 165], 'aquapark', 6.0);
     if(g.mode === 'massage')  return handleAttractionArrival('msg',  'massageIdx', G.massage, null, [1445, 360], [1490, 360], 'massage', 6.0);
     if(g.mode === 'kids')     return handleAttractionArrival('kid',  'kidsIdx', G.kids, null, [1445, 575], [1490, 575], 'kids', 6.0);
@@ -753,6 +759,7 @@ function sim(dt){
   G.heli.forEach(hl => { if(hl.guestId && !G.gs.find(g => g.id === hl.guestId && g.mode === 'heli')){ hl.guestId = null; if(hl.st === 1) hl.st = 0; } });
   (G.tables || []).forEach(tbl => { if(tbl.guestId && !G.gs.find(g => g.id === tbl.guestId && g.mode === 'eat')){ tbl.guestId = null; tbl.dish = false; tbl.eatT = 0; tbl.waitEatT = 0; } });
 
+  /* Vyčistenie priradení nových atrakcií */
   const clearEastDead = (arr, mName) => { if(Array.isArray(arr)) arr.forEach(sp => { if(sp.guestId && !G.gs.find(g => g.id === sp.guestId && g.mode === mName)){ sp.guestId = null; if(sp.st === 1) sp.st = 0; } }); };
   clearEastDead(G.aquapark, 'aquapark');
   clearEastDead(G.massage,  'massage');
@@ -804,6 +811,7 @@ function sim(dt){
     }
   }
 
+  /* Players Movement & Interactions */
   const magR = magnetRadius();
   const coopActive = role === 'host' && connected();
   const coopClose = coopActive && dist(G.p[0].x, G.p[0].y, G.p[1].x, G.p[1].y) < 125;
@@ -976,17 +984,9 @@ function sim(dt){
 
       if(!canAct) p.pr = 0;
       else{
-        const myRole = (G.S.coopRoles && G.S.coopRoles[i]) || 'all';
-        let roleMult = 1.0;
-        if(role === 'host' && connected() && net){
-          if(myRole === 'front' && (z === 'desk' || z === 'bld' || z[0] === 'u')) roleMult = 1.18;
-          if(myRole === 'service' && (z === 'recyc' || z[0] === 'r' || z === 'laun' || z === 'wc')) roleMult = 1.18;
-        }
-
         const baseNeed = { sup: .14, laun: .15, desk: .22, off: .35, wc: .18, recyc: .14 }[z] ?? .30;
         const teamworkSpeed = (coopClose && z !== 'off') ? 1.55 : 1.0;
-        p.pr += (dt * teamworkSpeed * roleMult) / baseNeed;
-
+        p.pr += (dt * teamworkSpeed) / baseNeed;
         if(p.pr >= 1){
           p.pr = 0;
           if(z === 'sup' && curCarried < totalCap){ p.st = (p.st || 0) + 1; snd('pick'); }
@@ -1024,6 +1024,7 @@ function sim(dt){
       }
     }
 
+    /* Zber peňazí hráčom */
     if(G.desk > 0 && dist(p.x, p.y, 655, 855) < magR){ const v = G.desk; G.desk = 0; pick(p, 655, 855, v, 'rooms'); }
     if((G.tipsJar || 0) > 0 && dist(p.x, p.y, TIPS_JAR[0], TIPS_JAR[1]) < magR){ const v = G.tipsJar; G.tipsJar = 0; pick(p, TIPS_JAR[0], TIPS_JAR[1], v, 'tips'); }
     if(G.recycler && G.recycler.cash > 0 && dist(p.x, p.y, RECYCLER_CASH[0], RECYCLER_CASH[1]) < magR){ const v = G.recycler.cash; G.recycler.cash = 0; pick(p, RECYCLER_CASH[0], RECYCLER_CASH[1], v, 'recycle'); }
@@ -1038,6 +1039,7 @@ function sim(dt){
     if(hasT('heli')) G.heli.forEach(hl => { if(hl.cash > 0 && dist(p.x, p.y, hl.x, hl.y + 42) < magR){ const v = hl.cash; hl.cash = 0; pick(p, hl.x, hl.y + 42, v, 'heli'); } });
     if(hasT('rest')) (G.tables || []).forEach(tbl => { if(tbl.cash > 0 && dist(p.x, p.y, tbl.x + 18, tbl.y - 16) < magR){ const v = tbl.cash; tbl.cash = 0; pick(p, tbl.x + 18, tbl.y - 16, v, 'rest'); } });
 
+    /* Zber peňazí z Východného krídla */
     const pickEastCash = (arr, oy = 25) => {
       if(Array.isArray(arr)) arr.forEach(sp => {
         if(sp.cash > 0 && dist(p.x, p.y, sp.x, sp.y + oy) < magR){
@@ -1057,6 +1059,7 @@ function sim(dt){
     if(hasT('parking')) pickEastCash(G.parking, 25);
   });
 
+  /* AI Staff */
   npcSync();
   const hasMgr = (stfAll.mgr || 0) > 0;
   const shiftDef = typeof getShiftDef === 'function' ? getShiftDef() : { speed: 1, fatigue: 1 };
@@ -1212,6 +1215,7 @@ function sim(dt){
       const heliCash = (allowAttr && hasT('heli') && !stf.hel) ? G.heli.find(h => h.cash > 0 && free('mai_heli_' + h.id)) : null;
       const dirtyTbl = (allowAttr && hasT('rest')) ? (G.tables || []).find((tb, ti) => (tb.dirty || tb.cash > 0) && free('mai_tbl_' + ti)) : null;
 
+      /* Výber hotovosti z Východného krídla upratovačkou */
       const eastCashCandidate = allowAttr ? [
         ['massage', G.massage, 30], ['kids', G.kids, 30], ['bowling', G.bowling, 30],
         ['congress', G.congress, 35], ['boutique', G.boutique, 28], ['nightclub', G.nightclub, 32],

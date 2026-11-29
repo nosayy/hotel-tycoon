@@ -1,8 +1,7 @@
 'use strict';
-const APP_VERSION = 'v3.9.0';
+const APP_VERSION = 'v3.8.1';
 const SAVE_VERSION = 4;
 const CHANGELOG = [
-  { ver: 'v3.9.0', date: '29.11.2026 16:00', notes: '2.5D Izometrický render: nový 3D pohľad, tiene, drag & pinch kamera, opravené bubliny prianí a Co-op role.' },
   { ver: 'v3.8.1', date: '29.11.2026 14:15', notes: 'Opravy a rebalans: opravené preberanie odmien Hráčom 2 v Co-ope, sfunkčnené spoločné Co-op úlohy, rebalans cien budov (znížené ceny, odstránená nuda v strede hry), spojazdnené Východné krídlo a VIP parkovisko (reálne autá a tržby), opravené prechádzanie cez stenu pri Heliporte a bubliny prianí nad hosťami.' },
   { ver: 'v3.8.0', date: '29.11.2026 13:30', notes: 'Complete Edition: Rozšírenie mapy o Východné krídlo (+11 stavieb), 2 nové svety, Hotelové úspechy a Co-op role.' }
 ];
@@ -35,12 +34,12 @@ let floorPatterns = ['#f8fafc', '#fef08a', '#e0f2fe', '#3b0764', '#082f49', '#fe
 const woodPattern = '#d49a60', bathPattern = '#e0f2fe', gymPattern = '#cbd5e1', techPattern = '#e2e8f0';
 
 const WORLDS = [
-  { id: 0, name: 'Mestský Grand Hotel', icon: '🏙️', payMult: 1.0, desc: 'Rozšírený hotel s 28 stavbami: izby, wellness, zábava aj kompletné Východné krídlo s parkoviskom.' },
-  { id: 1, name: 'Plážový Rezort', icon: '🏝️', payMult: 1.55, desc: '🔒 Odomkne sa Prestige-om na Mestskom hoteli. Palmy, lagúna, aquapark a prímorské atrakcie.' },
-  { id: 2, name: 'Horský Ski Rezort', icon: '🏔️', payMult: 2.25, desc: '🔒 Odomkne sa Prestige-om na Plážovom rezorte. Sneh, chaty, termálny aquapark a alpské krídlo.' },
-  { id: 3, name: 'Kráľovský Luxusný Palác', icon: '👑', payMult: 3.3, desc: '🔒 Odomkne sa Prestige-om na Horskom rezorte. Zlaté koberce, vírivky a kráľovské suity.' },
-  { id: 4, name: 'Futuristický Ostrov', icon: '🚀', payMult: 4.8, desc: '🔒 Odomkne sa Prestige-om na Kráľovskom paláci. Kyber-architektúra, hologramy a hyper-luxusné tržby.' },
-  { id: 5, name: 'Safari Rezort', icon: '🦁', payMult: 6.5, desc: '🔒 Odomkne sa Prestige-om na Futuristickom ostrove. Exotická savana, safari vily a najvyšší zisk v hre.' }
+  { id: 0, name: 'Mestský Grand Hotel', icon: '🏙️', unlockCost: 0, payMult: 1.0, desc: 'Rozšírený hotel s 28 stavbami: izby, wellness, zábava aj kompletné Východné krídlo s parkoviskom.' },
+  { id: 1, name: 'Plážový Rezort', icon: '🏝️', unlockCost: 12000, payMult: 1.55, desc: '🔒 Odomkne sa Prestige-om na Mestskom hoteli. Palmy, lagúna, aquapark a prímorské atrakcie.' },
+  { id: 2, name: 'Horský Ski Rezort', icon: '🏔️', unlockCost: 35000, payMult: 2.25, desc: '🔒 Odomkne sa Prestige-om na Plážovom rezorte. Sneh, chaty, termálny aquapark a alpské krídlo.' },
+  { id: 3, name: 'Kráľovský Luxusný Palác', icon: '👑', unlockCost: 85000, payMult: 3.3, desc: '🔒 Odomkne sa Prestige-om na Horskom rezorte. Zlaté koberce, vírivky a kráľovské suity.' },
+  { id: 4, name: 'Futuristický Ostrov', icon: '🚀', unlockCost: 220000, payMult: 4.8, desc: '🔒 Odomkne sa Prestige-om na Kráľovskom paláci. Kyber-architektúra, hologramy a hyper-luxusné tržby.' },
+  { id: 5, name: 'Safari Rezort', icon: '🦁', unlockCost: 500000, payMult: 6.5, desc: '🔒 Odomkne sa Prestige-om na Futuristickom ostrove. Exotická savana, safari vily a najvyšší zisk v hre.' }
 ];
 
 const HOTEL_THEMES = [
@@ -61,6 +60,7 @@ const OUTFITS = [
   { id: 'cyber_mgr', name: 'Kyber Manažér', icon: '🤖', color: '#14b8a6', hat: 'hero', costType: 'ach', cost: 'millionaire', spdBonus: 0.30, capBonus: 3, desc: 'Odmena za úspech Prvý milión · +30 % rýchlosť a +3 miesta.' }
 ];
 
+/* ===== 6 TYPOV HOSTÍ ===== */
 const GUEST_TYPES = {
   tourist: {
     id: 'tourist', name: 'Turista', icon: '📸', color: '#0ea5e9', hat: '',
@@ -113,6 +113,7 @@ const ROOMX = [
 ];
 const ROOM_W = 220, ROOM_H = 180;
 
+/* Vybalansované ceny pre nové budovy Východného krídla */
 function makeEastWingBuilds(mult){
   const r = v => Math.round(v * mult / 50) * 50;
   return [
@@ -439,6 +440,7 @@ const CASINO_ROOM = { x: 1145, y: 445, w: 270, h: 200, doorX: 1145, doorY: 545 }
 const SKYBAR_ROOM = { x: 1145, y: 670, w: 270, h: 210, doorX: 1145, doorY: 775 };
 const HELI_ROOM   = { x: 1145, y: 905, w: 270, h: 225, doorX: 1145, doorY: 1015 };
 
+/* Východné krídlo & Parkovisko */
 const PARK_ZONE     = { x: 1480, y: 1185, w: 360, h: 120 };
 const GARDEN_ROOM   = { x: 1060, y: 55,   w: 340, h: 110 };
 const AQUA_ROOM     = { x: 1490, y: 57,   w: 360, h: 165, doorX: 1490, doorY: 165 };
@@ -519,31 +521,3 @@ const isModalOpen = () => document.body.classList.contains('modal-confirm') || d
 const buildSpot = () => { const b = bl()[Math.min(curBuilt(), bl().length - 1)]; return [b[3], b[4], b[5], b[6]]; };
 
 function clearVisualCache(){ for(const k in VM) delete VM[k]; markBgDirty(); }
-
-// ============================================================
-// 2.5D IZOMETRICKÁ PROJEKCIA
-// ============================================================
-const ISO_SX = 0.5;   // horizontálna miera kosoštvorca
-const ISO_SY = 0.25;  // vertikálna miera kosoštvorca
-const WALL_H = 55;    // výška stien v iso pixeloch
-
-// Svet -> Izometria (screen)
-function wtoi(wx, wy) {
-  return {
-    x: (wx - wy) * ISO_SX,
-    y: (wx + wy) * ISO_SY
-  };
-}
-
-// Izometria -> Svet (inverzná)
-function itow(sx, sy) {
-  const a = sy / ISO_SY;
-  const b = sx / ISO_SX;
-  return { x: (a + b) / 2, y: (a - b) / 2 };
-}
-
-// Joystick (screen) -> Svet (pohybová os)
-function joyToWorld(jx, jy) {
-  const r = Math.SQRT1_2;
-  return { x: (jx + jy) * r, y: (jy - jx) * r };
-}
