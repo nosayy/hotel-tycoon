@@ -1,4 +1,5 @@
 const NAV_NODES = [
+  /* 0 - 44: Pôvodný uzlový graf hlavnej budovy */
   [580, 1205], [580, 1095], [580, 965], [690, 965], [690, 845],
   [580, 845],  [580, 640],  [715, 640], [985, 640], [445, 640],
   [175, 640],  [445, 415],  [175, 415], [715, 415], [985, 415],
@@ -7,10 +8,28 @@ const NAV_NODES = [
   [1045, 895], [960, 775],  [325, 200], [835, 200], [580, 415],
   [485, 955],  [310, 415],  [310, 200], [580, 200], [850, 415],
   [850, 200],  [1125, 415], [1125, 640],[1125, 320],[1125, 545],
-  [1125, 775], [1125, 1015],[485, 845], [655, 1122],[785, 1122]
+  [1125, 775], [1125, 1015],[485, 845], [655, 1122],[785, 1122],
+
+  /* 45 - 59: Nové uzly Východného krídla a Parkoviska (Etapa 5) */
+  [1125, 200],  /* 45: Spojovací koridor severovýchod */
+  [1445, 165],  /* 46: Vstup Aquapark */
+  [1445, 360],  /* 47: Vstup Masáže */
+  [1445, 575],  /* 48: Vstup Detský klub */
+  [1445, 790],  /* 49: Vstup Bowling */
+  [1445, 1015], /* 50: Vstup Kongresová sála */
+  [1850, 140],  /* 51: Vstup Kaderníctvo & Suveníry */
+  [1850, 360],  /* 52: Vstup Nočný klub */
+  [1850, 575],  /* 53: Vstup Strešná reštaurácia */
+  [1850, 790],  /* 54: Chodba Východ */
+  [1850, 910],  /* 55: Vstup VIP apartmány */
+  [1480, 1205], /* 56: Cesta k parkovisku západ */
+  [1660, 1205], /* 57: Stred VIP Parkoviska */
+  [1850, 1205], /* 58: Cesta k parkovisku východ */
+  [1230, 200]   /* 59: Zimná záhrada */
 ];
 
 const NAV_EDGES = [
+  /* Pôvodné hrany (0 - 44) */
   [0,1],[1,2],[1,20],[20,19],[19,17],[17,16],[16,15],[17,18],[18,2],[18,30],[30,2],[30,20],
   [2,3],[3,4],[4,5],[5,6],[4,6],[30,42],[42,5],[42,6],
   [1,21],[21,3],[21,22],[22,44],[1,43],[43,44],
@@ -18,8 +37,16 @@ const NAV_EDGES = [
   [6,29],[12,31],[31,11],[11,29],[29,13],[13,34],[34,14],
   [31,32],[32,27],[29,33],[33,27],[33,28],[34,35],[35,28],[27,28],
   [14,36],[8,37],[38,36],[36,39],[39,37],[37,40],[40,41],
-  [23,24],[24,25],[24,26],[25,26]
+  [23,24],[24,25],[24,26],[25,26],
+
+  /* Nové hrany Východného krídla */
+  [35,45],[45,59],[59,46],[45,38],[38,47],[39,48],[40,49],[41,50],
+  [46,47],[47,48],[48,49],[49,50],[50,56],
+  [0,56],[56,57],[57,58],
+  [46,51],[47,52],[48,53],[49,54],[50,55],
+  [51,52],[52,53],[53,54],[54,55],[55,58]
 ];
+
 const NAV_ADJ = NAV_NODES.map(() => []);
 NAV_EDGES.forEach(([a, b]) => { NAV_ADJ[a].push(b); NAV_ADJ[b].push(a); });
 
@@ -36,7 +63,7 @@ const PATH_CACHE = new Map();
 function findCorridorPath(sx, sy, tx, ty){
   const start = nearestNavNode(sx, sy), goal = nearestNavNode(tx, ty);
   if(start === goal) return [NAV_NODES[goal]];
-  const cKey = (start << 6) | goal;
+  const cKey = (start << 8) | goal;
   if(PATH_CACHE.has(cKey)) return PATH_CACHE.get(cKey);
   const prev = new Int16Array(NAV_NODES.length).fill(-1), vis = new Uint8Array(NAV_NODES.length), q = [start];
   vis[start] = 1;
@@ -80,6 +107,19 @@ function getZoneExitPoints(zone){
   if(zone === 'wc') return [{ x: 217, y: 865 }, { x: 246, y: 865, clearZone: true }];
   if(zone === 'sup') return [{ x: 217, y: 715 }, { x: 246, y: 715, clearZone: true }];
   if(zone === 'laun') return [{ x: 217, y: 1050 }, { x: 246, y: 1050, clearZone: true }];
+
+  /* Exity pre Východné krídlo (Etapa 5) */
+  if(zone === 'aquapark') return [{ x: 1490, y: 165 }, { x: 1445, y: 165, clearZone: true }];
+  if(zone === 'massage')  return [{ x: 1490, y: 360 }, { x: 1445, y: 360, clearZone: true }];
+  if(zone === 'kids')     return [{ x: 1490, y: 575 }, { x: 1445, y: 575, clearZone: true }];
+  if(zone === 'bowling')  return [{ x: 1490, y: 790 }, { x: 1445, y: 790, clearZone: true }];
+  if(zone === 'congress') return [{ x: 1490, y: 1015 }, { x: 1445, y: 1015, clearZone: true }];
+  if(zone === 'boutique') return [{ x: 1895, y: 140 }, { x: 1850, y: 140, clearZone: true }];
+  if(zone === 'nightclub')return [{ x: 1895, y: 360 }, { x: 1850, y: 360, clearZone: true }];
+  if(zone === 'rooftop')  return [{ x: 1895, y: 575 }, { x: 1850, y: 575, clearZone: true }];
+  if(zone === 'vipwing')  return [{ x: 1895, y: 910 }, { x: 1850, y: 910, clearZone: true }];
+  if(zone === 'parking')  return [{ x: 1660, y: 1205, clearZone: true }];
+  if(zone === 'garden')   return [{ x: 1230, y: 200, clearZone: true }];
   return [];
 }
 
@@ -95,6 +135,20 @@ function detectEntityZone(px, py){
   if(hasT('casino') && px > CASINO_ROOM.x && px < CASINO_ROOM.x + CASINO_ROOM.w && py > CASINO_ROOM.y && py < CASINO_ROOM.y + CASINO_ROOM.h) return 'casino';
   if(hasT('skybar') && px > SKYBAR_ROOM.x && px < SKYBAR_ROOM.x + SKYBAR_ROOM.w && py > SKYBAR_ROOM.y && py < SKYBAR_ROOM.y + SKYBAR_ROOM.h) return 'skybar';
   if(hasT('heli') && px > HELI_ROOM.x && px < HELI_ROOM.x + HELI_ROOM.w && py > HELI_ROOM.y && py < HELI_ROOM.y + HELI_ROOM.h) return 'heli';
+
+  /* Východné krídlo (Etapa 5) */
+  if(hasT('parking') && px > PARK_ZONE.x && px < PARK_ZONE.x + PARK_ZONE.w && py > PARK_ZONE.y && py < PARK_ZONE.y + PARK_ZONE.h) return 'parking';
+  if(hasT('garden') && px > GARDEN_ROOM.x && px < GARDEN_ROOM.x + GARDEN_ROOM.w && py > GARDEN_ROOM.y && py < GARDEN_ROOM.y + GARDEN_ROOM.h) return 'garden';
+  if(hasT('aquapark') && px > AQUA_ROOM.x && px < AQUA_ROOM.x + AQUA_ROOM.w && py > AQUA_ROOM.y && py < AQUA_ROOM.y + AQUA_ROOM.h) return 'aquapark';
+  if(hasT('massage') && px > MASSAGE_ROOM.x && px < MASSAGE_ROOM.x + MASSAGE_ROOM.w && py > MASSAGE_ROOM.y && py < MASSAGE_ROOM.y + MASSAGE_ROOM.h) return 'massage';
+  if(hasT('kids') && px > KIDS_ROOM.x && px < KIDS_ROOM.x + KIDS_ROOM.w && py > KIDS_ROOM.y && py < KIDS_ROOM.y + KIDS_ROOM.h) return 'kids';
+  if(hasT('bowling') && px > BOWL_ROOM.x && px < BOWL_ROOM.x + BOWL_ROOM.w && py > BOWL_ROOM.y && py < BOWL_ROOM.y + BOWL_ROOM.h) return 'bowling';
+  if(hasT('congress') && px > CONG_ROOM.x && px < CONG_ROOM.x + CONG_ROOM.w && py > CONG_ROOM.y && py < CONG_ROOM.y + CONG_ROOM.h) return 'congress';
+  if(hasT('boutique') && px > BOUTIQUE_ROOM.x && px < BOUTIQUE_ROOM.x + BOUTIQUE_ROOM.w && py > BOUTIQUE_ROOM.y && py < BOUTIQUE_ROOM.y + BOUTIQUE_ROOM.h) return 'boutique';
+  if(hasT('nightclub') && px > CLUB_ROOM.x && px < CLUB_ROOM.x + CLUB_ROOM.w && py > CLUB_ROOM.y && py < CLUB_ROOM.y + CLUB_ROOM.h) return 'nightclub';
+  if(hasT('rooftop') && px > ROOF_ROOM.x && px < ROOF_ROOM.x + ROOF_ROOM.w && py > ROOF_ROOM.y && py < ROOF_ROOM.y + ROOF_ROOM.h) return 'rooftop';
+  if(hasT('vipwing') && px > VIPW_ROOM.x && px < VIPW_ROOM.x + VIPW_ROOM.w && py > VIPW_ROOM.y && py < VIPW_ROOM.y + VIPW_ROOM.h) return 'vipwing';
+
   for(let r = 0; r < nrooms(); r++){
     const [rx, ry] = ROOMX[r];
     if(Math.abs(px - rx) < ROOM_W / 2 && Math.abs(py - ry) < ROOM_H / 2) return 'r' + r;
@@ -248,6 +302,17 @@ function obs(){
     addRoomWalls(o, HELI_ROOM.x, HELI_ROOM.y, HELI_ROOM.w, HELI_ROOM.h, 'left', HELI_ROOM.doorY, 62);
     o.push([1360, 930, 36, 36]);
   }
+
+  /* Stenové prekážky nových stavieb Východného krídla */
+  if(hasT('aquapark')) o.push([AQUA_ROOM.x, AQUA_ROOM.y, AQUA_ROOM.w, AQUA_ROOM.h]);
+  if(hasT('massage')) addRoomWalls(o, MASSAGE_ROOM.x, MASSAGE_ROOM.y, MASSAGE_ROOM.w, MASSAGE_ROOM.h, 'left', MASSAGE_ROOM.doorY, 56);
+  if(hasT('kids')) addRoomWalls(o, KIDS_ROOM.x, KIDS_ROOM.y, KIDS_ROOM.w, KIDS_ROOM.h, 'left', KIDS_ROOM.doorY, 56);
+  if(hasT('bowling')) addRoomWalls(o, BOWL_ROOM.x, BOWL_ROOM.y, BOWL_ROOM.w, BOWL_ROOM.h, 'left', BOWL_ROOM.doorY, 56);
+  if(hasT('congress')) addRoomWalls(o, CONG_ROOM.x, CONG_ROOM.y, CONG_ROOM.w, CONG_ROOM.h, 'left', CONG_ROOM.doorY, 58);
+  if(hasT('boutique')) addRoomWalls(o, BOUTIQUE_ROOM.x, BOUTIQUE_ROOM.y, BOUTIQUE_ROOM.w, BOUTIQUE_ROOM.h, 'left', BOUTIQUE_ROOM.doorY, 56);
+  if(hasT('nightclub')) addRoomWalls(o, CLUB_ROOM.x, CLUB_ROOM.y, CLUB_ROOM.w, CLUB_ROOM.h, 'left', CLUB_ROOM.doorY, 56);
+  if(hasT('rooftop')) addRoomWalls(o, ROOF_ROOM.x, ROOF_ROOM.y, ROOF_ROOM.w, ROOF_ROOM.h, 'left', ROOF_ROOM.doorY, 56);
+  if(hasT('vipwing')) addRoomWalls(o, VIPW_ROOM.x, VIPW_ROOM.y, VIPW_ROOM.w, VIPW_ROOM.h, 'left', VIPW_ROOM.doorY, 62);
 
   for(let r = 0; r < nrooms(); r++){
     const [rx, ry] = ROOMX[r], hw = ROOM_W / 2, hh = ROOM_H / 2;
