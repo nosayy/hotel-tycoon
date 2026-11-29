@@ -1,3 +1,9 @@
+'use strict';
+
+/* ============================================================
+   2.5D ISOMETRIC NAVIGATION & COLLISION — nav.js (Complete)
+   ============================================================ */
+
 const NAV_NODES = [
   /* 0 - 44: Pôvodný uzlový graf hlavnej budovy */
   [580, 1205], [580, 1095], [580, 965], [690, 965], [690, 845],
@@ -252,7 +258,7 @@ function addRoomWalls(o, rx, ry, rw, rh, doorSide, doorPos, doorWidth = 54){
 }
 
 function obs(){
-  const sig = `${curWorldId()}_${curBuilt()}`;
+  const sig = `${curWorldId()}_${curBuilt()}_${(G && G.S && G.S.theme) || 'default'}`;
   if(cachedObs && cachedObsSig === sig) return cachedObs;
   cachedObsSig = sig;
   const o = [
@@ -367,3 +373,22 @@ function col(e, OB, r = 9){
   e.x = cl(e.x, 26 + r, WORLD_W - 26 - r);
   e.y = cl(e.y, 30 + r, WORLD_H - 18 - r);
 }
+
+/* ============================================================
+   2.5D IZOMETRICKÉ POMOCNÉ FUNKCIE PRE OVLÁDANIE A KAMERU
+   ============================================================ */
+function screenToWorldIso(sx, sy){
+  const camIso = wtoi(camX, camY);
+  const ix = (sx - W / 2) / camZoom + camIso.x;
+  const iy = (sy - H / 2) / camZoom + camIso.y;
+  return itow(ix, iy);
+}
+
+function worldToScreenIso(wx, wy){
+  const camIso = wtoi(camX, camY);
+  const p = wtoi(wx, wy);
+  return {
+    x: (p.x - camIso.x) * camZoom + W / 2,
+    y: (p.y - camIso.y) * camZoom + H / 2
+  };
+                                                        }
