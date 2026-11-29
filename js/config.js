@@ -1,6 +1,7 @@
 'use strict';
-const APP_VERSION = 'v3.4.0';
+const APP_VERSION = 'v3.5.0';
 const CHANGELOG = [
+  { ver: 'v3.5.0', date: '28.11.2026 21:00', notes: 'Veľká aktualizácia: 🌟 Prestige systém (po dokončení mapy resetuješ len aktuálnu mapu, získaš Prestige body a postúpiš na ďalšiu; mapy sa už neodomykajú za peniaze) a 🌳 strom schopností (Ekonomika, Personál, Hráč). Rebalans cien na prvej mape (posledné budovy sú drahšie, Heliport 80 000). Nábor viacerých botov (4 upratovačky, 2 poslíčkovia) a noví zamestnanci – obsluha kina, Lounge a Heliportu. Obchod botov má záložky ➕ Nábor AI a ⬆️ Vylepšenia AI (rýchlosť pohybu, práce a špeciálne vylepšenie po typoch). Heliport: VIP hostia prilietajú vrtuľníkom a navštevujú ho častejšie. Nové tlačidlo 🗑️ na vyprázdnenie inventára. Staré savy sa automaticky prevedú.' },
   { ver: 'v3.4.0', date: '28.11.2026 13:45', notes: 'Navigačné šípky na okraji displeja, Záloha/Prenos hotela (Export/Import), VIP Párty, Hygienická kontrola, Strešný Heliport, TURN pre Co-op na dátach a prepracovaný Debug Bot so sledovaním zárobku $/min.' },
   { ver: 'v3.3.0', date: '28.11.2026 13:04', notes: 'Pridaný AI Plavčík & Wellness (Bazén, Sauna, Fitko, Sprchy), 3 nové atrakcie (VIP Kino, Kasíno, Sky Lounge Bar) a Change log v menu.' },
   { ver: 'v3.2.5', date: '28.11.2026 12:30', notes: 'Opravený SBS (chytá zlodeja priamo), zlepšené trasy k bazénu a saune a opravené ťahanie prstom na mobile.' },
@@ -36,9 +37,9 @@ const woodPattern = '#d49a60', bathPattern = '#e0f2fe', gymPattern = '#cbd5e1', 
 
 const WORLDS = [
   { id: 0, name: 'Mestský Grand Hotel', icon: '🏙️', unlockCost: 0, payMult: 1.0, desc: 'Rozšírený 8-izbový hotel s WC, Práčovňou, Recyklovňou, Fitkom, Bazénom, Kinom, Kasínom, Sky Barom a Heliportom.' },
-  { id: 1, name: 'Plážový Rezort', icon: '🏝️', unlockCost: 12000, payMult: 1.55, desc: 'Palmy, lagúna, letné kino, plážové kasíno, sunset sky bar a heliport s 8 bungalovmi.' },
-  { id: 2, name: 'Horský Ski Rezort', icon: '🏔️', unlockCost: 35000, payMult: 2.25, desc: 'Sneh, drevené chaty, termálne kúpele, horské kino, sky bar a heliport.' },
-  { id: 3, name: 'Kráľovský Luxusný Palác', icon: '👑', unlockCost: 85000, payMult: 3.3, desc: 'Zlaté koberce, vírivky, kráľovské kino, kasíno royale, heliport a maximálny zisk.' }
+  { id: 1, name: 'Plážový Rezort', icon: '🏝️', unlockCost: 12000, payMult: 1.55, desc: '🔒 Odomkne sa Prestige-om na Mestskom hoteli. Palmy, lagúna, letné kino, plážové kasíno, sunset sky bar a heliport s 8 bungalovmi.' },
+  { id: 2, name: 'Horský Ski Rezort', icon: '🏔️', unlockCost: 35000, payMult: 2.25, desc: '🔒 Odomkne sa Prestige-om na Plážovom rezorte. Sneh, drevené chaty, termálne kúpele, horské kino, sky bar a heliport.' },
+  { id: 3, name: 'Kráľovský Luxusný Palác', icon: '👑', unlockCost: 85000, payMult: 3.3, desc: '🔒 Odomkne sa Prestige-om na Horskom rezorte. Zlaté koberce, vírivky, kráľovské kino, kasíno royale, heliport a maximálny zisk.' }
 ];
 
 const OUTFITS = [
@@ -66,15 +67,15 @@ const WORLD_BUILDS = [
     ['Súkromná Pláž & Bazén', 2150, 'pool', 325, 120, 390, 150, 0],
     ['VIP Apartmán 4 (Vírivka)', 2850, 'r', 985, 310, 220, 180, 3],
     ['Sklad 2 (Rozšírenie)', 3600, 's', 130, 680, 175, 65, 0],
-    ['Izba 5', 4400, 'r', 175, 535, 220, 180, 4],
-    ['Izba 6', 5400, 'r', 445, 535, 220, 180, 5],
-    ['Sauna & Wellness', 6800, 'sauna', 835, 120, 390, 150, 0],
-    ['Izba 7', 8400, 'r', 715, 535, 220, 180, 6],
-    ['Kráľovský Apartmán 8', 10500, 'r', 985, 535, 220, 180, 7],
-    ['VIP Kino', 13500, 'cinema', 1280, 320, 270, 200, 0],
-    ['Hotelové Kasíno', 17500, 'casino', 1280, 545, 270, 200, 0],
-    ['Sky Lounge Bar', 23000, 'skybar', 1280, 775, 270, 210, 0],
-    ['Strešný Heliport & Limuzína', 32000, 'heli', 1280, 1015, 270, 225, 0]
+    ['Izba 5', 5200, 'r', 175, 535, 220, 180, 4],
+    ['Izba 6', 7000, 'r', 445, 535, 220, 180, 5],
+    ['Sauna & Wellness', 9500, 'sauna', 835, 120, 390, 150, 0],
+    ['Izba 7', 13000, 'r', 715, 535, 220, 180, 6],
+    ['Kráľovský Apartmán 8', 18000, 'r', 985, 535, 220, 180, 7],
+    ['VIP Kino', 26000, 'cinema', 1280, 320, 270, 200, 0],
+    ['Hotelové Kasíno', 38000, 'casino', 1280, 545, 270, 200, 0],
+    ['Sky Lounge Bar', 55000, 'skybar', 1280, 775, 270, 210, 0],
+    ['Strešný Heliport & Limuzína', 80000, 'heli', 1280, 1015, 270, 225, 0]
   ],
   [
     ['Plážové Sprchy', 1600, 'shw', 355, 755, 190, 145, 0],
@@ -139,14 +140,57 @@ const UPS = {
   spd: { name: 'Rýchlosť behu', base: 160, max: 15, tab: 'player', icon: '⚡' },
   cap: { name: 'Kapacita chrbta', base: 140, max: 15, tab: 'player', icon: '🎒' },
   prof: { name: 'Zisk hotela', base: 260, max: 15, tab: 'player', icon: '💎' },
-  mag: { name: 'Magnet na peniaze', base: 220, max: 15, tab: 'player', icon: '🧲' },
-  rec: { name: 'AI Recepčný', base: 750, max: 5, tab: 'staff', icon: '🛎️' },
-  mai: { name: 'AI Upratovačka', base: 900, max: 5, tab: 'staff', icon: '🧹' },
-  bel: { name: 'AI Poslíček (Kufre)', base: 850, max: 5, tab: 'staff', icon: '🧳' },
-  lif: { name: 'AI Plavčík & Wellness', base: 950, max: 5, tab: 'staff', icon: '🛟' },
-  wai: { name: 'AI Čašník & Barman', base: 1050, max: 5, tab: 'staff', icon: '🍸', reqRest: true },
-  sec: { name: 'AI Bezpečnosť', base: 1200, max: 5, tab: 'staff', icon: '🛡️' }
+  mag: { name: 'Magnet na peniaze', base: 220, max: 15, tab: 'player', icon: '🧲' }
 };
+
+/* Nábor zamestnancov: max počet kusov, základná cena (každý ďalší kus x2) */
+const STAFF = {
+  rec: { name: 'Recepčný', icon: '🛎️', max: 1, base: 750, capName: 'Bonus tržby', capIcon: '💰' },
+  mai: { name: 'Upratovačka', icon: '🧹', max: 4, base: 900, capName: 'Nosnosť', capIcon: '🎒' },
+  bel: { name: 'Poslíček', icon: '🧳', max: 2, base: 850, capName: 'Prepitné', capIcon: '💰' },
+  lif: { name: 'Plavčík & Wellness', icon: '🛟', max: 1, base: 950, capName: 'Bonus tržby', capIcon: '💰' },
+  wai: { name: 'Čašník & Barman', icon: '🍸', max: 1, base: 1050, reqT: 'rest', capName: 'Prepitné', capIcon: '💰' },
+  sec: { name: 'Bezpečnosť', icon: '🛡️', max: 1, base: 1200, capName: 'Dosah chytania', capIcon: '🎯' },
+  cin: { name: 'Obsluha kina', icon: '🎬', max: 1, base: 1100, reqT: 'cinema', capName: 'Bonus tržby', capIcon: '💰' },
+  lou: { name: 'Obsluha Lounge', icon: '🥂', max: 1, base: 1300, reqT: 'skybar', capName: 'Bonus tržby', capIcon: '💰' },
+  hel: { name: 'Obsluha Heliportu', icon: '🚁', max: 1, base: 1600, reqT: 'heli', capName: 'Bonus tržby', capIcon: '💰' }
+};
+const STAFF_KINDS = Object.keys(STAFF);
+/* ===== PRESTIGE: strom trvalých vylepšení =====
+   branch: eco (Ekonomika), bot (Personál), pl (Hráč). capstone vyžaduje súčet 8 úrovní v danej vetve. */
+const PRESTIGE_BRANCHES = {
+  eco: { name: 'Ekonomika', icon: '💰' },
+  bot: { name: 'Personál', icon: '🤖' },
+  pl: { name: 'Hráč', icon: '🧍' }
+};
+const PRESTIGE_SKILLS = [
+  { id: 'eco_profit', branch: 'eco', name: 'Zlatá ruka', icon: '✨', desc: '+8 % zisk za úroveň', max: 5, cost: [1, 2, 3, 4, 5] },
+  { id: 'eco_start', branch: 'eco', name: 'Štartovný kapitál', icon: '🏦', desc: '+1 500 $ na štarte po prestige za úroveň', max: 5, cost: [1, 1, 2, 2, 3] },
+  { id: 'eco_build', branch: 'eco', name: 'Lacnejší stavitelia', icon: '🏗️', desc: '-4 % ceny stavieb za úroveň', max: 5, cost: [1, 2, 2, 3, 4], req: { id: 'eco_profit', lvl: 2 } },
+  { id: 'eco_rooms', branch: 'eco', name: 'Zľava na izby', icon: '🛏️', desc: '-5 % ceny vylepšení izieb za úroveň', max: 4, cost: [1, 2, 3, 4], req: { id: 'eco_start', lvl: 1 } },
+  { id: 'eco_cap', branch: 'eco', name: 'Hotelový magnát', icon: '👑', desc: '+25 % zisk navyše', max: 1, cost: [8], capstone: true },
+  { id: 'bot_spd', branch: 'bot', name: 'Rýchle nohy', icon: '👟', desc: '+6 % rýchlosť pohybu botov za úroveň', max: 5, cost: [1, 2, 3, 4, 5] },
+  { id: 'bot_wrk', branch: 'bot', name: 'Pracovná morálka', icon: '⚡', desc: '+8 % rýchlosť práce botov za úroveň', max: 5, cost: [1, 2, 3, 4, 5] },
+  { id: 'bot_hire', branch: 'bot', name: 'Lacný nábor', icon: '🧾', desc: '-10 % cena náboru za úroveň', max: 4, cost: [1, 2, 3, 4] },
+  { id: 'bot_start', branch: 'bot', name: 'Štartovný personál', icon: '🎒', desc: 'Po prestige začínaš s: 1. recepčný, 2. + upratovačka, 3. + poslíček', max: 3, cost: [2, 3, 4], req: { id: 'bot_hire', lvl: 1 } },
+  { id: 'bot_slots', branch: 'bot', name: 'Väčší tím', icon: '👥', desc: '1. +1 miesto pre upratovačku, 2. +1 miesto pre poslíčka', max: 2, cost: [3, 4], req: { id: 'bot_hire', lvl: 2 } },
+  { id: 'bot_cap', branch: 'bot', name: 'Armáda botov', icon: '🦾', desc: '+15 % rýchlosť pohybu a práce všetkých botov', max: 1, cost: [8], capstone: true },
+  { id: 'pl_spd', branch: 'pl', name: 'Rýchle topánky', icon: '🥾', desc: '+4 % rýchlosť hráča za úroveň', max: 5, cost: [1, 1, 2, 3, 4] },
+  { id: 'pl_cap', branch: 'pl', name: 'Väčšie ruky', icon: '🧺', desc: '+1 nosnosť inventára za úroveň', max: 5, cost: [1, 2, 2, 3, 4] },
+  { id: 'pl_mag', branch: 'pl', name: 'Silný magnet', icon: '🧲', desc: '+12 dosah magnetu za úroveň', max: 5, cost: [1, 1, 2, 3, 4], req: { id: 'pl_spd', lvl: 1 } },
+  { id: 'pl_legend', branch: 'pl', name: 'Legenda hotela', icon: '🌟', desc: '+10 % rýchlosť a +3 nosnosť', max: 1, cost: [8], capstone: true }
+];
+const PRESTIGE_SKILL_MAP = {}; PRESTIGE_SKILLS.forEach(k => { PRESTIGE_SKILL_MAP[k.id] = k; });
+const makeDefaultPr = () => ({ pts: 0, total: 0, count: 0, skills: {}, runStart: 0 });
+
+/* Vylepšenia botov (zvlášť pre každý typ): rýchlosť pohybu, rýchlosť práce, špeciálne (nosnosť/bonus/dosah) */
+const BOT_UP = {
+  spd: { name: 'Rýchlosť pohybu', icon: '👟', max: 5, m: 1.0 },
+  wrk: { name: 'Rýchlosť práce', icon: '⚡', max: 5, m: 1.15 },
+  cap: { name: 'Špeciálne', icon: '⭐', max: 5, m: 1.3 }
+};
+const makeDefaultBu = () => { const o = {}; Object.keys(STAFF).forEach(k => { o[k] = { spd: 0, wrk: 0, cap: 0 }; }); return o; };
+const makeDefaultStaff = () => ({ rec: 0, mai: 0, bel: 0, lif: 0, wai: 0, sec: 0, cin: 0, lou: 0, hel: 0 });
 
 const QUEST_DEFS = [
   { id: 'checkin', firstLabel: 'Ubytuj prvého hosťa', label: 'Ubytuj hostí', target: 1, firstTarget: 1, reward: 55, step: 5, inc: 40 },
@@ -256,7 +300,7 @@ const done = () => bl().slice(0, curBuilt());
 const has = n => done().some(b => b[0] === n);
 const hasT = t => t === 'w' ? true : done().some(b => b[2] === t);
 const inMenu = () => $('menu').style.display !== 'none';
-const isModalOpen = () => document.body.classList.contains('modal-confirm') || document.body.classList.contains('modal-world') || document.body.classList.contains('modal-wardrobe') || document.body.classList.contains('modal-reviews') || document.body.classList.contains('modal-stats') || document.body.classList.contains('modal-changelog') || document.body.classList.contains('modal-backup');
+const isModalOpen = () => document.body.classList.contains('modal-confirm') || document.body.classList.contains('modal-world') || document.body.classList.contains('modal-prestige') || document.body.classList.contains('modal-wardrobe') || document.body.classList.contains('modal-reviews') || document.body.classList.contains('modal-stats') || document.body.classList.contains('modal-changelog') || document.body.classList.contains('modal-backup');
 const buildSpot = () => { const b = bl()[Math.min(curBuilt(), bl().length - 1)]; return [b[3], b[4], b[5], b[6]]; };
 
 function clearVisualCache(){ for(const k in VM) delete VM[k]; markBgDirty(); }
