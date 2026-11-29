@@ -271,7 +271,7 @@ body.game-active #hudOverlay { display: flex; }
   display: flex; flex-wrap: wrap; align-items: flex-start;
   gap: 4px; pointer-events: none;
 }
-#boostHud, #bonus-banner, #vipBanner, #rushBanner, #feverBanner, #partyBanner, #hygieneBanner, #eventBanner {
+#coopTaskBanner, #boostHud, #bonus-banner, #vipBanner, #rushBanner, #feverBanner, #partyBanner, #hygieneBanner, #eventBanner {
   position: relative; z-index: 12; display: none;
   padding: 4px 10px; border-radius: 999px;
   font-size: 11px; font-weight: 800; white-space: nowrap;
@@ -285,6 +285,8 @@ body.game-active #hudOverlay { display: flex; }
   border: 1.5px solid rgba(15, 23, 42, 0.9);
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
 }
+#coopTaskBanner { background: linear-gradient(90deg, #0ea5e9, #7c3aed); color: #fff; }
+body.has-coop-task #coopTaskBanner { display: block; }
 #boostHud { background: #eab308; color: #0f172a; }
 body.has-boost #boostHud { display: block; }
 #bonus-banner { background: #0284c7; color: #fff; }
@@ -362,6 +364,7 @@ body.emote-open #emoteBar { display: flex; }
 body.modal-confirm #confirmModal,
 body.modal-staff #staffModal,
 body.modal-finance #financeModal,
+body.modal-ach #achModal,
 body.modal-world #worldModal,
 body.modal-prestige #prestigeModal,
 body.modal-wardrobe #wardrobeModal,
