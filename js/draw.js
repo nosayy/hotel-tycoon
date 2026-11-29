@@ -1,3 +1,85 @@
+/* ===== Fáza 4: deň/noc, efekty, častice ===== */
+const LAMP_SPOTS = [[280,415],[580,415],[880,415],[1125,415],[280,640],[580,640],[880,640],[1125,640],[450,955],[710,955],[1445,415],[1445,640],[1850,415],[1850,640]];
+const DAY_CYCLE_SEC = 300;   /* jeden celý deň + noc trvá 5 minút */
+const CONFETTI_COLS = ['#ff4d6d', '#ffd23f', '#4ade80', '#38bdf8', '#c084fc', '#ff9f43'];
+let glowSprite = null;
+
+function getNightLevel(now){
+  const ph = (now % DAY_CYCLE_SEC) / DAY_CYCLE_SEC;       /* 0 = poludnie */
+  const d = 0.5 + 0.5 * Math.cos(ph * Math.PI * 2);        /* 1 = deň, 0 = polnoc */
+  return Math.max(0, Math.min(1, (0.5 - d) / 0.4));        /* 0 deň … 1 noc */
+}
+function mixRgb(a, b, t){ return [Math.round(a[0] + (b[0] - a[0]) * t), Math.round(a[1] + (b[1] - a[1]) * t), Math.round(a[2] + (b[2] - a[2]) * t)]; }
+function getDayTint(n){
+  if(n <= 0.01) return null;
+  const white = [255, 255, 255], dusk = [255, 196, 150], night = [118, 134, 214];
+  const c = n < 0.5 ? mixRgb(white, dusk, n / 0.5) : mixRgb(dusk, night, (n - 0.5) / 0.5);
+  return 'rgb(' + c[0] + ',' + c[1] + ',' + c[2] + ')';
+}
+function getGlowSprite(){
+  if(glowSprite) return glowSprite;
+  glowSprite = document.createElement('canvas'); glowSprite.width = glowSprite.height = 128;
+  const g = glowSprite.getContext('2d');
+  const gr = g.createRadialGradient(64, 64, 2, 64, 64, 64);
+  gr.addColorStop(0, 'rgba(255,236,150,0.95)'); gr.addColorStop(0.35, 'rgba(255,205,90,0.38)'); gr.addColorStop(1, 'rgba(255,190,70,0)');
+  g.fillStyle = gr; g.fillRect(0, 0, 128, 128);
+  return glowSprite;
+}
+function drawStarShape(ctx, cx, cy, R, rot){
+  ctx.beginPath();
+  for(let i = 0; i < 10; i++){
+    const rad = i % 2 ? R * 0.45 : R, a = rot + i * Math.PI / 5 - Math.PI / 2;
+    const px = cx + Math.cos(a) * rad, py = cy + Math.sin(a) * rad;
+    if(i) ctx.lineTo(px, py); else ctx.moveTo(px, py);
+  }
+  ctx.closePath();
+}
+function drawCoin(ctx, cx, cy, r){
+  ctx.fillStyle = '#ffd23f'; ctx.strokeStyle = '#7c4a0a'; ctx.lineWidth = 1.6;
+  ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+  ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(cx, cy, r * 0.62, 0, Math.PI * 2); ctx.stroke();
+  ctx.fillStyle = 'rgba(255,255,255,0.65)'; ctx.beginPath(); ctx.ellipse(cx - r * 0.32, cy - r * 0.34, r * 0.28, r * 0.16, -0.6, 0, Math.PI * 2); ctx.fill();
+}
+function drawParticle(ctx, pt){
+  const a = Math.min(1, pt.t * 2), sz = pt.size;
+  ctx.globalAlpha = a;
+  if(pt.kind === 'star'){
+    ctx.fillStyle = '#ffe14d'; ctx.strokeStyle = '#b45309'; ctx.lineWidth = 1.2;
+    drawStarShape(ctx, pt.x, pt.y, sz * 0.95, pt.rot || 0); ctx.fill(); ctx.stroke();
+  }else if(pt.kind === 'confetti'){
+    ctx.save(); ctx.translate(pt.x, pt.y); ctx.rotate(pt.rot || 0);
+    ctx.fillStyle = CONFETTI_COLS[Math.floor((pt.rot || 0) * 7.3) % 6 < 0 ? 0 : Math.floor((pt.rot || 0) * 7.3) % 6];
+    ctx.fillRect(-sz * 0.6, -sz * 0.3, sz * 1.2, sz * 0.6); ctx.restore();
+  }else if(pt.kind === 'cash'){
+    drawCoin(ctx, pt.x, pt.y, sz * 0.7);
+  }else if(pt.kind === 'recycle'){
+    ctx.save(); ctx.translate(pt.x, pt.y); ctx.rotate(pt.rot || 0); ctx.fillStyle = pt.c;
+    ctx.beginPath(); ctx.ellipse(0, 0, sz * 0.8, sz * 0.4, 0, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+  }else if(pt.kind === 'steam'){
+    ctx.fillStyle = 'rgba(255,255,255,0.55)'; ctx.beginPath(); ctx.arc(pt.x, pt.y, sz * (0.9 + (1 - Math.min(1, pt.t)) * 1.3), 0, Math.PI * 2); ctx.fill();
+  }else if(pt.kind === 'water' || pt.kind === 'bubble'){
+    ctx.fillStyle = pt.kind === 'water' ? '#38bdf8' : 'rgba(186,230,253,0.85)'; ctx.strokeStyle = 'rgba(255,255,255,0.8)'; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.arc(pt.x, pt.y, sz * 0.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = 'rgba(255,255,255,0.8)'; ctx.beginPath(); ctx.arc(pt.x - sz * 0.15, pt.y - sz * 0.15, sz * 0.14, 0, Math.PI * 2); ctx.fill();
+  }else{
+    ctx.fillStyle = pt.c; ctx.beginPath(); ctx.arc(pt.x, pt.y, sz * 0.5, 0, Math.PI * 2); ctx.fill();
+  }
+}
+function drawFloatText(ctx, f){
+  const t = f.t, pop = 1 + Math.sin(Math.min(1, t / 0.22) * Math.PI) * 0.28;
+  const alpha = t < 0.65 ? 1 : Math.max(0, 1 - (t - 0.65) / 0.35);
+  const isNum = typeof f.v === 'number';
+  const txt = isNum ? '+$' + f.v : String(f.v);
+  const fy = f.y - Math.sqrt(t) * 38;
+  ctx.save(); ctx.globalAlpha = alpha; ctx.translate(f.x, fy); ctx.scale(pop, pop);
+  ctx.font = '700 15px "Fredoka","Nunito",sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
+  const tw = ctx.measureText(txt).width, tx0 = isNum ? 8 : 0;
+  if(isNum) drawCoin(ctx, tx0 - tw / 2 - 12, -5, 7);
+  ctx.lineJoin = 'round'; ctx.lineWidth = 4.2; ctx.strokeStyle = '#5a2a00'; ctx.strokeText(txt, tx0, 0);
+  ctx.fillStyle = isNum ? '#ffe14d' : '#fff'; ctx.fillText(txt, tx0, 0);
+  ctx.restore(); ctx.globalAlpha = 1;
+}
+
 function V(k, e){
   if(!e) return { x: 580, y: 1020, ph: 0, mv: 0 };
   if(role !== 'guest') return e;
@@ -252,7 +334,7 @@ function rebuildStaticBg(){
   rrC(c, 120, 405, 920, 22, 'rgba(217,119,6,0.15)', 8);
   rrC(c, 120, 630, 920, 22, 'rgba(217,119,6,0.15)', 8);
 
-  [[280,415],[580,415],[880,415],[1125,415],[280,640],[580,640],[880,640],[1125,640],[450,955],[710,955],[1445,415],[1445,640],[1850,415],[1850,640]].forEach(([lx, ly]) => drawWallLampC(c, lx, ly, 36));
+  LAMP_SPOTS.forEach(([lx, ly]) => drawWallLampC(c, lx, ly, 36));
 
   const wallTop = activeTheme.wallTop || (wId === 3 ? '#581c87' : wId === 4 ? '#0369a1' : wId === 5 ? '#78350f' : '#f1dfbd');
   const wallFront = activeTheme.wallFront || (wId === 3 ? '#3b0764' : wId === 4 ? '#082f49' : wId === 5 ? '#451a03' : '#b5834f');
@@ -540,14 +622,18 @@ function rebuildStaticBg(){
 function drawCashPile(px, py, amt){
   if(amt <= 0) return;
   const count = Math.min(5, 1 + Math.floor(amt / 45));
+  const bob = Math.sin(nowt() / 260 + px) * 1.2;
   for(let i = 0; i < count; i++){
     const oy = py - i * 3.5;
-    box25D(px - 12, oy - 6, 24, 12, '#4ade80', '#15803d', 3, 3, '#1e293b');
-    rr(px - 4, oy - 6, 8, 12, '#fde047', 1);
+    box25D(px - 13, oy - 6, 26, 12, '#58d36e', '#1c7a12', 3, 3, '#1e293b');
+    rr(px - 4, oy - 5, 8, 10, '#ffe14d', 2);
+    x.fillStyle = '#7c4a0a'; x.font = '900 7px "Nunito",sans-serif'; x.textAlign = 'center'; x.fillText('$', px, oy + 2);
   }
-  rr(px - 20, py - count * 3.5 - 19, 40, 14, 'rgba(15,23,42,0.92)', 6);
-  x.fillStyle = '#86efac'; x.font = '900 9.5px "Nunito",sans-serif'; x.textAlign = 'center';
-  x.fillText('$' + Math.floor(amt), px, py - count * 3.5 - 9);
+  if(amt >= 90) drawCoin(x, px + 11, py - count * 3.5 - 6 + bob, 5.5);
+  rr(px - 20, py - count * 3.5 - 21 + bob, 40, 14, 'rgba(15,23,42,0.92)', 7);
+  rrStroke(px - 20, py - count * 3.5 - 21 + bob, 40, 14, '#ffd23f', 1.4, 7);
+  x.fillStyle = '#ffe14d'; x.font = '900 9.5px "Nunito",sans-serif'; x.textAlign = 'center';
+  x.fillText('$' + Math.floor(amt), px, py - count * 3.5 - 11 + bob);
 }
 
 function drawRoomBadge(bx, by, text, bg = 'rgba(15,23,42,0.94)', fg = '#fde047', border = '#475569'){
@@ -1067,6 +1153,20 @@ function draw(dt = 0.016){
   ents.sort((a, b) => a.y - b.y);
   for(let i = 0; i < ents.length; i++) ents[i].fn();
 
+  /* ===== deň / noc (čisto vizuálne) ===== */
+  const nightLv = getNightLevel(now), dayTint = getDayTint(nightLv);
+  if(dayTint){
+    x.save(); x.globalCompositeOperation = 'multiply'; x.fillStyle = dayTint; x.fillRect(0, 0, WORLD_W, WORLD_H); x.restore();
+    if(nightLv > 0.3){
+      const gl = getGlowSprite(), ga = Math.min(1, (nightLv - 0.3) / 0.5);
+      x.save(); x.globalCompositeOperation = 'lighter'; x.globalAlpha = ga * 0.55;
+      LAMP_SPOTS.forEach(([lx, ly]) => x.drawImage(gl, lx - 62, ly - 62, 124, 124));
+      x.drawImage(gl, 580 - 80, 1140 - 80, 160, 160);
+      G.p.forEach((p, idx) => { if(idx === 1 && (!net || !connected())) return; const vp = V('p' + idx, p); x.globalAlpha = ga * 0.25; x.drawImage(gl, vp.x - 34, vp.y - 44, 68, 68); x.globalAlpha = ga * 0.55; });
+      x.restore();
+    }
+  }
+
   G.bl.forEach(b => {
     if(b.t < 0) return;
     const k = cl(b.t / b.d, 0, 1), tp = V('p' + b.p, G.p[b.p]);
@@ -1078,20 +1178,13 @@ function draw(dt = 0.016){
     const ix = it.x + (it.tx - it.x) * k, iy = it.y + (it.ty - it.y) * k - Math.sin(k * Math.PI) * 24;
     x.font = '14px serif'; x.textAlign = 'center'; x.fillText(it.kind === 'recycle' ? '♻️' : '✨', ix, iy);
   });
-  G.fx.forEach(f => {
-    x.globalAlpha = 1 - f.t;
-    x.font = '900 13px "Nunito",sans-serif'; x.textAlign = 'center';
-    const txt = typeof f.v === 'number' ? '+$' + f.v : String(f.v);
-    x.fillStyle = '#0f172a'; x.fillText(txt, f.x + 1, f.y - f.t * 32 + 1);
-    x.fillStyle = '#fde047'; x.fillText(txt, f.x, f.y - f.t * 32);
-    x.globalAlpha = 1;
-  });
+  G.fx.forEach(f => drawFloatText(x, f));
 
   for(let i = parts.length - 1; i >= 0; i--){
     const pt = parts[i]; pt.x += pt.vx * dt; pt.y += pt.vy * dt; pt.vy += 220 * dt; pt.t -= dt;
+    if(pt.vrot) pt.rot = (pt.rot || 0) + pt.vrot * dt;
     if(pt.t <= 0){ parts.splice(i, 1); continue; }
-    x.globalAlpha = Math.min(1, pt.t * 2); x.fillStyle = pt.c;
-    x.beginPath(); x.arc(pt.x, pt.y, pt.size * .5, 0, Math.PI * 2); x.fill();
+    drawParticle(x, pt);
   }
   x.globalAlpha = 1;
 
@@ -1151,4 +1244,4 @@ function cKitchenDraw(){
   const stk = G && G.kitchen ? G.kitchen.stock : 4;
   const maxK = (G && G.S && G.S.staff && G.S.staff.chf > 0) ? 10 : 6;
   drawRoomBadge(960, 694, `🍸 BAR & KUCHYŇA: ${stk}/${maxK}`, 'rgba(15,23,42,0.94)', '#fde047', '#f59e0b');
-        }
+    }
