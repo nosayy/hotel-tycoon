@@ -15,11 +15,19 @@ function releaseWakeLock(){
 function vibe(pattern){ try{ if(navigator.vibrate) navigator.vibrate(pattern); }catch(_){} }
 
 let AC = null, mute = false, activeNodes = 0;
+
+function initAudio() {
+  if(!AC) {
+    try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch(e){}
+  }
+  if(AC && AC.state === 'suspended') AC.resume().catch(()=>{});
+}
+
 function tone(f, d, t = 'sine', v = .14, s = 0){
   if(mute || activeNodes > 14) return;
   try{
-    AC = AC || new (window.AudioContext || window.webkitAudioContext)();
-    if(AC.state !== 'running') AC.resume();
+    initAudio();
+    if(!AC) return;
     const o = AC.createOscillator(), g = AC.createGain(), n = AC.currentTime + s;
     activeNodes++;
     o.type = t; o.frequency.setValueAtTime(f, n);
@@ -40,5 +48,6 @@ const sfx = {
   emote: () => { tone(780, .07, 'sine', .09, 0); tone(1040, .08, 'sine', .09, .05); },
   ping: () => { tone(980, .08, 'sine', .14, 0); tone(1320, .14, 'triangle', .14, .07); },
   boost: () => { [587, 880, 1174, 1568].forEach((f, i) => tone(f, .16, 'triangle', .14, i * .07)); },
-  bus: () => { tone(220, .22, 'sawtooth', .12, 0); tone(277, .3, 'sawtooth', .12, .18); }
+  bus: () => { tone(220, .22, 'sawtooth', .12, 0); tone(277, .3, 'sawtooth', .12, .18); },
+  error: () => { tone(200, .15, 'square', .15); vibe([50, 50, 50]); }
 };
