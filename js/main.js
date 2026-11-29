@@ -73,7 +73,8 @@ function loop(now){
   const fab = $('dbgFab');
   const panel = $('dbgPanel');
   const logEl = $('dbgLog');
-  fab.style.display = 'inline-flex';
+  if(!panel || !logEl) return;
+  if(fab) fab.style.display = 'inline-flex';
   if(params.get('dbgopen') === '1') panel.classList.add('open');
 
   const speedParam = parseInt(params.get('speed') || (BOT_AUTO ? '2' : '1'), 10);
@@ -112,6 +113,7 @@ function loop(now){
   }
 
   function updateFabBadge(){
+    if(!fab) return;
     const errN = dbg.errors.length;
     fab.classList.toggle('has-err', errN > 0);
     fab.textContent = (dbg.active ? '🤖 ' : '🐛 ') + errN + (errN ? ' err' : '');
@@ -165,11 +167,8 @@ function loop(now){
     origConsoleErr.apply(console, args);
   };
 
-  fab.onclick = () => {
-    jEnd();
-    panel.classList.toggle('open');
-  };
-  $('dbgCloseBtn').onclick = () => panel.classList.remove('open');
+  if(fab) fab.onclick = () => { jEnd(); panel.classList.toggle('open'); };
+  if($('dbgCloseBtn')) $('dbgCloseBtn').onclick = () => panel.classList.remove('open');
 
   const syncBotBtn = () => {
     $('dbgBotToggle').textContent = dbg.active ? '⏸️ Pauza' : '▶️ Bot';
@@ -199,11 +198,11 @@ function loop(now){
     updateSpeedBtn();
   };
 
-  $('dbgIntegrityBtn').onclick = () => {
+  if($('dbgIntegrityBtn')) $('dbgIntegrityBtn').onclick = () => {
     if(!G){ recordWarn('Hra ešte nebeží.'); return; }
     const fixes = verifyStateIntegrity(G);
-    const ver = G.S.saveVer || '?';
-    recordInfo(`🛡️ Integrita OK (saveVer=${ver}, opráv=${fixes}, NPC=${G.npc.length}, hostia=${G.gs.length})`);
+    const tot = typeof getEcoTotals === 'function' ? getEcoTotals() : { netProfit: 0 };
+    recordInfo(`🛡️ Integrita OK (saveVer=${G.S.saveVer}, opráv=${fixes}, čistý zisk=$${tot.netProfit})`);
   };
 
   $('dbgCopyBtn').onclick = () => {
@@ -268,10 +267,7 @@ function loop(now){
     }
 
     if(joy || keysDown.size){
-      if(dbg.active){
-        dbg.active = false;
-        syncBotBtn();
-      }
+      if(dbg.active){ dbg.active = false; syncBotBtn(); }
       if(G && G.p && G.p[0]) G.p[0].botMove = false;
       return;
     }
@@ -338,7 +334,16 @@ function loop(now){
       let goal = null;
       let holdAtTarget = false;
 
-      if(G.th && !isTaskSkipped('thief', nowMs)){
+      const evAct = G.dynEv && G.dynEv.active;
+      if(evAct && ['blackout','water','fire','medical'].includes(evAct.type) && !isTaskSkipped('dyn_ev', nowMs)){
+        currentTaskKey = 'dyn_ev';
+        const spot = getEventTargetSpot(evAct);
+        if(spot){
+          goal = { label: 'Riešim udalosť: ' + evAct.type, zone: '', entry: NAV_NODES[nearestNavNode(spot[0], spot[1])], target: [spot[0], spot[1]] };
+          if(dist(p.x, p.y, spot[0], spot[1]) < 40) holdAtTarget = true;
+        }
+      }
+      else if(G.th && !isTaskSkipped('thief', nowMs)){
         currentTaskKey = 'thief';
         $('dbgState').textContent = 'Chytám zlodeja';
         const tdx = G.th.x - p.x, tdy = G.th.y - p.y, td = Math.hypot(tdx, tdy);
