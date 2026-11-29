@@ -19,6 +19,7 @@ function makeBoutiqueSpots(){ return makeEastSpots('boutique', [1990, 2120], [14
 function makeNightclubSpots(){ return makeEastSpots('nightclub', [1990, 2120], [360, 360]); }
 function makeRooftopSpots(){ return makeEastSpots('rooftop', [1990, 2120], [575, 575]); }
 function makeVipWingSpots(){ return makeEastSpots('vipwing', [2000, 2000], [800, 990]); }
+function makeGardenSpots(){ return makeEastSpots('garden', [1170, 1290], [125, 125]); }
 function makeParkingSpots(){ return [0,1,2].map(i => ({ id: i, x: 1540 + i * 95, y: 1245, st: 0, cash: 0 })); }
 
 function makeWcStalls(){ return WC_STALLS.map(s => ({ ...s })); }
@@ -68,7 +69,7 @@ function fresh(){
     aquapark: makeAquaparkSpots(), massage: makeMassageSpots(), kids: makeKidsSpots(),
     bowling: makeBowlingSpots(), congress: makeCongressSpots(), boutique: makeBoutiqueSpots(),
     nightclub: makeNightclubSpots(), rooftop: makeRooftopSpots(), vipwing: makeVipWingSpots(),
-    parking: makeParkingSpots(),
+    parking: makeParkingSpots(), garden: makeGardenSpots(),
     kitchen: { stock: 4, timer: 0 }, tables: TABLES.map(t => ({ ...t })),
     laundry: { dirty: 0, timer: 0, clean: 4 },
     luggage: [],
@@ -241,6 +242,7 @@ function verifyStateIntegrity(g = G){
   ensureSpots('rooftop', makeRooftopSpots);
   ensureSpots('vipwing', makeVipWingSpots);
   ensureSpots('parking', makeParkingSpots);
+  ensureSpots('garden', makeGardenSpots);
 
   if(!Array.isArray(g.rooms) || g.rooms.length !== ROOMX.length){
     g.rooms = ROOMX.map(() => ({ st: 0, t: 0, m: 15, cash: 0, dirtyLinen: false })); fixes++;
@@ -706,7 +708,7 @@ function resetWorldEntities(){
   G.aquapark = makeAquaparkSpots(); G.massage = makeMassageSpots(); G.kids = makeKidsSpots();
   G.bowling = makeBowlingSpots(); G.congress = makeCongressSpots(); G.boutique = makeBoutiqueSpots();
   G.nightclub = makeNightclubSpots(); G.rooftop = makeRooftopSpots(); G.vipwing = makeVipWingSpots();
-  G.parking = makeParkingSpots();
+  G.parking = makeParkingSpots(); G.garden = makeGardenSpots();
   G.tables.forEach(t => { t.dish = false; t.dirty = false; t.cash = 0; t.guestId = null; t.eatT = 0; t.waitEatT = 0; });
   G.laundry = { dirty: 0, timer: 0, clean: 4 };
   G.luggage = [];
@@ -909,4 +911,4 @@ function clearInv(){
   if(!G || inMenu()) return;
   if(role === 'guest'){ if(conn && conn.open) conn.send({ ci: 1, aid: 'g_' + sessionTag + '_' + myId + '_' + (++gseq) }); }
   else doClearInv(myId);
-}
+                                        }
