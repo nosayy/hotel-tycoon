@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
   <meta name="theme-color" content="#0f172a">
-  <title>My Perfect Hotel Co-op v3.5.1</title>
+  <title>My Perfect Hotel Co-op v3.6.0</title>
   <link rel="manifest" href="manifest.json">
   <link rel="icon" type="image/png" href="icon-192.png">
   <link rel="stylesheet" href="style.css?v=3.5.1">
@@ -106,10 +106,14 @@
   <div id="up"></div>
 
   <!-- Debug & Auto-Bot Panel (?debug=1) -->
+  <button id="dbgFab" type="button" title="Otvoriť/Zatvoriť Debug konzolu">🐛 0</button>
   <div id="dbgPanel">
     <div class="dbg-hdr">
       <span id="dbgTitle">🤖 DEBUG &amp; EKONOMIKA</span>
-      <span id="dbgTime">00:00</span>
+      <div style="display:flex;align-items:center;gap:6px">
+        <span id="dbgTime">00:00</span>
+        <button id="dbgCloseBtn" type="button" title="Skryť konzolu">✖</button>
+      </div>
     </div>
     <div class="dbg-row"><span>Stav:</span><b id="dbgState" style="color:#fde047">Čakám...</b></div>
     <div class="dbg-row"><span>FPS / Chyby:</span><b id="dbgFpsErr">60 FPS | 0 err</b></div>
@@ -118,11 +122,12 @@
     <div class="dbg-row"><span>Hotel / Izby:</span><b id="dbgHotel">Stavby: 0 | Izby: 1</b></div>
     <div class="dbg-row"><span>Zásoby / Prádlo:</span><b id="dbgRes">🧻10 | 🧺4 | 🗑️0</b></div>
     <div class="dbg-btns">
-      <button id="dbgBotToggle" type="button" style="background:#16a34a">⏸️ Pauza</button>
+      <button id="dbgBotToggle" type="button" style="background:#d97706">▶️ Bot</button>
       <button id="dbgSpeedBtn" type="button" style="background:#d97706">⚡ 1x</button>
+      <button id="dbgIntegrityBtn" type="button" style="background:#0284c7">🛡️ Test</button>
       <button id="dbgCopyBtn" type="button" style="background:#2563eb">📋 Výpis</button>
     </div>
-    <div id="dbgLog"><span class="dbg-ok">✅ Žiadne chyby. Bot pripravený.</span></div>
+    <div id="dbgLog"><span class="dbg-ok">✅ Žiadne chyby. Pripravené.</span></div>
   </div>
 
   <!-- Potvrdenie novej hry -->
