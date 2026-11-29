@@ -277,9 +277,9 @@ function rebuildStaticBg(){
     { out: '#58bd4f', turfAlt: '#66cb5c', path: '#6b7a92', mat: '#dc2626', carpet: '#b91c1c', carpetTrim: '#fde047', sign: 'GRAND HOTEL' },
     { out: '#f9de85', turfAlt: '#f3d676', path: '#0284c7', mat: '#f97316', carpet: '#0ea5e9', carpetTrim: '#fef08a', sign: 'BEACH RESORT' },
     { out: '#dbeafe', turfAlt: '#cbd5e1', path: '#64748b', mat: '#15803d', carpet: '#1d4ed8', carpetTrim: '#bae6fd', sign: 'ALPINE LODGE' },
-    { out: '#24144c', turfAlt: '#311a66', path: '#581c87', mat: '#eab308', carpet: '#7e22ce', carpetTrim: '#fde047', sign: 'ROYAL PALACE' },
-    { out: '#0369a1', turfAlt: '#0284c7', path: '#0f172a', mat: '#06b6d4', carpet: '#0891b2', carpetTrim: '#38bdf8', sign: 'CYBER ISLAND' },
-    { out: '#854d0e', turfAlt: '#a16207', path: '#713f12', mat: '#eab308', carpet: '#ca8a04', carpetTrim: '#fef08a', sign: 'SAFARI RESORT' }
+    { out: '#2f9a63', turfAlt: '#39ad71', path: '#5b4388', mat: '#eab308', carpet: '#7e22ce', carpetTrim: '#fde047', sign: 'ROYAL PALACE' },
+    { out: '#1fa6dc', turfAlt: '#35bdee', path: '#1f4670', mat: '#06b6d4', carpet: '#0891b2', carpetTrim: '#38bdf8', sign: 'CYBER ISLAND' },
+    { out: '#dba94a', turfAlt: '#e6b85a', path: '#a9794a', mat: '#eab308', carpet: '#ca8a04', carpetTrim: '#fef08a', sign: 'SAFARI RESORT' }
   ];
   const thm = extThemes[wId] || extThemes[0];
   const activeTheme = (G && G.S && HOTEL_THEMES.find(t => t.id === G.S.theme)) || HOTEL_THEMES[0];
@@ -324,9 +324,9 @@ function rebuildStaticBg(){
   const floorW = WORLD_W - 44;
   rrC(c, 26, 44, floorW, 1138, 'rgba(15,23,42,0.25)', 20);
 
-  const baseFloor = activeTheme.floor || (wId === 0 ? '#f3ecde' : (wId === 3 ? '#28154e' : wId === 4 ? '#082f49' : wId === 5 ? '#fef3c7' : (floorPatterns[wId] || '#e6ecf2')));
+  const baseFloor = activeTheme.floor || (wId === 0 ? '#f3ecde' : (wId === 3 ? '#4b2a8e' : wId === 4 ? '#0d5d86' : wId === 5 ? '#fbe7b0' : (floorPatterns[wId] || '#e6ecf2')));
   rrC(c, 20, 35, floorW, 1135, baseFloor, 18);
-  drawFloorTilesC(c, 20, 35, floorW, 1135, wId === 3 || wId === 4 ? 'rgba(250,204,21,0.08)' : 'rgba(150,110,60,0.13)', 64);
+  drawFloorTilesC(c, 20, 35, floorW, 1135, wId === 3 ? 'rgba(255,214,64,0.26)' : wId === 4 ? 'rgba(80,235,255,0.26)' : 'rgba(150,110,60,0.13)', 64);
 
   const carpetCol = activeTheme.carpet || thm.carpet;
   rrC(c, 528, 895, 104, 245, carpetCol, 10);
@@ -1244,4 +1244,4 @@ function cKitchenDraw(){
   const stk = G && G.kitchen ? G.kitchen.stock : 4;
   const maxK = (G && G.S && G.S.staff && G.S.staff.chf > 0) ? 10 : 6;
   drawRoomBadge(960, 694, `🍸 BAR & KUCHYŇA: ${stk}/${maxK}`, 'rgba(15,23,42,0.94)', '#fde047', '#f59e0b');
-    }
+}
