@@ -600,6 +600,7 @@ function sim(dt){
   };
 
   simEastSpot(G.aquapark, 'aquapark', 1.8, 'f', 18);
+  simEastSpot(G.garden,   'garden',   1.4, 'k', 16);
   simEastSpot(G.massage,  'massage',  2.0, 'k', 15);
   simEastSpot(G.kids,     'kids',     1.6, 'f', 16);
   simEastSpot(G.bowling,  'bowling',  2.2, 'f', 18);
@@ -680,6 +681,7 @@ function sim(dt){
     if(g.mode === 'heli')   return handleAttractionArrival('heli', 'heliIdx', G.heli, s => [s.x, s.y + 32], [1125, 1015], [1145, 1015], 'heli', 6.5);
 
     if(g.mode === 'aquapark') return handleAttractionArrival('aqua', 'aquaIdx', G.aquapark, null, [1445, 165], [1490, 165], 'aquapark', 6.0);
+    if(g.mode === 'garden')   return handleAttractionArrival('gdn',  'gardenIdx', G.garden, null, [1230, 200], null, 'garden', 7.0);
     if(g.mode === 'massage')  return handleAttractionArrival('msg',  'massageIdx', G.massage, null, [1445, 360], [1490, 360], 'massage', 6.0);
     if(g.mode === 'kids')     return handleAttractionArrival('kid',  'kidsIdx', G.kids, null, [1445, 575], [1490, 575], 'kids', 6.0);
     if(g.mode === 'bowling')  return handleAttractionArrival('bwl',  'bowlingIdx', G.bowling, null, [1445, 790], [1490, 790], 'bowling', 6.0);
@@ -755,6 +757,7 @@ function sim(dt){
 
   const clearEastDead = (arr, mName) => { if(Array.isArray(arr)) arr.forEach(sp => { if(sp.guestId && !G.gs.find(g => g.id === sp.guestId && g.mode === mName)){ sp.guestId = null; if(sp.st === 1) sp.st = 0; } }); };
   clearEastDead(G.aquapark, 'aquapark');
+  clearEastDead(G.garden,   'garden');
   clearEastDead(G.massage,  'massage');
   clearEastDead(G.kids,     'kids');
   clearEastDead(G.bowling,  'bowling');
@@ -1046,6 +1049,7 @@ function sim(dt){
       });
     };
     if(hasT('aquapark')) pickEastCash(G.aquapark, 20);
+    if(hasT('garden')) pickEastCash(G.garden, 25);
     if(hasT('massage')) pickEastCash(G.massage, 30);
     if(hasT('kids')) pickEastCash(G.kids, 30);
     if(hasT('bowling')) pickEastCash(G.bowling, 30);
@@ -1213,7 +1217,7 @@ function sim(dt){
       const dirtyTbl = (allowAttr && hasT('rest')) ? (G.tables || []).find((tb, ti) => (tb.dirty || tb.cash > 0) && free('mai_tbl_' + ti)) : null;
 
       const eastCashCandidate = allowAttr ? [
-        ['massage', G.massage, 30], ['kids', G.kids, 30], ['bowling', G.bowling, 30],
+        ['garden', G.garden, 25], ['massage', G.massage, 30], ['kids', G.kids, 30], ['bowling', G.bowling, 30],
         ['congress', G.congress, 35], ['boutique', G.boutique, 28], ['nightclub', G.nightclub, 32],
         ['rooftop', G.rooftop, 30], ['vipwing', G.vipwing, 45], ['parking', G.parking, 25]
       ].find(([k, arr]) => hasT(k) && Array.isArray(arr) && arr.some(sp => sp.cash > 0 && free(`mai_e_${k}_${sp.id}`))) : null;
