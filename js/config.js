@@ -1,15 +1,13 @@
 'use strict';
-const APP_VERSION = 'v3.6.1-e1';
-const SAVE_VERSION = 2;
+const APP_VERSION = 'v3.7.0-a';
+const SAVE_VERSION = 3;
 const CHANGELOG = [
-  { ver: 'v3.6.1-e1', date: '29.11.2026 11:30', notes: 'Etapa 1 – Inteligentní hostia: 6 typov osobností (Podnikateľ, Turista, Milionár, Športovec, Rodina, Nespokojný hosť), 5 parametrov spokojnosti (čistota, komfort, obsluha, zábava, cena), individuálna trpezlivosť v rade, vplyv na tržby/prepitné/recenzie a systém vracajúcich sa hostí (🔄).' },
-  { ver: 'v3.6.0-e0', date: '29.11.2026 10:45', notes: 'Etapa 0: verzovanie uložených hier (SAVE_VERSION 2), migrácia starších savov a záloh, kontrola integrity stavu, príprava štruktúr pre nové mechaniky, optimalizácia Co-op prenosu a zbaliteľná Debug konzola na tlačidlo pre mobil.' },
-  { ver: 'v3.5.1', date: '29.11.2026 19:30', notes: 'Oprava načítania po aktualizácii: súbory hry sa už nemiešajú so starou verziou z cache (verzované súbory a vždy čerstvé sťahovanie), hra prežije aj starší index.html. Ak po aktualizácii niečo nefunguje, obnov stránku alebo vymaž údaje stránky.' },
-  { ver: 'v3.5.0', date: '28.11.2026 21:00', notes: 'Veľká aktualizácia: 🌟 Prestige systém (po dokončení mapy resetuješ len aktuálnu mapu, získaš Prestige body a postúpiš na ďalšiu; mapy sa už neodomykajú za peniaze) a 🌳 strom schopností (Ekonomika, Personál, Hráč). Rebalans cien na prvej mape (posledné budovy sú drahšie, Heliport 80 000). Nábor viacerých botov (4 upratovačky, 2 poslíčkovia) a noví zamestnanci – obsluha kina, Lounge a Heliportu. Obchod botov má záložky ➕ Nábor AI a ⬆️ Vylepšenia AI (rýchlosť pohybu, práce a špeciálne vylepšenie po typoch). Heliport: VIP hostia prilietajú vrtuľníkom a navštevujú ho častejšie. Nové tlačidlo 🗑️ na vyprázdnenie inventára. Staré savy sa automaticky prevedú.' },
-  { ver: 'v3.4.0', date: '28.11.2026 13:45', notes: 'Navigačné šípky na okraji displeja, Záloha/Prenos hotela (Export/Import), VIP Párty, Hygienická kontrola, Strešný Heliport, TURN pre Co-op na dátach a prepracovaný Debug Bot so sledovaním zárobku $/min.' },
-  { ver: 'v3.3.0', date: '28.11.2026 13:04', notes: 'Pridaný AI Plavčík & Wellness (Bazén, Sauna, Fitko, Sprchy), 3 nové atrakcie (VIP Kino, Kasíno, Sky Lounge Bar) a Change log v menu.' },
-  { ver: 'v3.2.5', date: '28.11.2026 12:30', notes: 'Opravený SBS (chytá zlodeja priamo), zlepšené trasy k bazénu a saune a opravené ťahanie prstom na mobile.' },
-  { ver: 'v3.2.4', date: '27.11.2026 18:00', notes: 'Rozdelenie hry do modulov pre GitHub PWA, práčovňa, poslíček a vylepšené trasy AI.' }
+  { ver: 'v3.7.0-a', date: '29.11.2026 12:00', notes: 'Veľký Update A (Etapy 2 + 3 + 4): Pokročilá AI personálu (XP, únava/prestávky, pracovné zóny, smeny, 👨‍🔧 Technik, 👨‍🍳 Šéfkuchár, 👔 Vedúci prevádzky, 🩺 Zdravotník), Hotelová ekonomika (💰 Finančný panel príjmy/výdavky, obsadenosť, 🏷️ nastavovanie cien), Dynamické udalosti (⚡ Výpadok elektriny, 🚰 Porucha vody, 🔥 Požiar, 🩺 Zdravotná udalosť, 🌟 Celebrity, 💍 Svadba/Konferencia, ⛈️ Extrémne počasie).' },
+  { ver: 'v3.6.1-e1', date: '29.11.2026 11:30', notes: 'Etapa 1 – Inteligentní hostia: 6 typov osobností, 5 parametrov spokojnosti, trpezlivosť v rade, vplyv na tržby/prepitné/recenzie a vracajúci sa hostia (🔄).' },
+  { ver: 'v3.6.0-e0', date: '29.11.2026 10:45', notes: 'Etapa 0: verzovanie uložených hier, migrácia starších savov a záloh, kontrola integrity stavu, optimalizácia Co-op prenosu a zbaliteľná Debug konzola.' },
+  { ver: 'v3.5.1', date: '29.11.2026 19:30', notes: 'Oprava načítania po aktualizácii: verzované súbory a čisté sťahovanie z cache.' },
+  { ver: 'v3.5.0', date: '28.11.2026 21:00', notes: 'Prestige systém a strom schopností, nábor viacerých botov, obsluha kina/Lounge/Heliportu.' },
+  { ver: 'v3.4.0', date: '28.11.2026 13:45', notes: 'Navigačné šípky, Záloha/Prenos, VIP Párty, Hygienická kontrola, Strešný Heliport, Debug Bot.' }
 ];
 
 const $ = id => document.getElementById(id);
@@ -194,19 +192,78 @@ const UPS = {
   mag: { name: 'Magnet na peniaze', base: 220, max: 15, tab: 'player', icon: '🧲' }
 };
 
-/* Nábor zamestnancov: max počet kusov, základná cena (každý ďalší kus x2) */
+/* ===== ETAPA 2: ZAMESTNANCI + NOVÉ POZÍCIE + MZDY ===== */
 const STAFF = {
-  rec: { name: 'Recepčný', icon: '🛎️', max: 1, base: 750, capName: 'Bonus tržby', capIcon: '💰' },
-  mai: { name: 'Upratovačka', icon: '🧹', max: 4, base: 900, capName: 'Nosnosť', capIcon: '🎒' },
-  bel: { name: 'Poslíček', icon: '🧳', max: 2, base: 850, capName: 'Prepitné', capIcon: '💰' },
-  lif: { name: 'Plavčík & Wellness', icon: '🛟', max: 1, base: 950, capName: 'Bonus tržby', capIcon: '💰' },
-  wai: { name: 'Čašník & Barman', icon: '🍸', max: 1, base: 1050, reqT: 'rest', capName: 'Prepitné', capIcon: '💰' },
-  sec: { name: 'Bezpečnosť', icon: '🛡️', max: 1, base: 1200, capName: 'Dosah chytania', capIcon: '🎯' },
-  cin: { name: 'Obsluha kina', icon: '🎬', max: 1, base: 1100, reqT: 'cinema', capName: 'Bonus tržby', capIcon: '💰' },
-  lou: { name: 'Obsluha Lounge', icon: '🥂', max: 1, base: 1300, reqT: 'skybar', capName: 'Bonus tržby', capIcon: '💰' },
-  hel: { name: 'Obsluha Heliportu', icon: '🚁', max: 1, base: 1600, reqT: 'heli', capName: 'Bonus tržby', capIcon: '💰' }
+  rec: { name: 'Recepčný', icon: '🛎️', max: 1, base: 750, wage: 8, capName: 'Bonus tržby', capIcon: '💰' },
+  mai: { name: 'Upratovačka', icon: '🧹', max: 4, base: 900, wage: 9, capName: 'Nosnosť', capIcon: '🎒' },
+  bel: { name: 'Poslíček', icon: '🧳', max: 2, base: 850, wage: 8, capName: 'Prepitné', capIcon: '💰' },
+  lif: { name: 'Plavčík & Wellness', icon: '🛟', max: 1, base: 950, wage: 10, capName: 'Bonus tržby', capIcon: '💰' },
+  wai: { name: 'Čašník & Barman', icon: '🍸', max: 1, base: 1050, wage: 10, reqT: 'rest', capName: 'Prepitné', capIcon: '💰' },
+  sec: { name: 'Bezpečnosť', icon: '🛡️', max: 1, base: 1200, wage: 12, capName: 'Dosah chytania', capIcon: '🎯' },
+  cin: { name: 'Obsluha kina', icon: '🎬', max: 1, base: 1100, wage: 11, reqT: 'cinema', capName: 'Bonus tržby', capIcon: '💰' },
+  lou: { name: 'Obsluha Lounge', icon: '🥂', max: 1, base: 1300, wage: 13, reqT: 'skybar', capName: 'Bonus tržby', capIcon: '💰' },
+  hel: { name: 'Obsluha Heliportu', icon: '🚁', max: 1, base: 1600, wage: 16, reqT: 'heli', capName: 'Bonus tržby', capIcon: '💰' },
+  tec: { name: 'Technik', icon: '👨‍🔧', max: 2, base: 1150, wage: 13, capName: 'Rýchlosť opráv', capIcon: '🔧' },
+  chf: { name: 'Šéfkuchár', icon: '👨‍🍳', max: 1, base: 1250, wage: 14, reqT: 'rest', capName: 'Kvalita jedla', capIcon: '🍽️' },
+  mgr: { name: 'Vedúci prevádzky', icon: '👔', max: 1, base: 1700, wage: 20, capName: 'Koordinácia tímu', capIcon: '📋' },
+  med: { name: 'Zdravotník', icon: '🩺', max: 1, base: 1350, wage: 15, capName: 'Rýchlosť pomoci', capIcon: '💊' }
 };
 const STAFF_KINDS = Object.keys(STAFF);
+
+const STAFF_ZONES = [
+  { id: 'all', label: '🌐 Všetko' },
+  { id: 'rooms', label: '🛏️ Izby' },
+  { id: 'hygiene', label: '🚻 WC/Sprchy' },
+  { id: 'attr', label: '🎪 Atrakcie' }
+];
+
+const SHIFT_MODES = {
+  eco:     { id: 'eco',     label: '🌱 Šetrná',     speed: 0.90, fatigue: 0.65, wage: 0.80 },
+  normal:  { id: 'normal',  label: '⚖️ Normálna',   speed: 1.00, fatigue: 1.00, wage: 1.00 },
+  intense: { id: 'intense', label: '🔥 Intenzívna', speed: 1.22, fatigue: 1.45, wage: 1.25 }
+};
+
+/* ===== ETAPA 3: SYSTÉM CIEN ===== */
+const PRICE_CONFIG = {
+  roomStd: {
+    label: '🛏️ Štandardná izba',
+    opts: {
+      eco:    { name: 'Ekonomická', pay: 0.85, demand: 1.22, sat: 8 },
+      normal: { name: 'Normálna',   pay: 1.00, demand: 1.00, sat: 0 },
+      lux:    { name: 'Luxusná',    pay: 1.24, demand: 0.82, sat: -8 }
+    }
+  },
+  roomVip: {
+    label: '👑 VIP izba',
+    opts: {
+      normal: { name: 'Normálna',   pay: 1.00, demand: 1.00, sat: 2 },
+      prem:   { name: 'Prémiová',   pay: 1.22, demand: 0.90, sat: -4 },
+      excl:   { name: 'Exkluzívna', pay: 1.45, demand: 0.78, sat: -9 }
+    }
+  },
+  rest: {
+    label: '🍽️ Reštaurácia',
+    opts: {
+      cheap:  { name: 'Lacné menu',  pay: 0.85, demand: 1.15, sat: 6 },
+      normal: { name: 'Štandardné',  pay: 1.00, demand: 1.00, sat: 0 },
+      prem:   { name: 'Prémiové',    pay: 1.26, demand: 0.86, sat: -6 }
+    }
+  },
+  wellness: {
+    label: '🧖 Wellness & Bazén',
+    opts: {
+      basic:  { name: 'Základný',      pay: 1.00, demand: 1.00, sat: 0 },
+      lux:    { name: 'Luxusný balík', pay: 1.28, demand: 0.88, sat: -6 }
+    }
+  },
+  cinema: {
+    label: '🎬 VIP Kino',
+    opts: {
+      normal: { name: 'Bežné',       pay: 1.00, demand: 1.00, sat: 0 },
+      vip:    { name: 'VIP vstupné', pay: 1.30, demand: 0.85, sat: -6 }
+    }
+  }
+};
 
 /* ===== PRESTIGE: strom trvalých vylepšení ===== */
 const PRESTIGE_BRANCHES = {
@@ -234,14 +291,13 @@ const PRESTIGE_SKILLS = [
 const PRESTIGE_SKILL_MAP = {}; PRESTIGE_SKILLS.forEach(k => { PRESTIGE_SKILL_MAP[k.id] = k; });
 const makeDefaultPr = () => ({ pts: 0, total: 0, count: 0, skills: {}, runStart: 0 });
 
-/* Vylepšenia botov (zvlášť pre každý typ): rýchlosť pohybu, rýchlosť práce, špeciálne (nosnosť/bonus/dosah) */
 const BOT_UP = {
   spd: { name: 'Rýchlosť pohybu', icon: '👟', max: 5, m: 1.0 },
   wrk: { name: 'Rýchlosť práce', icon: '⚡', max: 5, m: 1.15 },
   cap: { name: 'Špeciálne', icon: '⭐', max: 5, m: 1.3 }
 };
 const makeDefaultBu = () => { const o = {}; Object.keys(STAFF).forEach(k => { o[k] = { spd: 0, wrk: 0, cap: 0 }; }); return o; };
-const makeDefaultStaff = () => ({ rec: 0, mai: 0, bel: 0, lif: 0, wai: 0, sec: 0, cin: 0, lou: 0, hel: 0 });
+const makeDefaultStaff = () => { const o = {}; STAFF_KINDS.forEach(k => { o[k] = 0; }); return o; };
 
 const QUEST_DEFS = [
   { id: 'checkin', firstLabel: 'Ubytuj prvého hosťa', label: 'Ubytuj hostí', target: 1, firstTarget: 1, reward: 55, step: 5, inc: 40 },
@@ -273,6 +329,9 @@ const PLAYER_META = [{ name: 'Hráč 1', color: '#2e86de' }, { name: 'Hráč 2',
 const DESK = [580, 885], DESK_BACK = [580, 845];
 const TIPS_JAR = [635, 860];
 const LUGGAGE_PAD = [485, 920];
+const ELEC_BOX = [480, 845];
+const WATER_VALVE = [246, 865];
+const FIRE_SPOT = [785, 790];
 
 const SUP_ROOM    = { x: 42, y: 660, w: 175, h: 110, doorX: 217, doorY: 715 };
 const WC_ROOM     = { x: 42, y: 785, w: 175, h: 165, doorX: 217, doorY: 865 };
@@ -351,7 +410,7 @@ const done = () => bl().slice(0, curBuilt());
 const has = n => done().some(b => b[0] === n);
 const hasT = t => t === 'w' ? true : done().some(b => b[2] === t);
 const inMenu = () => $('menu').style.display !== 'none';
-const isModalOpen = () => document.body.classList.contains('modal-confirm') || document.body.classList.contains('modal-world') || document.body.classList.contains('modal-prestige') || document.body.classList.contains('modal-wardrobe') || document.body.classList.contains('modal-reviews') || document.body.classList.contains('modal-stats') || document.body.classList.contains('modal-changelog') || document.body.classList.contains('modal-backup');
+const isModalOpen = () => document.body.classList.contains('modal-confirm') || document.body.classList.contains('modal-staff') || document.body.classList.contains('modal-finance') || document.body.classList.contains('modal-world') || document.body.classList.contains('modal-prestige') || document.body.classList.contains('modal-wardrobe') || document.body.classList.contains('modal-reviews') || document.body.classList.contains('modal-stats') || document.body.classList.contains('modal-changelog') || document.body.classList.contains('modal-backup');
 const buildSpot = () => { const b = bl()[Math.min(curBuilt(), bl().length - 1)]; return [b[3], b[4], b[5], b[6]]; };
 
 function clearVisualCache(){ for(const k in VM) delete VM[k]; markBgDirty(); }
