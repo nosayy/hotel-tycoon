@@ -63,23 +63,26 @@ function loop(now){
   }
 }
 
-/* ---------- DEBUG BOT (AI POHYB PO ULIČKÁCH + EKONOMIKA $/min) ---------- */
+/* ---------- DEBUG KONZOLA NA TLAČIDLO + AUTO-BOT (?debug=1 / ?bot=1) ---------- */
 (function(){
   const params = new URLSearchParams(window.location.search);
-  const DEBUG_MODE = params.get('debug') === '1' || params.get('bot') === '1';
+  const BOT_AUTO = params.get('bot') === '1';
+  const DEBUG_MODE = params.get('debug') === '1' || BOT_AUTO;
   if(!DEBUG_MODE) return;
 
+  const fab = $('dbgFab');
   const panel = $('dbgPanel');
   const logEl = $('dbgLog');
-  panel.style.display = 'block';
+  fab.style.display = 'inline-flex';
+  if(params.get('dbgopen') === '1') panel.classList.add('open');
 
-  const speedParam = parseInt(params.get('speed') || '2', 10);
+  const speedParam = parseInt(params.get('speed') || (BOT_AUTO ? '2' : '1'), 10);
   const speeds = [1, 2, 4, 8];
-  let speedIdx = speeds.includes(speedParam) ? speeds.indexOf(speedParam) : 1;
+  let speedIdx = speeds.includes(speedParam) ? speeds.indexOf(speedParam) : 0;
   debugSimSpeed = speeds[speedIdx];
 
   const dbg = {
-    active: true,
+    active: BOT_AUTO,
     simSec: 0,
     secAcc: 0,
     startEarned: 0,
@@ -90,6 +93,7 @@ function loop(now){
     stuckCount: 0,
     errors: [],
     warnings: [],
+    infos: [],
     lastUpgradeT: 0,
     lastPos: { x: 0, y: 0 },
     stuckT: 0,
@@ -107,6 +111,12 @@ function loop(now){
     return String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
   }
 
+  function updateFabBadge(){
+    const errN = dbg.errors.length;
+    fab.classList.toggle('has-err', errN > 0);
+    fab.textContent = (dbg.active ? '🤖 ' : '🐛 ') + errN + (errN ? ' err' : '');
+  }
+
   function recordError(kind, msg){
     const elapsed = fmtTime(dbg.simSec);
     const entry = `[${elapsed}] ${kind}: ${msg}`;
@@ -114,6 +124,7 @@ function loop(now){
     dbg.errors.push(entry);
     if(dbg.errors.length > 80) dbg.errors.shift();
     panel.classList.add('has-err');
+    updateFabBadge();
     renderLog();
   }
 
@@ -126,11 +137,19 @@ function loop(now){
     renderLog();
   }
 
+  function recordInfo(msg){
+    const elapsed = fmtTime(dbg.simSec);
+    dbg.infos.push(`[${elapsed}] ${msg}`);
+    if(dbg.infos.length > 12) dbg.infos.shift();
+    renderLog();
+  }
+
   function renderLog(){
     const lines = [];
     dbg.errors.forEach(e => lines.push(`<div class="dbg-err">${e.replace(/</g,'&lt;')}</div>`));
-    dbg.warnings.slice(-8).forEach(w => lines.push(`<div class="dbg-warn">${w.replace(/</g,'&lt;')}</div>`));
-    logEl.innerHTML = lines.length ? lines.join('') : '<span class="dbg-ok">✅ 0 chýb · Pohyb po uličkách OK</span>';
+    dbg.warnings.slice(-6).forEach(w => lines.push(`<div class="dbg-warn">${w.replace(/</g,'&lt;')}</div>`));
+    dbg.infos.slice(-4).forEach(i => lines.push(`<div class="dbg-ok">${i.replace(/</g,'&lt;')}</div>`));
+    logEl.innerHTML = lines.length ? lines.join('') : '<span class="dbg-ok">✅ 0 chýb · Pripravené</span>';
     if(lines.length) logEl.scrollTop = logEl.scrollHeight;
   }
 
@@ -146,10 +165,22 @@ function loop(now){
     origConsoleErr.apply(console, args);
   };
 
+  fab.onclick = () => {
+    jEnd();
+    panel.classList.toggle('open');
+  };
+  $('dbgCloseBtn').onclick = () => panel.classList.remove('open');
+
+  const syncBotBtn = () => {
+    $('dbgBotToggle').textContent = dbg.active ? '⏸️ Pauza' : '▶️ Bot';
+    $('dbgBotToggle').style.background = dbg.active ? '#16a34a' : '#d97706';
+    updateFabBadge();
+  };
+  syncBotBtn();
+
   $('dbgBotToggle').onclick = () => {
     dbg.active = !dbg.active;
-    $('dbgBotToggle').textContent = dbg.active ? '⏸️ Pauza' : '▶️ Štart';
-    $('dbgBotToggle').style.background = dbg.active ? '#16a34a' : '#d97706';
+    syncBotBtn();
     if(!dbg.active && G && G.p && G.p[0]){
       G.p[0].botMove = false;
       G.p[0].wps = []; G.p[0].navKey = '';
@@ -168,20 +199,27 @@ function loop(now){
     updateSpeedBtn();
   };
 
+  $('dbgIntegrityBtn').onclick = () => {
+    if(!G){ recordWarn('Hra ešte nebeží.'); return; }
+    const fixes = verifyStateIntegrity(G);
+    const ver = G.S.saveVer || '?';
+    recordInfo(`🛡️ Integrita OK (saveVer=${ver}, opráv=${fixes}, NPC=${G.npc.length}, hostia=${G.gs.length})`);
+  };
+
   $('dbgCopyBtn').onclick = () => {
     const ws = G ? getWorldState() : { built: 0 };
     const totalEarn = G && G.S.stats ? Math.floor(G.S.stats.earned || 0) : 0;
     const report = [
-      `=== HOTEL TYCOON DEBUG & EKONOMIKA (${fmtTime(dbg.simSec)}) ===`,
-      `Ekonomika: $${dbg.perMinNow}/min (posledných 60s) | Priemer: $${dbg.avgPerMin}/min | Celkom zarobené: $${totalEarn}`,
-      `Stuck počítadlo: ${dbg.stuckCount}x | Chyby: ${dbg.errors.length}`,
-      `Stav hotela: Peniaze=$${G ? Math.floor(G.S.money) : 0}, Rating=${G ? G.S.rate.toFixed(2) : 0}, Stavby=${ws.built}/${bl().length}, Izby=${nrooms()}`,
+      `=== HOTEL TYCOON DEBUG (${APP_VERSION}, ${fmtTime(dbg.simSec)}) ===`,
+      `Ekonomika: $${dbg.perMinNow}/min | Priemer: $${dbg.avgPerMin}/min | Celkom: $${totalEarn}`,
+      `Stuck: ${dbg.stuckCount}x | Chyby: ${dbg.errors.length}`,
+      `Stav: Peniaze=$${G ? Math.floor(G.S.money) : 0}, Rating=${G ? G.S.rate.toFixed(2) : 0}, Stavby=${ws.built}/${bl().length}, Izby=${nrooms()}`,
       `Chyby:`, ...(dbg.errors.length ? dbg.errors : ['Žiadne chyby!']),
       `Varovania:`, ...(dbg.warnings.length ? dbg.warnings : ['Žiadne varovania.'])
     ].join('\n');
     if(navigator.clipboard) navigator.clipboard.writeText(report).catch(() => {});
-    $('dbgCopyBtn').textContent = '✅ Skopírované!';
-    setTimeout(() => { $('dbgCopyBtn').textContent = '📋 Výpis'; }, 1600);
+    $('dbgCopyBtn').textContent = '✅ OK!';
+    setTimeout(() => { $('dbgCopyBtn').textContent = '📋 Výpis'; }, 1400);
   };
 
   function isTaskSkipped(taskKey, nowMs){
@@ -210,11 +248,29 @@ function loop(now){
   }
 
   window.__debugStep = function(dt){
+    if(G && !inMenu() && G.S){
+      dbg.simSec += dt;
+      dbg.secAcc += dt;
+      if(dbg.secAcc >= 1.0){
+        dbg.secAcc -= 1.0;
+        const curEarn = G.S.stats ? (G.S.stats.earned || 0) : 0;
+        if(dbg.lastEarned === 0 && curEarn > 0 && dbg.startEarned === 0){
+          dbg.startEarned = curEarn; dbg.lastEarned = curEarn;
+        }
+        const secDelta = Math.max(0, curEarn - dbg.lastEarned);
+        dbg.lastEarned = curEarn;
+        dbg.earnSamples.push(secDelta);
+        if(dbg.earnSamples.length > 60) dbg.earnSamples.shift();
+        const sumWin = dbg.earnSamples.reduce((a, b) => a + b, 0);
+        dbg.perMinNow = Math.round(sumWin * (60 / dbg.earnSamples.length));
+        dbg.avgPerMin = dbg.simSec >= 2 ? Math.round((curEarn - dbg.startEarned) / (dbg.simSec / 60)) : 0;
+      }
+    }
+
     if(joy || keysDown.size){
       if(dbg.active){
         dbg.active = false;
-        $('dbgBotToggle').textContent = '▶️ Štart';
-        $('dbgBotToggle').style.background = '#d97706';
+        syncBotBtn();
       }
       if(G && G.p && G.p[0]) G.p[0].botMove = false;
       return;
@@ -245,22 +301,7 @@ function loop(now){
 
       if(!isFinite(p.x) || !isFinite(p.y) || !isFinite(S.money) || !isFinite(S.rate)){
         recordError('STATE_NAN', `px=${p.x}, py=${p.y}, money=${S.money}, rate=${S.rate}`);
-        p.x = 580; p.y = 1020; p.inZone = ''; p.wps = []; p.navKey = '';
-        S.money = Math.max(0, S.money || 0); S.rate = 3.0;
-      }
-
-      dbg.simSec += dt;
-      dbg.secAcc += dt;
-      if(dbg.secAcc >= 1.0){
-        dbg.secAcc -= 1.0;
-        const curEarn = S.stats ? (S.stats.earned || 0) : 0;
-        const secDelta = Math.max(0, curEarn - dbg.lastEarned);
-        dbg.lastEarned = curEarn;
-        dbg.earnSamples.push(secDelta);
-        if(dbg.earnSamples.length > 60) dbg.earnSamples.shift();
-        const sumWin = dbg.earnSamples.reduce((a, b) => a + b, 0);
-        dbg.perMinNow = Math.round(sumWin * (60 / dbg.earnSamples.length));
-        dbg.avgPerMin = dbg.simSec >= 2 ? Math.round((curEarn - dbg.startEarned) / (dbg.simSec / 60)) : 0;
+        verifyStateIntegrity(G);
       }
 
       dbg.lastUpgradeT += dt;
