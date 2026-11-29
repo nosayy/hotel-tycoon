@@ -1,3 +1,5 @@
+let netMetaTick = 0;
+
 function pushLocalBubble(pid, text){
   if(!text) return;
   chatBubbles = chatBubbles.filter(b => b.pid !== pid);
@@ -78,26 +80,31 @@ function setMsg(t){ $('msg').textContent = t; $('msg').style.display = t ? 'bloc
 const connected = () => !!(conn && conn.open && nowt() - lastRx < 6000);
 
 function closeNet(){
-  connecting = false; autoRetry = false; gotFirstState = false;
+  connecting = false; autoRetry = false; gotFirstState = false; netMetaTick = 0;
   if(conn){ try{ conn.close(); }catch(_){} conn = null; }
   if(peer){ try{ peer.destroy(); }catch(_){} peer = null; }
   $('bd').style.display = 'none';
 }
 
 function packState(g){
-  return {
+  const sendMeta = (netMetaTick++ % 12 === 0);
+  const out = {
     ...g,
     gs: g.gs.map(({ wps, navKey, ...rest }) => rest),
     npc: g.npc.map(({ wps, navKey, chkX, chkY, chkT, ...rest }) => rest),
     th: g.th ? (({ wps, navKey, ...rest }) => rest)(g.th) : null
   };
+  if(!sendMeta){
+    delete out.reviews;
+  }
+  return out;
 }
 
 function hookConn(c){
   if(conn && conn !== c) try{ conn.close(); }catch(_){}
-  conn = c; lastRx = nowt();
+  conn = c; lastRx = nowt(); netMetaTick = 0;
   const onOpen = () => {
-    lastRx = nowt(); connecting = false; clearVisualCache();
+    lastRx = nowt(); connecting = false; netMetaTick = 0; clearVisualCache();
     if(!userPausedInMenu){ $('menu').style.display = 'none'; updateTopBarsVisibility(); }
     if(role === 'host'){
       setMsg('Hráč 2 pripojený! Kód: ' + code);
@@ -139,10 +146,12 @@ function hookConn(c){
       if(typeof d.ps === 'string') doSkill(d.ps, d.aid);
       if(Array.isArray(d.bu)) doBotUp(d.bu[0], d.bu[1], d.aid);
       if(d.ci) doClearInv(typeof d.pid === 'number' ? d.pid : 1, d.aid);
-    }else if(d.s && d.s.S){
+    }else if(d.s && d.s.S && Array.isArray(d.s.p)){
       const prevWorld = G && G.S ? G.S.worldId : 0;
       const prevBuilt = G ? curBuilt() : 0;
+      const prevReviews = G && Array.isArray(G.reviews) ? G.reviews : [];
       G = d.s;
+      if(!Array.isArray(G.reviews)) G.reviews = prevReviews;
       if(!gotFirstState){
         gotFirstState = true;
         camX = G.p[myId].x; camY = G.p[myId].y;
@@ -230,7 +239,7 @@ function startNet(isHost){
   closeNet();
   role = isHost ? 'host' : 'guest'; myId = isHost ? 0 : 1; net = 1;
   lastRx = 0; lastTry = 0; userPausedInMenu = false; gotFirstState = false;
-  claimedActionIds.clear(); clearVisualCache(); chatBubbles = []; mapPins = []; gseq = 0;
+  clearClaimedIds(); clearVisualCache(); chatBubbles = []; mapPins = []; gseq = 0;
   G = fresh();
   if(isHost){
     const coopSave = readSaved(true);
