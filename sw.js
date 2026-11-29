@@ -1,26 +1,28 @@
-const CACHE_NAME = 'hotel-tycoon-v3.5.0';
+const CACHE_NAME = 'hotel-tycoon-v3.5.1';
+const V = '?v=3.5.1';
 const ASSETS = [
   './',
   './index.html',
-  './style.css',
-  './touch.css',
+  './style.css' + V,
+  './touch.css' + V,
   './manifest.json',
-  './js/lang.js',
-  './js/config.js',
-  './js/audio.js',
-  './js/state.js',
-  './js/nav.js',
-  './js/sim.js',
-  './js/net.js',
-  './js/draw.js',
-  './js/ui.js',
-  './js/main.js'
+  './js/lang.js' + V,
+  './js/config.js' + V,
+  './js/audio.js' + V,
+  './js/state.js' + V,
+  './js/nav.js' + V,
+  './js/sim.js' + V,
+  './js/net.js' + V,
+  './js/draw.js' + V,
+  './js/ui.js' + V,
+  './js/main.js' + V
 ];
 
 self.addEventListener('install', event => {
   event.waitUntil(
     caches.open(CACHE_NAME).then(cache =>
-      Promise.allSettled(ASSETS.map(url => cache.add(url).catch(() => {})))
+      /* cache:'reload' obíde HTTP cache prehliadača, aby sa nikdy nezačalo so starým súborom */
+      Promise.allSettled(ASSETS.map(url => cache.add(new Request(url, { cache: 'reload' })).catch(() => {})))
     )
   );
   self.skipWaiting();
@@ -41,7 +43,8 @@ self.addEventListener('fetch', event => {
   if (url.origin !== self.location.origin) return;
 
   event.respondWith(
-    fetch(event.request)
+    /* no-cache = vždy overiť na serveri (žiadna miešanka starých a nových súborov) */
+    fetch(event.request, { cache: 'no-cache' })
       .then(res => {
         if (res && res.status === 200) {
           const copy = res.clone();
