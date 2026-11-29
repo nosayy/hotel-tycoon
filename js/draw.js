@@ -119,8 +119,8 @@ function drawWallArtC(ctx, ax, ay, goldFrame){
 function drawSceneryBushC(ctx, bx, by, wId){
   ctx.fillStyle = 'rgba(15,23,42,0.22)';
   ctx.beginPath(); ctx.ellipse(bx, by + 10, 18, 7, 0, 0, Math.PI * 2); ctx.fill();
-  const c1 = wId === 1 ? '#15803d' : wId === 2 ? '#475569' : wId === 3 ? '#6b21a8' : '#16a34a';
-  const c2 = wId === 1 ? '#22c55e' : wId === 2 ? '#94a3b8' : wId === 3 ? '#a855f7' : '#4ade80';
+  const c1 = wId === 1 ? '#15803d' : wId === 2 ? '#475569' : wId === 3 ? '#6b21a8' : wId === 4 ? '#0891b2' : wId === 5 ? '#ca8a04' : '#16a34a';
+  const c2 = wId === 1 ? '#22c55e' : wId === 2 ? '#94a3b8' : wId === 3 ? '#a855f7' : wId === 4 ? '#06b6d4' : wId === 5 ? '#eab308' : '#4ade80';
   ctx.fillStyle = c1; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2;
   ctx.beginPath(); ctx.arc(bx - 8, by - 2, 10, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
   ctx.beginPath(); ctx.arc(bx + 8, by - 2, 10, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
@@ -141,9 +141,12 @@ function rebuildStaticBg(){
     { out: '#2f6f3e', turfAlt: '#387e48', path: '#64748b', mat: '#dc2626', carpet: '#b91c1c', carpetTrim: '#fde047', sign: 'GRAND HOTEL' },
     { out: '#f6d578', turfAlt: '#edd070', path: '#0284c7', mat: '#f97316', carpet: '#0ea5e9', carpetTrim: '#fef08a', sign: 'BEACH RESORT' },
     { out: '#dbeafe', turfAlt: '#cbd5e1', path: '#64748b', mat: '#15803d', carpet: '#1d4ed8', carpetTrim: '#bae6fd', sign: 'ALPINE LODGE' },
-    { out: '#24144c', turfAlt: '#311a66', path: '#581c87', mat: '#eab308', carpet: '#7e22ce', carpetTrim: '#fde047', sign: 'ROYAL PALACE' }
+    { out: '#24144c', turfAlt: '#311a66', path: '#581c87', mat: '#eab308', carpet: '#7e22ce', carpetTrim: '#fde047', sign: 'ROYAL PALACE' },
+    { out: '#0369a1', turfAlt: '#0284c7', path: '#0f172a', mat: '#06b6d4', carpet: '#0891b2', carpetTrim: '#38bdf8', sign: 'CYBER ISLAND' },
+    { out: '#854d0e', turfAlt: '#a16207', path: '#713f12', mat: '#eab308', carpet: '#ca8a04', carpetTrim: '#fef08a', sign: 'SAFARI RESORT' }
   ];
   const thm = extThemes[wId] || extThemes[0];
+  const activeTheme = (G && G.S && HOTEL_THEMES.find(t => t.id === G.S.theme)) || HOTEL_THEMES[0];
 
   c.fillStyle = thm.out; c.fillRect(0, 0, WORLD_W, WORLD_H);
   c.fillStyle = thm.turfAlt;
@@ -161,26 +164,30 @@ function rebuildStaticBg(){
 
   rrC(c, 486, 1155, 188, 92, '#cbd5e1', 8);
   rrStrokeC(c, 486, 1155, 188, 92, '#475569', 2, 8);
-  rrC(c, 525, 1155, 110, 92, thm.mat, 5);
+  rrC(c, 525, 1155, 110, 92, activeTheme.carpet || thm.mat, 5);
   rrStrokeC(c, 525, 1155, 110, 92, '#fde047', 2.5, 5);
 
-  [[445, 1185], [715, 1185], [375, 1195], [785, 1195], [140, 1195], [1040, 1195]].forEach(([bx, by]) => drawSceneryBushC(c, bx, by, wId));
+  [[445, 1185], [715, 1185], [375, 1195], [785, 1195], [140, 1195], [1040, 1195], [1440, 1195], [1860, 1195], [2180, 1195]].forEach(([bx, by]) => drawSceneryBushC(c, bx, by, wId));
 
-  rrC(c, 26, 44, WORLD_W - 44, 1138, 'rgba(15,23,42,0.25)', 20);
+  /* Podlaha hotela - celá šírka */
+  const floorW = WORLD_W - 44;
+  rrC(c, 26, 44, floorW, 1138, 'rgba(15,23,42,0.25)', 20);
 
-  const baseFloor = wId === 0 ? '#e6ecf2' : (wId === 3 ? '#28154e' : (floorPatterns[wId] || '#e6ecf2'));
-  rrC(c, 20, 35, WORLD_W - 40, 1135, baseFloor, 18);
-  drawFloorTilesC(c, 20, 35, WORLD_W - 40, 1135, wId === 3 ? 'rgba(250,204,21,0.08)' : 'rgba(71,85,105,0.10)', 64);
+  const baseFloor = activeTheme.floor || (wId === 0 ? '#e6ecf2' : (wId === 3 ? '#28154e' : wId === 4 ? '#082f49' : wId === 5 ? '#fef3c7' : (floorPatterns[wId] || '#e6ecf2')));
+  rrC(c, 20, 35, floorW, 1135, baseFloor, 18);
+  drawFloorTilesC(c, 20, 35, floorW, 1135, wId === 3 || wId === 4 ? 'rgba(250,204,21,0.08)' : 'rgba(71,85,105,0.10)', 64);
 
-  rrC(c, 528, 895, 104, 245, thm.carpet, 10);
+  const carpetCol = activeTheme.carpet || thm.carpet;
+  rrC(c, 528, 895, 104, 245, carpetCol, 10);
   rrStrokeC(c, 528, 895, 104, 245, thm.carpetTrim, 2, 10);
   rrC(c, 120, 405, 920, 22, 'rgba(217,119,6,0.15)', 8);
   rrC(c, 120, 630, 920, 22, 'rgba(217,119,6,0.15)', 8);
 
-  [[280,415],[580,415],[880,415],[1125,415],[280,640],[580,640],[880,640],[1125,640],[450,955],[710,955]].forEach(([lx, ly]) => drawWallLampC(c, lx, ly, 36));
+  [[280,415],[580,415],[880,415],[1125,415],[280,640],[580,640],[880,640],[1125,640],[450,955],[710,955],[1445,415],[1445,640],[1850,415],[1850,640]].forEach(([lx, ly]) => drawWallLampC(c, lx, ly, 36));
 
-  const wallTop = wId === 3 ? '#581c87' : '#334155', wallFront = wId === 3 ? '#3b0764' : '#1e293b';
-  box25DC(c, 20, 26, WORLD_W - 40, 16, wallTop, wallFront, 9, 6, '#0f172a');
+  const wallTop = activeTheme.wallTop || (wId === 3 ? '#581c87' : wId === 4 ? '#0369a1' : wId === 5 ? '#78350f' : '#334155');
+  const wallFront = activeTheme.wallFront || (wId === 3 ? '#3b0764' : wId === 4 ? '#082f49' : wId === 5 ? '#451a03' : '#1e293b');
+  box25DC(c, 20, 26, floorW, 16, wallTop, wallFront, 9, 6, '#0f172a');
   box25DC(c, 20, 26, 16, 1144, wallTop, wallFront, 8, 6, '#0f172a');
   box25DC(c, WORLD_W - 36, 26, 16, 1144, wallTop, wallFront, 8, 6, '#0f172a');
   box25DC(c, 20, 1148, 505, 18, wallTop, wallFront, 9, 6, '#0f172a');
@@ -339,6 +346,90 @@ function rebuildStaticBg(){
     rrC(c, rx + 45, ry - 8, 180, 16, '#1e293b', 6);
     c.fillStyle = '#fde047'; c.font = '900 9.5px "Nunito",sans-serif';
     c.fillText('🚁 STREŠNÝ HELIPORT', rx + 135, ry + 3);
+  }
+
+  /* Východné krídlo: nové stavby (Etapa 5) */
+  if(hasT('garden')){
+    const { x: rx, y: ry, w: rw, h: rh } = GARDEN_ROOM;
+    rrC(c, rx, ry, rw, rh, '#064e3b', 12);
+    rrStrokeC(c, rx, ry, rw, rh, '#22c55e', 2, 12);
+    drawPlantC(c, rx + 50, ry + 55); drawPlantC(c, rx + 170, ry + 55); drawPlantC(c, rx + 290, ry + 55);
+    c.fillStyle = '#86efac'; c.font = '900 11px "Nunito",sans-serif'; c.textAlign = 'center';
+    c.fillText('🌿 ZIMNÁ ZÁHRADA & RELAX', rx + 170, ry + 24);
+  }
+  if(hasT('parking')){
+    const { x: px, y: py, w: pw, h: ph } = PARK_ZONE;
+    rrC(c, px, py, pw, ph, '#1e293b', 8);
+    rrStrokeC(c, px, py, pw, ph, '#fde047', 2, 8);
+    c.fillStyle = 'rgba(255,255,255,0.7)';
+    for(let i = 0; i < 3; i++){
+      c.fillRect(px + 30 + i * 110, py + 15, 6, ph - 30);
+    }
+    c.fillStyle = '#fde047'; c.font = '900 10px "Nunito",sans-serif'; c.textAlign = 'center';
+    c.fillText('🅿️ VIP PARKOVISKO', px + pw / 2, py + 22);
+  }
+  if(hasT('aquapark')){
+    const { x: rx, y: ry, w: rw, h: rh } = AQUA_ROOM;
+    box25DC(c, rx, ry, rw, rh, '#0284c7', '#0369a1', 8, 12, '#1e293b');
+    rrC(c, rx + 10, ry + 10, rw - 20, rh - 20, '#38bdf8', 10);
+    c.fillStyle = '#fff'; c.font = '900 14px "Nunito",sans-serif'; c.textAlign = 'center';
+    c.fillText('🌊 AQUAPARK & TOBOGANY 🏄', rx + rw / 2, ry + rh / 2 + 5);
+  }
+  if(hasT('massage')){
+    const { x: rx, y: ry, w: rw, h: rh, doorY } = MASSAGE_ROOM;
+    rrC(c, rx, ry, rw, rh, '#78350f', 8);
+    drawRoomShellC(c, rx, ry, rw, rh, '#d97706', '#92400e', 'left', doorY, 56);
+    rrC(c, rx + 45, ry - 8, 160, 16, '#1e293b', 6);
+    c.fillStyle = '#fde047'; c.font = '900 9.5px "Nunito",sans-serif'; c.fillText('💆 MASÁŽE & SPA', rx + 125, ry + 3);
+  }
+  if(hasT('kids')){
+    const { x: rx, y: ry, w: rw, h: rh, doorY } = KIDS_ROOM;
+    rrC(c, rx, ry, rw, rh, '#047857', 8);
+    drawRoomShellC(c, rx, ry, rw, rh, '#10b981', '#065f46', 'left', doorY, 56);
+    rrC(c, rx + 45, ry - 8, 160, 16, '#1e293b', 6);
+    c.fillStyle = '#fde047'; c.font = '900 9.5px "Nunito",sans-serif'; c.fillText('🎈 DETSKÝ KLUB', rx + 125, ry + 3);
+  }
+  if(hasT('bowling')){
+    const { x: rx, y: ry, w: rw, h: rh, doorY } = BOWL_ROOM;
+    rrC(c, rx, ry, rw, rh, '#1e1b4b', 8);
+    drawRoomShellC(c, rx, ry, rw, rh, '#4f46e5', '#312e81', 'left', doorY, 56);
+    rrC(c, rx + 45, ry - 8, 160, 16, '#1e293b', 6);
+    c.fillStyle = '#c7d2fe'; c.font = '900 9.5px "Nunito",sans-serif'; c.fillText('🎳 BOWLING & HERŇA', rx + 125, ry + 3);
+  }
+  if(hasT('congress')){
+    const { x: rx, y: ry, w: rw, h: rh, doorY } = CONG_ROOM;
+    rrC(c, rx, ry, rw, rh, '#1e293b', 8);
+    drawRoomShellC(c, rx, ry, rw, rh, '#94a3b8', '#475569', 'left', doorY, 58);
+    rrC(c, rx + 45, ry - 8, 190, 16, '#1e293b', 6);
+    c.fillStyle = '#fde047'; c.font = '900 9.5px "Nunito",sans-serif'; c.fillText('🏛️ KONGRES & SVADBY', rx + 140, ry + 3);
+  }
+  if(hasT('boutique')){
+    const { x: rx, y: ry, w: rw, h: rh, doorY } = BOUTIQUE_ROOM;
+    rrC(c, rx, ry, rw, rh, '#831843', 8);
+    drawRoomShellC(c, rx, ry, rw, rh, '#ec4899', '#9d174d', 'left', doorY, 56);
+    rrC(c, rx + 45, ry - 8, 180, 16, '#1e293b', 6);
+    c.fillStyle = '#fbcfe8'; c.font = '900 9.5px "Nunito",sans-serif'; c.fillText('🛍️ BUTIK & KADERNÍCTVO', rx + 135, ry + 3);
+  }
+  if(hasT('nightclub')){
+    const { x: rx, y: ry, w: rw, h: rh, doorY } = CLUB_ROOM;
+    rrC(c, rx, ry, rw, rh, '#09090b', 8);
+    drawRoomShellC(c, rx, ry, rw, rh, '#a21caf', '#701a75', 'left', doorY, 56);
+    rrC(c, rx + 45, ry - 8, 160, 16, '#1e293b', 6);
+    c.fillStyle = '#f472b6'; c.font = '900 9.5px "Nunito",sans-serif'; c.fillText('🪩 NOČNÝ KLUB', rx + 125, ry + 3);
+  }
+  if(hasT('rooftop')){
+    const { x: rx, y: ry, w: rw, h: rh, doorY } = ROOF_ROOM;
+    rrC(c, rx, ry, rw, rh, '#1c1917', 8);
+    drawRoomShellC(c, rx, ry, rw, rh, '#d97706', '#b45309', 'left', doorY, 56);
+    rrC(c, rx + 45, ry - 8, 190, 16, '#1e293b', 6);
+    c.fillStyle = '#fde047'; c.font = '900 9.5px "Nunito",sans-serif'; c.fillText('🍷 STREŠNÁ REŠTAURÁCIA', rx + 140, ry + 3);
+  }
+  if(hasT('vipwing')){
+    const { x: rx, y: ry, w: rw, h: rh, doorY } = VIPW_ROOM;
+    rrC(c, rx, ry, rw, rh, '#4c1d95', 10);
+    drawRoomShellC(c, rx, ry, rw, rh, '#c084fc', '#7e22ce', 'left', doorY, 62);
+    rrC(c, rx + 45, ry - 8, 190, 16, '#1e293b', 6);
+    c.fillStyle = '#fde047'; c.font = '900 9.5px "Nunito",sans-serif'; c.fillText('👑 SÚKROMNÉ VIP KRÍDLO', rx + 140, ry + 3);
   }
 
   for(let r = 0; r < nrooms(); r++){
@@ -523,6 +614,20 @@ function drawEdgeArrows(now){
   if(hasT('heli')) G.heli.forEach(h => { if(h.cash >= bestCash){ bestCash = h.cash; bestSpot = [h.x, h.y + 42]; } });
   if(hasT('pool')) G.pool.forEach(p => { if(p.cash >= bestCash){ bestCash = p.cash; bestSpot = [p.x, p.y + 15]; } });
   if(hasT('sauna')) G.sauna.forEach(s => { if(s.cash >= bestCash){ bestCash = s.cash; bestSpot = [s.x, s.y + 15]; } });
+
+  /* Nové budovy Východného krídla */
+  const checkSpots = arr => { if(Array.isArray(arr)) arr.forEach(sp => { if(sp.cash >= bestCash){ bestCash = sp.cash; bestSpot = [sp.x, sp.y + 15]; } }); };
+  if(hasT('aquapark')) checkSpots(G.aquapark);
+  if(hasT('massage')) checkSpots(G.massage);
+  if(hasT('kids')) checkSpots(G.kids);
+  if(hasT('bowling')) checkSpots(G.bowling);
+  if(hasT('congress')) checkSpots(G.congress);
+  if(hasT('boutique')) checkSpots(G.boutique);
+  if(hasT('nightclub')) checkSpots(G.nightclub);
+  if(hasT('rooftop')) checkSpots(G.rooftop);
+  if(hasT('vipwing')) checkSpots(G.vipwing);
+  if(hasT('parking')) checkSpots(G.parking);
+
   if(bestSpot) targets.push({ x: bestSpot[0], y: bestSpot[1], icon: '💵', col: '#22c55e', lbl: '$' + Math.floor(bestCash) });
 
   let shown = 0;
@@ -594,7 +699,7 @@ function draw(dt = 0.016){
   x.translate(-camX, -camY);
 
   const wId = curWorldId();
-  const bgSig = `${wId}_${curBuilt()}_${curRl().join(',')}`;
+  const bgSig = `${wId}_${curBuilt()}_${curRl().join(',')}_${(G.S && G.S.theme) || 'default'}`;
   if(!bgCanvas || bgDirty || bgSig !== lastBgSig){
     lastBgSig = bgSig;
     rebuildStaticBg();
@@ -603,7 +708,6 @@ function draw(dt = 0.016){
 
   drawRoomBadge(SUP_ROOM.x + 88, SUP_ROOM.y + 84, '🧻 ZÁSOBY: ∞', 'rgba(15,23,42,0.92)', '#fde047', '#f59e0b');
 
-  /* Elektrická skriňa & Uzáver vody (indikátor poruchy / údržby) */
   const evAct = G.dynEv && G.dynEv.active;
   box25D(ELEC_BOX[0] - 12, ELEC_BOX[1] - 10, 24, 20, (evAct && evAct.type === 'blackout') ? '#ef4444' : '#475569', '#1e293b', 4, 4, '#0f172a');
   x.font = '12px serif'; x.textAlign = 'center'; x.fillText('⚡', ELEC_BOX[0], ELEC_BOX[1] + 4);
@@ -699,6 +803,19 @@ function draw(dt = 0.016){
     });
   }
 
+  /* Východné krídlo: výber tržieb */
+  const drawAttractionCash = (arr, oy = 25) => { if(Array.isArray(arr)) arr.forEach(sp => { if(sp.cash > 0) drawCashPile(sp.x, sp.y + oy, sp.cash); }); };
+  if(hasT('aquapark')) drawAttractionCash(G.aquapark, 20);
+  if(hasT('massage')) drawAttractionCash(G.massage, 30);
+  if(hasT('kids')) drawAttractionCash(G.kids, 30);
+  if(hasT('bowling')) drawAttractionCash(G.bowling, 30);
+  if(hasT('congress')) drawAttractionCash(G.congress, 35);
+  if(hasT('boutique')) drawAttractionCash(G.boutique, 28);
+  if(hasT('nightclub')) drawAttractionCash(G.nightclub, 32);
+  if(hasT('rooftop')) drawAttractionCash(G.rooftop, 30);
+  if(hasT('vipwing')) drawAttractionCash(G.vipwing, 45);
+  if(hasT('parking')) drawAttractionCash(G.parking, 25);
+
   const ws = getWorldState(), rl = ws.rl || [1,1,1,1,1,1,1,1];
   for(let r = 0; r < nrooms(); r++){
     const [rx, ry] = ROOMX[r], lvl = rl[r] || 1, rm = G.rooms[r];
@@ -745,7 +862,6 @@ function draw(dt = 0.016){
   if(Array.isArray(G.cars)) G.cars.forEach(c => drawVehicle(c.x, c.y, c.color, false, c.isTaxi ? 'TAXI' : ''));
   if(G.bus && G.bus.active) drawVehicle(G.bus.x, G.bus.y, '#0284c7', true, 'TOUR BUS');
 
-  /* Dynamická udalosť na mape */
   if(evAct && ['blackout', 'water', 'fire', 'medical'].includes(evAct.type)){
     const spot = typeof getEventTargetSpot === 'function' ? getEventTargetSpot(evAct) : [evAct.x, evAct.y];
     if(spot){
@@ -765,7 +881,7 @@ function draw(dt = 0.016){
   const ents = [];
   G.gs.forEach(g => ents.push({ y: g.y, fn: () => {
     const vg = V('g' + g.id, g);
-    const activeSit = !['sleep','eat','wc','cinema','skybar','heli'].includes(g.mode) && !g.medLock;
+    const activeSit = !['sleep','eat','wc','cinema','skybar','heli','massage','kids','bowling','congress','boutique','nightclub','rooftop','vipwing'].includes(g.mode) && !g.medLock;
     const def = (typeof GUEST_TYPES !== 'undefined' && g.prof && GUEST_TYPES[g.prof.t]) ? GUEST_TYPES[g.prof.t] : null;
     const gCol = g.celeb ? '#facc15' : g.vip ? '#9333ea' : g.bus ? '#0284c7' : def ? def.color : (g.rich ? '#eab308' : '#64748b');
     const gHat = (g.celeb || g.vip) ? 'vip' : (def ? def.hat : '');
@@ -811,7 +927,9 @@ function draw(dt = 0.016){
     if(idx === 1 && (!net || !connected())) return;
     ents.push({ y: p.y, fn: () => {
       const vp = V('p' + idx, p), out = getOutfit(idx);
-      drawPerson(vp.x, vp.y, out.color, vp.ph || 0, vp.mv, PLAYER_META[idx].name, '#fcd34d', '#1e293b', out.hat, { st: p.st, towels: p.towels, food: p.food, trash: p.trash, bagRoom: p.bagRoom });
+      const roleTag = (net && connected() && G.S && Array.isArray(G.S.coopRoles))
+        ? (G.S.coopRoles[idx] === 'front' ? ' [🛎️]' : G.S.coopRoles[idx] === 'service' ? ' [🧹]' : '') : '';
+      drawPerson(vp.x, vp.y, out.color, vp.ph || 0, vp.mv, PLAYER_META[idx].name + roleTag, '#fcd34d', '#1e293b', out.hat, { st: p.st, towels: p.towels, food: p.food, trash: p.trash, bagRoom: p.bagRoom });
       if(p.pr > 0){
         x.strokeStyle = '#fde047'; x.lineWidth = 4;
         x.beginPath(); x.arc(vp.x, vp.y - 44, 11, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * Math.min(1, p.pr)); x.stroke();
@@ -865,7 +983,6 @@ function draw(dt = 0.016){
 
   x.restore();
 
-  /* Jemný efekt búrky alebo výpadku prúdu na obrazovke */
   if(evAct && evAct.type === 'blackout'){
     x.fillStyle = 'rgba(2,6,23,0.22)';
     x.fillRect(0, 0, W, H);
