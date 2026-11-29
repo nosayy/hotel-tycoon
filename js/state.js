@@ -12,32 +12,32 @@ function mk(a, b){ return { x: a, y: b, st: 0, towels: 0, food: 0, trash: 0, bag
 function makeQuests(){ return QUEST_DEFS.map(q => ({ id: q.id, firstLabel: q.firstLabel, label: q.label, cur: 0, target: q.firstTarget, reward: q.reward, inc: q.inc, step: q.step, doneCount: 0 })); }
 function makeDefaultStats(){ return { guests: 0, earned: 0, cleaned: 0, recycled: 0, thieves: 0, bags: 0 }; }
 
-/* Oddelené dátové štruktúry pre budúce etapy */
 function makeDefaultPrices(){ return { roomStd: 'normal', roomVip: 'normal', rest: 'normal', wellness: 'basic', cinema: 'normal' }; }
 function makeDefaultEco(){
   return {
     income: { rooms: 0, rest: 0, wellness: 0, gym: 0, cinema: 0, casino: 0, skybar: 0, heli: 0, tips: 0, events: 0, recycle: 0 },
     expense: { wages: 0, power: 0, water: 0, food: 0, linen: 0, cleaning: 0, repairs: 0, maint: 0 },
-    dayEarned: 0, daySpent: 0
+    billTimer: 25
   };
 }
-function makeDefaultStaffCfg(){ return { prio: {}, zones: {}, autoBreak: true, shift: 'normal' }; }
+function makeDefaultStaffCfg(){ return { zones: {}, autoBreak: true, shift: 'normal' }; }
 function makeDefaultAchievements(){ return { unlocked: {}, claimed: {} }; }
 
 function fresh(){
-  const sVer = typeof SAVE_VERSION !== 'undefined' ? SAVE_VERSION : 2;
+  const sVer = typeof SAVE_VERSION !== 'undefined' ? SAVE_VERSION : 3;
   return {
     S: {
       saveVer: sVer,
       money: 0, rate: 3, wp: 10, towels: 10, worldId: 0, unlockedWorlds: [1,0,0,0],
       worlds: makeDefaultWorldsState(), outfit: ['manager','manager'], ownedOutfits: ['manager'],
-      up: { spd: 0, cap: 0, prof: 0, mag: 0, rec: 0, mai: 0, bel: 0, lif: 0, wai: 0, sec: 0, cin: 0, lou: 0, hel: 0 },
+      up: { spd: 0, cap: 0, prof: 0, mag: 0, rec: 0, mai: 0, bel: 0, lif: 0, wai: 0, sec: 0, cin: 0, lou: 0, hel: 0, tec: 0, chf: 0, mgr: 0, med: 0 },
       staff: makeDefaultStaff(), bu: makeDefaultBu(), pr: makeDefaultPr(),
-      stats: makeDefaultStats(),
+      staffMeta: {},
+      staffCfg: makeDefaultStaffCfg(),
       prices: makeDefaultPrices(),
       eco: makeDefaultEco(),
-      staffCfg: makeDefaultStaffCfg(),
       achievements: makeDefaultAchievements(),
+      stats: makeDefaultStats(),
       returning: []
     },
     p: [mk(520, 1020), mk(640, 1020)],
@@ -62,6 +62,7 @@ function fresh(){
     rush: { active: false, timer: 120, rem: 0 },
     party: { active: false, timer: 165, rem: 0 },
     hygiene: { active: false, timer: 140, rem: 0 },
+    dynEv: { timer: 55, active: null, weather: 0, history: 0 },
     gs: [], q: [], wq: [], sq: [], desk: 0, tipsJar: 0, th: null, npc: [],
     tt: { t: 65, car: 9, trash: 8 }, fx: [], bl: [], it: [], ev: [], bubbles: [], pins: [],
     quests: makeQuests(), qi: 0, c1: 0
@@ -92,7 +93,7 @@ function migrateSave(raw){
   let data;
   try{ data = JSON.parse(JSON.stringify(raw)); }catch(_){ return null; }
   const S = data.S;
-  const sVer = typeof SAVE_VERSION !== 'undefined' ? SAVE_VERSION : 2;
+  const sVer = typeof SAVE_VERSION !== 'undefined' ? SAVE_VERSION : 3;
   const ver = Math.max(1, Math.floor(Number(data.saveVersion || S.saveVer || 1) || 1));
 
   if(ver < 2){
@@ -102,10 +103,17 @@ function migrateSave(raw){
     if(!S.stats || typeof S.stats !== 'object') S.stats = makeDefaultStats();
     if(!S.pr || typeof S.pr !== 'object') S.pr = makeDefaultPr();
   }
+  if(ver < 3){
+    if(!S.staff || typeof S.staff !== 'object') S.staff = makeDefaultStaff();
+    STAFF_KINDS.forEach(k => { if(typeof S.staff[k] !== 'number') S.staff[k] = 0; });
+    if(!S.bu || typeof S.bu !== 'object') S.bu = makeDefaultBu();
+    STAFF_KINDS.forEach(k => { if(!S.bu[k]) S.bu[k] = { spd: 0, wrk: 0, cap: 0 }; });
+  }
 
+  if(!S.staffMeta || typeof S.staffMeta !== 'object') S.staffMeta = {};
+  if(!S.staffCfg || typeof S.staffCfg !== 'object') S.staffCfg = makeDefaultStaffCfg();
   if(!S.prices || typeof S.prices !== 'object') S.prices = makeDefaultPrices();
   if(!S.eco || typeof S.eco !== 'object') S.eco = makeDefaultEco();
-  if(!S.staffCfg || typeof S.staffCfg !== 'object') S.staffCfg = makeDefaultStaffCfg();
   if(!S.achievements || typeof S.achievements !== 'object') S.achievements = makeDefaultAchievements();
   if(!Array.isArray(S.returning)) S.returning = [];
 
@@ -118,7 +126,7 @@ function verifyStateIntegrity(g = G){
   if(!g || !g.S) return 0;
   let fixes = 0;
   const S = g.S;
-  const sVer = typeof SAVE_VERSION !== 'undefined' ? SAVE_VERSION : 2;
+  const sVer = typeof SAVE_VERSION !== 'undefined' ? SAVE_VERSION : 3;
   const fixNum = (obj, k, def, min = 0, max = Infinity) => {
     const v = Number(obj[k]);
     if(!isFinite(v) || v < min || v > max){
@@ -135,14 +143,10 @@ function verifyStateIntegrity(g = G){
   fixNum(S, 'worldId', 0, 0, WORLDS.length - 1);
   S.worldId = Math.round(S.worldId);
 
-  if(!Array.isArray(S.unlockedWorlds) || S.unlockedWorlds.length !== WORLDS.length){
-    S.unlockedWorlds = [1,0,0,0]; fixes++;
-  }
+  if(!Array.isArray(S.unlockedWorlds) || S.unlockedWorlds.length !== WORLDS.length){ S.unlockedWorlds = [1,0,0,0]; fixes++; }
   S.unlockedWorlds[0] = 1;
 
-  if(!Array.isArray(S.worlds) || S.worlds.length !== WORLDS.length){
-    S.worlds = makeDefaultWorldsState(); fixes++;
-  }
+  if(!Array.isArray(S.worlds) || S.worlds.length !== WORLDS.length){ S.worlds = makeDefaultWorldsState(); fixes++; }
   S.worlds.forEach((ws, idx) => {
     if(!ws || typeof ws !== 'object'){ S.worlds[idx] = makeDefaultWorldsState()[idx]; fixes++; return; }
     const maxB = WORLD_BUILDS[idx].length;
@@ -172,11 +176,17 @@ function verifyStateIntegrity(g = G){
   });
   if(!S.pr || typeof S.pr !== 'object'){ S.pr = makeDefaultPr(); fixes++; }
   if(!S.pr.skills || typeof S.pr.skills !== 'object'){ S.pr.skills = {}; fixes++; }
-  if(!S.prices || typeof S.prices !== 'object'){ S.prices = makeDefaultPrices(); fixes++; }
-  if(!S.eco || typeof S.eco !== 'object'){ S.eco = makeDefaultEco(); fixes++; }
+  if(!S.staffMeta || typeof S.staffMeta !== 'object'){ S.staffMeta = {}; fixes++; }
   if(!S.staffCfg || typeof S.staffCfg !== 'object'){ S.staffCfg = makeDefaultStaffCfg(); fixes++; }
-  if(!S.achievements || typeof S.achievements !== 'object'){ S.achievements = makeDefaultAchievements(); fixes++; }
+  if(!S.staffCfg.zones || typeof S.staffCfg.zones !== 'object'){ S.staffCfg.zones = {}; fixes++; }
+  if(typeof S.staffCfg.autoBreak !== 'boolean') S.staffCfg.autoBreak = true;
+  if(!SHIFT_MODES[S.staffCfg.shift]) S.staffCfg.shift = 'normal';
 
+  if(typeof ensurePriceState === 'function') ensurePriceState();
+  if(typeof ensureEcoState === 'function') ensureEcoState();
+  if(typeof ensureDynEvents === 'function') ensureDynEvents();
+
+  if(!S.achievements || typeof S.achievements !== 'object'){ S.achievements = makeDefaultAchievements(); fixes++; }
   if(!Array.isArray(S.returning)){ S.returning = []; fixes++; }
   else if(typeof GUEST_TYPES !== 'undefined'){
     const validRet = S.returning.filter(r => r && typeof r === 'object' && GUEST_TYPES[r.type] && typeof r.name === 'string').slice(0, 20);
@@ -195,9 +205,7 @@ function verifyStateIntegrity(g = G){
 
   if(!Array.isArray(g.p) || g.p.length < 2){ g.p = [mk(520, 1020), mk(640, 1020)]; fixes++; }
   g.p.forEach((p, idx) => {
-    if(!p || !isFinite(p.x) || !isFinite(p.y)){
-      g.p[idx] = mk(idx ? 640 : 520, 1020); fixes++; return;
-    }
+    if(!p || !isFinite(p.x) || !isFinite(p.y)){ g.p[idx] = mk(idx ? 640 : 520, 1020); fixes++; return; }
     const cx = cl(p.x, 30, WORLD_W - 30), cy = cl(p.y, 35, WORLD_H - 20);
     if(cx !== p.x || cy !== p.y){ p.x = cx; p.y = cy; fixes++; }
     ['st','towels','food','trash'].forEach(k => { if(!isFinite(p[k]) || p[k] < 0){ p[k] = 0; fixes++; } });
@@ -236,8 +244,8 @@ function refreshSaveButton(){ sv = readSaved(false); $('bc').style.display = sv 
 function save(){
   if(!G || (role !== 'solo' && role !== 'host')) return;
   try{
-    const sVer = typeof SAVE_VERSION !== 'undefined' ? SAVE_VERSION : 2;
-    const aVer = typeof APP_VERSION !== 'undefined' ? APP_VERSION : 'v3.6.1-e1';
+    const sVer = typeof SAVE_VERSION !== 'undefined' ? SAVE_VERSION : 3;
+    const aVer = typeof APP_VERSION !== 'undefined' ? APP_VERSION : 'v3.7.0-a';
     G.S.saveVer = sVer;
     const key = role === 'host' ? 'mph_ult_1160_coop' : 'mph_ult_1160';
     localStorage.setItem(key, JSON.stringify({
@@ -260,14 +268,15 @@ function loadSavedDataIntoG(savedObj){
   if(migrated.S.eco){
     if(migrated.S.eco.income) Object.assign(G.S.eco.income, migrated.S.eco.income);
     if(migrated.S.eco.expense) Object.assign(G.S.eco.expense, migrated.S.eco.expense);
-    if(isFinite(migrated.S.eco.dayEarned)) G.S.eco.dayEarned = migrated.S.eco.dayEarned;
-    if(isFinite(migrated.S.eco.daySpent)) G.S.eco.daySpent = migrated.S.eco.daySpent;
+    if(isFinite(migrated.S.eco.billTimer)) G.S.eco.billTimer = migrated.S.eco.billTimer;
   }
   if(migrated.S.staffCfg){
-    if(migrated.S.staffCfg.prio) G.S.staffCfg.prio = Object.assign({}, migrated.S.staffCfg.prio);
     if(migrated.S.staffCfg.zones) G.S.staffCfg.zones = Object.assign({}, migrated.S.staffCfg.zones);
     if(typeof migrated.S.staffCfg.autoBreak === 'boolean') G.S.staffCfg.autoBreak = migrated.S.staffCfg.autoBreak;
     if(typeof migrated.S.staffCfg.shift === 'string') G.S.staffCfg.shift = migrated.S.staffCfg.shift;
+  }
+  if(migrated.S.staffMeta && typeof migrated.S.staffMeta === 'object'){
+    G.S.staffMeta = Object.assign({}, migrated.S.staffMeta);
   }
   if(migrated.S.achievements){
     if(migrated.S.achievements.unlocked) G.S.achievements.unlocked = Object.assign({}, migrated.S.achievements.unlocked);
@@ -287,7 +296,7 @@ function loadSavedDataIntoG(savedObj){
   const S = G.S;
   if(S.up.bel === undefined) S.up.bel = 0;
   if(S.up.lif === undefined) S.up.lif = 0;
-  ['cin', 'lou', 'hel'].forEach(k => { if(typeof S.up[k] !== 'number') S.up[k] = 0; });
+  ['cin', 'lou', 'hel', 'tec', 'chf', 'mgr', 'med'].forEach(k => { if(typeof S.up[k] !== 'number') S.up[k] = 0; });
 
   const oldStaff = migrated.S && migrated.S.staff;
   if(!oldStaff || typeof oldStaff !== 'object'){
@@ -309,6 +318,98 @@ function loadSavedDataIntoG(savedObj){
   STAFF_KINDS.forEach(k => { S.up[k] = 0; });
 
   verifyStateIntegrity(G);
+}
+
+/* ===== ETAPA 2: MANAŽMENT PERSONÁLU (XP, energia, zóny, smeny) ===== */
+function getStaffMeta(k, i = 0){
+  if(!G || !G.S) return { xp: 0, lvl: 1, energy: 100, rest: false, tasks: 0 };
+  if(!G.S.staffMeta) G.S.staffMeta = {};
+  const key = `${k}_${i}`;
+  let m = G.S.staffMeta[key];
+  if(!m || typeof m !== 'object'){
+    m = G.S.staffMeta[key] = { xp: 0, lvl: 1, energy: 100, rest: false, tasks: 0 };
+  }
+  if(!isFinite(m.xp) || m.xp < 0) m.xp = 0;
+  if(!isFinite(m.lvl) || m.lvl < 1) m.lvl = 1;
+  if(!isFinite(m.energy)) m.energy = 100;
+  m.energy = cl(m.energy, 0, 100);
+  if(!isFinite(m.tasks) || m.tasks < 0) m.tasks = 0;
+  return m;
+}
+
+function addStaffXp(k, i = 0, gain = 5, px, py){
+  const m = getStaffMeta(k, i);
+  m.tasks = (m.tasks || 0) + 1;
+  if(m.lvl >= 10) return;
+  m.xp += gain;
+  const need = m.lvl * 25;
+  if(m.xp >= need){
+    m.xp -= need;
+    m.lvl++;
+    if(px !== undefined) fx(px, py - 34, `${STAFF[k].icon} LVL ${m.lvl}!`);
+  }
+}
+
+function getMgrTeamBonus(){
+  if(!G || !G.S || !G.S.staff || !(G.S.staff.mgr > 0)) return 0;
+  const buCap = (G.S.bu && G.S.bu.mgr && G.S.bu.mgr.cap) || 0;
+  const meta = getStaffMeta('mgr', 0);
+  return 0.12 + buCap * 0.04 + (meta.lvl - 1) * 0.02;
+}
+
+function getStaffEffMult(k, i = 0){
+  const m = getStaffMeta(k, i);
+  const shift = (typeof getShiftDef === 'function') ? getShiftDef() : { speed: 1 };
+  const lvlMult = 1 + (m.lvl - 1) * 0.05;
+  const mgrMult = (k !== 'mgr') ? (1 + getMgrTeamBonus()) : 1;
+  const tiredMult = (!m.rest && m.energy <= 0) ? 0.68 : 1.0;
+  return lvlMult * shift.speed * mgrMult * tiredMult;
+}
+
+function getMaidZone(i = 0){
+  const z = G && G.S && G.S.staffCfg && G.S.staffCfg.zones ? G.S.staffCfg.zones['mai_' + i] : 'all';
+  return ['all', 'rooms', 'hygiene', 'attr'].includes(z) ? z : 'all';
+}
+
+function doSetStaffZone(key, zone, aid){
+  if(!claimId(aid) || !G || !G.S) return;
+  if(!['all', 'rooms', 'hygiene', 'attr'].includes(zone)) return;
+  if(!G.S.staffCfg) G.S.staffCfg = makeDefaultStaffCfg();
+  if(!G.S.staffCfg.zones) G.S.staffCfg.zones = {};
+  G.S.staffCfg.zones[key] = zone;
+  snd('pick'); save();
+  if(typeof renderStaffModal === 'function' && document.body.classList.contains('modal-staff')) renderStaffModal();
+}
+function setStaffZone(key, zone){
+  const a = 'sz_' + sessionTag + '_' + myId + '_' + (++gseq);
+  if(role === 'guest'){ if(conn && conn.open) conn.send({ sz: [key, zone], aid: a }); }
+  else doSetStaffZone(key, zone, a);
+}
+
+function doToggleAutoBreak(aid){
+  if(!claimId(aid) || !G || !G.S) return;
+  if(!G.S.staffCfg) G.S.staffCfg = makeDefaultStaffCfg();
+  G.S.staffCfg.autoBreak = !G.S.staffCfg.autoBreak;
+  snd('pick'); save();
+  if(typeof renderStaffModal === 'function' && document.body.classList.contains('modal-staff')) renderStaffModal();
+}
+function toggleAutoBreak(){
+  const a = 'ab_' + sessionTag + '_' + myId + '_' + (++gseq);
+  if(role === 'guest'){ if(conn && conn.open) conn.send({ ab: 1, aid: a }); }
+  else doToggleAutoBreak(a);
+}
+
+function doSetShift(shiftId, aid){
+  if(!claimId(aid) || !G || !G.S || !SHIFT_MODES[shiftId]) return;
+  if(!G.S.staffCfg) G.S.staffCfg = makeDefaultStaffCfg();
+  G.S.staffCfg.shift = shiftId;
+  snd('pick'); save();
+  if(typeof renderStaffModal === 'function' && document.body.classList.contains('modal-staff')) renderStaffModal();
+}
+function setShift(shiftId){
+  const a = 'sh_' + sessionTag + '_' + myId + '_' + (++gseq);
+  if(role === 'guest'){ if(conn && conn.open) conn.send({ shf: shiftId, aid: a }); }
+  else doSetShift(shiftId, a);
 }
 
 const getOutfit = pid => OUTFITS.find(o => o.id === ((G && G.S && G.S.outfit && G.S.outfit[pid]) || 'manager')) || OUTFITS[0];
@@ -419,7 +520,8 @@ function progQuest(qId, delta = 1){
   q.cur += delta;
   if(q.cur >= q.target){
     const rew = q.reward;
-    money(rew, G.p[0].x, G.p[0].y - 44);
+    if(typeof moneyCat === 'function') moneyCat(rew, G.p[0].x, G.p[0].y - 44, 'events');
+    else money(rew, G.p[0].x, G.p[0].y - 44);
     fx(G.p[0].x, G.p[0].y - 64, '🎯 +' + rew);
     spawnSparks(G.p[0].x, G.p[0].y - 20, 16, 'star');
     snd('quest', G.p[0].x, G.p[0].y - 20); vibe(45);
@@ -438,7 +540,7 @@ function updateTopBarsVisibility(){
   const activeGame = !inMenu() && !!G;
   document.body.classList.toggle('game-active', activeGame);
   document.body.classList.toggle('has-net', activeGame && !!net);
-  if(!activeGame) document.body.classList.remove('has-boost','has-bus','has-vip','has-rush','has-fever','has-party','has-hygiene','has-alert','up-open','emote-open');
+  if(!activeGame) document.body.classList.remove('has-boost','has-bus','has-vip','has-rush','has-fever','has-party','has-hygiene','has-event','has-alert','up-open','emote-open');
   else updateQuestUI();
 }
 
@@ -459,6 +561,7 @@ function resetWorldEntities(){
   G.rush = { active: false, timer: 120, rem: 0 };
   G.party = { active: false, timer: 165, rem: 0 };
   G.hygiene = { active: false, timer: 140, rem: 0 };
+  G.dynEv = { timer: 55, active: null, weather: 0, history: 0 };
   G.fever = { rem: 0, streak: 0, streakT: 0 };
   (G.npc || []).forEach(n => {
     const [sx, sy] = npcHome(n.k, n.i || 0);
@@ -482,7 +585,11 @@ function doSelectWorld(wId, aid){
   ws.bank = 0;
   resetWorldEntities();
   snd('build', 580, 900); burst(580, 900);
-  if(passiveEarnings > 0){ money(passiveEarnings, 580, 930); fx(580, 895, '🏦 Zisk z rezortu +$' + passiveEarnings); }
+  if(passiveEarnings > 0){
+    if(typeof moneyCat === 'function') moneyCat(passiveEarnings, 580, 930, 'events');
+    else money(passiveEarnings, 580, 930);
+    fx(580, 895, '🏦 Zisk z rezortu +$' + passiveEarnings);
+  }
   save(); renderWorldModal();
 }
 
@@ -505,6 +612,7 @@ function doPrestige(aid){
   S.money = 400 + 1500 * sk('eco_start');
   S.wp = 10; S.towels = 10;
   S.staff = makeDefaultStaff(); S.bu = makeDefaultBu();
+  S.staffMeta = {};
   const ss = sk('bot_start');
   if(ss >= 1) S.staff.rec = 1;
   if(ss >= 2) S.staff.mai = 1;
@@ -559,7 +667,11 @@ function doEquipOrBuyOutfit(oid, pid, aid){
 }
 
 function npcHome(k, i){
-  const base = { wai: [785, 855], rec: [690, 845], bel: [485, 955], lif: [355, 955], mai: [580, 995], sec: [580, 995], cin: [1125, 320], lou: [1125, 775], hel: [1125, 1015] }[k] || [580, 995];
+  const base = {
+    wai: [785, 855], rec: [690, 845], bel: [485, 955], lif: [355, 955],
+    mai: [580, 995], sec: [580, 995], cin: [1125, 320], lou: [1125, 775], hel: [1125, 1015],
+    tec: [465, 845], chf: [960, 765], mgr: [645, 905], med: [535, 955]
+  }[k] || [580, 995];
   return [base[0] + (i || 0) * 24, base[1] + ((i || 0) % 2) * 12];
 }
 function npcSync(){
@@ -574,7 +686,9 @@ function npcSync(){
         const [sx, sy] = npcHome(k, i);
         n = { k, i, x: sx, y: sy, t: 0, carry: 0, towels: 0, trash: 0, bagRoom: -1, bagReward: 0, inZone: '', wps: [], navKey: '', chkX: sx, chkY: sy, chkT: 0 };
       }
-      n.i = i; next.push(n);
+      n.i = i;
+      getStaffMeta(k, i);
+      next.push(n);
     }
   });
   if(next.length !== G.npc.length || next.some((n, idx) => n !== G.npc[idx])) G.npc = next;
