@@ -1,11 +1,9 @@
 'use strict';
-const APP_VERSION = 'v3.8.0';
+const APP_VERSION = 'v3.8.1';
 const SAVE_VERSION = 4;
 const CHANGELOG = [
-  { ver: 'v3.8.0', date: '29.11.2026 13:30', notes: 'Complete Edition (Etapy 5–9): Rozšírenie mapy o Východné krídlo a Parkovisko (+11 nových budov vrátane Aquaparku, Kongresovej sály, Masáží, Detského klubu, Bowlingu, Nočného klubu, Butiku, Strešnej reštaurácie a VIP apartmánov), 2 nové svety (Futuristický Ostrov 🚀 & Safari Rezort 🦁), 🏆 Hotelové úspechy, 🎨 Farby hotela, rozšírený Prestige strom, spoločné Co-op úlohy & role a finálny balans.' },
-  { ver: 'v3.7.0-a', date: '29.11.2026 12:00', notes: 'Veľký Update A (Etapy 2 + 3 + 4): Pokročilá AI personálu (XP, únava, zóny, smeny, Technik, Šéfkuchár, Vedúci, Zdravotník), Financie & Ceny a Dynamické udalosti.' },
-  { ver: 'v3.6.1-e1', date: '29.11.2026 11:30', notes: 'Etapa 1 – Inteligentní hostia: 6 typov osobností, 5 parametrov spokojnosti a vracajúci sa hostia (🔄).' },
-  { ver: 'v3.6.0-e0', date: '29.11.2026 10:45', notes: 'Etapa 0: verzovanie uložených hier, migrácia, kontrola integrity a zbaliteľná Debug konzola.' }
+  { ver: 'v3.8.1', date: '29.11.2026 14:15', notes: 'Opravy a rebalans: opravené preberanie odmien Hráčom 2 v Co-ope, sfunkčnené spoločné Co-op úlohy, rebalans cien budov (znížené ceny, odstránená nuda v strede hry), spojazdnené Východné krídlo a VIP parkovisko (reálne autá a tržby), opravené prechádzanie cez stenu pri Heliporte a bubliny prianí nad hosťami.' },
+  { ver: 'v3.8.0', date: '29.11.2026 13:30', notes: 'Complete Edition: Rozšírenie mapy o Východné krídlo (+11 stavieb), 2 nové svety, Hotelové úspechy a Co-op role.' }
 ];
 
 const $ = id => document.getElementById(id);
@@ -62,7 +60,7 @@ const OUTFITS = [
   { id: 'cyber_mgr', name: 'Kyber Manažér', icon: '🤖', color: '#14b8a6', hat: 'hero', costType: 'ach', cost: 'millionaire', spdBonus: 0.30, capBonus: 3, desc: 'Odmena za úspech Prvý milión · +30 % rýchlosť a +3 miesta.' }
 ];
 
-/* ===== ETAPA 1: 6 TYPOV HOSTÍ ===== */
+/* ===== 6 TYPOV HOSTÍ ===== */
 const GUEST_TYPES = {
   tourist: {
     id: 'tourist', name: 'Turista', icon: '📸', color: '#0ea5e9', hat: '',
@@ -115,21 +113,21 @@ const ROOMX = [
 ];
 const ROOM_W = 220, ROOM_H = 180;
 
-/* Nové budovy (pozície 17–27) vo Východnom krídle & Parkovisku */
+/* Vybalansované ceny pre nové budovy Východného krídla */
 function makeEastWingBuilds(mult){
-  const r = v => Math.round(v * mult / 100) * 100;
+  const r = v => Math.round(v * mult / 50) * 50;
   return [
-    ['VIP Parkovisko', r(105000), 'parking', 1660, 1245, 360, 120, 0],
-    ['Zimná záhrada', r(130000), 'garden', 1230, 110, 340, 110, 0],
-    ['Aquapark & Tobogany', r(165000), 'aquapark', 1670, 140, 360, 165, 0],
-    ['Masážne centrum', r(205000), 'massage', 1660, 360, 340, 180, 0],
-    ['Detský klub', r(250000), 'kids', 1660, 575, 340, 180, 0],
-    ['Bowling & Herňa', r(305000), 'bowling', 1660, 790, 340, 180, 0],
-    ['Kongresová & Svadobná sála', r(370000), 'congress', 1660, 1015, 340, 200, 0],
-    ['Kaderníctvo & Suveníry', r(445000), 'boutique', 2065, 140, 340, 165, 0],
-    ['Nočný klub', r(530000), 'nightclub', 2065, 360, 340, 180, 0],
-    ['Luxusná strešná reštaurácia', r(630000), 'rooftop', 2065, 575, 340, 180, 0],
-    ['Súkromné VIP apartmány', r(760000), 'vipwing', 2065, 910, 340, 410, 0]
+    ['VIP Parkovisko', r(24000), 'parking', 1660, 1245, 360, 120, 0],
+    ['Zimná záhrada', r(32000), 'garden', 1230, 110, 340, 110, 0],
+    ['Aquapark & Tobogany', r(45000), 'aquapark', 1670, 140, 360, 165, 0],
+    ['Masážne centrum', r(56000), 'massage', 1660, 360, 340, 180, 0],
+    ['Detský klub', r(68000), 'kids', 1660, 575, 340, 180, 0],
+    ['Bowling & Herňa', r(82000), 'bowling', 1660, 790, 340, 180, 0],
+    ['Kongresová & Svadobná sála', r(98000), 'congress', 1660, 1015, 340, 200, 0],
+    ['Kaderníctvo & Suveníry', r(115000), 'boutique', 2065, 140, 340, 165, 0],
+    ['Nočný klub', r(135000), 'nightclub', 2065, 360, 340, 180, 0],
+    ['Luxusná strešná reštaurácia', r(160000), 'rooftop', 2065, 575, 340, 180, 0],
+    ['Súkromné VIP apartmány', r(195000), 'vipwing', 2065, 910, 340, 410, 0]
   ];
 }
 
@@ -172,7 +170,7 @@ const WORLD_BUILDS = [
     ['Plážové Kasíno', 60000, 'casino', 1280, 545, 270, 200, 0],
     ['Sunset Sky Bar', 75000, 'skybar', 1280, 775, 270, 210, 0],
     ['Rezortný Heliport', 95000, 'heli', 1280, 1015, 270, 225, 0],
-    ...makeEastWingBuilds(1.4)
+    ...makeEastWingBuilds(1.35)
   ],
   [
     ['Termálne Sprchy', 4600, 'shw', 355, 755, 190, 145, 0],
@@ -192,7 +190,7 @@ const WORLD_BUILDS = [
     ['Alpské Kasíno', 122000, 'casino', 1280, 545, 270, 200, 0],
     ['Panoramatický Sky Bar', 148000, 'skybar', 1280, 775, 270, 210, 0],
     ['Horský Heliport', 185000, 'heli', 1280, 1015, 270, 225, 0],
-    ...makeEastWingBuilds(2.1)
+    ...makeEastWingBuilds(1.85)
   ],
   [
     ['Mramorové Sprchy', 11500, 'shw', 355, 755, 190, 145, 0],
@@ -212,7 +210,7 @@ const WORLD_BUILDS = [
     ['Zlaté Kasíno Royale', 280000, 'casino', 1280, 545, 270, 200, 0],
     ['Diamantový Sky Bar', 340000, 'skybar', 1280, 775, 270, 210, 0],
     ['Kráľovský Heliport', 420000, 'heli', 1280, 1015, 270, 225, 0],
-    ...makeEastWingBuilds(3.5)
+    ...makeEastWingBuilds(2.6)
   ],
   [
     ['Plazmové Sprchy', 25000, 'shw', 355, 755, 190, 145, 0],
@@ -232,7 +230,7 @@ const WORLD_BUILDS = [
     ['Kyber Kasíno', 720000, 'casino', 1280, 545, 270, 200, 0],
     ['Orbita Sky Bar', 860000, 'skybar', 1280, 775, 270, 210, 0],
     ['Dronový Heliport', 1050000, 'heli', 1280, 1015, 270, 225, 0],
-    ...makeEastWingBuilds(5.5)
+    ...makeEastWingBuilds(3.8)
   ],
   [
     ['Púštne Sprchy', 55000, 'shw', 355, 755, 190, 145, 0],
@@ -252,7 +250,7 @@ const WORLD_BUILDS = [
     ['Savana Kasíno', 1580000, 'casino', 1280, 545, 270, 200, 0],
     ['Sunset Savana Bar', 1900000, 'skybar', 1280, 775, 270, 210, 0],
     ['Safari Heliport', 2300000, 'heli', 1280, 1015, 270, 225, 0],
-    ...makeEastWingBuilds(9.0)
+    ...makeEastWingBuilds(5.5)
   ]
 ];
 
@@ -334,7 +332,6 @@ const PRICE_CONFIG = {
   }
 };
 
-/* ===== ETAPA 8: HOTELOVÉ ÚSPECHY ===== */
 const ACHIEVEMENTS = [
   { id: 'first_10k', name: 'Rozbehnutý biznis', icon: '💵', desc: 'Zarob celkovo $10 000.', pts: 1, cash: 500, check: S => ((S.stats && S.stats.earned) || 0) >= 10000 },
   { id: 'millionaire', name: 'Prvý milión', icon: '💎', desc: 'Zarob celkovo $1 000 000. Odomyká oblek Kyber Manažér & tému Neónový tyrkys!', pts: 6, cash: 15000, check: S => ((S.stats && S.stats.earned) || 0) >= 1000000 },
@@ -346,7 +343,6 @@ const ACHIEVEMENTS = [
   { id: 'teamwork', name: 'Tímová práca', icon: '🤝', desc: 'Dokonči aspoň 3 spoločné Co-op úlohy.', pts: 3, cash: 3000, check: S => ((S.stats && S.stats.coopTasks) || 0) >= 3 }
 ];
 
-/* ===== ETAPA 7: CO-OP ROLE A ÚLOHY ===== */
 const COOP_ROLES = {
   all:     { id: 'all',     label: '⚖️ Univerzál', desc: 'Vyvážený hráč bez obmedzení' },
   front:   { id: 'front',   label: '🛎️ Recepcia & Stavby', desc: '+18 % rýchlejší check-in, stavby a opravy' },
@@ -359,7 +355,6 @@ const COOP_TASK_DEFS = [
   { id: 'bags',    label: 'Doručte kufre do izieb', target: 3, reward: 240 }
 ];
 
-/* ===== PRESTIGE: strom trvalých vylepšení (rozšírený v Etape 8) ===== */
 const PRESTIGE_BRANCHES = {
   eco: { name: 'Ekonomika', icon: '💰' },
   bot: { name: 'Personál', icon: '🤖' },
@@ -445,7 +440,7 @@ const CASINO_ROOM = { x: 1145, y: 445, w: 270, h: 200, doorX: 1145, doorY: 545 }
 const SKYBAR_ROOM = { x: 1145, y: 670, w: 270, h: 210, doorX: 1145, doorY: 775 };
 const HELI_ROOM   = { x: 1145, y: 905, w: 270, h: 225, doorX: 1145, doorY: 1015 };
 
-/* Východné krídlo & Parkovisko (Etapa 5) */
+/* Východné krídlo & Parkovisko */
 const PARK_ZONE     = { x: 1480, y: 1185, w: 360, h: 120 };
 const GARDEN_ROOM   = { x: 1060, y: 55,   w: 340, h: 110 };
 const AQUA_ROOM     = { x: 1490, y: 57,   w: 360, h: 165, doorX: 1490, doorY: 165 };
