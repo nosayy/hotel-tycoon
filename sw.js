@@ -1,5 +1,5 @@
-const CACHE_NAME = 'hotel-tycoon-v3.5.1';
-const V = '?v=3.5.1';
+const CACHE_NAME = 'hotel-tycoon-v3.6.0-e0';
+const V = '?v=3.6.0-e0';
 const ASSETS = [
   './',
   './index.html',
@@ -21,7 +21,6 @@ const ASSETS = [
 self.addEventListener('install', event => {
   event.waitUntil(
     caches.open(CACHE_NAME).then(cache =>
-      /* cache:'reload' obíde HTTP cache prehliadača, aby sa nikdy nezačalo so starým súborom */
       Promise.allSettled(ASSETS.map(url => cache.add(new Request(url, { cache: 'reload' })).catch(() => {})))
     )
   );
@@ -43,7 +42,6 @@ self.addEventListener('fetch', event => {
   if (url.origin !== self.location.origin) return;
 
   event.respondWith(
-    /* no-cache = vždy overiť na serveri (žiadna miešanka starých a nových súborov) */
     fetch(event.request, { cache: 'no-cache' })
       .then(res => {
         if (res && res.status === 200) {
