@@ -196,8 +196,10 @@ $('bkClose').onclick = () => document.body.classList.remove('modal-backup');
 $('bkExportBtn').onclick = () => {
   try{
     if(G && role === 'solo') save();
+    const sVer = typeof SAVE_VERSION !== 'undefined' ? SAVE_VERSION : 2;
+    const aVer = typeof APP_VERSION !== 'undefined' ? APP_VERSION : 'v3.6.0-e0';
     const data = (G && role === 'solo')
-      ? { saveVersion: SAVE_VERSION, appVersion: APP_VERSION, S: G.S, quests: G.quests, qi: G.qi, reviews: G.reviews }
+      ? { saveVersion: sVer, appVersion: aVer, S: G.S, quests: G.quests, qi: G.qi, reviews: G.reviews }
       : readSaved(false);
     if(!data || !data.S){ setBkStatus('Zatiaľ nemáš žiadny uložený hotel!', false); return; }
     const b64 = btoa(unescape(encodeURIComponent(JSON.stringify(data))));
@@ -219,12 +221,6 @@ $('bkImportBtn').onclick = () => {
     localStorage.setItem('mph_ult_1160', JSON.stringify(migrated));
     refreshSaveButton();
     if(G && role === 'solo'){ loadSavedDataIntoG(migrated); clearVisualCache(); }
-    setBkStatus('✅ Hotel úspešne načítaný! Klikni na ▶ Pokračovať.');
-  }catch(_){ setBkStatus('❌ Chybný alebo poškodený kód zálohy.', false); }
-};
-    localStorage.setItem('mph_ult_1160', JSON.stringify(parsed));
-    refreshSaveButton();
-    if(G && role === 'solo'){ loadSavedDataIntoG(parsed); clearVisualCache(); }
     setBkStatus('✅ Hotel úspešne načítaný! Klikni na ▶ Pokračovať.');
   }catch(_){ setBkStatus('❌ Chybný alebo poškodený kód zálohy.', false); }
 };
@@ -453,7 +449,8 @@ function begin(old){
   closeNet();
   role = 'solo'; net = null; myId = 0; code = ''; userPausedInMenu = false;
   setMsg(''); $('cp').style.display = 'none'; $('bs').style.display = 'none';
-  clearClaimedIds(); clearVisualCache(); chatBubbles = []; mapPins = [];
+  if(typeof clearClaimedIds === 'function') clearClaimedIds(); else claimedActionIds.clear();
+  clearVisualCache(); chatBubbles = []; mapPins = [];
   G = fresh();
   if(old && sv){
     loadSavedDataIntoG(sv);
