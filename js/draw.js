@@ -735,7 +735,18 @@ function draw(dt = 0.016){
   G.gs.forEach(g => ents.push({ y: g.y, fn: () => {
     const vg = V('g' + g.id, g);
     const activeSit = !['sleep','eat','wc','cinema','skybar','heli'].includes(g.mode);
-    drawPerson(vg.x, vg.y, g.vip ? '#9333ea' : g.bus ? '#0284c7' : g.rich ? '#eab308' : '#64748b', vg.w || 0, activeSit, g.vip ? '👑 VIP' : '', '#fed7aa', '#1e293b', g.vip ? 'vip' : '');
+    const def = (typeof GUEST_TYPES !== 'undefined' && g.prof && GUEST_TYPES[g.prof.t]) ? GUEST_TYPES[g.prof.t] : null;
+    const gCol = g.vip ? '#9333ea' : g.bus ? '#0284c7' : def ? def.color : (g.rich ? '#eab308' : '#64748b');
+    const gHat = g.vip ? 'vip' : (def ? def.hat : '');
+    const gLbl = g.vip ? '👑 VIP' : (def ? (def.icon + (g.prof && g.prof.ret ? '🔄' : '')) : '');
+    drawPerson(vg.x, vg.y, gCol, vg.w || 0, activeSit, gLbl, '#fed7aa', '#1e293b', gHat);
+    if(g.mode === 'q' && !g.vip && g.wt > 6 && typeof getGuestPatienceLimit === 'function'){
+      const lim = getGuestPatienceLimit(g);
+      const ratio = cl(1 - (g.wt / Math.max(1, lim)), 0, 1);
+      const colBar = ratio > 0.5 ? '#22c55e' : ratio > 0.25 ? '#f59e0b' : '#ef4444';
+      rr(vg.x - 12, vg.y - 47, 24, 4, 'rgba(15,23,42,0.85)', 2);
+      rr(vg.x - 11, vg.y - 46, Math.max(2, 22 * ratio), 2, colBar, 1);
+    }
   }}));
   G.npc.forEach(n => ents.push({ y: n.y, fn: () => {
     const vn = V('n' + n.k + (n.i || 0), n);
