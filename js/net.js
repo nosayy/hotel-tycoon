@@ -154,6 +154,9 @@ function hookConn(c){
       if(Array.isArray(d.sz) && d.sz.length === 2 && typeof doSetStaffZone === 'function') doSetStaffZone(d.sz[0], d.sz[1], d.aid);
       if(d.ab && typeof doToggleAutoBreak === 'function') doToggleAutoBreak(d.aid);
       if(typeof d.shf === 'string' && typeof doSetShift === 'function') doSetShift(d.shf, d.aid);
+      if(typeof d.ac === 'string' && typeof doClaimAchievement === 'function') doClaimAchievement(d.ac, d.aid);
+      if(typeof d.thm === 'string' && typeof doEquipTheme === 'function') doEquipTheme(d.thm, d.aid);
+      if(typeof d.cr === 'string' && typeof doSetCoopRole === 'function') doSetCoopRole(typeof d.pid === 'number' ? d.pid : 1, d.cr, d.aid);
     }else if(d.s && d.s.S && Array.isArray(d.s.p)){
       const prevWorld = G && G.S ? G.S.worldId : 0;
       const prevBuilt = G ? curBuilt() : 0;
@@ -281,4 +284,5 @@ function netUI(){
   if(t !== lastNetSt){ lastNetSt = t; $('st').textContent = t; }
   $('rc').style.display = b ? 'inline-block' : 'none';
   $('tpBtn').style.display = connected() ? 'inline-block' : 'none';
+  { const crb = $('coopRoleBtn'); if(crb) crb.style.display = connected() ? 'inline-block' : 'none'; }
 }
