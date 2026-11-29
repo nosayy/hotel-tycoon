@@ -1,4 +1,4 @@
-function makeDefaultWorldsState(){ return [0,1,2,3].map(() => ({ built: 0, paid: 0, rl: [1,1,1,1,1,1,1,1], rp: [0,0,0,0,0,0,0,0], bank: 0 })); }
+function makeDefaultWorldsState(){ return [0,1,2,3,4,5].map(() => ({ built: 0, paid: 0, rl: [1,1,1,1,1,1,1,1], rp: [0,0,0,0,0,0,0,0], bank: 0 })); }
 function makeShowers(){ return [0,1,2].map(i => ({ id: i, x: 295 + i * 60, y: 745, st: 0, t: 0, cash: 0, guestId: null })); }
 function makeGymMachines(){ return [{ id: 0, type: 'treadmill', x: 305, y: 1045, st: 0, t: 0, cash: 0, guestId: null }, { id: 1, type: 'weights', x: 405, y: 1045, st: 0, t: 0, cash: 0, guestId: null }]; }
 function makePoolSpots(){ return [0,1].map(i => ({ id: i, x: 260 + i * 130, y: 185, st: 0, t: 0, cash: 0, guestId: null })); }
@@ -7,29 +7,47 @@ function makeCinemaSpots(){ return [0,1].map(i => ({ id: i, x: 1235 + i * 90, y:
 function makeCasinoSpots(){ return [0,1].map(i => ({ id: i, x: 1235 + i * 90, y: 525, st: 0, t: 0, cash: 0, guestId: null })); }
 function makeSkybarSpots(){ return [0,1].map(i => ({ id: i, x: 1235 + i * 90, y: 765, st: 0, t: 0, cash: 0, guestId: null })); }
 function makeHeliSpots(){ return [{ id: 0, x: 1280, y: 1005, st: 0, t: 0, cash: 0, guestId: null }]; }
+
+/* Nové atrakcie Východného krídla (Etapa 5) */
+function makeEastSpots(key, xs, ys){ return xs.map((x, i) => ({ id: i, x, y: ys[i], st: 0, t: 0, cash: 0, guestId: null })); }
+function makeAquaparkSpots(){ return makeEastSpots('aquapark', [1600, 1720], [140, 140]); }
+function makeMassageSpots(){ return makeEastSpots('massage', [1590, 1710], [360, 360]); }
+function makeKidsSpots(){ return makeEastSpots('kids', [1590, 1710], [575, 575]); }
+function makeBowlingSpots(){ return makeEastSpots('bowling', [1590, 1710], [790, 790]); }
+function makeCongressSpots(){ return makeEastSpots('congress', [1600, 1710], [1015, 1015]); }
+function makeBoutiqueSpots(){ return makeEastSpots('boutique', [1990, 2120], [140, 140]); }
+function makeNightclubSpots(){ return makeEastSpots('nightclub', [1990, 2120], [360, 360]); }
+function makeRooftopSpots(){ return makeEastSpots('rooftop', [1990, 2120], [575, 575]); }
+function makeVipWingSpots(){ return makeEastSpots('vipwing', [2000, 2000], [800, 990]); }
+function makeParkingSpots(){ return [0,1,2].map(i => ({ id: i, x: 1540 + i * 95, y: 1245, st: 0, cash: 0 })); }
+
 function makeWcStalls(){ return WC_STALLS.map(s => ({ ...s })); }
 function mk(a, b){ return { x: a, y: b, st: 0, towels: 0, food: 0, trash: 0, bagRoom: -1, bagReward: 0, z: '', pr: 0, ph: 0, mv: 0, j: [0, 0], warn: '', warnT: 0, sprint: 0 }; }
 function makeQuests(){ return QUEST_DEFS.map(q => ({ id: q.id, firstLabel: q.firstLabel, label: q.label, cur: 0, target: q.firstTarget, reward: q.reward, inc: q.inc, step: q.step, doneCount: 0 })); }
-function makeDefaultStats(){ return { guests: 0, earned: 0, cleaned: 0, recycled: 0, thieves: 0, bags: 0 }; }
+function makeDefaultStats(){ return { guests: 0, earned: 0, cleaned: 0, recycled: 0, thieves: 0, bags: 0, coopTasks: 0 }; }
 
 function makeDefaultPrices(){ return { roomStd: 'normal', roomVip: 'normal', rest: 'normal', wellness: 'basic', cinema: 'normal' }; }
 function makeDefaultEco(){
   return {
-    income: { rooms: 0, rest: 0, wellness: 0, gym: 0, cinema: 0, casino: 0, skybar: 0, heli: 0, tips: 0, events: 0, recycle: 0 },
+    income: { rooms: 0, rest: 0, wellness: 0, gym: 0, cinema: 0, casino: 0, skybar: 0, heli: 0, east: 0, tips: 0, events: 0, recycle: 0 },
     expense: { wages: 0, power: 0, water: 0, food: 0, linen: 0, cleaning: 0, repairs: 0, maint: 0 },
     billTimer: 25
   };
 }
 function makeDefaultStaffCfg(){ return { zones: {}, autoBreak: true, shift: 'normal' }; }
 function makeDefaultAchievements(){ return { unlocked: {}, claimed: {} }; }
+function makeDefaultCoopTask(){ return { id: 'checkin', label: 'Spoločne ubytujte hostí', cur: 0, target: 5, reward: 220, count: 0 }; }
 
 function fresh(){
-  const sVer = typeof SAVE_VERSION !== 'undefined' ? SAVE_VERSION : 3;
+  const sVer = typeof SAVE_VERSION !== 'undefined' ? SAVE_VERSION : 4;
   return {
     S: {
       saveVer: sVer,
-      money: 0, rate: 3, wp: 10, towels: 10, worldId: 0, unlockedWorlds: [1,0,0,0],
+      money: 0, rate: 3, wp: 10, towels: 10, worldId: 0, unlockedWorlds: [1,0,0,0,0,0],
       worlds: makeDefaultWorldsState(), outfit: ['manager','manager'], ownedOutfits: ['manager'],
+      theme: 'default',
+      coopRoles: ['all', 'all'],
+      coopTask: makeDefaultCoopTask(),
       up: { spd: 0, cap: 0, prof: 0, mag: 0, rec: 0, mai: 0, bel: 0, lif: 0, wai: 0, sec: 0, cin: 0, lou: 0, hel: 0, tec: 0, chf: 0, mgr: 0, med: 0 },
       staff: makeDefaultStaff(), bu: makeDefaultBu(), pr: makeDefaultPr(),
       staffMeta: {},
@@ -47,6 +65,10 @@ function fresh(){
     pool: makePoolSpots(), sauna: makeSaunaSpots(),
     cinema: makeCinemaSpots(), casino: makeCasinoSpots(), skybar: makeSkybarSpots(),
     heli: makeHeliSpots(),
+    aquapark: makeAquaparkSpots(), massage: makeMassageSpots(), kids: makeKidsSpots(),
+    bowling: makeBowlingSpots(), congress: makeCongressSpots(), boutique: makeBoutiqueSpots(),
+    nightclub: makeNightclubSpots(), rooftop: makeRooftopSpots(), vipwing: makeVipWingSpots(),
+    parking: makeParkingSpots(),
     kitchen: { stock: 4, timer: 0 }, tables: TABLES.map(t => ({ ...t })),
     laundry: { dirty: 0, timer: 0, clean: 4 },
     luggage: [],
@@ -93,22 +115,28 @@ function migrateSave(raw){
   let data;
   try{ data = JSON.parse(JSON.stringify(raw)); }catch(_){ return null; }
   const S = data.S;
-  const sVer = typeof SAVE_VERSION !== 'undefined' ? SAVE_VERSION : 3;
+  const sVer = typeof SAVE_VERSION !== 'undefined' ? SAVE_VERSION : 4;
   const ver = Math.max(1, Math.floor(Number(data.saveVersion || S.saveVer || 1) || 1));
 
-  if(ver < 2){
-    if(!Array.isArray(S.unlockedWorlds) || S.unlockedWorlds.length !== 4) S.unlockedWorlds = [1,0,0,0];
-    S.unlockedWorlds[0] = 1;
-    if(!Array.isArray(S.worlds) || S.worlds.length !== 4) S.worlds = makeDefaultWorldsState();
-    if(!S.stats || typeof S.stats !== 'object') S.stats = makeDefaultStats();
-    if(!S.pr || typeof S.pr !== 'object') S.pr = makeDefaultPr();
+  if(ver < 4){
+    if(!Array.isArray(S.unlockedWorlds) || S.unlockedWorlds.length < 6){
+      const prev = Array.isArray(S.unlockedWorlds) ? S.unlockedWorlds : [1,0,0,0];
+      S.unlockedWorlds = [prev[0] ? 1 : 1, prev[1] ? 1 : 0, prev[2] ? 1 : 0, prev[3] ? 1 : 0, 0, 0];
+    }
+    if(!Array.isArray(S.worlds) || S.worlds.length < 6){
+      const defW = makeDefaultWorldsState();
+      if(Array.isArray(S.worlds)) S.worlds.forEach((w, idx) => { if(defW[idx]) defW[idx] = w; });
+      S.worlds = defW;
+    }
+    if(!S.theme) S.theme = 'default';
+    if(!Array.isArray(S.coopRoles) || S.coopRoles.length < 2) S.coopRoles = ['all', 'all'];
+    if(!S.coopTask || typeof S.coopTask !== 'object') S.coopTask = makeDefaultCoopTask();
   }
-  if(ver < 3){
-    if(!S.staff || typeof S.staff !== 'object') S.staff = makeDefaultStaff();
-    STAFF_KINDS.forEach(k => { if(typeof S.staff[k] !== 'number') S.staff[k] = 0; });
-    if(!S.bu || typeof S.bu !== 'object') S.bu = makeDefaultBu();
-    STAFF_KINDS.forEach(k => { if(!S.bu[k]) S.bu[k] = { spd: 0, wrk: 0, cap: 0 }; });
-  }
+
+  if(!S.staff || typeof S.staff !== 'object') S.staff = makeDefaultStaff();
+  STAFF_KINDS.forEach(k => { if(typeof S.staff[k] !== 'number') S.staff[k] = 0; });
+  if(!S.bu || typeof S.bu !== 'object') S.bu = makeDefaultBu();
+  STAFF_KINDS.forEach(k => { if(!S.bu[k]) S.bu[k] = { spd: 0, wrk: 0, cap: 0 }; });
 
   if(!S.staffMeta || typeof S.staffMeta !== 'object') S.staffMeta = {};
   if(!S.staffCfg || typeof S.staffCfg !== 'object') S.staffCfg = makeDefaultStaffCfg();
@@ -116,6 +144,8 @@ function migrateSave(raw){
   if(!S.eco || typeof S.eco !== 'object') S.eco = makeDefaultEco();
   if(!S.achievements || typeof S.achievements !== 'object') S.achievements = makeDefaultAchievements();
   if(!Array.isArray(S.returning)) S.returning = [];
+  if(!S.stats || typeof S.stats !== 'object') S.stats = makeDefaultStats();
+  if(!S.pr || typeof S.pr !== 'object') S.pr = makeDefaultPr();
 
   S.saveVer = sVer;
   data.saveVersion = sVer;
@@ -126,7 +156,7 @@ function verifyStateIntegrity(g = G){
   if(!g || !g.S) return 0;
   let fixes = 0;
   const S = g.S;
-  const sVer = typeof SAVE_VERSION !== 'undefined' ? SAVE_VERSION : 3;
+  const sVer = typeof SAVE_VERSION !== 'undefined' ? SAVE_VERSION : 4;
   const fixNum = (obj, k, def, min = 0, max = Infinity) => {
     const v = Number(obj[k]);
     if(!isFinite(v) || v < min || v > max){
@@ -143,13 +173,17 @@ function verifyStateIntegrity(g = G){
   fixNum(S, 'worldId', 0, 0, WORLDS.length - 1);
   S.worldId = Math.round(S.worldId);
 
-  if(!Array.isArray(S.unlockedWorlds) || S.unlockedWorlds.length !== WORLDS.length){ S.unlockedWorlds = [1,0,0,0]; fixes++; }
+  if(!Array.isArray(S.unlockedWorlds) || S.unlockedWorlds.length !== WORLDS.length){
+    S.unlockedWorlds = [1,0,0,0,0,0]; fixes++;
+  }
   S.unlockedWorlds[0] = 1;
 
-  if(!Array.isArray(S.worlds) || S.worlds.length !== WORLDS.length){ S.worlds = makeDefaultWorldsState(); fixes++; }
+  if(!Array.isArray(S.worlds) || S.worlds.length !== WORLDS.length){
+    S.worlds = makeDefaultWorldsState(); fixes++;
+  }
   S.worlds.forEach((ws, idx) => {
     if(!ws || typeof ws !== 'object'){ S.worlds[idx] = makeDefaultWorldsState()[idx]; fixes++; return; }
-    const maxB = WORLD_BUILDS[idx].length;
+    const maxB = (WORLD_BUILDS[idx] || []).length;
     const b = Math.round(Number(ws.built) || 0);
     if(b !== ws.built || b < 0 || b > maxB){ ws.built = cl(b, 0, maxB); fixes++; }
     fixNum(ws, 'paid', 0, 0, 1e12);
@@ -162,6 +196,10 @@ function verifyStateIntegrity(g = G){
 
   if(!Array.isArray(S.outfit) || S.outfit.length < 2){ S.outfit = ['manager','manager']; fixes++; }
   if(!Array.isArray(S.ownedOutfits) || !S.ownedOutfits.length){ S.ownedOutfits = ['manager']; fixes++; }
+  if(!S.theme || !HOTEL_THEMES.some(t => t.id === S.theme)) S.theme = 'default';
+  if(!Array.isArray(S.coopRoles) || S.coopRoles.length < 2) S.coopRoles = ['all', 'all'];
+  if(!S.coopTask || typeof S.coopTask !== 'object') S.coopTask = makeDefaultCoopTask();
+
   if(!S.stats || typeof S.stats !== 'object'){ S.stats = makeDefaultStats(); fixes++; }
   if(!S.staff || typeof S.staff !== 'object'){ S.staff = makeDefaultStaff(); fixes++; }
   STAFF_KINDS.forEach(k => {
@@ -188,10 +226,21 @@ function verifyStateIntegrity(g = G){
 
   if(!S.achievements || typeof S.achievements !== 'object'){ S.achievements = makeDefaultAchievements(); fixes++; }
   if(!Array.isArray(S.returning)){ S.returning = []; fixes++; }
-  else if(typeof GUEST_TYPES !== 'undefined'){
-    const validRet = S.returning.filter(r => r && typeof r === 'object' && GUEST_TYPES[r.type] && typeof r.name === 'string').slice(0, 20);
-    if(validRet.length !== S.returning.length){ S.returning = validRet; fixes++; }
-  }
+
+  /* Overenie a inicializácia polí atrakcií */
+  const ensureSpots = (key, fn) => {
+    if(!Array.isArray(g[key]) || !g[key].length){ g[key] = fn(); fixes++; }
+  };
+  ensureSpots('aquapark', makeAquaparkSpots);
+  ensureSpots('massage', makeMassageSpots);
+  ensureSpots('kids', makeKidsSpots);
+  ensureSpots('bowling', makeBowlingSpots);
+  ensureSpots('congress', makeCongressSpots);
+  ensureSpots('boutique', makeBoutiqueSpots);
+  ensureSpots('nightclub', makeNightclubSpots);
+  ensureSpots('rooftop', makeRooftopSpots);
+  ensureSpots('vipwing', makeVipWingSpots);
+  ensureSpots('parking', makeParkingSpots);
 
   if(!Array.isArray(g.rooms) || g.rooms.length !== ROOMX.length){
     g.rooms = ROOMX.map(() => ({ st: 0, t: 0, m: 15, cash: 0, dirtyLinen: false })); fixes++;
@@ -244,8 +293,8 @@ function refreshSaveButton(){ sv = readSaved(false); $('bc').style.display = sv 
 function save(){
   if(!G || (role !== 'solo' && role !== 'host')) return;
   try{
-    const sVer = typeof SAVE_VERSION !== 'undefined' ? SAVE_VERSION : 3;
-    const aVer = typeof APP_VERSION !== 'undefined' ? APP_VERSION : 'v3.7.0-a';
+    const sVer = typeof SAVE_VERSION !== 'undefined' ? SAVE_VERSION : 4;
+    const aVer = typeof APP_VERSION !== 'undefined' ? APP_VERSION : 'v3.8.0';
     G.S.saveVer = sVer;
     const key = role === 'host' ? 'mph_ult_1160_coop' : 'mph_ult_1160';
     localStorage.setItem(key, JSON.stringify({
@@ -282,6 +331,9 @@ function loadSavedDataIntoG(savedObj){
     if(migrated.S.achievements.unlocked) G.S.achievements.unlocked = Object.assign({}, migrated.S.achievements.unlocked);
     if(migrated.S.achievements.claimed) G.S.achievements.claimed = Object.assign({}, migrated.S.achievements.claimed);
   }
+  if(migrated.S.theme) G.S.theme = migrated.S.theme;
+  if(Array.isArray(migrated.S.coopRoles)) G.S.coopRoles = migrated.S.coopRoles.slice(0, 2);
+  if(migrated.S.coopTask) G.S.coopTask = Object.assign({}, migrated.S.coopTask);
   if(Array.isArray(migrated.S.returning)) G.S.returning = migrated.S.returning.slice(0, 20);
 
   if(Array.isArray(migrated.quests)){
@@ -296,7 +348,7 @@ function loadSavedDataIntoG(savedObj){
   const S = G.S;
   if(S.up.bel === undefined) S.up.bel = 0;
   if(S.up.lif === undefined) S.up.lif = 0;
-  ['cin', 'lou', 'hel', 'tec', 'chf', 'mgr', 'med'].forEach(k => { if(typeof S.up[k] !== 'number') S.up[k] = 0; });
+  STAFF_KINDS.forEach(k => { if(typeof S.up[k] !== 'number') S.up[k] = 0; });
 
   const oldStaff = migrated.S && migrated.S.staff;
   if(!oldStaff || typeof oldStaff !== 'object'){
@@ -320,7 +372,7 @@ function loadSavedDataIntoG(savedObj){
   verifyStateIntegrity(G);
 }
 
-/* ===== ETAPA 2: MANAŽMENT PERSONÁLU (XP, energia, zóny, smeny) ===== */
+/* ===== MANAŽMENT PERSONÁLU (XP, energia, zóny, smeny) ===== */
 function getStaffMeta(k, i = 0){
   if(!G || !G.S) return { xp: 0, lvl: 1, energy: 100, rest: false, tasks: 0 };
   if(!G.S.staffMeta) G.S.staffMeta = {};
@@ -341,7 +393,8 @@ function addStaffXp(k, i = 0, gain = 5, px, py){
   const m = getStaffMeta(k, i);
   m.tasks = (m.tasks || 0) + 1;
   if(m.lvl >= 10) return;
-  m.xp += gain;
+  const xpBonus = 1 + 0.25 * (typeof sk === 'function' ? sk('bot_xp') : 0);
+  m.xp += Math.round(gain * xpBonus);
   const need = m.lvl * 25;
   if(m.xp >= need){
     m.xp -= need;
@@ -412,6 +465,104 @@ function setShift(shiftId){
   else doSetShift(shiftId, a);
 }
 
+/* ===== ETAPA 8: ÚSPECHY A FARBY HOTELA ===== */
+function checkAchievements(){
+  if(!G || !G.S || !G.S.achievements) return;
+  const ach = G.S.achievements;
+  if(!ach.unlocked) ach.unlocked = {};
+  ACHIEVEMENTS.forEach(ac => {
+    if(!ach.unlocked[ac.id] && ac.check(G.S)){
+      ach.unlocked[ac.id] = true;
+      fx(580, 890, `🏆 ÚSPECH: ${ac.name}!`);
+      spawnSparks(580, 920, 16, 'star');
+      snd('quest');
+    }
+  });
+}
+
+function doClaimAchievement(id, aid){
+  if(!claimId(aid) || !G || !G.S) return;
+  const ach = G.S.achievements;
+  if(!ach || !ach.unlocked || !ach.unlocked[id] || (ach.claimed && ach.claimed[id])) return;
+  const def = ACHIEVEMENTS.find(a => a.id === id);
+  if(!def) return;
+  if(!ach.claimed) ach.claimed = {};
+  ach.claimed[id] = true;
+  if(def.pts){ G.S.pr.pts += def.pts; G.S.pr.total += def.pts; }
+  if(def.cash){
+    if(typeof moneyCat === 'function') moneyCat(def.cash, 580, 930, 'events');
+    else money(def.cash, 580, 930);
+  }
+  burst(580, 930);
+  snd('boost', 580, 930);
+  save();
+  if(typeof renderAchModal === 'function' && document.body.classList.contains('modal-ach')) renderAchModal();
+}
+function claimAchievement(id){
+  const a = 'ac_' + sessionTag + '_' + myId + '_' + (++gseq);
+  if(role === 'guest'){ if(conn && conn.open) conn.send({ ac: id, aid: a }); }
+  else doClaimAchievement(id, a);
+}
+
+function doEquipTheme(themeId, aid){
+  if(!claimId(aid) || !G || !G.S) return;
+  const th = HOTEL_THEMES.find(t => t.id === themeId);
+  if(!th) return;
+  if(th.reqAch && !(G.S.achievements && G.S.achievements.claimed && G.S.achievements.claimed[th.reqAch])) return;
+  G.S.theme = themeId;
+  snd('build');
+  markBgDirty();
+  save();
+  if(typeof renderAchModal === 'function' && document.body.classList.contains('modal-ach')) renderAchModal();
+}
+function equipTheme(themeId){
+  const a = 'th_' + sessionTag + '_' + myId + '_' + (++gseq);
+  if(role === 'guest'){ if(conn && conn.open) conn.send({ thm: themeId, aid: a }); }
+  else doEquipTheme(themeId, a);
+}
+
+/* ===== ETAPA 7: CO-OP ROLE ===== */
+function doSetCoopRole(pid, roleId, aid){
+  if(!claimId(aid) || !G || !G.S || !COOP_ROLES[roleId]) return;
+  if(!Array.isArray(G.S.coopRoles)) G.S.coopRoles = ['all', 'all'];
+  G.S.coopRoles[pid] = roleId;
+  snd('pick');
+  save();
+}
+function cycleCoopRole(){
+  if(!G || inMenu()) return;
+  const cur = (G.S.coopRoles && G.S.coopRoles[myId]) || 'all';
+  const keys = Object.keys(COOP_ROLES);
+  const next = keys[(keys.indexOf(cur) + 1) % keys.length];
+  const a = 'cr_' + sessionTag + '_' + myId + '_' + (++gseq);
+  if(role === 'guest'){ if(conn && conn.open) conn.send({ cr: next, pid: myId, aid: a }); }
+  else doSetCoopRole(myId, next, a);
+}
+
+function progCoopTask(taskKind, delta = 1){
+  if(!G || !net || role !== 'host' || !connected()) return;
+  const ct = G.S.coopTask;
+  if(!ct || ct.id !== taskKind) return;
+  ct.cur += delta;
+  if(ct.cur >= ct.target){
+    const rew = Math.round(ct.reward * getWorld().payMult);
+    if(typeof moneyCat === 'function') moneyCat(rew, 580, 930, 'events');
+    else money(rew, 580, 930);
+    G.S.rate = cl(G.S.rate + 0.12, 1, 5);
+    if(G.S.stats) G.S.stats.coopTasks = (G.S.stats.coopTasks || 0) + 1;
+    burst(580, 930);
+    snd('quest', 580, 930);
+    fx(580, 895, `🤝 CO-OP ÚLOHA SPLNENÁ! +$${rew} & +⭐`);
+    ct.count = (ct.count || 0) + 1;
+    const nextDef = COOP_TASK_DEFS[ct.count % COOP_TASK_DEFS.length];
+    ct.id = nextDef.id;
+    ct.label = nextDef.label;
+    ct.cur = 0;
+    ct.target = nextDef.target + Math.floor(ct.count / 4) * 2;
+    ct.reward = nextDef.reward + Math.floor(ct.count / 4) * 60;
+  }
+}
+
 const getOutfit = pid => OUTFITS.find(o => o.id === ((G && G.S && G.S.outfit && G.S.outfit[pid]) || 'manager')) || OUTFITS[0];
 const nrooms = () => Math.min(8, 1 + done().filter(b => b[2] === 'r').length);
 const sk = id => (G && G.S && G.S.pr && G.S.pr.skills && G.S.pr.skills[id]) || 0;
@@ -423,14 +574,15 @@ const botWorkMult = () => 1 + .08 * sk('bot_wrk') + (sk('bot_cap') > 0 ? .15 : 0
 const hireDiscount = () => Math.max(.3, 1 - .10 * sk('bot_hire'));
 const bcost = b => Math.max(1, Math.round(b[1] * buildDiscount()));
 const staffMax = k => STAFF[k].max + (k === 'mai' && sk('bot_slots') >= 1 ? 1 : 0) + (k === 'bel' && sk('bot_slots') >= 2 ? 1 : 0);
+
 const pr = () => {
   const s = G.S;
   const boostMult = (G.boost && G.boost.rem > 0 && G.boost.type === 'money') ? 2 : 1;
   const feverMult = (G.fever && G.fever.rem > 0) ? 2 : 1;
   const partyMult = (G.party && G.party.active) ? 1.5 : 1;
   const ratingMult = s.rate >= 4.5 ? 1.25 : 1.0;
-  const luxCount = done().filter(b => ['pool','sauna','shw','gym','cinema','casino','skybar','heli'].includes(b[2])).length;
-  return (15 + curBuilt() * 4.5) * (1 + .16 * (s.up.prof || 0) + .09 * luxCount) * getWorld().payMult * boostMult * feverMult * partyMult * ratingMult * prProfitMult();
+  const luxCount = done().filter(b => ['pool','sauna','shw','gym','cinema','casino','skybar','heli','aquapark','massage','kids','bowling','congress','boutique','nightclub','rooftop','vipwing'].includes(b[2])).length;
+  return (15 + curBuilt() * 4.5) * (1 + .16 * (s.up.prof || 0) + .07 * luxCount) * getWorld().payMult * boostMult * feverMult * partyMult * ratingMult * prProfitMult();
 };
 const spd = (pid = myId) => {
   const spMult = ((G.p[pid] && G.p[pid].sprint > 0) || (pid === myId && sprintLocal.active > 0)) ? 1.65 : 1;
@@ -540,7 +692,7 @@ function updateTopBarsVisibility(){
   const activeGame = !inMenu() && !!G;
   document.body.classList.toggle('game-active', activeGame);
   document.body.classList.toggle('has-net', activeGame && !!net);
-  if(!activeGame) document.body.classList.remove('has-boost','has-bus','has-vip','has-rush','has-fever','has-party','has-hygiene','has-event','has-alert','up-open','emote-open');
+  if(!activeGame) document.body.classList.remove('has-coop-task','has-boost','has-bus','has-vip','has-rush','has-fever','has-party','has-hygiene','has-event','has-alert','up-open','emote-open');
   else updateQuestUI();
 }
 
@@ -551,6 +703,10 @@ function resetWorldEntities(){
   G.pool = makePoolSpots(); G.sauna = makeSaunaSpots();
   G.cinema = makeCinemaSpots(); G.casino = makeCasinoSpots(); G.skybar = makeSkybarSpots();
   G.heli = makeHeliSpots();
+  G.aquapark = makeAquaparkSpots(); G.massage = makeMassageSpots(); G.kids = makeKidsSpots();
+  G.bowling = makeBowlingSpots(); G.congress = makeCongressSpots(); G.boutique = makeBoutiqueSpots();
+  G.nightclub = makeNightclubSpots(); G.rooftop = makeRooftopSpots(); G.vipwing = makeVipWingSpots();
+  G.parking = makeParkingSpots();
   G.tables.forEach(t => { t.dish = false; t.dirty = false; t.cash = 0; t.guestId = null; t.eatT = 0; t.waitEatT = 0; });
   G.laundry = { dirty: 0, timer: 0, clean: 4 };
   G.luggage = [];
@@ -661,6 +817,7 @@ function doEquipOrBuyOutfit(oid, pid, aid){
   if(!G.S.ownedOutfits.includes(oid)){
     if(out.costType === 'money'){ if(G.S.money < out.cost) return; G.S.money -= out.cost; }
     else if(out.costType === 'stars'){ if(G.S.rate < out.cost) return; }
+    else if(out.costType === 'ach'){ if(!(G.S.achievements && G.S.achievements.claimed && G.S.achievements.claimed[out.cost])) return; }
     G.S.ownedOutfits.push(oid);
   }
   G.S.outfit[pid] = oid; snd('pick'); save(); renderWardrobeModal();
