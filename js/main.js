@@ -202,7 +202,7 @@ function loop(now){
     if(!G){ recordWarn('Hra ešte nebeží.'); return; }
     const fixes = verifyStateIntegrity(G);
     const tot = typeof getEcoTotals === 'function' ? getEcoTotals() : { netProfit: 0 };
-    recordInfo(`🛡️ Integrita OK (saveVer=${G.S.saveVer}, opráv=${fixes}, čistý zisk=$${tot.netProfit})`);
+    recordInfo(`🛡️ Integrita OK (saveVer=${G.S.saveVer}, opráv=${fixes}, čistý zisk=$${tot.netProfit}, svet=${curWorldId()})`);
   };
 
   $('dbgCopyBtn').onclick = () => {
@@ -212,7 +212,7 @@ function loop(now){
       `=== HOTEL TYCOON DEBUG (${APP_VERSION}, ${fmtTime(dbg.simSec)}) ===`,
       `Ekonomika: $${dbg.perMinNow}/min | Priemer: $${dbg.avgPerMin}/min | Celkom: $${totalEarn}`,
       `Stuck: ${dbg.stuckCount}x | Chyby: ${dbg.errors.length}`,
-      `Stav: Peniaze=$${G ? Math.floor(G.S.money) : 0}, Rating=${G ? G.S.rate.toFixed(2) : 0}, Stavby=${ws.built}/${bl().length}, Izby=${nrooms()}`,
+      `Stav: Svet=${curWorldId()}, Peniaze=$${G ? Math.floor(G.S.money) : 0}, Rating=${G ? G.S.rate.toFixed(2) : 0}, Stavby=${ws.built}/${bl().length}, Izby=${nrooms()}`,
       `Chyby:`, ...(dbg.errors.length ? dbg.errors : ['Žiadne chyby!']),
       `Varovania:`, ...(dbg.warnings.length ? dbg.warnings : ['Žiadne varovania.'])
     ].join('\n');
@@ -243,6 +243,18 @@ function loop(now){
     if(hasT('skybar')){ const b = G.skybar.find(x => x.cash > 0); if(b) return { label: 'Peniaze: Sky Bar', zone: 'skybar', entry: [1125, 775], door: [1145, 775], target: [b.x, b.y + 40] }; }
     if(hasT('heli')){ const h = G.heli.find(x => x.cash > 0); if(h) return { label: 'Peniaze: Heliport', zone: 'heli', entry: [1125, 1015], door: [1145, 1015], target: [h.x, h.y + 42] }; }
     if(hasT('rest')){ const tIdx = (G.tables || []).findIndex(t => t.cash > 0); if(tIdx >= 0) return { label: 'Peniaze: Reštaurácia', zone: 'rest_t' + tIdx, entry: [785, 855], door: [815, 855], target: [G.tables[tIdx].x + 18, G.tables[tIdx].y - 16] }; }
+
+    /* Výber tržieb Východného krídla botom */
+    if(hasT('aquapark')){ const a = G.aquapark.find(x => x.cash > 0); if(a) return { label: 'Peniaze: Aquapark', zone: 'aquapark', entry: [1445, 165], door: [1490, 165], target: [a.x, a.y + 20] }; }
+    if(hasT('massage')){ const m = G.massage.find(x => x.cash > 0); if(m) return { label: 'Peniaze: Masáže', zone: 'massage', entry: [1445, 360], door: [1490, 360], target: [m.x, m.y + 30] }; }
+    if(hasT('kids')){ const k = G.kids.find(x => x.cash > 0); if(k) return { label: 'Peniaze: Detský klub', zone: 'kids', entry: [1445, 575], door: [1490, 575], target: [k.x, k.y + 30] }; }
+    if(hasT('bowling')){ const b = G.bowling.find(x => x.cash > 0); if(b) return { label: 'Peniaze: Bowling', zone: 'bowling', entry: [1445, 790], door: [1490, 790], target: [b.x, b.y + 30] }; }
+    if(hasT('congress')){ const c = G.congress.find(x => x.cash > 0); if(c) return { label: 'Peniaze: Kongres', zone: 'congress', entry: [1445, 1015], door: [1490, 1015], target: [c.x, c.y + 35] }; }
+    if(hasT('boutique')){ const b = G.boutique.find(x => x.cash > 0); if(b) return { label: 'Peniaze: Butik', zone: 'boutique', entry: [1850, 140], door: [1895, 140], target: [b.x, b.y + 28] }; }
+    if(hasT('nightclub')){ const n = G.nightclub.find(x => x.cash > 0); if(n) return { label: 'Peniaze: Nočný klub', zone: 'nightclub', entry: [1850, 360], door: [1895, 360], target: [n.x, n.y + 32] }; }
+    if(hasT('rooftop')){ const r = G.rooftop.find(x => x.cash > 0); if(r) return { label: 'Peniaze: Strešná rešt.', zone: 'rooftop', entry: [1850, 575], door: [1895, 575], target: [r.x, r.y + 30] }; }
+    if(hasT('vipwing')){ const v = G.vipwing.find(x => x.cash > 0); if(v) return { label: 'Peniaze: VIP krídlo', zone: 'vipwing', entry: [1850, 910], door: [1895, 910], target: [v.x, v.y + 45] }; }
+    if(hasT('parking')){ const p = G.parking.find(x => x.cash > 0); if(p) return { label: 'Peniaze: Parkovisko', zone: 'parking', entry: [1660, 1205], target: [p.x, p.y + 25] }; }
     return null;
   }
 
@@ -426,7 +438,7 @@ function loop(now){
       else if(ws.built < bl().length && S.money >= (bcost(bl()[ws.built]) - (ws.paid || 0)) && !isTaskSkipped('build', nowMs)){
         currentTaskKey = 'build';
         const b = bl()[ws.built], [bx, by] = buildSpot();
-        const tx = bx, ty = (b[2] === 'pool' || b[2] === 'sauna') ? 195 : by;
+        const tx = bx, ty = (b[2] === 'pool' || b[2] === 'sauna' || b[2] === 'garden') ? 195 : by;
         goal = { label: `Staviam: ${b[0]}`, zone: '', entry: NAV_NODES[nearestNavNode(tx, ty)], target: [tx, ty] };
       }
 
@@ -499,7 +511,7 @@ function loop(now){
     if(!dbg.active) $('dbgState').textContent = `Ručne: jv=[${jv[0].toFixed(2)}, ${jv[1].toFixed(2)}]`;
     if(G){
       const ws = getWorldState();
-      $('dbgHotel').textContent = `Stavby: ${ws.built}/${bl().length} | Izby: ${nrooms()}`;
+      $('dbgHotel').textContent = `Svet ${curWorldId()} | Stavby: ${ws.built}/${bl().length} | Izby: ${nrooms()}`;
       const lClean = G.laundry ? G.laundry.clean : 0;
       $('dbgRes').textContent = `🧻${G.S.wp} | 🧺${lClean} | 🗑️${G.trash ? G.trash.length : 0}`;
     }
