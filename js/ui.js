@@ -18,7 +18,7 @@ cv.addEventListener('wheel', e => {
 
 $('mute').onclick = () => {
   mute = !mute; $('mute').textContent = mute ? '🔇' : '🔊';
-  if(!mute && AC && AC.state !== 'running') AC.resume().catch(() => {});
+  if(!mute && typeof initAudio === 'function') initAudio();
 };
 
 function closeEmoteBar(){ document.body.classList.remove('emote-open'); }
@@ -443,7 +443,7 @@ $('bkExportBtn').onclick = () => {
   try{
     if(G && role === 'solo') save();
     const sVer = typeof SAVE_VERSION !== 'undefined' ? SAVE_VERSION : 4;
-    const aVer = typeof APP_VERSION !== 'undefined' ? APP_VERSION : 'v3.8.0';
+    const aVer = typeof APP_VERSION !== 'undefined' ? APP_VERSION : 'v3.9.0';
     const data = (G && role === 'solo')
       ? { saveVersion: sVer, appVersion: aVer, S: G.S, quests: G.quests, qi: G.qi, reviews: G.reviews }
       : readSaved(false);
@@ -699,7 +699,9 @@ cv.addEventListener('pointerdown', e => {
   if(document.body.classList.contains('emote-open')) closeEmoteBar();
   if(inMenu() || isModalOpen()) return;
   if(joy && !e.isPrimary) return;
-  if(AC && AC.state !== 'running') AC.resume().catch(() => {});
+  
+  if(typeof initAudio === 'function') initAudio();
+  
   requestWakeLock();
   joy = { id: e.pointerId, sx: e.clientX, sy: e.clientY, cx: e.clientX, cy: e.clientY };
   jv = [0, 0];
@@ -759,6 +761,6 @@ document.addEventListener('visibilitychange', () => {
   if(document.hidden){ save(); keysDown.clear(); jEnd(); closeEmoteBar(); releaseWakeLock(); }
   else {
     requestWakeLock();
-    if(!mute && AC && AC.state !== 'running') AC.resume().catch(() => {});
+    if(!mute && typeof initAudio === 'function') initAudio();
   }
 });
