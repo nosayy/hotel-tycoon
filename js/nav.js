@@ -299,4 +299,4 @@ function col(e, OB, r = 9){
   }
   e.x = cl(e.x, 26 + r, WORLD_W - 26 - r);
   e.y = cl(e.y, 30 + r, WORLD_H - 18 - r);
-} 
+}

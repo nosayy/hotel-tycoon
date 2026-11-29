@@ -32,18 +32,42 @@ function closeEmoteBar(){ document.body.classList.remove('emote-open'); }
 })();
 $('emoteBtn').onclick = () => { if(!inMenu()){ jEnd(); document.body.classList.toggle('emote-open'); } };
 $('pingBtn').onclick = sendPing;
+{ const cib = $('clearInvBtn'); if(cib) cib.onclick = clearInv; }
 $('sprintBtn').onclick = triggerSprint;
 $('tpBtn').onclick = teleportToPartner;
 
+let prConfirmUntil = 0;
 function renderWorldModal(){
   if(!G) return;
   const box = $('worldList'); box.innerHTML = '';
+  /* --- Prestige panel --- */
+  const pr0 = G.S.pr, ready = prestigeReady(), maxB = bl().length, wId = curWorldId();
+  const nextId = Math.min(wId + 1, WORLDS.length - 1), nextName = WORLDS[nextId].name;
+  const pbox = document.createElement('div'); pbox.className = 'item-row'; pbox.style.cssText = 'flex-direction:column;align-items:stretch;gap:8px;border:2px solid #a855f7';
+  const pinfo = document.createElement('div'); pinfo.className = 'item-info';
+  pinfo.innerHTML = `<div class="item-name">🌟 Prestige · body: ${pr0.pts} (celkovo ${pr0.total}, ×${pr0.count})</div>` +
+    `<div class="item-desc">${ready
+      ? `Hotel je dokončený! Prestige ti dá <b>+${prestigeGain()} bodov</b>. Resetuje peniaze, stavby, izby a AI tejto mapy a posunie ťa na: ${wId === nextId ? 'rovnakú mapu (poslednú)' : nextName}. Zostane oblečenie, štatistiky a strom schopností.`
+      : `Dostupný po postavení všetkého na tejto mape (${curBuilt()}/${maxB}). Tvoj postup medzi mapami je teraz cez Prestige.`}</div>`;
+  const pbtn = document.createElement('button'); pbtn.type = 'button'; pbtn.className = 'item-act gold';
+  const confirming = Date.now() < prConfirmUntil;
+  pbtn.textContent = ready ? (confirming ? '❗ Naozaj? Ťukni znova' : `🌟 Prestige (+${prestigeGain()})`) : '🔒 Prestige (nedokončené)';
+  pbtn.disabled = !ready;
+  pbtn.onclick = () => {
+    if(Date.now() < prConfirmUntil){ prConfirmUntil = 0; prestige(); }
+    else { prConfirmUntil = Date.now() + 4000; renderWorldModal(); setTimeout(() => { if(Date.now() >= prConfirmUntil && document.body.classList.contains('modal-world')) renderWorldModal(); }, 4100); }
+  };
+  const tbtn = document.createElement('button'); tbtn.type = 'button'; tbtn.className = 'item-act s';
+  tbtn.textContent = `🌳 Strom schopností (${pr0.pts} b.)`;
+  tbtn.onclick = () => { document.body.classList.remove('modal-world'); renderPrestigeModal(); document.body.classList.add('modal-prestige'); };
+  pbox.appendChild(pinfo); pbox.appendChild(pbtn); pbox.appendChild(tbtn); box.appendChild(pbox);
+  /* --- Zoznam máp --- */
   WORLDS.forEach(w => {
     const unlocked = !!G.S.unlockedWorlds[w.id], active = curWorldId() === w.id, ws = getWorldState(w.id);
-    const maxB = WORLD_BUILDS[w.id].length, bankAmt = Math.floor(ws.bank || 0);
+    const mB = WORLD_BUILDS[w.id].length, bankAmt = Math.floor(ws.bank || 0);
     const row = document.createElement('div'); row.className = 'item-row';
     const info = document.createElement('div'); info.className = 'item-info';
-    const progTxt = unlocked ? ` · Stavby: ${ws.built}/${maxB}${bankAmt > 0 ? ' · 💵 $' + bankAmt : ''}` : '';
+    const progTxt = unlocked ? ` · Stavby: ${ws.built}/${mB}${bankAmt > 0 ? ' · 💵 $' + bankAmt : ''}` : '';
     info.innerHTML = `<div class="item-name">${w.icon} ${w.name} (${w.payMult.toFixed(1)}x)${progTxt}</div><div class="item-desc">${w.desc}</div>`;
     const btn = document.createElement('button'); btn.type = 'button';
     btn.className = 'item-act ' + (active ? 's' : unlocked ? 'g' : 'gold');
@@ -52,10 +76,36 @@ function renderWorldModal(){
       btn.textContent = bankAmt > 0 ? `Prejsť (+$${bankAmt})` : 'Prepnúť';
       btn.onclick = () => { const a = 'w_' + sessionTag + '_' + myId + '_' + (++gseq); if(role === 'guest' && conn && conn.open) conn.send({ worldId: w.id, aid: a }); else doSelectWorld(w.id, a); };
     }else{
-      btn.textContent = `Odomknúť $${w.unlockCost}`; btn.disabled = G.S.money < w.unlockCost;
-      btn.onclick = () => { const a = 'w_' + sessionTag + '_' + myId + '_' + (++gseq); if(role === 'guest' && conn && conn.open) conn.send({ worldId: w.id, aid: a }); else doSelectWorld(w.id, a); };
+      btn.textContent = '🔒 Prestige'; btn.disabled = true;
     }
     row.appendChild(info); row.appendChild(btn); box.appendChild(row);
+  });
+}
+
+function renderPrestigeModal(){
+  if(!G) return;
+  const box = $('prestigeList'); if(!box) return;
+  box.innerHTML = '';
+  const head = document.createElement('div'); head.className = 'item-name'; head.style.cssText = 'font-size:16px;margin-bottom:6px';
+  head.textContent = `🌟 Body na minutie: ${G.S.pr.pts}`;
+  box.appendChild(head);
+  Object.keys(PRESTIGE_BRANCHES).forEach(bid => {
+    const br = PRESTIGE_BRANCHES[bid];
+    const sum = PRESTIGE_SKILLS.filter(o => o.branch === bid && !o.capstone).reduce((a, o) => a + sk(o.id), 0);
+    const t = document.createElement('div'); t.className = 'item-name'; t.style.cssText = 'margin:10px 0 4px;font-size:14px;opacity:.9';
+    t.textContent = `${br.icon} ${br.name} · úrovne: ${sum}`;
+    box.appendChild(t);
+    PRESTIGE_SKILLS.filter(o => o.branch === bid).forEach(sd => {
+      const lvl = sk(sd.id), av = skillAvailable(sd);
+      const row = document.createElement('div'); row.className = 'item-row';
+      const info = document.createElement('div'); info.className = 'item-info';
+      info.innerHTML = `<div class="item-name">${sd.icon} ${sd.name}${sd.capstone ? ' ⭐' : ''} [${lvl}/${sd.max}]</div><div class="item-desc">${sd.desc}${(!av.ok && av.why && av.why !== 'MAX' && av.why !== 'Málo bodov') ? '<br>🔒 ' + av.why : ''}</div>`;
+      const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'item-act g';
+      btn.textContent = lvl >= sd.max ? 'MAX' : `${sd.cost[lvl]} b.`;
+      btn.disabled = !av.ok;
+      btn.onclick = () => skill(sd.id);
+      row.appendChild(info); row.appendChild(btn); box.appendChild(row);
+    });
   });
 }
 
@@ -172,6 +222,7 @@ $('bkImportBtn').onclick = () => {
 
 $('worldBtn').onclick = () => { if(!G || inMenu()) return; jEnd(); manualUpOpen = false; lastWorldSig = ''; renderWorldModal(); document.body.classList.add('modal-world'); };
 $('worldClose').onclick = () => document.body.classList.remove('modal-world');
+{ const pcb = $('prestigeClose'); if(pcb) pcb.onclick = () => { document.body.classList.remove('modal-prestige'); lastWorldSig = ''; renderWorldModal(); document.body.classList.add('modal-world'); }; }
 $('wardrobeBtn').onclick = () => { if(!G || inMenu()) return; jEnd(); manualUpOpen = false; lastWardrobeSig = ''; renderWardrobeModal(); document.body.classList.add('modal-wardrobe'); };
 $('wardrobeClose').onclick = () => document.body.classList.remove('modal-wardrobe');
 $('reviewsBtn').onclick = () => { if(!G || inMenu()) return; jEnd(); manualUpOpen = false; renderReviewsModal(); document.body.classList.add('modal-reviews'); };
@@ -185,19 +236,43 @@ $('changelogClose').onclick = () => document.body.classList.remove('modal-change
 function renderUpgradesList(){
   const list = $('upList'); if(!list) return;
   list.innerHTML = '';
-  for(const k in UPS){
-    if(UPS[k].tab !== activeUpTab) continue;
-    const b = document.createElement('button'); b.id = 'u' + k; b.style.padding = '10px 14px'; b.style.fontSize = '15px';
-    b.onclick = () => buy(k); list.appendChild(b);
+  const sec = txt => { const d = document.createElement('div'); d.textContent = txt; d.style.cssText = 'font-weight:900;font-size:13px;opacity:.85;margin:6px 2px 0;text-align:left'; list.appendChild(d); };
+  const mkBtn = (id, fn) => { const b = document.createElement('button'); b.id = id; b.style.padding = '10px 14px'; b.style.fontSize = '15px'; b.onclick = fn; list.appendChild(b); return b; };
+  if(activeUpTab === 'hire'){
+    for(const k in STAFF) mkBtn('h' + k, () => hire(k));
+  }else if(activeUpTab === 'bots'){
+    const stf = (G && G.S && G.S.staff) || {};
+    let any = false;
+    for(const k in STAFF){
+      if(!(stf[k] > 0)) continue;
+      any = true;
+      sec(`${STAFF[k].icon} ${STAFF[k].name}${STAFF[k].max > 1 ? ' (×' + stf[k] + ')' : ''}`);
+      for(const t in BOT_UP) mkBtn('b' + k + '_' + t, () => botUp(k, t));
+    }
+    lastBotSig = botSig();
+    if(!any) sec('Zatiaľ nemáš nikoho. Najprv najmi zamestnanca v záložke ➕ Nábor AI.');
+  }else{
+    for(const k in UPS){
+      if(UPS[k].tab !== 'player') continue;
+      mkBtn('u' + k, () => buy(k));
+    }
   }
 }
+let lastBotSig = '', lastPrSig = '';
+function botSig(){ const stf = (G && G.S && G.S.staff) || {}; return STAFF_KINDS.map(k => stf[k] > 0 ? 1 : 0).join(''); }
 (function(){
   const u = $('up');
   u.innerHTML = `<div class="modal-title" style="text-align:center;margin-bottom:2px">🏢 Kancelária vylepšení</div>
-    <div class="up-tabs"><button type="button" id="tabPlayer" class="up-tab active">🏃 Hráč</button><button type="button" id="tabStaff" class="up-tab">👷 Zamestnanci</button></div>
+    <div class="up-tabs"><button type="button" id="tabPlayer" class="up-tab active">🏃 Hráč</button><button type="button" id="tabHire" class="up-tab">➕ Nábor AI</button><button type="button" id="tabBots" class="up-tab">⬆️ Vylepšenia AI</button></div>
     <div id="upList"></div><button type="button" id="upClose">Zavrieť</button>`;
-  $('tabPlayer').onclick = () => { activeUpTab = 'player'; $('tabPlayer').classList.add('active'); $('tabStaff').classList.remove('active'); renderUpgradesList(); };
-  $('tabStaff').onclick = () => { activeUpTab = 'staff'; $('tabStaff').classList.add('active'); $('tabPlayer').classList.remove('active'); renderUpgradesList(); };
+  const tabMap = { tabPlayer: 'player', tabHire: 'hire', tabBots: 'bots' };
+  Object.keys(tabMap).forEach(id => {
+    $(id).onclick = () => {
+      activeUpTab = tabMap[id];
+      Object.keys(tabMap).forEach(o => $(o).classList.toggle('active', o === id));
+      renderUpgradesList();
+    };
+  });
   $('upClose').onclick = () => { upDismissed = true; manualUpOpen = false; document.body.classList.remove('up-open'); };
   $('upHudBtn').onclick = () => {
     if(!G || inMenu()) return;
@@ -246,13 +321,23 @@ function upUI(){
   if(hasHyg) $('hygieneBanner').textContent = `🧼 HYGIENICKÁ KONTROLA ZA ${Math.max(0, Math.ceil(G.hygiene.rem))}s!`;
 
   const me = G.p[myId];
+  const invN = me ? (me.st || 0) + (me.towels || 0) + (me.food || 0) + (me.trash || 0) : 0;
+  const invBtn = $('clearInvBtn');
+  if(invBtn){
+    invBtn.style.display = (activeGame && invN > 0) ? 'flex' : 'none';
+    const lbl = '🗑️' + invN; if(invBtn.textContent !== lbl) invBtn.textContent = lbl;
+  }
   const hasAlert = activeGame && me && me.warn && me.warnT > 0;
   document.body.classList.toggle('has-alert', !!hasAlert);
   if(hasAlert) $('alertToast').textContent = '⚠️ ' + me.warn;
 
   if(activeGame && document.body.classList.contains('modal-world')){
-    const wSig = `${Math.floor(G.S.money)}|${curWorldId()}|${G.S.unlockedWorlds.join(',')}|${curBuilt()}`;
+    const wSig = `${Math.floor(G.S.money / 50)}|${curWorldId()}|${G.S.unlockedWorlds.join(',')}|${curBuilt()}|${G.S.pr.pts}|${G.S.pr.count}`;
     if(wSig !== lastWorldSig){ lastWorldSig = wSig; renderWorldModal(); }
+  }
+  if(activeGame && document.body.classList.contains('modal-prestige')){
+    const pSig = G.S.pr.pts + '|' + JSON.stringify(G.S.pr.skills);
+    if(pSig !== lastPrSig){ lastPrSig = pSig; renderPrestigeModal(); }
   }
   if(activeGame && document.body.classList.contains('modal-wardrobe')){
     const oSig = `${Math.floor(G.S.money)}|${G.S.rate.toFixed(1)}|${G.S.outfit[myId]}|${G.S.ownedOutfits.join(',')}`;
@@ -265,15 +350,34 @@ function upUI(){
   document.body.classList.toggle('up-open', !!o);
   if(!o) return;
   if(!$('upList').children.length) renderUpgradesList();
-  for(const k in UPS){
-    if(UPS[k].tab !== activeUpTab) continue;
+  const REQ_TXT = { rest: 'Reštauráciu', cinema: 'Kino', skybar: 'Sky Lounge Bar', heli: 'Heliport' };
+  if(activeUpTab === 'bots' && lastBotSig !== botSig()) renderUpgradesList();
+  if(activeUpTab === 'hire') for(const k in STAFF){
+    const b = $('h' + k); if(!b) continue;
+    const d = STAFF[k], have = (G.S.staff && G.S.staff[k]) || 0;
+    const locked = d.reqT && !hasT(d.reqT);
+    const mx = staffMax(k);
+    b.disabled = locked || have >= mx || G.S.money < hireCost(k);
+    b.textContent = locked
+      ? `${d.icon} ${d.name} (Postav ${REQ_TXT[d.reqT] || d.reqT})`
+      : `${d.icon} Najať: ${d.name} [${have}/${mx}] ` + (have >= mx ? 'MAX' : '$' + hireCost(k));
+  }
+  if(activeUpTab === 'bots') for(const k in STAFF){
+    if(!((G.S.staff && G.S.staff[k]) > 0)) continue;
+    for(const t in BOT_UP){
+      const b = $('b' + k + '_' + t); if(!b) continue;
+      const l = (G.S.bu && G.S.bu[k] && G.S.bu[k][t]) || 0, def = BOT_UP[t];
+      const nm = t === 'cap' ? STAFF[k].capName : def.name, ic = t === 'cap' ? STAFF[k].capIcon : def.icon;
+      b.disabled = l >= def.max || G.S.money < botUpCost(k, t);
+      b.textContent = `${ic} ${nm} [${l}/${def.max}] ` + (l >= def.max ? 'MAX' : '$' + botUpCost(k, t));
+    }
+  }
+  if(activeUpTab === 'player') for(const k in UPS){
+    if(UPS[k].tab !== 'player') continue;
     const b = $('u' + k); if(!b) continue;
     const l = G.S.up[k] || 0;
-    const lockedRest = UPS[k].reqRest && !hasT('rest');
-    b.disabled = lockedRest || l >= UPS[k].max || G.S.money < cost(k);
-    b.textContent = lockedRest
-      ? `${UPS[k].icon} ${UPS[k].name} (Postav Reštauráciu)`
-      : `${UPS[k].icon} ${UPS[k].name} [${l}/${UPS[k].max}] ` + (l >= UPS[k].max ? 'MAX' : '$' + cost(k));
+    b.disabled = l >= UPS[k].max || G.S.money < cost(k);
+    b.textContent = `${UPS[k].icon} ${UPS[k].name} [${l}/${UPS[k].max}] ` + (l >= UPS[k].max ? 'MAX' : '$' + cost(k));
   }
 }
 

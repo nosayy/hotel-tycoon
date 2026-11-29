@@ -418,3 +418,4 @@ const TRANSLATIONS = {
 document.addEventListener('DOMContentLoaded', () => {
   applyStaticTranslations();
 });
+

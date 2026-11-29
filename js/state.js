@@ -17,7 +17,8 @@ function fresh(){
     S: {
       money: 0, rate: 3, wp: 10, towels: 10, worldId: 0, unlockedWorlds: [1,0,0,0],
       worlds: makeDefaultWorldsState(), outfit: ['manager','manager'], ownedOutfits: ['manager'],
-      up: { spd: 0, cap: 0, prof: 0, mag: 0, rec: 0, mai: 0, bel: 0, lif: 0, wai: 0, sec: 0 },
+      up: { spd: 0, cap: 0, prof: 0, mag: 0, rec: 0, mai: 0, bel: 0, lif: 0, wai: 0, sec: 0, cin: 0, lou: 0, hel: 0 },
+      staff: makeDefaultStaff(), bu: makeDefaultBu(), pr: makeDefaultPr(),
       stats: makeDefaultStats()
     },
     p: [mk(520, 1020), mk(640, 1020)],
@@ -113,27 +114,61 @@ function loadSavedDataIntoG(savedObj){
   if(!S.stats) S.stats = makeDefaultStats();
   if(S.up.bel === undefined) S.up.bel = 0;
   if(S.up.lif === undefined) S.up.lif = 0;
+  ['cin', 'lou', 'hel'].forEach(k => { if(typeof S.up[k] !== 'number') S.up[k] = 0; });
+  /* Migrácia starých savov: kto mal AI na úrovni >0, má 1 zamestnanca daného typu */
+  const oldStaff = savedObj.S && savedObj.S.staff;
+  if(!oldStaff || typeof oldStaff !== 'object'){
+    S.staff = makeDefaultStaff();
+    STAFF_KINDS.forEach(k => { if((S.up[k] || 0) > 0) S.staff[k] = 1; });
+  }
+  STAFF_KINDS.forEach(k => { S.staff[k] = cl(Math.round(+S.staff[k] || 0), 0, STAFF[k].max + 1); });
+  /* Prestige: bezpečné načítanie */
+  if(!S.pr || typeof S.pr !== 'object') S.pr = makeDefaultPr();
+  ['pts', 'total', 'count', 'runStart'].forEach(k => { S.pr[k] = Math.max(0, Math.round(+S.pr[k] || 0)); });
+  const savedSkills = savedObj.S && savedObj.S.pr && savedObj.S.pr.skills;
+  S.pr.skills = (savedSkills && typeof savedSkills === 'object') ? Object.assign({}, savedSkills) : {};
+  Object.keys(S.pr.skills).forEach(id => { if(!PRESTIGE_SKILL_MAP[id]) delete S.pr.skills[id]; else S.pr.skills[id] = cl(Math.round(+S.pr.skills[id] || 0), 0, PRESTIGE_SKILL_MAP[id].max); });
+  /* Migrácia úrovní AI (S.up) na nové vylepšenia po typoch (S.bu) */
+  const oldBu = savedObj.S && savedObj.S.bu;
+  if(!oldBu || typeof oldBu !== 'object'){
+    S.bu = makeDefaultBu();
+    STAFF_KINDS.forEach(k => { const L = Math.max(0, Math.round(+(S.up[k]) || 0) - 1); S.bu[k] = { spd: Math.min(5, L), wrk: Math.min(5, L), cap: 0 }; });
+  }
+  STAFF_KINDS.forEach(k => {
+    if(!S.bu[k] || typeof S.bu[k] !== 'object') S.bu[k] = { spd: 0, wrk: 0, cap: 0 };
+    ['spd', 'wrk', 'cap'].forEach(t => { S.bu[k][t] = cl(Math.round(+S.bu[k][t] || 0), 0, BOT_UP[t].max); });
+    S.up[k] = 0;
+  });
 }
 
 const getOutfit = pid => OUTFITS.find(o => o.id === ((G && G.S && G.S.outfit && G.S.outfit[pid]) || 'manager')) || OUTFITS[0];
 const nrooms = () => Math.min(8, 1 + done().filter(b => b[2] === 'r').length);
+const sk = id => (G && G.S && G.S.pr && G.S.pr.skills && G.S.pr.skills[id]) || 0;
+const prProfitMult = () => 1 + .08 * sk('eco_profit') + (sk('eco_cap') > 0 ? .25 : 0);
+const buildDiscount = () => Math.max(.4, 1 - .04 * sk('eco_build'));
+const roomDiscount = () => Math.max(.4, 1 - .05 * sk('eco_rooms'));
+const botSpeedMult = () => 1 + .06 * sk('bot_spd') + (sk('bot_cap') > 0 ? .15 : 0);
+const botWorkMult = () => 1 + .08 * sk('bot_wrk') + (sk('bot_cap') > 0 ? .15 : 0);
+const hireDiscount = () => Math.max(.3, 1 - .10 * sk('bot_hire'));
+const bcost = b => Math.max(1, Math.round(b[1] * buildDiscount()));
+const staffMax = k => STAFF[k].max + (k === 'mai' && sk('bot_slots') >= 1 ? 1 : 0) + (k === 'bel' && sk('bot_slots') >= 2 ? 1 : 0);
 const pr = () => {
   const s = G.S;
   const boostMult = (G.boost && G.boost.rem > 0 && G.boost.type === 'money') ? 2 : 1;
   const feverMult = (G.fever && G.fever.rem > 0) ? 2 : 1;
   const partyMult = (G.party && G.party.active) ? 1.5 : 1;
-  const prestigeMult = s.rate >= 4.5 ? 1.25 : 1.0;
+  const ratingMult = s.rate >= 4.5 ? 1.25 : 1.0;
   const luxCount = done().filter(b => ['pool','sauna','shw','gym','cinema','casino','skybar','heli'].includes(b[2])).length;
-  return (15 + curBuilt() * 4.5) * (1 + .16 * (s.up.prof || 0) + .09 * luxCount) * getWorld().payMult * boostMult * feverMult * partyMult * prestigeMult;
+  return (15 + curBuilt() * 4.5) * (1 + .16 * (s.up.prof || 0) + .09 * luxCount) * getWorld().payMult * boostMult * feverMult * partyMult * ratingMult * prProfitMult();
 };
 const spd = (pid = myId) => {
   const spMult = ((G.p[pid] && G.p[pid].sprint > 0) || (pid === myId && sprintLocal.active > 0)) ? 1.65 : 1;
   const feverSpd = (G.fever && G.fever.rem > 0) ? 1.35 : 1;
-  return (182 + (G.S.up.spd || 0) * 14) * (1 + (getOutfit(pid).spdBonus || 0)) * ((G.boost && G.boost.rem > 0 && G.boost.type === 'speed') ? 2 : 1) * spMult * feverSpd;
+  return (182 + (G.S.up.spd || 0) * 14) * (1 + (getOutfit(pid).spdBonus || 0) + .04 * sk('pl_spd') + (sk('pl_legend') > 0 ? .10 : 0)) * ((G.boost && G.boost.rem > 0 && G.boost.type === 'speed') ? 2 : 1) * spMult * feverSpd;
 };
-const cap = (pid = myId) => 5 + (G.S.up.cap || 0) * 2 + (has('Sklad 2 (Rozšírenie)') ? 3 : 0) + (getOutfit(pid).capBonus || 0);
-const magnetRadius = () => 64 + (G.S.up.mag || 0) * 20;
-const ucost = r => Math.round(450 * (1 + r * .35) * getWorld().payMult * Math.pow(2.5, (curRl()[r] || 1) - 1));
+const cap = (pid = myId) => 5 + (G.S.up.cap || 0) * 2 + (has('Sklad 2 (Rozšírenie)') ? 3 : 0) + (getOutfit(pid).capBonus || 0) + sk('pl_cap') + (sk('pl_legend') > 0 ? 3 : 0);
+const magnetRadius = () => 64 + (G.S.up.mag || 0) * 20 + sk('pl_mag') * 12;
+const ucost = r => Math.round(450 * (1 + r * .35) * getWorld().payMult * Math.pow(2.5, (curRl()[r] || 1) - 1) * roomDiscount());
 
 function claimId(aid){
   if(!aid) return true;
@@ -227,18 +262,7 @@ function updateTopBarsVisibility(){
   else updateQuestUI();
 }
 
-function doSelectWorld(wId, aid){
-  if(!claimId(aid)) return;
-  if(!G || !WORLDS[wId]) return;
-  const w = WORLDS[wId];
-  if(!G.S.unlockedWorlds[wId]){
-    if(G.S.money < w.unlockCost) return;
-    G.S.money -= w.unlockCost; G.S.unlockedWorlds[wId] = 1;
-  }
-  if(G.S.worldId === wId) return;
-  G.S.worldId = wId; clearVisualCache();
-  const ws = getWorldState(wId), passiveEarnings = Math.floor(ws.bank || 0);
-  ws.bank = 0;
+function resetWorldEntities(){
   G.rooms.forEach(r => { r.st = 0; r.cash = 0; r.t = 0; r.dirtyLinen = false; });
   G.wcStalls = makeWcStalls();
   G.showers = makeShowers(); G.gym = makeGymMachines();
@@ -257,8 +281,7 @@ function doSelectWorld(wId, aid){
   G.hygiene = { active: false, timer: 140, rem: 0 };
   G.fever = { rem: 0, streak: 0, streakT: 0 };
   (G.npc || []).forEach(n => {
-    const sx = n.k === 'wai' ? 785 : n.k === 'rec' ? 690 : n.k === 'bel' ? 485 : n.k === 'lif' ? 355 : 580;
-    const sy = n.k === 'wai' ? 855 : n.k === 'rec' ? 845 : n.k === 'bel' ? 955 : n.k === 'lif' ? 955 : 995;
+    const [sx, sy] = npcHome(n.k, n.i || 0);
     n.x = sx; n.y = sy; n.t = 0;
     n.carry = 0; n.towels = 0; n.trash = 0;
     n.bagRoom = -1; n.bagReward = 0;
@@ -267,9 +290,80 @@ function doSelectWorld(wId, aid){
   });
   G.p[0] = mk(520, 1020);
   G.p[1] = mk(640, 1020);
+}
+
+function doSelectWorld(wId, aid){
+  if(!claimId(aid)) return;
+  if(!G || !WORLDS[wId]) return;
+  if(!G.S.unlockedWorlds[wId]) return; /* nové mapy sa odomykajú len cez Prestige */
+  if(G.S.worldId === wId) return;
+  G.S.worldId = wId; clearVisualCache();
+  const ws = getWorldState(wId), passiveEarnings = Math.floor(ws.bank || 0);
+  ws.bank = 0;
+  resetWorldEntities();
   snd('build', 580, 900); burst(580, 900);
   if(passiveEarnings > 0){ money(passiveEarnings, 580, 930); fx(580, 895, '🏦 Zisk z rezortu +$' + passiveEarnings); }
   save(); renderWorldModal();
+}
+
+/* ===== PRESTIGE ===== */
+const prestigeReady = () => !!G && curBuilt() >= bl().length;
+function prestigeGain(){
+  const S = G.S, runEarned = Math.max(0, ((S.stats && S.stats.earned) || 0) - (S.pr.runStart || 0));
+  return 3 + Math.floor(Math.sqrt(runEarned / 8000)) + 3 * curWorldId();
+}
+function doPrestige(aid){
+  if(!claimId(aid)) return;
+  if(!G || !prestigeReady()) return;
+  const S = G.S, wId = curWorldId(), gain = prestigeGain();
+  const next = Math.min(wId + 1, WORLDS.length - 1);
+  S.pr.pts += gain; S.pr.total += gain; S.pr.count++;
+  S.worlds[wId] = makeDefaultWorldsState()[wId];
+  S.unlockedWorlds[next] = 1; S.worldId = next;
+  const nw = getWorldState(next); nw.bank = 0;
+  if(next === wId) S.worlds[next] = makeDefaultWorldsState()[next];
+  S.money = 400 + 1500 * sk('eco_start');
+  S.wp = 10; S.towels = 10;
+  S.staff = makeDefaultStaff(); S.bu = makeDefaultBu();
+  const ss = sk('bot_start');
+  if(ss >= 1) S.staff.rec = 1;
+  if(ss >= 2) S.staff.mai = 1;
+  if(ss >= 3) S.staff.bel = 1;
+  S.pr.runStart = (S.stats && S.stats.earned) || 0;
+  clearVisualCache(); markBgDirty();
+  npcSync();
+  resetWorldEntities();
+  snd('build', 580, 900); burst(580, 900);
+  fx(580, 880, '🌟 PRESTIGE! +' + gain + ' bodov');
+  save(); renderWorldModal(); renderUpgradesList();
+}
+function prestige(){
+  if(role === 'guest'){ if(conn && conn.open) conn.send({ pg: 1, aid: 'g_' + sessionTag + '_' + myId + '_' + (++gseq) }); }
+  else doPrestige();
+}
+
+function skillAvailable(sd){
+  const S = G.S, lvl = sk(sd.id);
+  if(lvl >= sd.max) return { ok: false, why: 'MAX' };
+  if(sd.req && sk(sd.req.id) < sd.req.lvl) return { ok: false, why: `Vyžaduje: ${PRESTIGE_SKILL_MAP[sd.req.id].name} ${sd.req.lvl}` };
+  if(sd.capstone){
+    const sum = PRESTIGE_SKILLS.filter(o => o.branch === sd.branch && !o.capstone).reduce((a, o) => a + sk(o.id), 0);
+    if(sum < 8) return { ok: false, why: `Vyžaduje 8 úrovní vo vetve (máš ${sum})` };
+  }
+  if(S.pr.pts < sd.cost[lvl]) return { ok: false, why: 'Málo bodov', canBuy: false, cost: sd.cost[lvl] };
+  return { ok: true, cost: sd.cost[lvl] };
+}
+function doSkill(id, aid){
+  if(!claimId(aid)) return;
+  if(!G || !Object.prototype.hasOwnProperty.call(PRESTIGE_SKILL_MAP, id)) return;
+  const sd = PRESTIGE_SKILL_MAP[id], av = skillAvailable(sd);
+  if(!av.ok) return;
+  G.S.pr.pts -= av.cost; G.S.pr.skills[id] = sk(id) + 1;
+  snd('build'); npcSync(); save(); renderPrestigeModal(); renderUpgradesList();
+}
+function skill(id){
+  if(role === 'guest'){ if(conn && conn.open) conn.send({ ps: id, aid: 'g_' + sessionTag + '_' + myId + '_' + (++gseq) }); }
+  else doSkill(id);
 }
 
 function doEquipOrBuyOutfit(oid, pid, aid){
@@ -284,23 +378,32 @@ function doEquipOrBuyOutfit(oid, pid, aid){
   G.S.outfit[pid] = oid; snd('pick'); save(); renderWardrobeModal();
 }
 
+function npcHome(k, i){
+  const base = { wai: [785, 855], rec: [690, 845], bel: [485, 955], lif: [355, 955], mai: [580, 995], sec: [580, 995], cin: [1125, 320], lou: [1125, 775], hel: [1125, 1015] }[k] || [580, 995];
+  return [base[0] + (i || 0) * 24, base[1] + ((i || 0) % 2) * 12];
+}
 function npcSync(){
-  const u = G.S.up;
-  G.npc = G.npc.filter(n => (u[n.k] || 0) > 0);
-  ['rec', 'mai', 'bel', 'lif', 'wai', 'sec'].forEach(k => {
-    if((u[k] || 0) > 0 && !G.npc.find(n => n.k === k)){
-      const sx = k === 'wai' ? 785 : k === 'rec' ? 690 : k === 'bel' ? 485 : k === 'lif' ? 355 : 580;
-      const sy = k === 'wai' ? 855 : k === 'rec' ? 845 : k === 'bel' ? 955 : k === 'lif' ? 955 : 995;
-      G.npc.push({ k, x: sx, y: sy, t: 0, carry: 0, towels: 0, trash: 0, bagRoom: -1, bagReward: 0, inZone: '', wps: [], navKey: '', chkX: sx, chkY: sy, chkT: 0 });
+  if(!G.S.staff) G.S.staff = makeDefaultStaff();
+  const st = G.S.staff, next = [];
+  STAFF_KINDS.forEach(k => {
+    const want = Math.min(st[k] || 0, staffMax(k));
+    const have = G.npc.filter(n => n.k === k).sort((p, q) => (p.i || 0) - (q.i || 0));
+    for(let i = 0; i < want; i++){
+      let n = have[i];
+      if(!n){
+        const [sx, sy] = npcHome(k, i);
+        n = { k, i, x: sx, y: sy, t: 0, carry: 0, towels: 0, trash: 0, bagRoom: -1, bagReward: 0, inZone: '', wps: [], navKey: '', chkX: sx, chkY: sy, chkT: 0 };
+      }
+      n.i = i; next.push(n);
     }
   });
+  if(next.length !== G.npc.length || next.some((n, idx) => n !== G.npc[idx])) G.npc = next;
 }
 
 const cost = k => Math.round(UPS[k].base * Math.pow(1.82, G.S.up[k] || 0));
 function doBuy(k, actionId){
   if(!claimId(actionId)) return;
   const S = G.S;
-  if(UPS[k] && UPS[k].reqRest && !hasT('rest')) return;
   if(UPS[k] && (S.up[k] || 0) < UPS[k].max && S.money >= cost(k)){
     S.money -= cost(k); S.up[k] = (S.up[k] || 0) + 1;
     snd('build'); renderUpgradesList();
@@ -309,4 +412,50 @@ function doBuy(k, actionId){
 function buy(k){
   if(role === 'guest'){ if(conn && conn.open) conn.send({ b: k, aid: 'g_' + sessionTag + '_' + myId + '_' + (++gseq) }); }
   else doBuy(k);
+}
+
+const hireCost = k => Math.round(STAFF[k].base * Math.pow(2, (G.S.staff && G.S.staff[k]) || 0) * hireDiscount());
+function doHire(k, aid){
+  if(!claimId(aid)) return;
+  const S = G.S, def = Object.prototype.hasOwnProperty.call(STAFF, k) ? STAFF[k] : null;
+  if(!def) return;
+  if(def.reqT && !hasT(def.reqT)) return;
+  if(!S.staff) S.staff = makeDefaultStaff();
+  if((S.staff[k] || 0) >= staffMax(k) || S.money < hireCost(k)) return;
+  S.money -= hireCost(k); S.staff[k] = (S.staff[k] || 0) + 1;
+  snd('build'); npcSync(); renderUpgradesList();
+}
+function hire(k){
+  if(role === 'guest'){ if(conn && conn.open) conn.send({ h: k, aid: 'g_' + sessionTag + '_' + myId + '_' + (++gseq) }); }
+  else doHire(k);
+}
+
+const botUpCost = (k, t) => Math.round(STAFF[k].base * 0.9 * BOT_UP[t].m * Math.pow(1.85, (G.S.bu && G.S.bu[k] && G.S.bu[k][t]) || 0));
+function doBotUp(k, t, aid){
+  if(!claimId(aid)) return;
+  const S = G.S, has = Object.prototype.hasOwnProperty;
+  if(!has.call(STAFF, k) || !has.call(BOT_UP, t)) return;
+  if(!((S.staff && S.staff[k]) > 0)) return;
+  if(!S.bu) S.bu = makeDefaultBu();
+  const lvl = (S.bu[k] && S.bu[k][t]) || 0;
+  if(lvl >= BOT_UP[t].max || S.money < botUpCost(k, t)) return;
+  S.money -= botUpCost(k, t); S.bu[k][t] = lvl + 1;
+  snd('build'); renderUpgradesList();
+}
+function botUp(k, t){
+  if(role === 'guest'){ if(conn && conn.open) conn.send({ bu: [k, t], aid: 'g_' + sessionTag + '_' + myId + '_' + (++gseq) }); }
+  else doBotUp(k, t);
+}
+
+function doClearInv(pid, aid){
+  if(!claimId(aid) || !G) return;
+  const p = G.p[pid]; if(!p) return;
+  const n = (p.st || 0) + (p.towels || 0) + (p.food || 0) + (p.trash || 0);
+  p.st = 0; p.towels = 0; p.food = 0; p.trash = 0; p.kitT = 0;
+  if(n > 0){ fx(p.x, p.y - 40, '🗑️ Inventár vyprázdnený'); snd('pick'); }
+}
+function clearInv(){
+  if(!G || inMenu()) return;
+  if(role === 'guest'){ if(conn && conn.open) conn.send({ ci: 1, aid: 'g_' + sessionTag + '_' + myId + '_' + (++gseq) }); }
+  else doClearInv(myId);
 }
