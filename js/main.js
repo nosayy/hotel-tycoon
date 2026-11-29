@@ -266,13 +266,21 @@ function loop(now){
       dbg.lastUpgradeT += dt;
       if(dbg.lastUpgradeT >= 0.75){
         dbg.lastUpgradeT = 0;
-        const order = ['spd', 'cap', 'prof', 'mag', 'rec', 'mai', 'bel', 'lif', 'wai', 'sec'];
-        for(const k of order){
-          if(UPS[k].reqRest && !hasT('rest')) continue;
-          if((S.up[k] || 0) < UPS[k].max && S.money >= cost(k)){
-            doBuy(k, 'bot_up_' + (++gseq));
-            break;
+        let bought = false;
+        for(const k of ['spd', 'cap', 'prof', 'mag']){
+          if((S.up[k] || 0) < UPS[k].max && S.money >= cost(k)){ doBuy(k, 'bot_up_' + (++gseq)); bought = true; break; }
+        }
+        if(!bought) for(const k of STAFF_KINDS){
+          const d = STAFF[k];
+          if(d.reqT && !hasT(d.reqT)) continue;
+          if(((S.staff && S.staff[k]) || 0) < staffMax(k) && S.money >= hireCost(k)){ doHire(k, 'bot_hire_' + (++gseq)); bought = true; break; }
+        }
+        if(!bought) for(const k of STAFF_KINDS){
+          if(!((S.staff && S.staff[k]) > 0)) continue;
+          for(const t of ['spd', 'wrk', 'cap']){
+            if(((S.bu && S.bu[k] && S.bu[k][t]) || 0) < BOT_UP[t].max && S.money >= botUpCost(k, t)){ doBotUp(k, t, 'bot_bu_' + (++gseq)); bought = true; break; }
           }
+          if(bought) break;
         }
         const rl = curRl();
         for(let r = 0; r < nrooms(); r++){
@@ -322,7 +330,7 @@ function loop(now){
         const tr = G.trash[0];
         goal = { label: 'Zbieram odpad', zone: '', entry: NAV_NODES[nearestNavNode(tr.x, tr.y)], target: [tr.x, tr.y] };
       }
-      else if(Array.isArray(G.luggage) && G.luggage.length > 0 && (S.up.bel || 0) === 0 && !isTaskSkipped('pickup_luggage', nowMs)){
+      else if(Array.isArray(G.luggage) && G.luggage.length > 0 && !((S.staff && S.staff.bel) > 0) && !isTaskSkipped('pickup_luggage', nowMs)){
         currentTaskKey = 'pickup_luggage';
         const lg = G.luggage[0];
         goal = { label: 'Beriem kufor hosťa', zone: '', entry: [485, 955], target: [lg.x, lg.y] };
@@ -369,7 +377,7 @@ function loop(now){
         else if(hTbl && (p.food || 0) > 0){ const tIdx = G.tables.indexOf(hTbl); goal = { label: 'Nesiem jedlo', zone: 'rest_t' + tIdx, entry: [785, 855], door: [REST_ROOM.doorX, REST_ROOM.doorY], target: [hTbl.x, hTbl.y + 28] }; }
         else if(dTbl){ const tIdx = G.tables.indexOf(dTbl); goal = { label: 'Upratujem stôl', zone: 'rest_t' + tIdx, entry: [785, 855], door: [REST_ROOM.doorX, REST_ROOM.doorY], target: [dTbl.x, dTbl.y + 28] }; }
       }
-      else if(ws.built < bl().length && S.money >= (bl()[ws.built][1] - (ws.paid || 0)) && !isTaskSkipped('build', nowMs)){
+      else if(ws.built < bl().length && S.money >= (bcost(bl()[ws.built]) - (ws.paid || 0)) && !isTaskSkipped('build', nowMs)){
         currentTaskKey = 'build';
         const b = bl()[ws.built], [bx, by] = buildSpot();
         const tx = bx, ty = (b[2] === 'pool' || b[2] === 'sauna') ? 195 : by;
