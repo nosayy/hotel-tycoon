@@ -143,8 +143,26 @@ function renderReviewsModal(){
   if(r >= 4.5) perks.push('💎 +25 % VIP príjem & Sprepitné v pohári');
   if(r >= 4.7) perks.push('👑 Odomknutý Zlatý VIP oblek');
   if(r >= 4.8) perks.push('🏆 Zlatá socha v lobby!');
-  $('reviewsSummary').textContent = `Aktuálne hodnotenie: ⭐ ${r.toFixed(2)} / 5.00` + (perks.length ? ' · ' + perks.join(' | ') : ' (Dosiahni ⭐ 4.2 pre prestížne obleky!)');
+  const retList = Array.isArray(G.S.returning) ? G.S.returning : [];
+  let satLine = '';
+  if(Array.isArray(G.gs) && G.gs.length && typeof getGuestSatAvg === 'function'){
+    const avgSat = Math.round(G.gs.reduce((a, g) => a + getGuestSatAvg(g), 0) / G.gs.length);
+    satLine = ` · 😊 Spokojnosť hostí: ${avgSat}%`;
+  }
+  $('reviewsSummary').textContent = `Aktuálne hodnotenie: ⭐ ${r.toFixed(2)} / 5.00${satLine} · 🔄 Stáli hostia: ${retList.length}` +
+    (perks.length ? ' · ' + perks.join(' | ') : ' (Dosiahni ⭐ 4.2 pre prestížne obleky!)');
+
   const list = $('reviewsList'); list.innerHTML = '';
+  if(retList.length > 0){
+    const retCard = document.createElement('div'); retCard.className = 'review-card';
+    retCard.style.borderColor = '#38bdf8';
+    const preview = retList.slice(0, 4).map(rt => {
+      const def = (typeof GUEST_TYPES !== 'undefined' && GUEST_TYPES[rt.type]) ? GUEST_TYPES[rt.type] : { icon: '👤' };
+      return `${def.icon} ${rt.name} (${rt.visits || 1}×)`;
+    }).join(', ');
+    retCard.innerHTML = `<div style="font-weight:900;color:#7dd3fc">🔄 Vracajúci sa stáli hostia (${retList.length})</div><div style="color:#cbd5e1">${preview}${retList.length > 4 ? '…' : ''}</div>`;
+    list.appendChild(retCard);
+  }
   (G.reviews || []).forEach(rv => {
     const card = document.createElement('div'); card.className = 'review-card';
     card.innerHTML = `<div style="display:flex;justify-content:space-between;font-weight:900;color:#fde047"><span>${rv.name}</span><span>${'⭐'.repeat(rv.stars)}</span></div><div style="color:#e2e8f0">${rv.text}</div>`;
@@ -155,13 +173,16 @@ function renderReviewsModal(){
 function renderStatsModal(){
   if(!G) return;
   const st = G.S.stats || makeDefaultStats();
+  const retCount = Array.isArray(G.S.returning) ? G.S.returning.length : 0;
   const items = [
     { val: st.guests || 0, lbl: '🛎️ Ubytovaní hostia' },
     { val: '$' + Math.floor(st.earned || 0), lbl: '💵 Celkový zárobok' },
     { val: st.cleaned || 0, lbl: '🧹 Upratané miestnosti' },
     { val: st.recycled || 0, lbl: '♻️ Zrecyklovaný odpad' },
     { val: st.bags || 0, lbl: '🧳 Doručené kufre' },
-    { val: st.thieves || 0, lbl: '🚨 Chytení zlodeji' }
+    { val: st.thieves || 0, lbl: '🚨 Chytení zlodeji' },
+    { val: retCount, lbl: '🔄 Stáli hostia' },
+    { val: '⭐ ' + G.S.rate.toFixed(2), lbl: '⭐ Hodnotenie hotela' }
   ];
   const grid = $('statsGrid'); grid.innerHTML = '';
   items.forEach(it => {
@@ -197,7 +218,7 @@ $('bkExportBtn').onclick = () => {
   try{
     if(G && role === 'solo') save();
     const sVer = typeof SAVE_VERSION !== 'undefined' ? SAVE_VERSION : 2;
-    const aVer = typeof APP_VERSION !== 'undefined' ? APP_VERSION : 'v3.6.0-e0';
+    const aVer = typeof APP_VERSION !== 'undefined' ? APP_VERSION : 'v3.6.1-e1';
     const data = (G && role === 'solo')
       ? { saveVersion: sVer, appVersion: aVer, S: G.S, quests: G.quests, qi: G.qi, reviews: G.reviews }
       : readSaved(false);
