@@ -1,13 +1,11 @@
 'use strict';
-const APP_VERSION = 'v3.7.0-a';
-const SAVE_VERSION = 3;
+const APP_VERSION = 'v3.8.0';
+const SAVE_VERSION = 4;
 const CHANGELOG = [
-  { ver: 'v3.7.0-a', date: '29.11.2026 12:00', notes: 'Veľký Update A (Etapy 2 + 3 + 4): Pokročilá AI personálu (XP, únava/prestávky, pracovné zóny, smeny, 👨‍🔧 Technik, 👨‍🍳 Šéfkuchár, 👔 Vedúci prevádzky, 🩺 Zdravotník), Hotelová ekonomika (💰 Finančný panel príjmy/výdavky, obsadenosť, 🏷️ nastavovanie cien), Dynamické udalosti (⚡ Výpadok elektriny, 🚰 Porucha vody, 🔥 Požiar, 🩺 Zdravotná udalosť, 🌟 Celebrity, 💍 Svadba/Konferencia, ⛈️ Extrémne počasie).' },
-  { ver: 'v3.6.1-e1', date: '29.11.2026 11:30', notes: 'Etapa 1 – Inteligentní hostia: 6 typov osobností, 5 parametrov spokojnosti, trpezlivosť v rade, vplyv na tržby/prepitné/recenzie a vracajúci sa hostia (🔄).' },
-  { ver: 'v3.6.0-e0', date: '29.11.2026 10:45', notes: 'Etapa 0: verzovanie uložených hier, migrácia starších savov a záloh, kontrola integrity stavu, optimalizácia Co-op prenosu a zbaliteľná Debug konzola.' },
-  { ver: 'v3.5.1', date: '29.11.2026 19:30', notes: 'Oprava načítania po aktualizácii: verzované súbory a čisté sťahovanie z cache.' },
-  { ver: 'v3.5.0', date: '28.11.2026 21:00', notes: 'Prestige systém a strom schopností, nábor viacerých botov, obsluha kina/Lounge/Heliportu.' },
-  { ver: 'v3.4.0', date: '28.11.2026 13:45', notes: 'Navigačné šípky, Záloha/Prenos, VIP Párty, Hygienická kontrola, Strešný Heliport, Debug Bot.' }
+  { ver: 'v3.8.0', date: '29.11.2026 13:30', notes: 'Complete Edition (Etapy 5–9): Rozšírenie mapy o Východné krídlo a Parkovisko (+11 nových budov vrátane Aquaparku, Kongresovej sály, Masáží, Detského klubu, Bowlingu, Nočného klubu, Butiku, Strešnej reštaurácie a VIP apartmánov), 2 nové svety (Futuristický Ostrov 🚀 & Safari Rezort 🦁), 🏆 Hotelové úspechy, 🎨 Farby hotela, rozšírený Prestige strom, spoločné Co-op úlohy & role a finálny balans.' },
+  { ver: 'v3.7.0-a', date: '29.11.2026 12:00', notes: 'Veľký Update A (Etapy 2 + 3 + 4): Pokročilá AI personálu (XP, únava, zóny, smeny, Technik, Šéfkuchár, Vedúci, Zdravotník), Financie & Ceny a Dynamické udalosti.' },
+  { ver: 'v3.6.1-e1', date: '29.11.2026 11:30', notes: 'Etapa 1 – Inteligentní hostia: 6 typov osobností, 5 parametrov spokojnosti a vracajúci sa hostia (🔄).' },
+  { ver: 'v3.6.0-e0', date: '29.11.2026 10:45', notes: 'Etapa 0: verzovanie uložených hier, migrácia, kontrola integrity a zbaliteľná Debug konzola.' }
 ];
 
 const $ = id => document.getElementById(id);
@@ -27,21 +25,30 @@ if(typeof CanvasRenderingContext2D !== 'undefined' && !CanvasRenderingContext2D.
   };
 }
 
-const WORLD_W = 1460, WORLD_H = 1460;
+const WORLD_W = 2280, WORLD_H = 1460;
 let W = 360, H = 640, DPR = 1;
 let targetZoom = 1.15, camZoom = 1.15, camX = 580, camY = 960;
 
 let bgCanvas = null, bgCtx = null, bgDirty = true, lastBgSig = '';
 function markBgDirty(){ bgDirty = true; }
 
-let floorPatterns = ['#f8fafc', '#fef08a', '#e0f2fe', '#3b0764'];
+let floorPatterns = ['#f8fafc', '#fef08a', '#e0f2fe', '#3b0764', '#082f49', '#fef3c7'];
 const woodPattern = '#d49a60', bathPattern = '#e0f2fe', gymPattern = '#cbd5e1', techPattern = '#e2e8f0';
 
 const WORLDS = [
-  { id: 0, name: 'Mestský Grand Hotel', icon: '🏙️', unlockCost: 0, payMult: 1.0, desc: 'Rozšírený 8-izbový hotel s WC, Práčovňou, Recyklovňou, Fitkom, Bazénom, Kinom, Kasínom, Sky Barom a Heliportom.' },
-  { id: 1, name: 'Plážový Rezort', icon: '🏝️', unlockCost: 12000, payMult: 1.55, desc: '🔒 Odomkne sa Prestige-om na Mestskom hoteli. Palmy, lagúna, letné kino, plážové kasíno, sunset sky bar a heliport s 8 bungalovmi.' },
-  { id: 2, name: 'Horský Ski Rezort', icon: '🏔️', unlockCost: 35000, payMult: 2.25, desc: '🔒 Odomkne sa Prestige-om na Plážovom rezorte. Sneh, drevené chaty, termálne kúpele, horské kino, sky bar a heliport.' },
-  { id: 3, name: 'Kráľovský Luxusný Palác', icon: '👑', unlockCost: 85000, payMult: 3.3, desc: '🔒 Odomkne sa Prestige-om na Horskom rezorte. Zlaté koberce, vírivky, kráľovské kino, kasíno royale, heliport a maximálny zisk.' }
+  { id: 0, name: 'Mestský Grand Hotel', icon: '🏙️', unlockCost: 0, payMult: 1.0, desc: 'Rozšírený hotel s 28 stavbami: izby, wellness, zábava aj kompletné Východné krídlo s parkoviskom.' },
+  { id: 1, name: 'Plážový Rezort', icon: '🏝️', unlockCost: 12000, payMult: 1.55, desc: '🔒 Odomkne sa Prestige-om na Mestskom hoteli. Palmy, lagúna, aquapark a prímorské atrakcie.' },
+  { id: 2, name: 'Horský Ski Rezort', icon: '🏔️', unlockCost: 35000, payMult: 2.25, desc: '🔒 Odomkne sa Prestige-om na Plážovom rezorte. Sneh, chaty, termálny aquapark a alpské krídlo.' },
+  { id: 3, name: 'Kráľovský Luxusný Palác', icon: '👑', unlockCost: 85000, payMult: 3.3, desc: '🔒 Odomkne sa Prestige-om na Horskom rezorte. Zlaté koberce, vírivky a kráľovské suity.' },
+  { id: 4, name: 'Futuristický Ostrov', icon: '🚀', unlockCost: 220000, payMult: 4.8, desc: '🔒 Odomkne sa Prestige-om na Kráľovskom paláci. Kyber-architektúra, hologramy a hyper-luxusné tržby.' },
+  { id: 5, name: 'Safari Rezort', icon: '🦁', unlockCost: 500000, payMult: 6.5, desc: '🔒 Odomkne sa Prestige-om na Futuristickom ostrove. Exotická savana, safari vily a najvyšší zisk v hre.' }
+];
+
+const HOTEL_THEMES = [
+  { id: 'default', name: 'Klasický štýl mapy', icon: '🏨', reqAch: '', floor: '', carpet: '', wallTop: '', wallFront: '', desc: 'Pôvodné farby prislúchajúce zvolenému svetu.' },
+  { id: 'gold', name: 'Kráľovské zlato', icon: '👑', reqAch: 'perfect_hotel', floor: '#fef9c3', carpet: '#b45309', wallTop: '#92400e', wallFront: '#451a03', desc: 'Odmena za úspech Dokonalý hotel.' },
+  { id: 'cyber', name: 'Neónový tyrkys', icon: '💠', reqAch: 'millionaire', floor: '#0f172a', carpet: '#0284c7', wallTop: '#0369a1', wallFront: '#0c4a6e', desc: 'Odmena za úspech Prvý milión.' },
+  { id: 'emerald', name: 'Smaragdový luxus', icon: '💚', reqAch: 'manager_year', floor: '#ecfdf5', carpet: '#047857', wallTop: '#065f46', wallFront: '#064e3b', desc: 'Odmena za úspech Manažér roka.' }
 ];
 
 const OUTFITS = [
@@ -50,7 +57,9 @@ const OUTFITS = [
   { id: 'lifeguard', name: 'Plavčík', icon: '🛟', color: '#f97316', hat: 'cap', costType: 'money', cost: 2400, spdBonus: 0.15, capBonus: 0, desc: '+15 % rýchlosť pohybu po celom hoteli.' },
   { id: 'guide', name: 'Horský vodca', icon: '🧭', color: '#15803d', hat: 'beanie', costType: 'money', cost: 5200, spdBonus: 0.15, capBonus: 1, desc: '+15 % rýchlosť a +1 miesto na chrbte.' },
   { id: 'hero', name: 'Superhrdina', icon: '🦸', color: '#dc2626', hat: 'hero', costType: 'stars', cost: 4.2, spdBonus: 0.25, capBonus: 1, desc: 'Vyžaduje ⭐ 4.2 · +25 % rýchlosť a +1 miesto.' },
-  { id: 'vipgold', name: 'Zlatý VIP Manažér', icon: '👑', color: '#eab308', hat: 'crown', costType: 'stars', cost: 4.7, spdBonus: 0.22, capBonus: 3, desc: 'Vyžaduje ⭐ 4.7 · +22 % rýchlosť a +3 miesta.' }
+  { id: 'vipgold', name: 'Zlatý VIP Manažér', icon: '👑', color: '#eab308', hat: 'crown', costType: 'stars', cost: 4.7, spdBonus: 0.22, capBonus: 3, desc: 'Vyžaduje ⭐ 4.7 · +22 % rýchlosť a +3 miesta.' },
+  { id: 'clean_king', name: 'Kráľ čistoty', icon: '🧼', color: '#06b6d4', hat: 'crown', costType: 'ach', cost: 'clean_king', spdBonus: 0.20, capBonus: 4, desc: 'Odmena za úspech Kráľ čistoty · +20 % rýchlosť a +4 miesta.' },
+  { id: 'cyber_mgr', name: 'Kyber Manažér', icon: '🤖', color: '#14b8a6', hat: 'hero', costType: 'ach', cost: 'millionaire', spdBonus: 0.30, capBonus: 3, desc: 'Odmena za úspech Prvý milión · +30 % rýchlosť a +3 miesta.' }
 ];
 
 /* ===== ETAPA 1: 6 TYPOV HOSTÍ ===== */
@@ -58,37 +67,37 @@ const GUEST_TYPES = {
   tourist: {
     id: 'tourist', name: 'Turista', icon: '📸', color: '#0ea5e9', hat: '',
     budget: 1.0, patience: 38, stay: 1.1, pick: 0.9,
-    prefs: ['pool', 'cinema', 'rest', 'skybar'],
+    prefs: ['pool', 'cinema', 'rest', 'skybar', 'aquapark', 'bowling', 'boutique'],
     desc: 'Navštevuje rôzne atrakcie a zaujíma sa o zážitky.'
   },
   business: {
     id: 'business', name: 'Podnikateľ', icon: '💼', color: '#334155', hat: 'tie',
     budget: 1.25, patience: 24, stay: 0.85, pick: 1.1,
-    prefs: ['rest', 'heli', 'sauna', 'skybar'],
+    prefs: ['rest', 'heli', 'sauna', 'skybar', 'congress', 'parking', 'rooftop'],
     desc: 'Uprednostňuje rýchly check-in, VIP izbu a kvalitné služby.'
   },
   athlete: {
     id: 'athlete', name: 'Športovec', icon: '🏃', color: '#10b981', hat: 'beanie',
     budget: 1.1, patience: 32, stay: 0.95, pick: 1.0,
-    prefs: ['gym', 'pool', 'shower', 'sauna'],
+    prefs: ['gym', 'pool', 'shower', 'sauna', 'aquapark', 'massage'],
     desc: 'Preferuje fitness, bazén, sprchy a wellness.'
   },
   family: {
     id: 'family', name: 'Rodina', icon: '👨‍👩‍👧', color: '#f59e0b', hat: '',
     budget: 1.35, patience: 34, stay: 1.2, pick: 1.0,
-    prefs: ['pool', 'rest', 'cinema', 'shower'],
-    desc: 'Navštevuje bazén, reštauráciu a kino.'
+    prefs: ['pool', 'rest', 'cinema', 'shower', 'aquapark', 'kids', 'bowling', 'parking'],
+    desc: 'Navštevuje bazén, aquapark, detský klub a reštauráciu.'
   },
   millionaire: {
     id: 'millionaire', name: 'Milionár', icon: '💎', color: '#7c3aed', hat: 'crown',
     budget: 1.75, patience: 26, stay: 1.05, pick: 1.3,
-    prefs: ['heli', 'casino', 'skybar', 'sauna'],
+    prefs: ['heli', 'casino', 'skybar', 'sauna', 'vipwing', 'rooftop', 'nightclub', 'massage'],
     desc: 'Má veľký rozpočet, ale vysoké nároky na kvalitu a servis.'
   },
   grumpy: {
     id: 'grumpy', name: 'Nespokojný hosť', icon: '😠', color: '#991b1b', hat: '',
     budget: 0.95, patience: 18, stay: 1.0, pick: 1.35,
-    prefs: ['wc', 'rest', 'sauna'],
+    prefs: ['wc', 'rest', 'sauna', 'garden'],
     desc: 'Má menšiu trpezlivosť a pri problémoch môže odísť.'
   }
 };
@@ -105,6 +114,24 @@ const ROOMX = [
   [175, 535], [445, 535], [715, 535], [985, 535]
 ];
 const ROOM_W = 220, ROOM_H = 180;
+
+/* Nové budovy (pozície 17–27) vo Východnom krídle & Parkovisku */
+function makeEastWingBuilds(mult){
+  const r = v => Math.round(v * mult / 100) * 100;
+  return [
+    ['VIP Parkovisko', r(105000), 'parking', 1660, 1245, 360, 120, 0],
+    ['Zimná záhrada', r(130000), 'garden', 1230, 110, 340, 110, 0],
+    ['Aquapark & Tobogany', r(165000), 'aquapark', 1670, 140, 360, 165, 0],
+    ['Masážne centrum', r(205000), 'massage', 1660, 360, 340, 180, 0],
+    ['Detský klub', r(250000), 'kids', 1660, 575, 340, 180, 0],
+    ['Bowling & Herňa', r(305000), 'bowling', 1660, 790, 340, 180, 0],
+    ['Kongresová & Svadobná sála', r(370000), 'congress', 1660, 1015, 340, 200, 0],
+    ['Kaderníctvo & Suveníry', r(445000), 'boutique', 2065, 140, 340, 165, 0],
+    ['Nočný klub', r(530000), 'nightclub', 2065, 360, 340, 180, 0],
+    ['Luxusná strešná reštaurácia', r(630000), 'rooftop', 2065, 575, 340, 180, 0],
+    ['Súkromné VIP apartmány', r(760000), 'vipwing', 2065, 910, 340, 410, 0]
+  ];
+}
 
 const WORLD_BUILDS = [
   [
@@ -124,7 +151,8 @@ const WORLD_BUILDS = [
     ['VIP Kino', 26000, 'cinema', 1280, 320, 270, 200, 0],
     ['Hotelové Kasíno', 38000, 'casino', 1280, 545, 270, 200, 0],
     ['Sky Lounge Bar', 55000, 'skybar', 1280, 775, 270, 210, 0],
-    ['Strešný Heliport & Limuzína', 80000, 'heli', 1280, 1015, 270, 225, 0]
+    ['Strešný Heliport & Limuzína', 80000, 'heli', 1280, 1015, 270, 225, 0],
+    ...makeEastWingBuilds(1.0)
   ],
   [
     ['Plážové Sprchy', 1600, 'shw', 355, 755, 190, 145, 0],
@@ -143,7 +171,8 @@ const WORLD_BUILDS = [
     ['Letné Kino pod Palmami', 48000, 'cinema', 1280, 320, 270, 200, 0],
     ['Plážové Kasíno', 60000, 'casino', 1280, 545, 270, 200, 0],
     ['Sunset Sky Bar', 75000, 'skybar', 1280, 775, 270, 210, 0],
-    ['Rezortný Heliport', 95000, 'heli', 1280, 1015, 270, 225, 0]
+    ['Rezortný Heliport', 95000, 'heli', 1280, 1015, 270, 225, 0],
+    ...makeEastWingBuilds(1.4)
   ],
   [
     ['Termálne Sprchy', 4600, 'shw', 355, 755, 190, 145, 0],
@@ -162,7 +191,8 @@ const WORLD_BUILDS = [
     ['Horské 3D Kino', 102000, 'cinema', 1280, 320, 270, 200, 0],
     ['Alpské Kasíno', 122000, 'casino', 1280, 545, 270, 200, 0],
     ['Panoramatický Sky Bar', 148000, 'skybar', 1280, 775, 270, 210, 0],
-    ['Horský Heliport', 185000, 'heli', 1280, 1015, 270, 225, 0]
+    ['Horský Heliport', 185000, 'heli', 1280, 1015, 270, 225, 0],
+    ...makeEastWingBuilds(2.1)
   ],
   [
     ['Mramorové Sprchy', 11500, 'shw', 355, 755, 190, 145, 0],
@@ -181,7 +211,48 @@ const WORLD_BUILDS = [
     ['Kráľovské VIP Kino', 235000, 'cinema', 1280, 320, 270, 200, 0],
     ['Zlaté Kasíno Royale', 280000, 'casino', 1280, 545, 270, 200, 0],
     ['Diamantový Sky Bar', 340000, 'skybar', 1280, 775, 270, 210, 0],
-    ['Kráľovský Heliport', 420000, 'heli', 1280, 1015, 270, 225, 0]
+    ['Kráľovský Heliport', 420000, 'heli', 1280, 1015, 270, 225, 0],
+    ...makeEastWingBuilds(3.5)
+  ],
+  [
+    ['Plazmové Sprchy', 25000, 'shw', 355, 755, 190, 145, 0],
+    ['Kyber Bistro', 36000, 'rest', 960, 815, 290, 260, 0],
+    ['Kapsula 2', 50000, 'r', 445, 310, 220, 180, 1],
+    ['Antigravitačné Fitko', 68000, 'gym', 355, 1060, 190, 165, 0],
+    ['Kapsula 3', 92000, 'r', 715, 310, 220, 180, 2],
+    ['Neónová Lagúna', 120000, 'pool', 325, 120, 390, 150, 0],
+    ['VIP Hologram Suita 4', 155000, 'r', 985, 310, 220, 180, 3],
+    ['Nano Sklad 2', 195000, 's', 130, 680, 175, 65, 0],
+    ['Kapsula 5', 240000, 'r', 175, 535, 220, 180, 4],
+    ['Kapsula 6', 295000, 'r', 445, 535, 220, 180, 5],
+    ['Kryo Sauna', 355000, 'sauna', 835, 120, 390, 150, 0],
+    ['Kapsula 7', 425000, 'r', 715, 535, 220, 180, 6],
+    ['Kvantový Apartmán 8', 505000, 'r', 985, 535, 220, 180, 7],
+    ['Holo 5D Kino', 600000, 'cinema', 1280, 320, 270, 200, 0],
+    ['Kyber Kasíno', 720000, 'casino', 1280, 545, 270, 200, 0],
+    ['Orbita Sky Bar', 860000, 'skybar', 1280, 775, 270, 210, 0],
+    ['Dronový Heliport', 1050000, 'heli', 1280, 1015, 270, 225, 0],
+    ...makeEastWingBuilds(5.5)
+  ],
+  [
+    ['Púštne Sprchy', 55000, 'shw', 355, 755, 190, 145, 0],
+    ['Safari Terasa & Grill', 80000, 'rest', 960, 815, 290, 260, 0],
+    ['Safari Stan 2', 115000, 'r', 445, 310, 220, 180, 1],
+    ['Expedičné Fitko', 155000, 'gym', 355, 1060, 190, 165, 0],
+    ['Safari Stan 3', 205000, 'r', 715, 310, 220, 180, 2],
+    ['Oáza & Jazero', 265000, 'pool', 325, 120, 390, 150, 0],
+    ['VIP Safari Lodge 4', 340000, 'r', 985, 310, 220, 180, 3],
+    ['Expedičný Sklad 2', 425000, 's', 130, 680, 175, 65, 0],
+    ['Safari Stan 5', 520000, 'r', 175, 535, 220, 180, 4],
+    ['Safari Stan 6', 630000, 'r', 445, 535, 220, 180, 5],
+    ['Termálna Oáza', 760000, 'sauna', 835, 120, 390, 150, 0],
+    ['Safari Stan 7', 910000, 'r', 715, 535, 220, 180, 6],
+    ['Kráľovská Savana 8', 1100000, 'r', 985, 535, 220, 180, 7],
+    ['Kino pod Hviezdami', 1320000, 'cinema', 1280, 320, 270, 200, 0],
+    ['Savana Kasíno', 1580000, 'casino', 1280, 545, 270, 200, 0],
+    ['Sunset Savana Bar', 1900000, 'skybar', 1280, 775, 270, 210, 0],
+    ['Safari Heliport', 2300000, 'heli', 1280, 1015, 270, 225, 0],
+    ...makeEastWingBuilds(9.0)
   ]
 ];
 
@@ -192,7 +263,6 @@ const UPS = {
   mag: { name: 'Magnet na peniaze', base: 220, max: 15, tab: 'player', icon: '🧲' }
 };
 
-/* ===== ETAPA 2: ZAMESTNANCI + NOVÉ POZÍCIE + MZDY ===== */
 const STAFF = {
   rec: { name: 'Recepčný', icon: '🛎️', max: 1, base: 750, wage: 8, capName: 'Bonus tržby', capIcon: '💰' },
   mai: { name: 'Upratovačka', icon: '🧹', max: 4, base: 900, wage: 9, capName: 'Nosnosť', capIcon: '🎒' },
@@ -223,7 +293,6 @@ const SHIFT_MODES = {
   intense: { id: 'intense', label: '🔥 Intenzívna', speed: 1.22, fatigue: 1.45, wage: 1.25 }
 };
 
-/* ===== ETAPA 3: SYSTÉM CIEN ===== */
 const PRICE_CONFIG = {
   roomStd: {
     label: '🛏️ Štandardná izba',
@@ -265,7 +334,32 @@ const PRICE_CONFIG = {
   }
 };
 
-/* ===== PRESTIGE: strom trvalých vylepšení ===== */
+/* ===== ETAPA 8: HOTELOVÉ ÚSPECHY ===== */
+const ACHIEVEMENTS = [
+  { id: 'first_10k', name: 'Rozbehnutý biznis', icon: '💵', desc: 'Zarob celkovo $10 000.', pts: 1, cash: 500, check: S => ((S.stats && S.stats.earned) || 0) >= 10000 },
+  { id: 'millionaire', name: 'Prvý milión', icon: '💎', desc: 'Zarob celkovo $1 000 000. Odomyká oblek Kyber Manažér & tému Neónový tyrkys!', pts: 6, cash: 15000, check: S => ((S.stats && S.stats.earned) || 0) >= 1000000 },
+  { id: 'perfect_hotel', name: 'Dokonalý hotel', icon: '⭐', desc: 'Dosiahni hodnotenie hotela ⭐ 4.9. Odomyká tému Kráľovské zlato!', pts: 3, cash: 2500, check: S => (S.rate || 0) >= 4.9 },
+  { id: 'clean_king', name: 'Kráľ čistoty', icon: '🧼', desc: 'Uprac aspoň 100 izieb/WC/spŕch. Odomyká oblek Kráľ čistoty!', pts: 2, cash: 1200, check: S => ((S.stats && S.stats.cleaned) || 0) >= 100 },
+  { id: 'vip_expert', name: 'VIP expert', icon: '🧳', desc: 'Doruč aspoň 50 kufrov hostí.', pts: 2, cash: 2000, check: S => ((S.stats && S.stats.bags) || 0) >= 50 },
+  { id: 'manager_year', name: 'Manažér roka', icon: '🏆', desc: 'Ubytuj aspoň 100 hostí. Odomyká tému Smaragdový luxus!', pts: 2, cash: 1800, check: S => ((S.stats && S.stats.guests) || 0) >= 100 },
+  { id: 'hotel_empire', name: 'Hotelové impérium', icon: '🌍', desc: 'Odomkni aspoň 4 hotelové svety.', pts: 4, cash: 5000, check: S => (S.unlockedWorlds || []).filter(Boolean).length >= 4 },
+  { id: 'teamwork', name: 'Tímová práca', icon: '🤝', desc: 'Dokonči aspoň 3 spoločné Co-op úlohy.', pts: 3, cash: 3000, check: S => ((S.stats && S.stats.coopTasks) || 0) >= 3 }
+];
+
+/* ===== ETAPA 7: CO-OP ROLE A ÚLOHY ===== */
+const COOP_ROLES = {
+  all:     { id: 'all',     label: '⚖️ Univerzál', desc: 'Vyvážený hráč bez obmedzení' },
+  front:   { id: 'front',   label: '🛎️ Recepcia & Stavby', desc: '+18 % rýchlejší check-in, stavby a opravy' },
+  service: { id: 'service', label: '🧹 Logistika & Servis', desc: '+18 % rýchlejšie upratovanie, práčovňa a recyklácia' }
+};
+const COOP_TASK_DEFS = [
+  { id: 'checkin', label: 'Spoločne ubytujte hostí', target: 5, reward: 220 },
+  { id: 'clean',   label: 'Spoločne upracte miestnosti', target: 6, reward: 250 },
+  { id: 'recycle', label: 'Zrecyklujte odpadky', target: 4, reward: 200 },
+  { id: 'bags',    label: 'Doručte kufre do izieb', target: 3, reward: 240 }
+];
+
+/* ===== PRESTIGE: strom trvalých vylepšení (rozšírený v Etape 8) ===== */
 const PRESTIGE_BRANCHES = {
   eco: { name: 'Ekonomika', icon: '💰' },
   bot: { name: 'Personál', icon: '🤖' },
@@ -276,16 +370,22 @@ const PRESTIGE_SKILLS = [
   { id: 'eco_start', branch: 'eco', name: 'Štartovný kapitál', icon: '🏦', desc: '+1 500 $ na štarte po prestige za úroveň', max: 5, cost: [1, 1, 2, 2, 3] },
   { id: 'eco_build', branch: 'eco', name: 'Lacnejší stavitelia', icon: '🏗️', desc: '-4 % ceny stavieb za úroveň', max: 5, cost: [1, 2, 2, 3, 4], req: { id: 'eco_profit', lvl: 2 } },
   { id: 'eco_rooms', branch: 'eco', name: 'Zľava na izby', icon: '🛏️', desc: '-5 % ceny vylepšení izieb za úroveň', max: 4, cost: [1, 2, 3, 4], req: { id: 'eco_start', lvl: 1 } },
+  { id: 'eco_bills', branch: 'eco', name: 'Úsporný hotel', icon: '💡', desc: '-8 % prevádzkové náklady za úroveň', max: 5, cost: [1, 2, 2, 3, 4] },
+  { id: 'eco_events', branch: 'eco', name: 'Majster udalostí', icon: '🎉', desc: '+15 % odmeny za udalosti za úroveň', max: 4, cost: [1, 2, 3, 4] },
   { id: 'eco_cap', branch: 'eco', name: 'Hotelový magnát', icon: '👑', desc: '+25 % zisk navyše', max: 1, cost: [8], capstone: true },
   { id: 'bot_spd', branch: 'bot', name: 'Rýchle nohy', icon: '👟', desc: '+6 % rýchlosť pohybu botov za úroveň', max: 5, cost: [1, 2, 3, 4, 5] },
   { id: 'bot_wrk', branch: 'bot', name: 'Pracovná morálka', icon: '⚡', desc: '+8 % rýchlosť práce botov za úroveň', max: 5, cost: [1, 2, 3, 4, 5] },
   { id: 'bot_hire', branch: 'bot', name: 'Lacný nábor', icon: '🧾', desc: '-10 % cena náboru za úroveň', max: 4, cost: [1, 2, 3, 4] },
   { id: 'bot_start', branch: 'bot', name: 'Štartovný personál', icon: '🎒', desc: 'Po prestige začínaš s: 1. recepčný, 2. + upratovačka, 3. + poslíček', max: 3, cost: [2, 3, 4], req: { id: 'bot_hire', lvl: 1 } },
   { id: 'bot_slots', branch: 'bot', name: 'Väčší tím', icon: '👥', desc: '1. +1 miesto pre upratovačku, 2. +1 miesto pre poslíčka', max: 2, cost: [3, 4], req: { id: 'bot_hire', lvl: 2 } },
+  { id: 'bot_rest', branch: 'bot', name: 'Rýchla regenerácia', icon: '☕', desc: '+20 % rýchlejší oddych zamestnancov za úroveň', max: 4, cost: [1, 2, 2, 3] },
+  { id: 'bot_xp', branch: 'bot', name: 'Rýchle skúsenosti', icon: '📚', desc: '+25 % XP pre zamestnancov za úroveň', max: 4, cost: [1, 2, 3, 4] },
   { id: 'bot_cap', branch: 'bot', name: 'Armáda botov', icon: '🦾', desc: '+15 % rýchlosť pohybu a práce všetkých botov', max: 1, cost: [8], capstone: true },
   { id: 'pl_spd', branch: 'pl', name: 'Rýchle topánky', icon: '🥾', desc: '+4 % rýchlosť hráča za úroveň', max: 5, cost: [1, 1, 2, 3, 4] },
   { id: 'pl_cap', branch: 'pl', name: 'Väčšie ruky', icon: '🧺', desc: '+1 nosnosť inventára za úroveň', max: 5, cost: [1, 2, 2, 3, 4] },
   { id: 'pl_mag', branch: 'pl', name: 'Silný magnet', icon: '🧲', desc: '+12 dosah magnetu za úroveň', max: 5, cost: [1, 1, 2, 3, 4], req: { id: 'pl_spd', lvl: 1 } },
+  { id: 'pl_fast', branch: 'pl', name: 'Zručný manažér', icon: '🛠️', desc: '+12 % rýchlosť upratovania a opráv za úroveň', max: 4, cost: [1, 2, 2, 3] },
+  { id: 'pl_charm', branch: 'pl', name: 'Šarm & Pohostinnosť', icon: '😊', desc: '+4 počiatočná spokojnosť hostí za úroveň', max: 4, cost: [1, 2, 3, 4] },
   { id: 'pl_legend', branch: 'pl', name: 'Legenda hotela', icon: '🌟', desc: '+10 % rýchlosť a +3 nosnosť', max: 1, cost: [8], capstone: true }
 ];
 const PRESTIGE_SKILL_MAP = {}; PRESTIGE_SKILLS.forEach(k => { PRESTIGE_SKILL_MAP[k.id] = k; });
@@ -313,8 +413,7 @@ const FUNNY_REVIEWS_GOOD = [
   { name: 'Jožo K.', stars: 5, text: '„Rýchlejší check-in než na letisku! A tie voňavé uteráky z práčovne, topka.“' },
   { name: 'Lucia M.', stars: 5, text: '„Drink v Sky Bare ma zachránil, poslíček mi odniesol kufor až do postele!“' },
   { name: 'Pán Novák', stars: 5, text: '„Prílet vrtuľníkom na Strešný Heliport a večer v Kasíne – čistý luxus!“' },
-  { name: 'Zuzana V.', stars: 5, text: '„Hygienická kontrola na 100 %, toalety žiaria čistotou!“' },
-  { name: 'VIP Inšpektor', stars: 5, text: '„Bezchybný servis v celom grand hoteli! Zaslužíte si zlatú medailu.“' }
+  { name: 'Zuzana V.', stars: 5, text: '„Aquapark a masáže v novom východnom krídle nemajú chybu!“' }
 ];
 const FUNNY_REVIEWS_BAD = [
   { name: 'Fero S.', stars: 2, text: '„Čakal som na recepcii tak dlho, že mi narástla brada.“' },
@@ -345,6 +444,19 @@ const CINEMA_ROOM = { x: 1145, y: 220, w: 270, h: 200, doorX: 1145, doorY: 320 }
 const CASINO_ROOM = { x: 1145, y: 445, w: 270, h: 200, doorX: 1145, doorY: 545 };
 const SKYBAR_ROOM = { x: 1145, y: 670, w: 270, h: 210, doorX: 1145, doorY: 775 };
 const HELI_ROOM   = { x: 1145, y: 905, w: 270, h: 225, doorX: 1145, doorY: 1015 };
+
+/* Východné krídlo & Parkovisko (Etapa 5) */
+const PARK_ZONE     = { x: 1480, y: 1185, w: 360, h: 120 };
+const GARDEN_ROOM   = { x: 1060, y: 55,   w: 340, h: 110 };
+const AQUA_ROOM     = { x: 1490, y: 57,   w: 360, h: 165, doorX: 1490, doorY: 165 };
+const MASSAGE_ROOM  = { x: 1490, y: 270,  w: 340, h: 180, doorX: 1490, doorY: 360 };
+const KIDS_ROOM     = { x: 1490, y: 485,  w: 340, h: 180, doorX: 1490, doorY: 575 };
+const BOWL_ROOM     = { x: 1490, y: 700,  w: 340, h: 180, doorX: 1490, doorY: 790 };
+const CONG_ROOM     = { x: 1490, y: 915,  w: 340, h: 200, doorX: 1490, doorY: 1015 };
+const BOUTIQUE_ROOM = { x: 1895, y: 57,   w: 340, h: 165, doorX: 1895, doorY: 140 };
+const CLUB_ROOM     = { x: 1895, y: 270,  w: 340, h: 180, doorX: 1895, doorY: 360 };
+const ROOF_ROOM     = { x: 1895, y: 485,  w: 340, h: 180, doorX: 1895, doorY: 575 };
+const VIPW_ROOM     = { x: 1895, y: 705,  w: 340, h: 410, doorX: 1895, doorY: 910 };
 
 const SUP = [115, 715];
 const WC_STALLS = [
@@ -400,7 +512,7 @@ const cl = (v, a, b) => Math.max(a, Math.min(b, v));
 const dist = (a, b, c, d) => Math.hypot(a - c, b - d);
 const nowt = () => performance.now();
 
-const curWorldId = () => (G && G.S && typeof G.S.worldId === 'number') ? cl(G.S.worldId, 0, 3) : 0;
+const curWorldId = () => (G && G.S && typeof G.S.worldId === 'number') ? cl(G.S.worldId, 0, WORLDS.length - 1) : 0;
 const getWorld = () => WORLDS[curWorldId()] || WORLDS[0];
 const getWorldState = (wId = curWorldId()) => { if(!G.S.worlds) G.S.worlds = makeDefaultWorldsState(); return G.S.worlds[wId] || G.S.worlds[0]; };
 const bl = () => WORLD_BUILDS[curWorldId()] || WORLD_BUILDS[0];
@@ -410,7 +522,7 @@ const done = () => bl().slice(0, curBuilt());
 const has = n => done().some(b => b[0] === n);
 const hasT = t => t === 'w' ? true : done().some(b => b[2] === t);
 const inMenu = () => $('menu').style.display !== 'none';
-const isModalOpen = () => document.body.classList.contains('modal-confirm') || document.body.classList.contains('modal-staff') || document.body.classList.contains('modal-finance') || document.body.classList.contains('modal-world') || document.body.classList.contains('modal-prestige') || document.body.classList.contains('modal-wardrobe') || document.body.classList.contains('modal-reviews') || document.body.classList.contains('modal-stats') || document.body.classList.contains('modal-changelog') || document.body.classList.contains('modal-backup');
+const isModalOpen = () => document.body.classList.contains('modal-confirm') || document.body.classList.contains('modal-staff') || document.body.classList.contains('modal-finance') || document.body.classList.contains('modal-ach') || document.body.classList.contains('modal-world') || document.body.classList.contains('modal-prestige') || document.body.classList.contains('modal-wardrobe') || document.body.classList.contains('modal-reviews') || document.body.classList.contains('modal-stats') || document.body.classList.contains('modal-changelog') || document.body.classList.contains('modal-backup');
 const buildSpot = () => { const b = bl()[Math.min(curBuilt(), bl().length - 1)]; return [b[3], b[4], b[5], b[6]]; };
 
 function clearVisualCache(){ for(const k in VM) delete VM[k]; markBgDirty(); }
