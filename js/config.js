@@ -1,7 +1,8 @@
 'use strict';
-const APP_VERSION = 'v3.6.0-e0';
+const APP_VERSION = 'v3.6.1-e1';
 const SAVE_VERSION = 2;
 const CHANGELOG = [
+  { ver: 'v3.6.1-e1', date: '29.11.2026 11:30', notes: 'Etapa 1 – Inteligentní hostia: 6 typov osobností (Podnikateľ, Turista, Milionár, Športovec, Rodina, Nespokojný hosť), 5 parametrov spokojnosti (čistota, komfort, obsluha, zábava, cena), individuálna trpezlivosť v rade, vplyv na tržby/prepitné/recenzie a systém vracajúcich sa hostí (🔄).' },
   { ver: 'v3.6.0-e0', date: '29.11.2026 10:45', notes: 'Etapa 0: verzovanie uložených hier (SAVE_VERSION 2), migrácia starších savov a záloh, kontrola integrity stavu, príprava štruktúr pre nové mechaniky, optimalizácia Co-op prenosu a zbaliteľná Debug konzola na tlačidlo pre mobil.' },
   { ver: 'v3.5.1', date: '29.11.2026 19:30', notes: 'Oprava načítania po aktualizácii: súbory hry sa už nemiešajú so starou verziou z cache (verzované súbory a vždy čerstvé sťahovanie), hra prežije aj starší index.html. Ak po aktualizácii niečo nefunguje, obnov stránku alebo vymaž údaje stránky.' },
   { ver: 'v3.5.0', date: '28.11.2026 21:00', notes: 'Veľká aktualizácia: 🌟 Prestige systém (po dokončení mapy resetuješ len aktuálnu mapu, získaš Prestige body a postúpiš na ďalšiu; mapy sa už neodomykajú za peniaze) a 🌳 strom schopností (Ekonomika, Personál, Hráč). Rebalans cien na prvej mape (posledné budovy sú drahšie, Heliport 80 000). Nábor viacerých botov (4 upratovačky, 2 poslíčkovia) a noví zamestnanci – obsluha kina, Lounge a Heliportu. Obchod botov má záložky ➕ Nábor AI a ⬆️ Vylepšenia AI (rýchlosť pohybu, práce a špeciálne vylepšenie po typoch). Heliport: VIP hostia prilietajú vrtuľníkom a navštevujú ho častejšie. Nové tlačidlo 🗑️ na vyprázdnenie inventára. Staré savy sa automaticky prevedú.' },
@@ -52,6 +53,53 @@ const OUTFITS = [
   { id: 'guide', name: 'Horský vodca', icon: '🧭', color: '#15803d', hat: 'beanie', costType: 'money', cost: 5200, spdBonus: 0.15, capBonus: 1, desc: '+15 % rýchlosť a +1 miesto na chrbte.' },
   { id: 'hero', name: 'Superhrdina', icon: '🦸', color: '#dc2626', hat: 'hero', costType: 'stars', cost: 4.2, spdBonus: 0.25, capBonus: 1, desc: 'Vyžaduje ⭐ 4.2 · +25 % rýchlosť a +1 miesto.' },
   { id: 'vipgold', name: 'Zlatý VIP Manažér', icon: '👑', color: '#eab308', hat: 'crown', costType: 'stars', cost: 4.7, spdBonus: 0.22, capBonus: 3, desc: 'Vyžaduje ⭐ 4.7 · +22 % rýchlosť a +3 miesta.' }
+];
+
+/* ===== ETAPA 1: 6 TYPOV HOSTÍ ===== */
+const GUEST_TYPES = {
+  tourist: {
+    id: 'tourist', name: 'Turista', icon: '📸', color: '#0ea5e9', hat: '',
+    budget: 1.0, patience: 38, stay: 1.1, pick: 0.9,
+    prefs: ['pool', 'cinema', 'rest', 'skybar'],
+    desc: 'Navštevuje rôzne atrakcie a zaujíma sa o zážitky.'
+  },
+  business: {
+    id: 'business', name: 'Podnikateľ', icon: '💼', color: '#334155', hat: 'tie',
+    budget: 1.25, patience: 24, stay: 0.85, pick: 1.1,
+    prefs: ['rest', 'heli', 'sauna', 'skybar'],
+    desc: 'Uprednostňuje rýchly check-in, VIP izbu a kvalitné služby.'
+  },
+  athlete: {
+    id: 'athlete', name: 'Športovec', icon: '🏃', color: '#10b981', hat: 'beanie',
+    budget: 1.1, patience: 32, stay: 0.95, pick: 1.0,
+    prefs: ['gym', 'pool', 'shower', 'sauna'],
+    desc: 'Preferuje fitness, bazén, sprchy a wellness.'
+  },
+  family: {
+    id: 'family', name: 'Rodina', icon: '👨‍👩‍👧', color: '#f59e0b', hat: '',
+    budget: 1.35, patience: 34, stay: 1.2, pick: 1.0,
+    prefs: ['pool', 'rest', 'cinema', 'shower'],
+    desc: 'Navštevuje bazén, reštauráciu a kino.'
+  },
+  millionaire: {
+    id: 'millionaire', name: 'Milionár', icon: '💎', color: '#7c3aed', hat: 'crown',
+    budget: 1.75, patience: 26, stay: 1.05, pick: 1.3,
+    prefs: ['heli', 'casino', 'skybar', 'sauna'],
+    desc: 'Má veľký rozpočet, ale vysoké nároky na kvalitu a servis.'
+  },
+  grumpy: {
+    id: 'grumpy', name: 'Nespokojný hosť', icon: '😠', color: '#991b1b', hat: '',
+    budget: 0.95, patience: 18, stay: 1.0, pick: 1.35,
+    prefs: ['wc', 'rest', 'sauna'],
+    desc: 'Má menšiu trpezlivosť a pri problémoch môže odísť.'
+  }
+};
+const GUEST_TYPE_KEYS = Object.keys(GUEST_TYPES);
+const GUEST_NAMES = [
+  'Marek K.', 'Zuzana H.', 'Tomáš B.', 'Petra N.', 'Pán Horváth',
+  'Elena V.', 'Jakub S.', 'Sofia M.', 'Lukáš R.', 'Nina D.',
+  'Martin P.', 'Laura T.', 'Andrej L.', 'Viktória K.', 'Dávid C.',
+  'Simona G.', 'Róbert F.', 'Katarína Z.', 'Adam Š.', 'Monika J.'
 ];
 
 const ROOMX = [
