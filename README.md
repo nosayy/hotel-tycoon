@@ -20,6 +20,26 @@ Potom otvor [http://localhost:8000](http://localhost:8000). Na inštaláciu PWA 
 4. Rozširuj hotel, odomykaj ďalšie svety a atrakcie cez **🌍 Výber hotela** a zlepšuj jeho hodnotenie poskytovaním služieb.
 5. Postup sa ukladá automaticky v prehliadači. **✨ Nová hra** môže existujúci postup vymazať; hra si predtým vyžiada potvrdenie.
 
+## Zamestnanci (AI boti)
+
+V **🏢 Kancelárii vylepšení** nájdeš tri záložky: **🏃 Hráč**, **➕ Nábor AI** (najímanie botov, každý ďalší kus stojí dvojnásobok) a **⬆️ Vylepšenia AI** (rýchlosť pohybu, rýchlosť práce a špeciálne vylepšenie – nosnosť / bonus tržby / dosah – zvlášť pre každý typ bota).
+
+- 🧹 Upratovačka – až 4 kusy, 🧳 Poslíček – až 2 kusy
+- 🛎️ Recepčný, 🛟 Plavčík, 🍸 Čašník, 🛡️ Bezpečnosť – po 1 kuse
+- 🎬 Obsluha kina, 🥂 Obsluha Lounge, 🚁 Obsluha Heliportu – po 1 kuse (po postavení budovy); vyberajú tržby z danej atrakcie
+
+Tlačidlo **🗑️** pri ovládacích prvkoch vpravo dole (zobrazí sa, keď niečo nesieš) okamžite vyprázdni tvoj inventár.
+
+## Prestige
+
+Mapy sa už neodomykajú za peniaze. Keď **dokončíš všetky budovy** na aktuálnej mape, v 🌍 Výbere hotela sa sprístupní **🌟 Prestige**:
+
+- resetuje peniaze, stavby, izby a AI zamestnancov **len aktuálnej mapy** a posunie ťa na ďalšiu mapu (na poslednej mape ju opakuješ),
+- dá ti Prestige body (viac za vyššie zárobky v danom behu a za ťažšiu mapu),
+- zostanú ti oblečenie, štatistiky, hráčske vylepšenia a strom schopností.
+
+**🌳 Strom schopností** má tri vetvy (💰 Ekonomika, 🤖 Personál, 🧍 Hráč) s vylepšeniami za body a po jednej vetvovej top schopnosti, ktorá sa odomkne po 8 úrovniach vo vetve.
+
 ## Ovládanie
 
 ### Počítač
