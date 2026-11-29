@@ -157,6 +157,8 @@ button {
     max-height: 70dvh;
     overflow-y: auto;
   }
+  #dbgFab { min-height: 36px; height: 36px; }
+#dbgCloseBtn, #dbgPanel .dbg-btns button { min-height: 34px; }
 }
 
 @media (max-width: 360px) {
