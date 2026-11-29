@@ -817,6 +817,7 @@ function drawEdgeArrows(now){
   if(hasT('aquapark')) checkSpots(G.aquapark);
   if(hasT('massage')) checkSpots(G.massage);
   if(hasT('kids')) checkSpots(G.kids);
+  if(hasT('garden')) checkSpots(G.garden);
   if(hasT('bowling')) checkSpots(G.bowling);
   if(hasT('congress')) checkSpots(G.congress);
   if(hasT('boutique')) checkSpots(G.boutique);
@@ -1005,6 +1006,7 @@ function draw(dt = 0.016){
   if(hasT('massage')) drawAttractionCash(G.massage, 30);
   if(hasT('kids')) drawAttractionCash(G.kids, 30);
   if(hasT('bowling')) drawAttractionCash(G.bowling, 30);
+  if(hasT('garden')) drawAttractionCash(G.garden, 25);
   if(hasT('congress')) drawAttractionCash(G.congress, 35);
   if(hasT('boutique')) drawAttractionCash(G.boutique, 28);
   if(hasT('nightclub')) drawAttractionCash(G.nightclub, 32);
