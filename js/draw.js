@@ -27,12 +27,20 @@ function rrPathC(ctx, a, b, w, h, r = 6){
 function rrC(ctx, a, b, w, h, c, r = 6){ if(w <= 0 || h <= 0) return; ctx.fillStyle = c; rrPathC(ctx, a, b, w, h, r); ctx.fill(); }
 function rrStrokeC(ctx, a, b, w, h, stroke = '#1e293b', lw = 2, r = 6){ if(w <= 0 || h <= 0) return; ctx.strokeStyle = stroke; ctx.lineWidth = lw; rrPathC(ctx, a, b, w, h, r); ctx.stroke(); }
 function box25DC(ctx, bx, by, bw, bh, topCol, frontCol, depth = 8, r = 7, outline = '#1e293b'){
-  rrC(ctx, bx + 2, by + depth + 3, bw, bh, 'rgba(15,23,42,0.28)', r + 1);
+  rrC(ctx, bx + 3, by + depth + 5, bw, bh, 'rgba(30,20,60,0.26)', r + 1);
   rrC(ctx, bx, by + depth, bw, bh, frontCol, r);
+  if(bw > 6 && depth > 2){
+    ctx.fillStyle = 'rgba(0,0,0,0.16)';
+    rrPathC(ctx, bx + 1, by + bh + depth - Math.min(4, depth * .5), bw - 2, Math.min(4, depth * .5), 2); ctx.fill();
+  }
   rrC(ctx, bx, by, bw, bh, topCol, r);
-  ctx.fillStyle = 'rgba(255,255,255,0.28)';
-  if(bw > 4 && bh > 2){ rrPathC(ctx, bx + 2, by + 1.5, bw - 4, Math.min(5, bh * .24), Math.max(2, r - 2)); ctx.fill(); }
-  if(outline) rrStrokeC(ctx, bx, by, bw, bh + depth, outline, 2, r);
+  if(bw > 4 && bh > 2){
+    ctx.fillStyle = 'rgba(255,255,255,0.34)';
+    rrPathC(ctx, bx + 2, by + 1.5, bw - 4, Math.min(5, bh * .26), Math.max(2, r - 2)); ctx.fill();
+    ctx.fillStyle = 'rgba(0,0,0,0.07)';
+    rrPathC(ctx, bx + 2, by + bh - Math.min(4, bh * .2), bw - 4, Math.min(3.5, bh * .18), 2); ctx.fill();
+  }
+  if(outline) rrStrokeC(ctx, bx, by, bw, bh + depth, outline, 2.2, r);
 }
 
 const rrPath = (a, b, w, h, r = 6) => rrPathC(x, a, b, w, h, r);
@@ -44,8 +52,14 @@ function drawFloorTilesC(ctx, fx, fy, fw, fh, altCol, step = 64){
   ctx.save();
   rrPathC(ctx, fx, fy, fw, fh, 12);
   ctx.clip();
+  ctx.fillStyle = 'rgba(255,255,255,0.16)';
+  for(let gx = fx, ix = 0; gx < fx + fw; gx += step, ix++){
+    for(let gy = fy, iy = 0; gy < fy + fh; gy += step, iy++){
+      if((ix + iy) % 2 === 0) ctx.fillRect(gx, gy, step, step);
+    }
+  }
   ctx.strokeStyle = altCol;
-  ctx.lineWidth = 1;
+  ctx.lineWidth = 1.2;
   for(let gx = fx; gx <= fx + fw; gx += step){
     ctx.beginPath(); ctx.moveTo(gx, fy); ctx.lineTo(gx, fy + fh); ctx.stroke();
   }
@@ -84,13 +98,15 @@ function drawRoomShellC(ctx, rx, ry, rw, rh, wallTop, wallFront, doorSide, doorP
 }
 
 function drawPlantC(ctx, px, py){
-  ctx.fillStyle = 'rgba(15,23,42,0.28)'; ctx.beginPath(); ctx.ellipse(px, py + 9, 13.5, 5.8, 0, 0, Math.PI * 2); ctx.fill();
-  rrC(ctx, px - 8, py - 2, 16, 11, '#d97706', 3); rrStrokeC(ctx, px - 8, py - 2, 16, 11, '#1e293b', 2, 3);
-  rrC(ctx, px - 10, py - 5, 20, 5, '#f59e0b', 2); rrStrokeC(ctx, px - 10, py - 5, 20, 5, '#1e293b', 2, 2);
-  ctx.fillStyle = '#16a34a'; ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 2;
-  ctx.beginPath(); ctx.arc(px - 6, py - 12, 8, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-  ctx.beginPath(); ctx.arc(px + 6, py - 12, 8, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-  ctx.fillStyle = '#4ade80'; ctx.beginPath(); ctx.arc(px, py - 17, 9, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = 'rgba(30,20,60,0.26)'; ctx.beginPath(); ctx.ellipse(px, py + 10, 14.5, 6, 0, 0, Math.PI * 2); ctx.fill();
+  rrC(ctx, px - 8, py - 2, 16, 12, '#e2742a', 3); rrC(ctx, px - 8, py + 5, 16, 5, '#b85616', 3); rrStrokeC(ctx, px - 8, py - 2, 16, 12, '#1e293b', 2, 3);
+  rrC(ctx, px - 10, py - 5, 20, 5, '#fb923c', 2); rrStrokeC(ctx, px - 10, py - 5, 20, 5, '#1e293b', 2, 2);
+  ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 2;
+  ctx.fillStyle = '#1fa14a';
+  ctx.beginPath(); ctx.arc(px - 7, py - 12, 8.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+  ctx.beginPath(); ctx.arc(px + 7, py - 12, 8.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#58d36e'; ctx.beginPath(); ctx.arc(px, py - 18, 10, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = 'rgba(255,255,255,0.4)'; ctx.beginPath(); ctx.ellipse(px - 3, py - 22, 4, 2.6, -0.5, 0, Math.PI * 2); ctx.fill();
 }
 
 function drawLobbySofaC(ctx, sx, sy){
@@ -117,15 +133,53 @@ function drawWallArtC(ctx, ax, ay, goldFrame){
 }
 
 function drawSceneryBushC(ctx, bx, by, wId){
-  ctx.fillStyle = 'rgba(15,23,42,0.22)';
-  ctx.beginPath(); ctx.ellipse(bx, by + 10, 18, 7, 0, 0, Math.PI * 2); ctx.fill();
-  const c1 = wId === 1 ? '#15803d' : wId === 2 ? '#475569' : wId === 3 ? '#6b21a8' : wId === 4 ? '#0891b2' : wId === 5 ? '#ca8a04' : '#16a34a';
-  const c2 = wId === 1 ? '#22c55e' : wId === 2 ? '#94a3b8' : wId === 3 ? '#a855f7' : wId === 4 ? '#06b6d4' : wId === 5 ? '#eab308' : '#4ade80';
-  ctx.fillStyle = c1; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2;
-  ctx.beginPath(); ctx.arc(bx - 8, by - 2, 10, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-  ctx.beginPath(); ctx.arc(bx + 8, by - 2, 10, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = 'rgba(30,20,60,0.24)';
+  ctx.beginPath(); ctx.ellipse(bx, by + 11, 21, 7.5, 0, 0, Math.PI * 2); ctx.fill();
+  const c1 = wId === 1 ? '#1f9d55' : wId === 2 ? '#5f7a94' : wId === 3 ? '#7e2fc4' : wId === 4 ? '#0c9fc4' : wId === 5 ? '#d9a10a' : '#1fa14a';
+  const c2 = wId === 1 ? '#4be08a' : wId === 2 ? '#a9bdd0' : wId === 3 ? '#b36cf2' : wId === 4 ? '#3fdcf0' : wId === 5 ? '#f5cf3a' : '#58d36e';
+  ctx.fillStyle = c1; ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 2.2;
+  ctx.beginPath(); ctx.arc(bx - 9, by - 1, 11, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+  ctx.beginPath(); ctx.arc(bx + 9, by - 1, 11, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
   ctx.fillStyle = c2;
-  ctx.beginPath(); ctx.arc(bx, by - 8, 11, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+  ctx.beginPath(); ctx.arc(bx, by - 8, 12.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = 'rgba(255,255,255,0.38)'; ctx.beginPath(); ctx.ellipse(bx - 4, by - 13, 5, 3, -0.5, 0, Math.PI * 2); ctx.fill();
+}
+
+function drawTreeC(ctx, tx, ty, wId, sc = 1){
+  ctx.save(); ctx.translate(tx, ty); ctx.scale(sc, sc);
+  ctx.fillStyle = 'rgba(30,20,60,0.26)'; ctx.beginPath(); ctx.ellipse(4, 14, 30, 10, 0, 0, Math.PI * 2); ctx.fill();
+  if(wId === 1){
+    ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 2.2;
+    ctx.fillStyle = '#b9824a'; ctx.beginPath(); ctx.moveTo(-4, 12); ctx.quadraticCurveTo(2, -20, 8, -44); ctx.lineTo(14, -44); ctx.quadraticCurveTo(8, -16, 5, 12); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ['#1fa14a', '#34c45f'].forEach((col, i) => {
+      ctx.fillStyle = col;
+      [[-26, -40, -0.5], [28, -38, 0.5], [-8, -62, 0], [20, -58, 0.3], [-24, -56, -0.3]].forEach(([lx, ly, rot]) => {
+        if(i === 1 && lx < 0 && ly > -50) return;
+        ctx.beginPath(); ctx.ellipse(10 + lx * 0.9, ly + 4 - i * 3, 22, 7, rot + (lx < 0 ? -0.35 : 0.35), 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      });
+    });
+  } else {
+    const dark = wId === 2 ? '#2f7d6e' : wId === 3 ? '#7e2fc4' : wId === 5 ? '#b3871a' : '#1fa14a';
+    const light = wId === 2 ? '#6fc9b5' : wId === 3 ? '#b36cf2' : wId === 5 ? '#e8c04a' : '#58d36e';
+    rrC(ctx, -6, -10, 12, 24, '#a96b3a', 3); rrStrokeC(ctx, -6, -10, 12, 24, '#1e293b', 2, 3);
+    ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 2.2;
+    ctx.fillStyle = dark; ctx.beginPath(); ctx.arc(-16, -24, 19, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.arc(16, -24, 19, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = light; ctx.beginPath(); ctx.arc(0, -38, 22, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = 'rgba(255,255,255,0.4)'; ctx.beginPath(); ctx.ellipse(-7, -46, 8, 5, -0.5, 0, Math.PI * 2); ctx.fill();
+  }
+  ctx.restore();
+}
+
+function drawFlowerBedC(ctx, fx, fy, n = 5){
+  const cols = ['#ff6b81', '#ffd23f', '#ffffff', '#c084fc', '#ff9f43'];
+  for(let i = 0; i < n; i++){
+    const ox = fx + (i - (n - 1) / 2) * 11, oy = fy + ((i * 7) % 5) - 2;
+    ctx.fillStyle = '#2fa84f'; ctx.beginPath(); ctx.ellipse(ox, oy + 3, 5, 3, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = cols[i % cols.length]; ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 1.4;
+    ctx.beginPath(); ctx.arc(ox, oy - 1, 3.6, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#fff7a8'; ctx.beginPath(); ctx.arc(ox, oy - 1, 1.2, 0, Math.PI * 2); ctx.fill();
+  }
 }
 
 function rebuildStaticBg(){
@@ -138,8 +192,8 @@ function rebuildStaticBg(){
   const c = bgCtx;
   const wId = curWorldId(), rl = curRl();
   const extThemes = [
-    { out: '#2f6f3e', turfAlt: '#387e48', path: '#64748b', mat: '#dc2626', carpet: '#b91c1c', carpetTrim: '#fde047', sign: 'GRAND HOTEL' },
-    { out: '#f6d578', turfAlt: '#edd070', path: '#0284c7', mat: '#f97316', carpet: '#0ea5e9', carpetTrim: '#fef08a', sign: 'BEACH RESORT' },
+    { out: '#58bd4f', turfAlt: '#66cb5c', path: '#6b7a92', mat: '#dc2626', carpet: '#b91c1c', carpetTrim: '#fde047', sign: 'GRAND HOTEL' },
+    { out: '#f9de85', turfAlt: '#f3d676', path: '#0284c7', mat: '#f97316', carpet: '#0ea5e9', carpetTrim: '#fef08a', sign: 'BEACH RESORT' },
     { out: '#dbeafe', turfAlt: '#cbd5e1', path: '#64748b', mat: '#15803d', carpet: '#1d4ed8', carpetTrim: '#bae6fd', sign: 'ALPINE LODGE' },
     { out: '#24144c', turfAlt: '#311a66', path: '#581c87', mat: '#eab308', carpet: '#7e22ce', carpetTrim: '#fde047', sign: 'ROYAL PALACE' },
     { out: '#0369a1', turfAlt: '#0284c7', path: '#0f172a', mat: '#06b6d4', carpet: '#0891b2', carpetTrim: '#38bdf8', sign: 'CYBER ISLAND' },
@@ -156,26 +210,41 @@ function rebuildStaticBg(){
     }
   }
 
-  c.fillStyle = thm.path; c.fillRect(0, 1245, WORLD_W, 215);
-  c.fillStyle = '#475569'; c.fillRect(0, 1245, WORLD_W, 8);
-  c.fillStyle = '#94a3b8'; c.fillRect(0, 1446, WORLD_W, 14);
-  c.fillStyle = 'rgba(255,255,255,0.72)';
-  for(let lx = 24; lx < WORLD_W; lx += 76) c.fillRect(lx, 1345, 42, 6);
+  /* jemné trsy / kvety v tráve (deterministicky, bez náhody) */
+  for(let i = 0; i < 520; i++){
+    const tx = (i * 197 + 41) % WORLD_W, ty = 1160 + ((i * 53) % 90);
+    if(ty > 1240) continue;
+    c.fillStyle = 'rgba(255,255,255,0.16)'; c.beginPath(); c.ellipse(tx, ty, 5, 2, 0, 0, Math.PI * 2); c.fill();
+    if(i % 9 === 0 && (wId === 0 || wId === 2)){ c.fillStyle = ['#ff6b81', '#ffd23f', '#ffffff'][i % 3]; c.beginPath(); c.arc(tx + 4, ty - 2, 2.2, 0, Math.PI * 2); c.fill(); }
+  }
 
-  rrC(c, 486, 1155, 188, 92, '#cbd5e1', 8);
-  rrStrokeC(c, 486, 1155, 188, 92, '#475569', 2, 8);
+  /* chodník + cesta */
+  c.fillStyle = thm.path; c.fillRect(0, 1245, WORLD_W, 215);
+  c.fillStyle = 'rgba(255,255,255,0.08)'; c.fillRect(0, 1260, WORLD_W, 90);
+  c.fillStyle = '#e9dfc9'; c.fillRect(0, 1238, WORLD_W, 20);
+  c.fillStyle = 'rgba(120,90,50,0.25)';
+  for(let sx = 0; sx < WORLD_W; sx += 60) c.fillRect(sx, 1238, 2, 20);
+  c.fillStyle = '#2f3b52'; c.fillRect(0, 1258, WORLD_W, 5);
+  c.fillStyle = '#b7c3d6'; c.fillRect(0, 1446, WORLD_W, 14);
+  c.fillStyle = '#fcd34d';
+  for(let lx = 24; lx < WORLD_W; lx += 76) c.fillRect(lx, 1349, 42, 6);
+
+  rrC(c, 486, 1155, 188, 92, '#e9dfc9', 8);
+  rrStrokeC(c, 486, 1155, 188, 92, '#475569', 2.2, 8);
   rrC(c, 525, 1155, 110, 92, activeTheme.carpet || thm.mat, 5);
   rrStrokeC(c, 525, 1155, 110, 92, '#fde047', 2.5, 5);
 
-  [[445, 1185], [715, 1185], [375, 1195], [785, 1195], [140, 1195], [1040, 1195], [1440, 1195], [1860, 1195], [2180, 1195]].forEach(([bx, by]) => drawSceneryBushC(c, bx, by, wId));
+  [[1040, 1195], [1440, 1195], [1860, 1195], [2180, 1195], [140, 1195]].forEach(([tx, ty]) => drawTreeC(c, tx, ty, wId, 1));
+  [[445, 1185], [715, 1185], [375, 1195], [785, 1195], [270, 1200], [900, 1200], [1240, 1200], [1650, 1200], [2030, 1200]].forEach(([bx, by]) => drawSceneryBushC(c, bx, by, wId));
+  [[330, 1215], [840, 1215], [1140, 1215], [1540, 1215], [1950, 1215]].forEach(([fx, fy]) => drawFlowerBedC(c, fx, fy, 5));
 
   /* Podlaha hotela - celá šírka */
   const floorW = WORLD_W - 44;
   rrC(c, 26, 44, floorW, 1138, 'rgba(15,23,42,0.25)', 20);
 
-  const baseFloor = activeTheme.floor || (wId === 0 ? '#e6ecf2' : (wId === 3 ? '#28154e' : wId === 4 ? '#082f49' : wId === 5 ? '#fef3c7' : (floorPatterns[wId] || '#e6ecf2')));
+  const baseFloor = activeTheme.floor || (wId === 0 ? '#f3ecde' : (wId === 3 ? '#28154e' : wId === 4 ? '#082f49' : wId === 5 ? '#fef3c7' : (floorPatterns[wId] || '#e6ecf2')));
   rrC(c, 20, 35, floorW, 1135, baseFloor, 18);
-  drawFloorTilesC(c, 20, 35, floorW, 1135, wId === 3 || wId === 4 ? 'rgba(250,204,21,0.08)' : 'rgba(71,85,105,0.10)', 64);
+  drawFloorTilesC(c, 20, 35, floorW, 1135, wId === 3 || wId === 4 ? 'rgba(250,204,21,0.08)' : 'rgba(150,110,60,0.13)', 64);
 
   const carpetCol = activeTheme.carpet || thm.carpet;
   rrC(c, 528, 895, 104, 245, carpetCol, 10);
@@ -185,8 +254,8 @@ function rebuildStaticBg(){
 
   [[280,415],[580,415],[880,415],[1125,415],[280,640],[580,640],[880,640],[1125,640],[450,955],[710,955],[1445,415],[1445,640],[1850,415],[1850,640]].forEach(([lx, ly]) => drawWallLampC(c, lx, ly, 36));
 
-  const wallTop = activeTheme.wallTop || (wId === 3 ? '#581c87' : wId === 4 ? '#0369a1' : wId === 5 ? '#78350f' : '#334155');
-  const wallFront = activeTheme.wallFront || (wId === 3 ? '#3b0764' : wId === 4 ? '#082f49' : wId === 5 ? '#451a03' : '#1e293b');
+  const wallTop = activeTheme.wallTop || (wId === 3 ? '#581c87' : wId === 4 ? '#0369a1' : wId === 5 ? '#78350f' : '#f1dfbd');
+  const wallFront = activeTheme.wallFront || (wId === 3 ? '#3b0764' : wId === 4 ? '#082f49' : wId === 5 ? '#451a03' : '#b5834f');
   box25DC(c, 20, 26, floorW, 16, wallTop, wallFront, 9, 6, '#0f172a');
   box25DC(c, 20, 26, 16, 1144, wallTop, wallFront, 8, 6, '#0f172a');
   box25DC(c, WORLD_W - 36, 26, 16, 1144, wallTop, wallFront, 8, 6, '#0f172a');
