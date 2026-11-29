@@ -333,6 +333,7 @@ body.game-active #actionStack { display: flex; }
 #pingBtn { background: linear-gradient(180deg, #f472b6 0%, #db2777 100%); display: none; }
 body.has-net #pingBtn { display: flex; }
 #emoteBtn { background: linear-gradient(180deg, #38bdf8 0%, #0284c7 100%); }
+#clearInvBtn { background: linear-gradient(180deg, #ef4444 0%, #b91c1c 100%); font-size: 14px; font-weight: 900; color: #fff; }
 
 #emoteBar {
   position: fixed; bottom: max(16px, env(safe-area-inset-bottom)); right: 74px; z-index: 20;
@@ -358,6 +359,7 @@ body.emote-open #emoteBar { display: flex; }
 }
 body.modal-confirm #confirmModal,
 body.modal-world #worldModal,
+body.modal-prestige #prestigeModal,
 body.modal-wardrobe #wardrobeModal,
 body.modal-reviews #reviewsModal,
 body.modal-stats #statsModal,
