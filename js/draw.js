@@ -501,6 +501,15 @@ function drawVehicle(vx, vy, bodyColor, isBus, label){
 function drawEdgeArrows(now){
   if(!G || inMenu() || isModalOpen()) return;
   const targets = [];
+  if(G.dynEv && G.dynEv.active && ['blackout','water','fire','medical'].includes(G.dynEv.active.type)){
+    const ev = G.dynEv.active;
+    const spot = typeof getEventTargetSpot === 'function' ? getEventTargetSpot(ev) : [ev.x, ev.y];
+    if(spot){
+      const ic = ev.type === 'blackout' ? '⚡' : ev.type === 'water' ? '🚰' : ev.type === 'fire' ? '🔥' : '🩺';
+      const lb = ev.type === 'blackout' ? 'ELEKTRINA' : ev.type === 'water' ? 'VODA' : ev.type === 'fire' ? 'POŽIAR' : 'POMOC';
+      targets.push({ x: spot[0], y: spot[1], icon: ic, col: '#ea580c', lbl: lb });
+    }
+  }
   if(G.th) targets.push({ x: G.th.x, y: G.th.y, icon: '🚨', col: '#ef4444', lbl: 'ZLODEJ' });
   if((G.S.wp || 0) <= 1 || G.wcStalls.some(s => s.dirty)) targets.push({ x: WC_PAPER_RACK[0], y: WC_PAPER_RACK[1], icon: '🧻', col: '#f97316', lbl: 'WC' });
   if(hasT('shw') && (G.S.towels || 0) <= 1) targets.push({ x: SHOWER_ZONE[0], y: SHOWER_ZONE[1], icon: '🧺', col: '#38bdf8', lbl: 'UTERÁKY' });
@@ -594,6 +603,11 @@ function draw(dt = 0.016){
 
   drawRoomBadge(SUP_ROOM.x + 88, SUP_ROOM.y + 84, '🧻 ZÁSOBY: ∞', 'rgba(15,23,42,0.92)', '#fde047', '#f59e0b');
 
+  /* Elektrická skriňa & Uzáver vody (indikátor poruchy / údržby) */
+  const evAct = G.dynEv && G.dynEv.active;
+  box25D(ELEC_BOX[0] - 12, ELEC_BOX[1] - 10, 24, 20, (evAct && evAct.type === 'blackout') ? '#ef4444' : '#475569', '#1e293b', 4, 4, '#0f172a');
+  x.font = '12px serif'; x.textAlign = 'center'; x.fillText('⚡', ELEC_BOX[0], ELEC_BOX[1] + 4);
+
   WC_STALLS.forEach((st, idx) => {
     const curSt = (G.wcStalls && G.wcStalls[idx]) ? G.wcStalls[idx] : st;
     box25D(curSt.x - 16, curSt.y - 14, 32, 28, curSt.dirty ? '#a16207' : '#fff', curSt.dirty ? '#713f12' : '#cbd5e1', 5, 5, '#1e293b');
@@ -661,7 +675,7 @@ function draw(dt = 0.016){
     G.sauna.forEach(sn => { if(sn.cash > 0) drawCashPile(sn.x, sn.y + 15, sn.cash); });
   }
   if(hasT('cinema')){
-    if(G.cinema.some(c => c.st === 1)){
+    if(G.cinema.some(c => c.st === 1) && !(evAct && evAct.type === 'blackout')){
       rr(1192, 238, 176, 13, Math.sin(now * 8) > 0 ? '#7dd3fc' : '#f472b6', 3);
     }
     G.cinema.forEach(cn => { if(cn.cash > 0) drawCashPile(cn.x, cn.y + 38, cn.cash); });
@@ -731,14 +745,31 @@ function draw(dt = 0.016){
   if(Array.isArray(G.cars)) G.cars.forEach(c => drawVehicle(c.x, c.y, c.color, false, c.isTaxi ? 'TAXI' : ''));
   if(G.bus && G.bus.active) drawVehicle(G.bus.x, G.bus.y, '#0284c7', true, 'TOUR BUS');
 
+  /* Dynamická udalosť na mape */
+  if(evAct && ['blackout', 'water', 'fire', 'medical'].includes(evAct.type)){
+    const spot = typeof getEventTargetSpot === 'function' ? getEventTargetSpot(evAct) : [evAct.x, evAct.y];
+    if(spot){
+      const pulse = 18 + Math.sin(now * 8) * 5;
+      x.strokeStyle = evAct.type === 'water' ? '#38bdf8' : '#ef4444';
+      x.lineWidth = 3;
+      x.beginPath(); x.arc(spot[0], spot[1], pulse, 0, Math.PI * 2); x.stroke();
+      const badgeTxt = evAct.type === 'blackout' ? '⚡ OPRAVIŤ' : evAct.type === 'water' ? '🚰 VODA!' : evAct.type === 'fire' ? '🔥 POŽIAR!' : '🩺 POMOC!';
+      drawRoomBadge(spot[0], spot[1] - 32, badgeTxt, '#991b1b', '#fef08a', '#facc15');
+      if((evAct.prog || 0) > 0){
+        rr(spot[0] - 24, spot[1] - 21, 48, 7, '#0f172a', 3);
+        rr(spot[0] - 22, spot[1] - 19, Math.max(4, 44 * cl(evAct.prog, 0, 1)), 3, '#22c55e', 2);
+      }
+    }
+  }
+
   const ents = [];
   G.gs.forEach(g => ents.push({ y: g.y, fn: () => {
     const vg = V('g' + g.id, g);
-    const activeSit = !['sleep','eat','wc','cinema','skybar','heli'].includes(g.mode);
+    const activeSit = !['sleep','eat','wc','cinema','skybar','heli'].includes(g.mode) && !g.medLock;
     const def = (typeof GUEST_TYPES !== 'undefined' && g.prof && GUEST_TYPES[g.prof.t]) ? GUEST_TYPES[g.prof.t] : null;
-    const gCol = g.vip ? '#9333ea' : g.bus ? '#0284c7' : def ? def.color : (g.rich ? '#eab308' : '#64748b');
-    const gHat = g.vip ? 'vip' : (def ? def.hat : '');
-    const gLbl = g.vip ? '👑 VIP' : (def ? (def.icon + (g.prof && g.prof.ret ? '🔄' : '')) : '');
+    const gCol = g.celeb ? '#facc15' : g.vip ? '#9333ea' : g.bus ? '#0284c7' : def ? def.color : (g.rich ? '#eab308' : '#64748b');
+    const gHat = (g.celeb || g.vip) ? 'vip' : (def ? def.hat : '');
+    const gLbl = g.medLock ? '🩺' : g.celeb ? '🌟 CELEB' : g.vip ? '👑 VIP' : (def ? (def.icon + (g.prof && g.prof.ret ? '🔄' : '')) : '');
     drawPerson(vg.x, vg.y, gCol, vg.w || 0, activeSit, gLbl, '#fed7aa', '#1e293b', gHat);
     if(g.mode === 'q' && !g.vip && g.wt > 6 && typeof getGuestPatienceLimit === 'function'){
       const lim = getGuestPatienceLimit(g);
@@ -748,12 +779,29 @@ function draw(dt = 0.016){
       rr(vg.x - 11, vg.y - 46, Math.max(2, 22 * ratio), 2, colBar, 1);
     }
   }}));
+
+  const NPC_META = {
+    rec: { col: '#0284c7', hat: 'tie', lbl: 'Recepcia' },
+    mai: { col: '#ec4899', hat: 'maid', lbl: 'Upratovačka' },
+    bel: { col: '#dc2626', hat: 'bellboy', lbl: 'Poslíček' },
+    lif: { col: '#f97316', hat: 'cap', lbl: 'Plavčík' },
+    wai: { col: '#f59e0b', hat: 'chef', lbl: 'Čašník' },
+    cin: { col: '#7c3aed', hat: 'tie', lbl: 'Kino' },
+    lou: { col: '#0ea5e9', hat: 'chef', lbl: 'Lounge' },
+    hel: { col: '#0f766e', hat: 'cap', lbl: 'Heliport' },
+    tec: { col: '#2563eb', hat: 'cap', lbl: 'Technik' },
+    chf: { col: '#f8fafc', hat: 'chef', lbl: 'Šéfkuchár' },
+    mgr: { col: '#334155', hat: 'tie', lbl: 'Vedúci' },
+    med: { col: '#e11d48', hat: 'cap', lbl: 'Zdravotník' },
+    sec: { col: '#1e293b', hat: 'sec', lbl: 'SBS' }
+  };
+
   G.npc.forEach(n => ents.push({ y: n.y, fn: () => {
     const vn = V('n' + n.k + (n.i || 0), n);
-    const colN = n.k === 'rec' ? '#0284c7' : n.k === 'mai' ? '#ec4899' : n.k === 'bel' ? '#dc2626' : n.k === 'lif' ? '#f97316' : n.k === 'wai' ? '#f59e0b' : n.k === 'cin' ? '#7c3aed' : n.k === 'lou' ? '#0ea5e9' : n.k === 'hel' ? '#0f766e' : '#1e293b';
-    const hatN = n.k === 'mai' ? 'maid' : n.k === 'bel' ? 'bellboy' : n.k === 'lif' ? 'cap' : n.k === 'wai' ? 'chef' : n.k === 'sec' ? 'sec' : n.k === 'hel' ? 'cap' : n.k === 'lou' ? 'chef' : 'tie';
-    const lblN = n.k === 'rec' ? 'Recepcia' : n.k === 'mai' ? 'Upratovačka' : n.k === 'bel' ? 'Poslíček' : n.k === 'lif' ? 'Plavčík' : n.k === 'wai' ? 'Čašník' : n.k === 'cin' ? 'Kino' : n.k === 'lou' ? 'Lounge' : n.k === 'hel' ? 'Heliport' : 'SBS';
-    drawPerson(vn.x, vn.y, colN, vn.w || 0, true, lblN, '#fcd34d', '#0f172a', hatN, { st: n.carry, towels: n.towels, trash: n.trash, bagRoom: n.bagRoom });
+    const nm = NPC_META[n.k] || NPC_META.sec;
+    const meta = (typeof getStaffMeta === 'function') ? getStaffMeta(n.k, n.i || 0) : null;
+    const lbl = meta && meta.rest ? '💤 Oddych' : (nm.lbl + (meta && meta.lvl > 1 ? ` ★${meta.lvl}` : ''));
+    drawPerson(vn.x, vn.y, nm.col, vn.w || 0, !(meta && meta.rest), lbl, '#fcd34d', '#0f172a', nm.hat, { st: n.carry, towels: n.towels, trash: n.trash, bagRoom: n.bagRoom });
   }}));
   if(G.th) ents.push({ y: G.th.y, fn: () => {
     const vt = V('th', G.th);
@@ -817,6 +865,20 @@ function draw(dt = 0.016){
 
   x.restore();
 
+  /* Jemný efekt búrky alebo výpadku prúdu na obrazovke */
+  if(evAct && evAct.type === 'blackout'){
+    x.fillStyle = 'rgba(2,6,23,0.22)';
+    x.fillRect(0, 0, W, H);
+  }else if(G.dynEv && G.dynEv.weather > 0){
+    x.strokeStyle = 'rgba(186,230,253,0.32)';
+    x.lineWidth = 1.5;
+    for(let r = 0; r < 16; r++){
+      const rx = ((r * 97 + now * 280) % (W + 80)) - 40;
+      const ry = ((r * 131 + now * 520) % (H + 80)) - 40;
+      x.beginPath(); x.moveTo(rx, ry); x.lineTo(rx - 10, ry + 22); x.stroke();
+    }
+  }
+
   drawEdgeArrows(now);
 
   if(joy && !inMenu() && !isModalOpen()){
@@ -843,5 +905,6 @@ function draw(dt = 0.016){
 
 function cKitchenDraw(){
   const stk = G && G.kitchen ? G.kitchen.stock : 4;
-  drawRoomBadge(960, 694, `🍸 BAR & KUCHYŇA: ${stk}/6`, 'rgba(15,23,42,0.94)', '#fde047', '#f59e0b');
+  const maxK = (G && G.S && G.S.staff && G.S.staff.chf > 0) ? 10 : 6;
+  drawRoomBadge(960, 694, `🍸 BAR & KUCHYŇA: ${stk}/${maxK}`, 'rgba(15,23,42,0.94)', '#fde047', '#f59e0b');
 }
