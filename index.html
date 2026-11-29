@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
   <meta name="theme-color" content="#0f172a">
-  <title>My Perfect Hotel Co-op v3.4.0</title>
+  <title>My Perfect Hotel Co-op v3.5.0</title>
   <link rel="manifest" href="manifest.json">
   <link rel="icon" type="image/png" href="icon-192.png">
   <link rel="stylesheet" href="style.css">
@@ -21,7 +21,7 @@
         <div class="menu-icon">🏨</div>
         <h1>Hotel Tycoon</h1>
       </div>
-      <div class="menu-sub">Grand Hotel Edition v3.4.0 · Solo &amp; Co-op</div>
+      <div class="menu-sub">Grand Hotel Edition v3.5.0 · Solo &amp; Co-op</div>
 
       <div class="menu-primary">
         <button id="bc" class="btn-green btn-hero" style="display:none">▶ Pokračovať v hre</button>
@@ -43,7 +43,7 @@
 
       <div class="menu-footer-row">
         <button id="bbk" class="btn-ghost" type="button">💾 Záloha / Prenos</button>
-        <button id="bcl" class="btn-ghost" type="button">📜 Novinky v3.4</button>
+        <button id="bcl" class="btn-ghost" type="button">📜 Novinky v3.5</button>
       </div>
     </div>
   </div>
@@ -97,6 +97,7 @@
   </div>
 
   <div id="actionStack">
+    <button id="clearInvBtn" class="fab-btn" type="button" title="Vyprázdniť inventár" style="display:none">🗑️</button>
     <button id="sprintBtn" class="fab-btn" type="button" title="Šprint">⚡</button>
     <button id="pingBtn" class="fab-btn" type="button" title="Označiť miesto partnerovi">📍</button>
     <button id="emoteBtn" class="fab-btn" type="button" title="Rýchle správy">💬</button>
@@ -142,6 +143,15 @@
       <div class="modal-title">🌍 Výber hotela</div>
       <div id="worldList"></div>
       <button id="worldClose" class="btn-slate" type="button">Zavrieť</button>
+    </div>
+  </div>
+
+  <!-- Prestige strom -->
+  <div id="prestigeModal" class="modal-bg">
+    <div class="modal-box">
+      <div class="modal-title">🌳 Prestige strom schopností</div>
+      <div id="prestigeList"></div>
+      <button id="prestigeClose" class="btn-slate" type="button">Späť</button>
     </div>
   </div>
 
