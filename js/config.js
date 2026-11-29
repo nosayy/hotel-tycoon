@@ -2,7 +2,7 @@
 const APP_VERSION = 'v3.9.0';
 const SAVE_VERSION = 4;
 const CHANGELOG = [
-  { ver: 'v3.9.0', date: '29.11.2026 16:00', notes: 'Kritické opravy: opravené načítavanie nových verzií (Service Worker), sfunkčnené Co-op roly (recepcia/servis), opravený zvuk pri prvom kliknutí, hostia teraz zobrazujú bubliny prianí (🍸, 🍽️, 🚿), opravené odomykanie odmien, vybalansovaná ekonomika v neskorej fáze hry.' },
+  { ver: 'v3.9.0', date: '29.11.2026 16:00', notes: '2.5D Izometrický render: nový 3D pohľad, tiene, drag & pinch kamera, opravené bubliny prianí a Co-op role.' },
   { ver: 'v3.8.1', date: '29.11.2026 14:15', notes: 'Opravy a rebalans: opravené preberanie odmien Hráčom 2 v Co-ope, sfunkčnené spoločné Co-op úlohy, rebalans cien budov (znížené ceny, odstránená nuda v strede hry), spojazdnené Východné krídlo a VIP parkovisko (reálne autá a tržby), opravené prechádzanie cez stenu pri Heliporte a bubliny prianí nad hosťami.' },
   { ver: 'v3.8.0', date: '29.11.2026 13:30', notes: 'Complete Edition: Rozšírenie mapy o Východné krídlo (+11 stavieb), 2 nové svety, Hotelové úspechy a Co-op role.' }
 ];
@@ -61,7 +61,6 @@ const OUTFITS = [
   { id: 'cyber_mgr', name: 'Kyber Manažér', icon: '🤖', color: '#14b8a6', hat: 'hero', costType: 'ach', cost: 'millionaire', spdBonus: 0.30, capBonus: 3, desc: 'Odmena za úspech Prvý milión · +30 % rýchlosť a +3 miesta.' }
 ];
 
-/* ===== 6 TYPOV HOSTÍ ===== */
 const GUEST_TYPES = {
   tourist: {
     id: 'tourist', name: 'Turista', icon: '📸', color: '#0ea5e9', hat: '',
@@ -520,3 +519,31 @@ const isModalOpen = () => document.body.classList.contains('modal-confirm') || d
 const buildSpot = () => { const b = bl()[Math.min(curBuilt(), bl().length - 1)]; return [b[3], b[4], b[5], b[6]]; };
 
 function clearVisualCache(){ for(const k in VM) delete VM[k]; markBgDirty(); }
+
+// ============================================================
+// 2.5D IZOMETRICKÁ PROJEKCIA
+// ============================================================
+const ISO_SX = 0.5;   // horizontálna miera kosoštvorca
+const ISO_SY = 0.25;  // vertikálna miera kosoštvorca
+const WALL_H = 55;    // výška stien v iso pixeloch
+
+// Svet -> Izometria (screen)
+function wtoi(wx, wy) {
+  return {
+    x: (wx - wy) * ISO_SX,
+    y: (wx + wy) * ISO_SY
+  };
+}
+
+// Izometria -> Svet (inverzná)
+function itow(sx, sy) {
+  const a = sy / ISO_SY;
+  const b = sx / ISO_SX;
+  return { x: (a + b) / 2, y: (a - b) / 2 };
+}
+
+// Joystick (screen) -> Svet (pohybová os)
+function joyToWorld(jx, jy) {
+  const r = Math.SQRT1_2;
+  return { x: (jx + jy) * r, y: (jy - jx) * r };
+}
