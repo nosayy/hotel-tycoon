@@ -1,13 +1,13 @@
 /* ===== Fáza 4: deň/noc, efekty, častice ===== */
 const LAMP_SPOTS = [[280,415],[580,415],[880,415],[1125,415],[280,640],[580,640],[880,640],[1125,640],[450,955],[710,955],[1445,415],[1445,640],[1850,415],[1850,640]];
-const DAY_CYCLE_SEC = 300;   /* jeden celý deň + noc trvá 5 minút */
+const DAY_CYCLE_SEC = 300;
 const CONFETTI_COLS = ['#ff4d6d', '#ffd23f', '#4ade80', '#38bdf8', '#c084fc', '#ff9f43'];
 let glowSprite = null;
 
 function getNightLevel(now){
-  const ph = (now % DAY_CYCLE_SEC) / DAY_CYCLE_SEC;       /* 0 = poludnie */
-  const d = 0.5 + 0.5 * Math.cos(ph * Math.PI * 2);        /* 1 = deň, 0 = polnoc */
-  return Math.max(0, Math.min(1, (0.5 - d) / 0.4));        /* 0 deň … 1 noc */
+  const ph = (now % DAY_CYCLE_SEC) / DAY_CYCLE_SEC;
+  const d = 0.5 + 0.5 * Math.cos(ph * Math.PI * 2);
+  return Math.max(0, Math.min(1, (0.5 - d) / 0.4));
 }
 function mixRgb(a, b, t){ return [Math.round(a[0] + (b[0] - a[0]) * t), Math.round(a[1] + (b[1] - a[1]) * t), Math.round(a[2] + (b[2] - a[2]) * t)]; }
 function getDayTint(n){
@@ -292,7 +292,6 @@ function rebuildStaticBg(){
     }
   }
 
-  /* jemné trsy / kvety v tráve (deterministicky, bez náhody) */
   for(let i = 0; i < 520; i++){
     const tx = (i * 197 + 41) % WORLD_W, ty = 1160 + ((i * 53) % 90);
     if(ty > 1240) continue;
@@ -300,7 +299,6 @@ function rebuildStaticBg(){
     if(i % 9 === 0 && (wId === 0 || wId === 2)){ c.fillStyle = ['#ff6b81', '#ffd23f', '#ffffff'][i % 3]; c.beginPath(); c.arc(tx + 4, ty - 2, 2.2, 0, Math.PI * 2); c.fill(); }
   }
 
-  /* chodník + cesta */
   c.fillStyle = thm.path; c.fillRect(0, 1245, WORLD_W, 215);
   c.fillStyle = 'rgba(255,255,255,0.08)'; c.fillRect(0, 1260, WORLD_W, 90);
   c.fillStyle = '#e9dfc9'; c.fillRect(0, 1238, WORLD_W, 20);
@@ -320,7 +318,6 @@ function rebuildStaticBg(){
   [[445, 1185], [715, 1185], [375, 1195], [785, 1195], [270, 1200], [900, 1200], [1240, 1200], [1650, 1200], [2030, 1200]].forEach(([bx, by]) => drawSceneryBushC(c, bx, by, wId));
   [[330, 1215], [840, 1215], [1140, 1215], [1540, 1215], [1950, 1215]].forEach(([fx, fy]) => drawFlowerBedC(c, fx, fy, 5));
 
-  /* Podlaha hotela - celá šírka */
   const floorW = WORLD_W - 44;
   rrC(c, 26, 44, floorW, 1138, 'rgba(15,23,42,0.25)', 20);
 
@@ -499,7 +496,6 @@ function rebuildStaticBg(){
     c.fillText('🚁 STREŠNÝ HELIPORT', rx + 135, ry + 3);
   }
 
-  /* Východné krídlo: nové stavby (Etapa 5) */
   if(hasT('garden')){
     const { x: rx, y: ry, w: rw, h: rh } = GARDEN_ROOM;
     rrC(c, rx, ry, rw, rh, '#064e3b', 12);
@@ -652,16 +648,13 @@ function drawPerson(px, py, shirtColor, walkPhase, moving, label, skinColor = '#
   const bob = moving ? Math.abs(Math.sin(walkPhase)) * 3.5 : 0;
   const swing = moving ? Math.sin(walkPhase) * 4.5 : 0;
 
-  /* vlasy – farba podľa hashu (každá postava má stabilný vzhľad) */
   const hs = String(shirtColor) + String(skinColor);
   let hh = 0; for(let i = 0; i < hs.length; i++) hh = (hh * 31 + hs.charCodeAt(i)) >>> 0;
   const hairCols = ['#3b2314', '#1f1a17', '#c98a2b', '#8a4b1f', '#d9631e', '#6b2d1a'];
   const hairCol = hairCols[hh % hairCols.length];
 
-  /* tieň */
   x.fillStyle = 'rgba(30,20,60,0.3)'; x.beginPath(); x.ellipse(px, py + 12, 13.5, 5.6, 0, 0, Math.PI * 2); x.fill();
 
-  /* nohy + topánky */
   const l1 = py + 1 - swing * .45, l2 = py + 1 + swing * .45;
   rr(px - 7, l1, 6, 9, pantsColor, 2.5); rr(px + 1, l2, 6, 9, pantsColor, 2.5);
   rrStroke(px - 7, l1, 6, 9, OL, 1.9, 2.5); rrStroke(px + 1, l2, 6, 9, OL, 1.9, 2.5);
@@ -670,13 +663,11 @@ function drawPerson(px, py, shirtColor, walkPhase, moving, label, skinColor = '#
 
   const by = py - bob;
 
-  /* ruky (za telom) */
   rr(px - 14, by - 11 + swing * .35, 5, 10.5, skinColor, 2.5); rrStroke(px - 14, by - 11 + swing * .35, 5, 10.5, OL, 1.8, 2.5);
   rr(px + 9, by - 11 - swing * .35, 5, 10.5, skinColor, 2.5); rrStroke(px + 9, by - 11 - swing * .35, 5, 10.5, OL, 1.8, 2.5);
   rr(px - 14, by - 11 + swing * .35, 5, 4.5, shirtColor, 2.5);
   rr(px + 9, by - 11 - swing * .35, 5, 4.5, shirtColor, 2.5);
 
-  /* telo */
   rr(px - 10, by - 13, 20, 16, shirtColor, 7);
   x.fillStyle = 'rgba(255,255,255,0.28)'; rrPath(px - 8, by - 12, 8, 13, 4); x.fill();
   x.fillStyle = 'rgba(0,0,0,0.12)'; rrPath(px - 9, by - 1.5, 18, 4, 3); x.fill();
@@ -695,17 +686,14 @@ function drawPerson(px, py, shirtColor, walkPhase, moving, label, skinColor = '#
     x.fillStyle = '#fde047'; x.strokeStyle = OL; x.lineWidth = 1.1; x.beginPath(); x.arc(px + 4.5, by - 8, 2.6, 0, Math.PI * 2); x.fill(); x.stroke();
   }
 
-  /* hlava – väčšia, cartoon proporcie */
   const hx = px, hy = by - 23, hr = 11.5;
   x.fillStyle = skinColor; x.strokeStyle = OL; x.lineWidth = 2.2;
   x.beginPath(); x.arc(hx, hy, hr, 0, Math.PI * 2); x.fill(); x.stroke();
-  /* uši */
   x.fillStyle = skinColor;
   x.beginPath(); x.arc(hx - hr + 0.5, hy + 1.5, 2.6, 0, Math.PI * 2); x.fill(); x.stroke();
   x.beginPath(); x.arc(hx + hr - 0.5, hy + 1.5, 2.6, 0, Math.PI * 2); x.fill(); x.stroke();
   x.fillStyle = skinColor; x.beginPath(); x.arc(hx, hy, hr - 1, 0, Math.PI * 2); x.fill();
 
-  /* vlasy */
   x.save(); x.beginPath(); x.arc(hx, hy, hr + 0.4, 0, Math.PI * 2); x.clip();
   x.fillStyle = hairCol; x.beginPath();
   x.moveTo(hx - hr - 2, hy - 1); x.quadraticCurveTo(hx - 6, hy - 6.5, hx + 1, hy - 5); x.quadraticCurveTo(hx + 7, hy - 7, hx + hr + 2, hy - 1);
@@ -714,7 +702,6 @@ function drawPerson(px, py, shirtColor, walkPhase, moving, label, skinColor = '#
   x.restore();
   x.strokeStyle = OL; x.lineWidth = 2.2; x.beginPath(); x.arc(hx, hy, hr, 0, Math.PI * 2); x.stroke();
 
-  /* oči (biele + zreničky + odlesk), lícka, úsmev */
   [-4.2, 4.2].forEach(ox => {
     x.fillStyle = '#fff'; x.beginPath(); x.ellipse(hx + ox, hy + 1.2, 2.7, 3.2, 0, 0, Math.PI * 2); x.fill();
     x.fillStyle = OL; x.beginPath(); x.arc(hx + ox + 0.3, hy + 1.7, 1.7, 0, Math.PI * 2); x.fill();
@@ -727,7 +714,6 @@ function drawPerson(px, py, shirtColor, walkPhase, moving, label, skinColor = '#
   x.beginPath(); x.arc(hx, hy + 5.2, 2.6, 0.15 * Math.PI, 0.85 * Math.PI); x.stroke();
   x.lineCap = 'butt';
 
-  /* čiapky a doplnky (o 3 px vyššie kvôli väčšej hlave) */
   const hb = by - 3;
   if(hatType === 'chef'){
     x.fillStyle = '#fff'; x.strokeStyle = OL; x.lineWidth = 1.9;
@@ -756,7 +742,6 @@ function drawPerson(px, py, shirtColor, walkPhase, moving, label, skinColor = '#
     x.fillStyle = '#fff'; [-4.2, 4.2].forEach(ox => { x.beginPath(); x.ellipse(hx + ox, by - 24, 2.4, 1.4, 0, 0, Math.PI * 2); x.fill(); });
   }
 
-  /* náklad na hlave/chrbte */
   let stackY = by - 38;
   for(let k = 0; k < Math.min(4, carry.st || 0); k++){
     rr(px - 6, stackY - 6, 12, 6, '#fff', 2); rrStroke(px - 6, stackY - 6, 12, 6, OL, 1.6, 2); stackY -= 6;
@@ -828,7 +813,6 @@ function drawEdgeArrows(now){
   if(hasT('pool')) G.pool.forEach(p => { if(p.cash >= bestCash){ bestCash = p.cash; bestSpot = [p.x, p.y + 15]; } });
   if(hasT('sauna')) G.sauna.forEach(s => { if(s.cash >= bestCash){ bestCash = s.cash; bestSpot = [s.x, s.y + 15]; } });
 
-  /* Nové budovy Východného krídla */
   const checkSpots = arr => { if(Array.isArray(arr)) arr.forEach(sp => { if(sp.cash >= bestCash){ bestCash = sp.cash; bestSpot = [sp.x, sp.y + 15]; } }); };
   if(hasT('aquapark')) checkSpots(G.aquapark);
   if(hasT('massage')) checkSpots(G.massage);
@@ -1016,7 +1000,6 @@ function draw(dt = 0.016){
     });
   }
 
-  /* Východné krídlo: výber tržieb */
   const drawAttractionCash = (arr, oy = 25) => { if(Array.isArray(arr)) arr.forEach(sp => { if(sp.cash > 0) drawCashPile(sp.x, sp.y + oy, sp.cash); }); };
   if(hasT('aquapark')) drawAttractionCash(G.aquapark, 20);
   if(hasT('massage')) drawAttractionCash(G.massage, 30);
@@ -1100,6 +1083,11 @@ function draw(dt = 0.016){
     const gHat = (g.celeb || g.vip) ? 'vip' : (def ? def.hat : '');
     const gLbl = g.medLock ? '🩺' : g.celeb ? '🌟 CELEB' : g.vip ? '👑 VIP' : (def ? (def.icon + (g.prof && g.prof.ret ? '🔄' : '')) : '');
     drawPerson(vg.x, vg.y, gCol, vg.w || 0, activeSit, gLbl, '#fed7aa', '#1e293b', gHat);
+    
+    if(g.wantIcon && g.mode !== 'leave') {
+       drawWishBubble(vg.x, vg.y, g.wantIcon);
+    }
+
     if(g.mode === 'q' && !g.vip && g.wt > 6 && typeof getGuestPatienceLimit === 'function'){
       const lim = getGuestPatienceLimit(g);
       const ratio = cl(1 - (g.wt / Math.max(1, lim)), 0, 1);
@@ -1153,7 +1141,6 @@ function draw(dt = 0.016){
   ents.sort((a, b) => a.y - b.y);
   for(let i = 0; i < ents.length; i++) ents[i].fn();
 
-  /* ===== deň / noc (čisto vizuálne) ===== */
   const nightLv = getNightLevel(now), dayTint = getDayTint(nightLv);
   if(dayTint){
     x.save(); x.globalCompositeOperation = 'multiply'; x.fillStyle = dayTint; x.fillRect(0, 0, WORLD_W, WORLD_H); x.restore();
@@ -1244,4 +1231,30 @@ function cKitchenDraw(){
   const stk = G && G.kitchen ? G.kitchen.stock : 4;
   const maxK = (G && G.S && G.S.staff && G.S.staff.chf > 0) ? 10 : 6;
   drawRoomBadge(960, 694, `🍸 BAR & KUCHYŇA: ${stk}/${maxK}`, 'rgba(15,23,42,0.94)', '#fde047', '#f59e0b');
+}
+
+function drawWishBubble(px, py, icon){
+  if(!icon) return;
+  const bob = Math.sin(nowt() / 250) * 2;
+  const bx = px, by = py - 56 + bob;
+  
+  x.fillStyle = 'rgba(255, 255, 255, 0.95)';
+  x.strokeStyle = '#1e293b';
+  x.lineWidth = 2;
+  x.beginPath();
+  x.roundRect(bx - 16, by - 16, 32, 32, 10);
+  x.fill();
+  x.stroke();
+  
+  x.beginPath();
+  x.moveTo(bx - 4, by + 16);
+  x.lineTo(bx, by + 22);
+  x.lineTo(bx + 4, by + 16);
+  x.fillStyle = 'rgba(255, 255, 255, 0.95)';
+  x.fill();
+  
+  x.font = '16px serif';
+  x.textAlign = 'center';
+  x.textBaseline = 'middle';
+  x.fillText(icon, bx, by + 2);
 }
