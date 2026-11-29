@@ -1,9 +1,3 @@
-'use strict';
-
-/* ============================================================
-   2.5D ISOMETRIC MAIN LOOP, DEBUG BOT & BOOT — main.js (Complete)
-   ============================================================ */
-
 let lastFrame = nowt(), lastNetSend = 0, lastUiTick = 0, loopRunning = false;
 
 function loop0(){
@@ -32,7 +26,7 @@ function loop(now){
   if(window.__debugHudTick) window.__debugHudTick(now, dt);
 
   if(G && !inMenu()){
-    // 2.5D: prevod joysticku (obrazovka) na izometrické svetové smery
+    // 2.5D: prevod joysticku (obrazovka) na svetové smery
     const wj = joyToWorld(jv[0], jv[1]);
 
     if(role === 'solo'){
@@ -369,8 +363,7 @@ function loop(now){
         const tdx = G.th.x - p.x, tdy = G.th.y - p.y, td = Math.hypot(tdx, tdy);
         if(!p.inZone && p.y >= 905 && G.th.y >= 905 && td > 4){
           p.botMove = false;
-          // 2.5D: zlodeja naháňame priamo cez svetový vektor smeru p.j
-          p.j = [tdx / td, tdy / td];
+          jv = [tdx / td, tdy / td];
           if(sprintLocal.cd <= 0) triggerSprint();
           dbg.stuckT = 0; dbg.lastPos = { x: p.x, y: p.y };
           dbg.lastTaskKey = currentTaskKey; dbg.taskFailStreak = 0;
