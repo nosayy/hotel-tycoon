@@ -196,7 +196,9 @@ $('bkClose').onclick = () => document.body.classList.remove('modal-backup');
 $('bkExportBtn').onclick = () => {
   try{
     if(G && role === 'solo') save();
-    const data = (G && role === 'solo') ? { S: G.S, quests: G.quests, qi: G.qi, reviews: G.reviews } : readSaved(false);
+    const data = (G && role === 'solo')
+      ? { saveVersion: SAVE_VERSION, appVersion: APP_VERSION, S: G.S, quests: G.quests, qi: G.qi, reviews: G.reviews }
+      : readSaved(false);
     if(!data || !data.S){ setBkStatus('Zatiaľ nemáš žiadny uložený hotel!', false); return; }
     const b64 = btoa(unescape(encodeURIComponent(JSON.stringify(data))));
     $('backupText').value = b64;
@@ -210,9 +212,16 @@ $('bkImportBtn').onclick = () => {
   try{
     const jsonStr = raw.startsWith('{') ? raw : decodeURIComponent(escape(atob(raw)));
     const parsed = JSON.parse(jsonStr);
-    if(!parsed || !parsed.S || !Array.isArray(parsed.S.worlds)){
+    const migrated = migrateSave(parsed);
+    if(!migrated || !migrated.S || !Array.isArray(migrated.S.worlds)){
       setBkStatus('❌ Neplatný formát kódu zálohy.', false); return;
     }
+    localStorage.setItem('mph_ult_1160', JSON.stringify(migrated));
+    refreshSaveButton();
+    if(G && role === 'solo'){ loadSavedDataIntoG(migrated); clearVisualCache(); }
+    setBkStatus('✅ Hotel úspešne načítaný! Klikni na ▶ Pokračovať.');
+  }catch(_){ setBkStatus('❌ Chybný alebo poškodený kód zálohy.', false); }
+};
     localStorage.setItem('mph_ult_1160', JSON.stringify(parsed));
     refreshSaveButton();
     if(G && role === 'solo'){ loadSavedDataIntoG(parsed); clearVisualCache(); }
