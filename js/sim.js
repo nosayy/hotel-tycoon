@@ -19,7 +19,7 @@ function pickBestFreeRoomForGuest(g){
     if(G.rooms[i].st !== 0) continue;
     const isVipSuite = (i === 3 || i === 7);
     let score = (rl[i] || 1) * 2 + (isVipSuite ? 1 : 0);
-    if((prof.t === 'business' || prof.t === 'millionaire' || g.vip) && isVipSuite) score += 20;
+    if((prof.t === 'business' || prof.t === 'millionaire' || g.vip || g.celeb) && isVipSuite) score += 20;
     if(score > bestScore){ bestScore = score; bestIdx = i; }
   }
   return bestIdx;
@@ -38,7 +38,7 @@ function serve(byPlayer = false){
 
   const rl = curRl();
   const vipRoomBonus = (ri === 3 || ri === 7) ? 1.4 : 1.0;
-  g.pay = Math.round(pr() * vipRoomBonus * (g.bus ? 1.45 : 1) * getGuestPayMult(g) * (.55 + .15 * S.rate) * (1 + .50 * ((rl[ri] || 1) - 1)));
+  g.pay = Math.round(pr() * vipRoomBonus * (g.bus ? 1.45 : 1) * getGuestPayMult(g, ri) * (.55 + .15 * S.rate) * (1 + .50 * ((rl[ri] || 1) - 1)));
   G.desk += Math.max(4, Math.round(g.pay * .30));
   if(S.stats) S.stats.guests = (S.stats.guests || 0) + 1;
   if(g.wt < 10) mood(g, 1); else if(g.wt > 26) mood(g, 0);
@@ -72,7 +72,7 @@ function recordBusGuestCompleted(g){
     G.bus.rewardGiven = true; G.bus.active = false;
     const teamBonus = Math.round(300 * getWorld().payMult);
     G.S.rate = cl(G.S.rate + .3, 1, 5);
-    money(teamBonus, 580, 960);
+    moneyCat(teamBonus, 580, 960, 'events');
     fx(580, 920, '🚌 TÍMOVÝ BONUS +$' + teamBonus + ' & +0.3 ⭐!');
     burst(580, 960); snd('boost', 580, 960);
   }
@@ -83,13 +83,13 @@ function recordVipGuestCompleted(g){
   G.vip.active = false;
   const vipBonus = Math.round(380 * getWorld().payMult);
   G.S.rate = cl(G.S.rate + .25, 1, 5);
-  money(vipBonus, g.x, g.y - 30);
+  moneyCat(vipBonus, g.x, g.y - 30, 'events');
   fx(g.x, g.y - 62, '👑 VIP INŠPEKCIA SPLNENÁ! +$' + vipBonus + ' & +0.25 ⭐');
   burst(g.x, g.y - 20); snd('boost', g.x, g.y - 20);
 }
 
-function pick(p, px, py, v){
-  money(v, p.x, p.y - 24);
+function pick(p, px, py, v, cat = 'rooms'){
+  moneyCat(v, p.x, p.y - 24, cat);
   const n = Math.min(8, 2 + Math.floor(v / 60));
   for(let k = 0; k < n; k++){
     if(G.bl.length > 45) G.bl.shift();
@@ -130,15 +130,25 @@ function spawnTrash(){
 }
 
 const ATTEND = {
-  cin: { arr: 'cinema', type: 'cinema', key: 'cin_', entry: [1125, 320], door: [1145, 320], dy: 38, idle: [1365, 390] },
-  lou: { arr: 'skybar', type: 'skybar', key: 'lou_', entry: [1125, 775], door: [1145, 775], dy: 40, idle: [1365, 840] },
-  hel: { arr: 'heli', type: 'heli', key: 'hel_', entry: [1125, 1015], door: [1145, 1015], dy: 42, idle: [1215, 1090] }
+  cin: { arr: 'cinema', type: 'cinema', cat: 'cinema', key: 'cin_', entry: [1125, 320], door: [1145, 320], dy: 38, idle: [1365, 390] },
+  lou: { arr: 'skybar', type: 'skybar', cat: 'skybar', key: 'lou_', entry: [1125, 775], door: [1145, 775], dy: 40, idle: [1365, 840] },
+  hel: { arr: 'heli',   type: 'heli',   cat: 'heli',   key: 'hel_', entry: [1125, 1015], door: [1145, 1015], dy: 42, idle: [1215, 1090] }
 };
 
-function moneyX(v, px, py, mult){ return money(mult === 1 ? v : Math.round(v * mult), px, py); }
+function moneyX(v, px, py, mult, cat = 'rooms'){
+  return moneyCat(mult === 1 ? v : Math.round(v * mult), px, py, cat);
+}
 
 function sim(dt){
   const S = G.S, OB = obs(), ws = getWorldState();
+  const stfAll = S.staff || {};
+
+  if(typeof updateEconomy === 'function') updateEconomy(dt);
+  if(typeof updateDynamicEvents === 'function') updateDynamicEvents(dt);
+
+  const pwrOut = typeof isPowerOut === 'function' && isPowerOut();
+  const wtrOut = typeof isWaterOut === 'function' && isWaterOut();
+  const inMult = typeof getWeatherIndoorMult === 'function' ? getWeatherIndoorMult() : 1;
 
   WORLDS.forEach(w => {
     if(w.id !== curWorldId() && S.unlockedWorlds[w.id]){
@@ -166,7 +176,6 @@ function sim(dt){
     if(G.rush.rem <= 0) G.rush.active = false;
   }
 
-  /* VIP Párty udalosť */
   if(!G.party) G.party = { active: false, timer: 165, rem: 0 };
   if(!G.party.active){
     G.party.timer -= dt;
@@ -181,7 +190,6 @@ function sim(dt){
     if(G.party.rem <= 0) G.party.active = false;
   }
 
-  /* Hygienická kontrola */
   if(!G.hygiene) G.hygiene = { active: false, timer: 140, rem: 0 };
   if(!G.hygiene.active){
     G.hygiene.timer -= dt;
@@ -200,13 +208,14 @@ function sim(dt){
       if(dirtyWc === 0 && dirtyShw === 0 && S.wp > 0 && trashCnt <= 2 && dirtyRm <= 1){
         const bonus = Math.round(350 * getWorld().payMult);
         S.rate = cl(S.rate + .20, 1, 5);
-        money(bonus, 580, 930);
+        moneyCat(bonus, 580, 930, 'events');
         addGuestReview(true);
         burst(580, 930); snd('boost', 580, 930);
         fx(580, 895, '🧼 KONTROLA OK! +$' + bonus + ' & +0.2 ⭐');
       }else{
         const fine = Math.min(Math.floor(S.money), Math.round(110 * getWorld().payMult));
         S.money -= fine;
+        if(typeof recordExpense === 'function') recordExpense('cleaning', fine);
         S.rate = cl(S.rate - .18, 1, 5);
         addGuestReview(false);
         snd('alarm');
@@ -216,7 +225,7 @@ function sim(dt){
   }
 
   if(!G.laundry) G.laundry = { dirty: 0, timer: 0, clean: 4 };
-  if(G.laundry.dirty > 0){
+  if(G.laundry.dirty > 0 && !wtrOut){
     G.laundry.timer += dt;
     if(G.laundry.timer >= 2.8){
       G.laundry.timer = 0;
@@ -224,7 +233,7 @@ function sim(dt){
       G.laundry.clean = Math.min(10, (G.laundry.clean || 0) + 1);
       spawnSparks(LAUNDRY_WASHERS[0][0], LAUNDRY_WASHERS[0][1], 8, 'bubble');
     }
-  }else G.laundry.timer = 0;
+  }else if(G.laundry.dirty === 0) G.laundry.timer = 0;
 
   if(!Array.isArray(G.luggage)) G.luggage = [];
   for(let li = G.luggage.length - 1; li >= 0; li--){
@@ -233,7 +242,8 @@ function sim(dt){
   }
 
   if(!Array.isArray(G.cars)) G.cars = [];
-  G.tt.car = (G.tt.car || 5) - dt * (G.rush.active ? 2.1 : 1.0);
+  const demandMult = typeof getPriceDemandMult === 'function' ? getPriceDemandMult() : 1;
+  G.tt.car = (G.tt.car || 5) - dt * (G.rush.active ? 2.1 : 1.0) * demandMult;
   if(G.tt.car <= 0 && G.cars.length < 2 && G.q.length < 6 && (!G.bus || G.bus.state === 'idle')){
     G.tt.car = Math.max(4.5, 10.5 - curBuilt() * .35);
     const isTaxi = Math.random() < .55, cols = ['#facc15','#38bdf8','#f87171','#a855f7','#4ade80'];
@@ -315,9 +325,15 @@ function sim(dt){
   }
 
   if(!G.kitchen) G.kitchen = { stock: 4, timer: 0 };
+  const hasChef = (stfAll.chf || 0) > 0;
+  const maxKit = hasChef ? 10 : 6;
+  const chefWrk = hasChef ? (1.45 + 0.16 * ((S.bu && S.bu.chf && S.bu.chf.wrk) || 0)) : 1.0;
+  const chefPay = hasChef ? (1.22 + 0.08 * ((S.bu && S.bu.chf && S.bu.chf.cap) || 0)) : 1.0;
   if(hasT('rest')){
-    if(G.kitchen.stock < 6){ G.kitchen.timer += dt; if(G.kitchen.timer >= 2.6){ G.kitchen.timer = 0; G.kitchen.stock++; } }
-    else G.kitchen.timer = 0;
+    if(G.kitchen.stock < maxKit){
+      G.kitchen.timer += dt * chefWrk;
+      if(G.kitchen.timer >= 2.6){ G.kitchen.timer = 0; G.kitchen.stock++; if(hasChef) addStaffXp('chf', 0, 2); }
+    }else G.kitchen.timer = 0;
   }
 
   G.tt.t -= dt;
@@ -326,6 +342,11 @@ function sim(dt){
     G.th = { x: 580, y: 1205, fl: 0, inZone: '', wps: [], navKey: '' };
     snd('alarm'); vibe([80, 50, 80]);
   }
+
+  const restPriceM = typeof getPricePayMult === 'function' ? getPricePayMult('rest') : 1;
+  const wellPriceM = typeof getPricePayMult === 'function' ? getPricePayMult('wellness') : 1;
+  const cinPriceM = typeof getPricePayMult === 'function' ? getPricePayMult('cinema') : 1;
+  const stormPoolM = (typeof isStormActive === 'function' && isStormActive()) ? 0.85 : 1.0;
 
   (G.tables || []).forEach(tbl => {
     if(tbl.guestId && tbl.dish){
@@ -344,11 +365,13 @@ function sim(dt){
     if(tbl.guestId && !tbl.dish && !tbl.dirty && tbl.eatT > 0){
       tbl.eatT -= dt;
       if(tbl.eatT <= 0){
-        tbl.eatT = 0; tbl.waitEatT = 0; tbl.dirty = true; tbl.cash = Math.round(pr() * .75 + 16);
+        tbl.eatT = 0; tbl.waitEatT = 0; tbl.dirty = true;
+        tbl.cash = Math.round((pr() * .75 + 16) * restPriceM * chefPay * inMult);
         const g = G.gs.find(a => a.id === tbl.guestId);
         if(g){
           adjGuestSat(g, 'f', 12); adjGuestSat(g, 's', 8);
           mood(g, 1); recordBusGuestCompleted(g); recordVipGuestCompleted(g);
+          if(typeof recordWeddingGuestCompleted === 'function') recordWeddingGuestCompleted(g);
           finishGuestSatisfaction(g);
           g.mode = 'leave'; g.navKey = ''; g.wps = [];
         }
@@ -359,16 +382,17 @@ function sim(dt){
 
   if(!Array.isArray(G.showers)) G.showers = makeShowers();
   if(hasT('shw')) G.showers.forEach(sh => {
-    if(sh.st === 1){
+    if(sh.st === 1 && !wtrOut){
       if(Math.random() < .25) spawnSparks(sh.x, sh.y - 16, 1, 'water');
       sh.t -= dt;
       if(sh.t <= 0){
-        sh.st = 2; sh.cash += Math.round(pr() * .65 + 12);
+        sh.st = 2; sh.cash += Math.round((pr() * .65 + 12) * wellPriceM);
         if(G.laundry) G.laundry.dirty = Math.min(10, (G.laundry.dirty || 0) + 1);
         const g = G.gs.find(a => a.id === sh.guestId); sh.guestId = null;
         if(g){
           adjGuestSat(g, 'c', 8); adjGuestSat(g, 'f', 8);
           mood(g, 1); recordBusGuestCompleted(g); recordVipGuestCompleted(g);
+          if(typeof recordWeddingGuestCompleted === 'function') recordWeddingGuestCompleted(g);
           finishGuestSatisfaction(g);
           g.mode = 'leave'; g.navKey = ''; g.wps = [];
         }
@@ -386,6 +410,7 @@ function sim(dt){
         if(g){
           adjGuestSat(g, 'f', 14);
           mood(g, 1); recordBusGuestCompleted(g); recordVipGuestCompleted(g);
+          if(typeof recordWeddingGuestCompleted === 'function') recordWeddingGuestCompleted(g);
           finishGuestSatisfaction(g);
           g.mode = 'leave'; g.navKey = ''; g.wps = [];
         }
@@ -399,11 +424,12 @@ function sim(dt){
       if(Math.random() < .2) spawnSparks(pl.x, pl.y - 45, 1, 'water');
       pl.t -= dt;
       if(pl.t <= 0){
-        pl.st = 0; pl.cash += Math.round(pr() * 1.15 + 35);
+        pl.st = 0; pl.cash += Math.round((pr() * 1.15 + 35) * wellPriceM * stormPoolM);
         const g = G.gs.find(a => a.id === pl.guestId); pl.guestId = null;
         if(g){
           adjGuestSat(g, 'f', 16);
           mood(g, 1); recordBusGuestCompleted(g); recordVipGuestCompleted(g);
+          if(typeof recordWeddingGuestCompleted === 'function') recordWeddingGuestCompleted(g);
           finishGuestSatisfaction(g);
           g.mode = 'leave'; g.navKey = ''; g.wps = [];
         }
@@ -413,15 +439,16 @@ function sim(dt){
 
   if(!Array.isArray(G.sauna)) G.sauna = makeSaunaSpots();
   if(hasT('sauna')) G.sauna.forEach(sn => {
-    if(sn.st === 1){
+    if(sn.st === 1 && !pwrOut){
       if(Math.random() < .25) spawnSparks(sn.x, sn.y - 45, 1, 'steam');
       sn.t -= dt;
       if(sn.t <= 0){
-        sn.st = 0; sn.cash += Math.round(pr() * 1.35 + 48);
+        sn.st = 0; sn.cash += Math.round((pr() * 1.35 + 48) * wellPriceM * inMult);
         const g = G.gs.find(a => a.id === sn.guestId); sn.guestId = null;
         if(g){
           adjGuestSat(g, 'f', 14); adjGuestSat(g, 'k', 8);
           mood(g, 1); recordBusGuestCompleted(g); recordVipGuestCompleted(g);
+          if(typeof recordWeddingGuestCompleted === 'function') recordWeddingGuestCompleted(g);
           finishGuestSatisfaction(g);
           g.mode = 'leave'; g.navKey = ''; g.wps = [];
         }
@@ -431,15 +458,16 @@ function sim(dt){
 
   if(!Array.isArray(G.cinema)) G.cinema = makeCinemaSpots();
   if(hasT('cinema')) G.cinema.forEach(cn => {
-    if(cn.st === 1){
+    if(cn.st === 1 && !pwrOut){
       if(Math.random() < .14) spawnSparks(cn.x, cn.y - 40, 1, 'star');
       cn.t -= dt;
       if(cn.t <= 0){
-        cn.st = 0; cn.cash += Math.round(pr() * 1.65 + 65);
+        cn.st = 0; cn.cash += Math.round((pr() * 1.65 + 65) * cinPriceM * inMult);
         const g = G.gs.find(a => a.id === cn.guestId); cn.guestId = null;
         if(g){
           adjGuestSat(g, 'f', 16);
           mood(g, 1); recordBusGuestCompleted(g); recordVipGuestCompleted(g);
+          if(typeof recordWeddingGuestCompleted === 'function') recordWeddingGuestCompleted(g);
           finishGuestSatisfaction(g);
           g.mode = 'leave'; g.navKey = ''; g.wps = [];
         }
@@ -449,15 +477,16 @@ function sim(dt){
 
   if(!Array.isArray(G.casino)) G.casino = makeCasinoSpots();
   if(hasT('casino')) G.casino.forEach(cs => {
-    if(cs.st === 1){
+    if(cs.st === 1 && !pwrOut){
       if(Math.random() < .18) spawnSparks(cs.x, cs.y - 10, 1, 'cash');
       cs.t -= dt;
       if(cs.t <= 0){
-        cs.st = 0; cs.cash += Math.round(pr() * 2.10 + 95);
+        cs.st = 0; cs.cash += Math.round((pr() * 2.10 + 95) * inMult);
         const g = G.gs.find(a => a.id === cs.guestId); cs.guestId = null;
         if(g){
           adjGuestSat(g, 'f', 16);
           mood(g, 1); recordBusGuestCompleted(g); recordVipGuestCompleted(g);
+          if(typeof recordWeddingGuestCompleted === 'function') recordWeddingGuestCompleted(g);
           finishGuestSatisfaction(g);
           g.mode = 'leave'; g.navKey = ''; g.wps = [];
         }
@@ -471,11 +500,12 @@ function sim(dt){
       if(Math.random() < .18) spawnSparks(sb.x, sb.y - 12, 1, 'bubble');
       sb.t -= dt;
       if(sb.t <= 0){
-        sb.st = 0; sb.cash += Math.round(pr() * 2.50 + 130);
+        sb.st = 0; sb.cash += Math.round((pr() * 2.50 + 130) * inMult);
         const g = G.gs.find(a => a.id === sb.guestId); sb.guestId = null;
         if(g){
           adjGuestSat(g, 'f', 18);
           mood(g, 1); recordBusGuestCompleted(g); recordVipGuestCompleted(g);
+          if(typeof recordWeddingGuestCompleted === 'function') recordWeddingGuestCompleted(g);
           finishGuestSatisfaction(g);
           g.mode = 'leave'; g.navKey = ''; g.wps = [];
         }
@@ -511,6 +541,7 @@ function sim(dt){
         if(g){
           adjGuestSat(g, 'f', 18);
           mood(g, 1); recordBusGuestCompleted(g); recordVipGuestCompleted(g);
+          if(typeof recordWeddingGuestCompleted === 'function') recordWeddingGuestCompleted(g);
           finishGuestSatisfaction(g);
           g.mode = 'leave'; g.navKey = ''; g.wps = [];
         }
@@ -522,6 +553,7 @@ function sim(dt){
 
   /* Guests AI */
   G.gs.forEach(g => {
+    if(g.medLock){ g.w = 0; return; }
     if(g.mode === 'q'){
       const qx = 580, qy = Math.min(1190, 965 + G.q.indexOf(g.id) * 28), dq = dist(g.x, g.y, qx, qy);
       if(dq > 3){ const step = Math.min(dq, 135 * dt); g.x += (qx - g.x) / dq * step; g.y += (qy - g.y) / dq * step; g.w = (g.w || 0) + dt * 11; }
@@ -574,14 +606,14 @@ function sim(dt){
       else{
         g.x = sh.x; g.y = 755; g.inZone = 'sh' + g.showerIdx; g.w = 0;
         if(sh.st === 0){
-          if((S.towels || 0) > 0){ S.towels--; sh.st = 1; sh.t = 5.0; }
+          if(!wtrOut && (S.towels || 0) > 0){ S.towels--; sh.st = 1; sh.t = 5.0; }
           else{
             g.v = (g.v || 0) + dt;
             if(g.v > 10){
               sh.guestId = null;
               if(g.vip && G.vip) G.vip.active = false;
               adjGuestSat(g, 'c', -25); mood(g, 0);
-              finishGuestSatisfaction(g, 'v sprchách neboli čisté uteráky');
+              finishGuestSatisfaction(g, wtrOut ? 'nejde voda v sprchách' : 'v sprchách neboli čisté uteráky');
               g.mode = 'leave'; g.navKey = ''; g.wps = [];
             }
           }
@@ -618,7 +650,7 @@ function sim(dt){
       if(followWaypoints(g, 138, dt)) g.w = (g.w || 0) + dt * 11;
       else{
         g.x = sn.x; g.y = sn.y; g.inZone = 'sauna'; g.w = 0;
-        if(sn.st === 0){ sn.st = 1; sn.t = 6.0; }
+        if(sn.st === 0 && !pwrOut){ sn.st = 1; sn.t = 6.0; }
       }
       return;
     }
@@ -629,7 +661,7 @@ function sim(dt){
       if(followWaypoints(g, 138, dt)) g.w = (g.w || 0) + dt * 11;
       else{
         g.x = cn.x; g.y = cn.y + 22; g.inZone = 'cinema'; g.w = 0;
-        if(cn.st === 0){ cn.st = 1; cn.t = 6.0; }
+        if(cn.st === 0 && !pwrOut){ cn.st = 1; cn.t = 6.0; }
       }
       return;
     }
@@ -640,7 +672,7 @@ function sim(dt){
       if(followWaypoints(g, 138, dt)) g.w = (g.w || 0) + dt * 11;
       else{
         g.x = cs.x; g.y = cs.y + 28; g.inZone = 'casino'; g.w = 0;
-        if(cs.st === 0){ cs.st = 1; cs.t = 6.0; }
+        if(cs.st === 0 && !pwrOut){ cs.st = 1; cs.t = 6.0; }
       }
       return;
     }
@@ -682,16 +714,17 @@ function sim(dt){
       if(followWaypoints(g, 138, dt)) g.w = (g.w || 0) + dt * 11;
       else{
         g.x = stall.x; g.y = stall.y; g.inZone = 'wc'; g.w = 0;
-        if(S.wp > 0 && !stall.dirty){
+        if(!wtrOut && S.wp > 0 && !stall.dirty){
           g.u = (g.u || 0) + dt;
           if(g.u > 2.2){
             S.wp--;
             stall.guestId = null;
             if(Math.random() < 0.45) stall.dirty = true;
             G.wq = G.wq.filter(i => i !== g.id);
-            money(Math.max(8, Math.round(pr() * .4)), g.x, g.y - 24);
+            moneyCat(Math.max(8, Math.round(pr() * .4)), g.x, g.y - 24, 'wellness');
             adjGuestSat(g, 'c', 6);
             recordBusGuestCompleted(g); recordVipGuestCompleted(g);
+            if(typeof recordWeddingGuestCompleted === 'function') recordWeddingGuestCompleted(g);
             finishGuestSatisfaction(g);
             g.mode = 'leave'; g.navKey = ''; g.wps = [];
           }
@@ -702,7 +735,7 @@ function sim(dt){
             G.wq = G.wq.filter(i => i !== g.id);
             if(g.vip && G.vip) G.vip.active = false;
             adjGuestSat(g, 'c', -30); mood(g, 0);
-            finishGuestSatisfaction(g, 'na toaletách chýbal papier alebo čistota');
+            finishGuestSatisfaction(g, wtrOut ? 'porucha vody na toaletách' : 'na toaletách chýbal papier alebo čistota');
             g.mode = 'leave'; g.navKey = ''; g.wps = [];
           }
         }
@@ -741,6 +774,7 @@ function sim(dt){
           g.navKey = ''; g.wps = [];
           if(!pickNextActivityForGuest(g)){
             recordBusGuestCompleted(g); recordVipGuestCompleted(g);
+            if(typeof recordWeddingGuestCompleted === 'function') recordWeddingGuestCompleted(g);
             finishGuestSatisfaction(g);
             g.mode = 'leave';
           }
@@ -808,11 +842,13 @@ function sim(dt){
       spawnSparks(p.x, p.y - 14, 18, 'star'); snd('boost', p.x, p.y - 14); vibe([40, 25, 40]);
     }
     if(G.th && dist(p.x, p.y, G.th.x, G.th.y) < 34){
-      money(Math.round(55 * pr() / 14 * 10), G.th.x, G.th.y);
+      moneyCat(Math.round(55 * pr() / 14 * 10), G.th.x, G.th.y, 'events');
       if(S.stats) S.stats.thieves = (S.stats.thieves || 0) + 1;
       spawnSparks(G.th.x, G.th.y, 18, 'star'); progQuest('thief', 1);
       snd('cash', G.th.x, G.th.y); G.th = null; vibe([40, 30, 40]);
     }
+
+    const handlingEvent = (typeof tryPlayerHandleEvent === 'function') ? tryPlayerHandleEvent(p, dt) : false;
 
     for(let ti = G.trash.length - 1; ti >= 0; ti--){
       const tr = G.trash[ti];
@@ -882,12 +918,12 @@ function sim(dt){
       for(let r = 0; r < nrooms(); r++) if((rl[r] || 1) < 3 && dist(p.x, p.y, PAD(r)[0], PAD(r)[1]) < 34){ z = 'u' + r; break; }
       if(!z) for(let r = 0; r < nrooms(); r++) if(Math.abs(p.x - ROOMX[r][0]) < ROOM_W / 2 - 8 && Math.abs(p.y - ROOMX[r][1]) < ROOM_H / 2 - 8){ z = 'r' + r; break; }
     }
-    if(z !== p.z){ p.z = z; p.pr = 0; }
+    if(z !== p.z){ p.z = z; if(!handlingEvent) p.pr = 0; }
 
     if(p.bagRoom >= 0 && p.bagRoom < nrooms() && (z === ('r' + p.bagRoom) || dist(p.x, p.y, ROOM_DOOR(p.bagRoom)[0], ROOM_DOOR(p.bagRoom)[1]) < 38)){
       const rIdx = p.bagRoom, rew = p.bagReward || 35;
       p.bagRoom = -1; p.bagReward = 0;
-      money(rew, p.x, p.y - 30);
+      moneyCat(rew, p.x, p.y - 30, 'tips');
       if(S.stats) S.stats.bags = (S.stats.bags || 0) + 1;
       const bagGuest = G.gs.find(a => a.room === rIdx);
       if(bagGuest) adjGuestSat(bagGuest, 's', 12);
@@ -898,7 +934,8 @@ function sim(dt){
       snd('cash', p.x, p.y);
     }
 
-    if(!z) p.pr = 0;
+    if(handlingEvent){ /* progres ovláda tryPlayerHandleEvent */ }
+    else if(!z) p.pr = 0;
     else if(z === 'bld' || z[0] === 'u'){
       p.pr = 0;
       const isb = z === 'bld', r = +z.slice(1), c = isb ? bcost(bl()[ws.built]) : ucost(r);
@@ -970,31 +1007,52 @@ function sim(dt){
       }
     }
 
-    if(G.desk > 0 && dist(p.x, p.y, 655, 855) < magR){ const v = G.desk; G.desk = 0; pick(p, 655, 855, v); }
-    if((G.tipsJar || 0) > 0 && dist(p.x, p.y, TIPS_JAR[0], TIPS_JAR[1]) < magR){ const v = G.tipsJar; G.tipsJar = 0; pick(p, TIPS_JAR[0], TIPS_JAR[1], v); }
-    if(G.recycler && G.recycler.cash > 0 && dist(p.x, p.y, RECYCLER_CASH[0], RECYCLER_CASH[1]) < magR){ const v = G.recycler.cash; G.recycler.cash = 0; pick(p, RECYCLER_CASH[0], RECYCLER_CASH[1], v); }
-    for(let k = 0; k < nrooms(); k++){ const r = G.rooms[k]; if(r.cash > 0 && dist(p.x, p.y, PILE(k)[0], PILE(k)[1]) < magR){ const v = r.cash; r.cash = 0; pick(p, PILE(k)[0], PILE(k)[1], v); } }
-    if(hasT('shw')) G.showers.forEach(sh => { if(sh.cash > 0 && dist(p.x, p.y, sh.x, sh.y + 42) < magR){ const v = sh.cash; sh.cash = 0; pick(p, sh.x, sh.y + 42, v); } });
-    if(hasT('gym')) G.gym.forEach(gm => { if(gm.cash > 0 && dist(p.x, p.y, gm.x, gm.y + 42) < magR){ const v = gm.cash; gm.cash = 0; pick(p, gm.x, gm.y + 42, v); } });
-    if(hasT('pool')) G.pool.forEach(pl => { if(pl.cash > 0 && dist(p.x, p.y, pl.x, pl.y + 15) < magR){ const v = pl.cash; pl.cash = 0; pick(p, pl.x, pl.y + 15, v); } });
-    if(hasT('sauna')) G.sauna.forEach(sn => { if(sn.cash > 0 && dist(p.x, p.y, sn.x, sn.y + 15) < magR){ const v = sn.cash; sn.cash = 0; pick(p, sn.x, sn.y + 15, v); } });
-    if(hasT('cinema')) G.cinema.forEach(cn => { if(cn.cash > 0 && dist(p.x, p.y, cn.x, cn.y + 38) < magR){ const v = cn.cash; cn.cash = 0; pick(p, cn.x, cn.y + 38, v); } });
-    if(hasT('casino')) G.casino.forEach(cs => { if(cs.cash > 0 && dist(p.x, p.y, cs.x, cs.y + 42) < magR){ const v = cs.cash; cs.cash = 0; pick(p, cs.x, cs.y + 42, v); } });
-    if(hasT('skybar')) G.skybar.forEach(sb => { if(sb.cash > 0 && dist(p.x, p.y, sb.x, sb.y + 40) < magR){ const v = sb.cash; sb.cash = 0; pick(p, sb.x, sb.y + 40, v); } });
-    if(hasT('heli')) G.heli.forEach(hl => { if(hl.cash > 0 && dist(p.x, p.y, hl.x, hl.y + 42) < magR){ const v = hl.cash; hl.cash = 0; pick(p, hl.x, hl.y + 42, v); } });
-    if(hasT('rest')) (G.tables || []).forEach(tbl => { if(tbl.cash > 0 && dist(p.x, p.y, tbl.x + 18, tbl.y - 16) < magR){ const v = tbl.cash; tbl.cash = 0; pick(p, tbl.x + 18, tbl.y - 16, v); } });
+    if(G.desk > 0 && dist(p.x, p.y, 655, 855) < magR){ const v = G.desk; G.desk = 0; pick(p, 655, 855, v, 'rooms'); }
+    if((G.tipsJar || 0) > 0 && dist(p.x, p.y, TIPS_JAR[0], TIPS_JAR[1]) < magR){ const v = G.tipsJar; G.tipsJar = 0; pick(p, TIPS_JAR[0], TIPS_JAR[1], v, 'tips'); }
+    if(G.recycler && G.recycler.cash > 0 && dist(p.x, p.y, RECYCLER_CASH[0], RECYCLER_CASH[1]) < magR){ const v = G.recycler.cash; G.recycler.cash = 0; pick(p, RECYCLER_CASH[0], RECYCLER_CASH[1], v, 'recycle'); }
+    for(let k = 0; k < nrooms(); k++){ const r = G.rooms[k]; if(r.cash > 0 && dist(p.x, p.y, PILE(k)[0], PILE(k)[1]) < magR){ const v = r.cash; r.cash = 0; pick(p, PILE(k)[0], PILE(k)[1], v, 'rooms'); } }
+    if(hasT('shw')) G.showers.forEach(sh => { if(sh.cash > 0 && dist(p.x, p.y, sh.x, sh.y + 42) < magR){ const v = sh.cash; sh.cash = 0; pick(p, sh.x, sh.y + 42, v, 'wellness'); } });
+    if(hasT('gym')) G.gym.forEach(gm => { if(gm.cash > 0 && dist(p.x, p.y, gm.x, gm.y + 42) < magR){ const v = gm.cash; gm.cash = 0; pick(p, gm.x, gm.y + 42, v, 'gym'); } });
+    if(hasT('pool')) G.pool.forEach(pl => { if(pl.cash > 0 && dist(p.x, p.y, pl.x, pl.y + 15) < magR){ const v = pl.cash; pl.cash = 0; pick(p, pl.x, pl.y + 15, v, 'wellness'); } });
+    if(hasT('sauna')) G.sauna.forEach(sn => { if(sn.cash > 0 && dist(p.x, p.y, sn.x, sn.y + 15) < magR){ const v = sn.cash; sn.cash = 0; pick(p, sn.x, sn.y + 15, v, 'wellness'); } });
+    if(hasT('cinema')) G.cinema.forEach(cn => { if(cn.cash > 0 && dist(p.x, p.y, cn.x, cn.y + 38) < magR){ const v = cn.cash; cn.cash = 0; pick(p, cn.x, cn.y + 38, v, 'cinema'); } });
+    if(hasT('casino')) G.casino.forEach(cs => { if(cs.cash > 0 && dist(p.x, p.y, cs.x, cs.y + 42) < magR){ const v = cs.cash; cs.cash = 0; pick(p, cs.x, cs.y + 42, v, 'casino'); } });
+    if(hasT('skybar')) G.skybar.forEach(sb => { if(sb.cash > 0 && dist(p.x, p.y, sb.x, sb.y + 40) < magR){ const v = sb.cash; sb.cash = 0; pick(p, sb.x, sb.y + 40, v, 'skybar'); } });
+    if(hasT('heli')) G.heli.forEach(hl => { if(hl.cash > 0 && dist(p.x, p.y, hl.x, hl.y + 42) < magR){ const v = hl.cash; hl.cash = 0; pick(p, hl.x, hl.y + 42, v, 'heli'); } });
+    if(hasT('rest')) (G.tables || []).forEach(tbl => { if(tbl.cash > 0 && dist(p.x, p.y, tbl.x + 18, tbl.y - 16) < magR){ const v = tbl.cash; tbl.cash = 0; pick(p, tbl.x + 18, tbl.y - 16, v, 'rest'); } });
   });
 
-  /* AI Staff */
+  /* AI Staff (Etapa 2: XP, únava/prestávky, zóny, nové pozície) */
   npcSync();
+  const hasMgr = (stfAll.mgr || 0) > 0;
+  const shiftDef = typeof getShiftDef === 'function' ? getShiftDef() : { speed: 1, fatigue: 1 };
+  const autoBreak = !(S.staffCfg && S.staffCfg.autoBreak === false);
+
   G.npc.forEach(n => {
     n.t -= dt;
+    const ni = n.i || 0;
+    const meta = getStaffMeta(n.k, ni);
+    const eff = getStaffEffMult(n.k, ni);
     const bu = (S.bu && S.bu[n.k]) || { spd: 0, wrk: 0, cap: 0 };
-    const u = (1 + 0.5 * (bu.wrk || 0)) * botWorkMult(), npcSpeed = 124 * (1 + 0.14 * (bu.spd || 0)) * botSpeedMult(), ni = n.i || 0, stf = S.staff || {};
+    const u = (1 + 0.5 * (bu.wrk || 0)) * botWorkMult() * eff;
+    const npcSpeed = 124 * (1 + 0.14 * (bu.spd || 0)) * botSpeedMult() * eff;
+    const stf = stfAll;
     const capX = bu.cap || 0, maxTrash = 4 + capX, capSup = 2 + capX, capTow = 2 + capX;
-    const payMul = (n.k === 'mai' || n.k === 'sec') ? 1 : 1 + 0.1 * capX;
-    const money = (v, px, py) => moneyX(v, px, py, payMul);
+    const payMul = (n.k === 'mai' || n.k === 'sec' || n.k === 'tec' || n.k === 'med' || n.k === 'chf' || n.k === 'mgr') ? 1 : 1 + 0.1 * capX;
+    const money = (v, px, py, cat = 'rooms') => moneyX(v, px, py, payMul, cat);
     let atTarget = false, wantToMove = true;
+
+    /* Prestávka pri nízkej energii */
+    if(meta.rest){
+      const [hx, hy] = npcHome(n.k, ni);
+      setNavTarget(n, 'rest_' + n.k + '_' + ni, { zone: '', entry: NAV_NODES[nearestNavNode(hx, hy)], target: [hx, hy] });
+      if(followWaypoints(n, npcSpeed * 1.1, dt)) n.w = (n.w || 0) + dt * 11;
+      else{ n.w = 0; wantToMove = false; atTarget = true; }
+      meta.energy = Math.min(100, meta.energy + (hasMgr ? 26 : 20) * dt);
+      if(meta.energy >= 96){ meta.rest = false; n.navKey = ''; n.wps = []; }
+      return;
+    }
+
     const takenKeys = new Set();
     G.npc.forEach(o => { if(o !== n && o.k === n.k && o.navKey) takenKeys.add(o.navKey); });
     const free = key => !takenKeys.has(key);
@@ -1004,7 +1062,11 @@ function sim(dt){
       if(followWaypoints(n, npcSpeed, dt)) n.w = (n.w || 0) + dt * 11;
       else{
         n.w = 0; wantToMove = false; atTarget = true;
-        if(n.t <= 0){ n.t = 3.5 / u; if(!serve(false) && G.desk > 0){ money(G.desk, n.x, n.y); G.desk = 0; snd('cash', n.x, n.y); } }
+        if(n.t <= 0){
+          n.t = 3.5 / u;
+          if(serve(false)){ addStaffXp('rec', ni, 4, n.x, n.y); }
+          else if(G.desk > 0){ money(G.desk, n.x, n.y, 'rooms'); G.desk = 0; snd('cash', n.x, n.y); addStaffXp('rec', ni, 2, n.x, n.y); }
+        }
       }
     }else if(n.k === 'bel'){
       if(n.bagRoom === undefined) n.bagRoom = -1;
@@ -1012,22 +1074,20 @@ function sim(dt){
         if(n.bagRoom >= nrooms()){
           n.bagRoom = -1; n.navKey = ''; n.wps = [];
         }else{
-          const rIdx = n.bagRoom;
-          const [rx, ry] = ROOMX[rIdx];
+          const rIdx = n.bagRoom, [rx, ry] = ROOMX[rIdx];
           setNavTarget(n, 'bel_rm_' + rIdx, { zone: 'r' + rIdx, entry: ROOM_ENTRY(rIdx), door: ROOM_DOOR(rIdx), target: [rx + 15, ry + 20] });
           if(followWaypoints(n, npcSpeed * 1.15, dt)) n.w = (n.w || 0) + dt * 12;
           else{
             n.w = 0; wantToMove = false;
             const rew = n.bagReward || 30;
-            n.bagRoom = -1; n.bagReward = 0;
-            n.navKey = ''; n.wps = [];
-            money(rew, n.x, n.y - 26);
+            n.bagRoom = -1; n.bagReward = 0; n.navKey = ''; n.wps = [];
+            money(rew, n.x, n.y - 26, 'tips');
             if(S.stats) S.stats.bags = (S.stats.bags || 0) + 1;
             const bagGuest = G.gs.find(a => a.room === rIdx);
             if(bagGuest) adjGuestSat(bagGuest, 's', 10);
             S.rate = cl(S.rate + .04, 1, 5);
             spawnSparks(n.x, n.y - 10, 10, 'star');
-            snd('cash', n.x, n.y);
+            snd('cash', n.x, n.y); addStaffXp('bel', ni, 6, n.x, n.y);
           }
         }
       }else if(Array.isArray(G.luggage) && G.luggage.some(b => free('bel_pick_' + b.id))){
@@ -1039,13 +1099,9 @@ function sim(dt){
           const idx = G.luggage.findIndex(b => b.id === bag.id);
           if(idx >= 0){
             const picked = G.luggage.splice(idx, 1)[0];
-            n.bagRoom = picked.room;
-            n.bagReward = picked.reward;
-            n.navKey = ''; n.wps = [];
+            n.bagRoom = picked.room; n.bagReward = picked.reward; n.navKey = ''; n.wps = [];
             snd('pick');
-          }else{
-            n.navKey = ''; n.wps = [];
-          }
+          }else{ n.navKey = ''; n.wps = []; }
         }
       }else{
         setNavTarget(n, 'bel_idle' + ni, { zone: '', entry: [485, 955], target: [460 + ni * 34, 920] });
@@ -1062,15 +1118,15 @@ function sim(dt){
       if(poolCash){
         setNavTarget(n, 'lif_pool_' + poolCash.id, { zone: 'pool', entry: [325, 200], target: [poolCash.x, poolCash.y + 10] });
         if(followWaypoints(n, npcSpeed * 1.1, dt)) n.w = (n.w || 0) + dt * 12;
-        else{ n.w = 0; wantToMove = false; if(n.t <= 0){ n.t = 0.22 / u; money(poolCash.cash, n.x, n.y); poolCash.cash = 0; snd('cash', n.x, n.y); n.navKey = ''; } }
+        else{ n.w = 0; wantToMove = false; if(n.t <= 0){ n.t = 0.22 / u; money(poolCash.cash, n.x, n.y, 'wellness'); poolCash.cash = 0; snd('cash', n.x, n.y); addStaffXp('lif', ni, 4, n.x, n.y); n.navKey = ''; } }
       }else if(saunaCash){
         setNavTarget(n, 'lif_sauna_' + saunaCash.id, { zone: 'sauna', entry: [835, 200], target: [saunaCash.x, saunaCash.y + 10] });
         if(followWaypoints(n, npcSpeed * 1.1, dt)) n.w = (n.w || 0) + dt * 12;
-        else{ n.w = 0; wantToMove = false; if(n.t <= 0){ n.t = 0.22 / u; money(saunaCash.cash, n.x, n.y); saunaCash.cash = 0; snd('cash', n.x, n.y); n.navKey = ''; } }
+        else{ n.w = 0; wantToMove = false; if(n.t <= 0){ n.t = 0.22 / u; money(saunaCash.cash, n.x, n.y, 'wellness'); saunaCash.cash = 0; snd('cash', n.x, n.y); addStaffXp('lif', ni, 4, n.x, n.y); n.navKey = ''; } }
       }else if(gymCash){
         setNavTarget(n, 'lif_gym_' + gymCash.id, { zone: 'gm' + gymCash.id, entry: [355, 955], door: [355, 978], target: [gymCash.x, gymCash.y + 42] });
         if(followWaypoints(n, npcSpeed * 1.1, dt)) n.w = (n.w || 0) + dt * 12;
-        else{ n.w = 0; wantToMove = false; if(n.t <= 0){ n.t = 0.22 / u; money(gymCash.cash, n.x, n.y); gymCash.cash = 0; snd('cash', n.x, n.y); n.navKey = ''; } }
+        else{ n.w = 0; wantToMove = false; if(n.t <= 0){ n.t = 0.22 / u; money(gymCash.cash, n.x, n.y, 'gym'); gymCash.cash = 0; snd('cash', n.x, n.y); addStaffXp('lif', ni, 4, n.x, n.y); n.navKey = ''; } }
       }else if(needShwTowels && (n.towels || 0) === 0 && G.laundry && G.laundry.clean > 0){
         setNavTarget(n, 'lif_laun', { zone: 'laun', entry: [246, 1050], door: [217, 1050], target: [168, 1075] });
         if(followWaypoints(n, npcSpeed, dt)) n.w = (n.w || 0) + dt * 11;
@@ -1078,11 +1134,11 @@ function sim(dt){
       }else if(needShwTowels && (n.towels || 0) > 0){
         setNavTarget(n, 'lif_towels', { zone: 'sh0', entry: [355, 955], door: [355, 827], target: [355, 795] });
         if(followWaypoints(n, npcSpeed, dt)) n.w = (n.w || 0) + dt * 11;
-        else{ n.w = 0; wantToMove = false; if(n.t <= 0){ n.t = 0.8 / u; n.towels--; S.towels = Math.min(10, (S.towels || 0) + 5); spawnSparks(SHOWER_ZONE[0], SHOWER_ZONE[1], 8, 'star'); snd('clean', SHOWER_ZONE[0], SHOWER_ZONE[1]); n.navKey = ''; } }
+        else{ n.w = 0; wantToMove = false; if(n.t <= 0){ n.t = 0.8 / u; n.towels--; S.towels = Math.min(10, (S.towels || 0) + 5); spawnSparks(SHOWER_ZONE[0], SHOWER_ZONE[1], 8, 'star'); snd('clean', SHOWER_ZONE[0], SHOWER_ZONE[1]); addStaffXp('lif', ni, 4, n.x, n.y); n.navKey = ''; } }
       }else if(dirtyShw){
         setNavTarget(n, 'lif_shw_' + dirtyShw.id, { zone: 'sh' + dirtyShw.id, entry: [355, 955], door: [355, 827], target: [dirtyShw.x, 785] });
         if(followWaypoints(n, npcSpeed, dt)) n.w = (n.w || 0) + dt * 11;
-        else{ n.w = 0; wantToMove = false; if(n.t <= 0){ n.t = 1.1 / u; if(dirtyShw.cash > 0){ money(dirtyShw.cash, n.x, n.y); dirtyShw.cash = 0; snd('cash', n.x, n.y); } if(dirtyShw.st === 2){ dirtyShw.st = 0; if(S.stats) S.stats.cleaned = (S.stats.cleaned || 0) + 1; spawnSparks(dirtyShw.x, dirtyShw.y, 10, 'star'); snd('clean', dirtyShw.x, dirtyShw.y); } n.navKey = ''; } }
+        else{ n.w = 0; wantToMove = false; if(n.t <= 0){ n.t = 1.1 / u; if(dirtyShw.cash > 0){ money(dirtyShw.cash, n.x, n.y, 'wellness'); dirtyShw.cash = 0; snd('cash', n.x, n.y); } if(dirtyShw.st === 2){ dirtyShw.st = 0; if(S.stats) S.stats.cleaned = (S.stats.cleaned || 0) + 1; spawnSparks(dirtyShw.x, dirtyShw.y, 10, 'star'); snd('clean', dirtyShw.x, dirtyShw.y); addStaffXp('lif', ni, 5, n.x, n.y); } n.navKey = ''; } }
       }else{
         const waitTop = hasT('pool') || hasT('sauna');
         setNavTarget(n, waitTop ? 'lif_idle_top' : 'lif_idle_mid', { zone: '', entry: waitTop ? [580, 200] : [355, 955], target: waitTop ? [580, 200] : [355, 955] });
@@ -1090,6 +1146,11 @@ function sim(dt){
         else{ n.w = 0; wantToMove = false; atTarget = true; }
       }
     }else if(n.k === 'mai'){
+      const zMode = getMaidZone(ni);
+      const allowRooms = zMode === 'all' || zMode === 'rooms';
+      const allowHyg   = zMode === 'all' || zMode === 'hygiene';
+      const allowAttr  = zMode === 'all' || zMode === 'attr';
+
       if((n.trash || 0) < maxTrash){
         for(let ti = G.trash.length - 1; ti >= 0; ti--){
           if(dist(n.x, n.y, G.trash[ti].x, G.trash[ti].y) < 30){
@@ -1099,20 +1160,20 @@ function sim(dt){
         }
       }
       const hasLif = (stf.lif || 0) > 0;
-      const needSupply = (S.wp <= 4) || G.wcStalls.some(s => s.dirty);
-      const dirtyWc = G.wcStalls.find(s => s.dirty && free('mai_wc_clean_' + s.id));
-      const dirtyShw = (!hasLif && hasT('shw')) ? G.showers.find(s => (s.st === 2 || s.cash > 0) && free('mai_shw_' + s.id)) : null;
-      const dirtyRoomIdx = G.rooms.findIndex((r, i) => i < nrooms() && (r.st === 2 || r.cash > 0) && free('mai_rm_' + i));
-      const gymCash = (!hasLif && hasT('gym')) ? G.gym.find(g => g.cash > 0 && free('mai_gym_' + g.id)) : null;
-      const poolCash = (!hasLif && hasT('pool')) ? G.pool.find(p => p.cash > 0 && free('mai_pool_' + p.id)) : null;
-      const saunaCash = (!hasLif && hasT('sauna')) ? G.sauna.find(s => s.cash > 0 && free('mai_sauna_' + s.id)) : null;
-      const cinemaCash = (hasT('cinema') && !stf.cin) ? G.cinema.find(c => c.cash > 0 && free('mai_cin_' + c.id)) : null;
-      const casinoCash = hasT('casino') ? G.casino.find(c => c.cash > 0 && free('mai_cas_' + c.id)) : null;
-      const skybarCash = (hasT('skybar') && !stf.lou) ? G.skybar.find(b => b.cash > 0 && free('mai_sky_' + b.id)) : null;
-      const heliCash = (hasT('heli') && !stf.hel) ? G.heli.find(h => h.cash > 0 && free('mai_heli_' + h.id)) : null;
-      const dirtyTbl = hasT('rest') ? (G.tables || []).find((tb, ti) => (tb.dirty || tb.cash > 0) && free('mai_tbl_' + ti)) : null;
+      const needSupply = allowHyg && ((S.wp <= 4) || G.wcStalls.some(s => s.dirty));
+      const dirtyWc = allowHyg ? G.wcStalls.find(s => s.dirty && free('mai_wc_clean_' + s.id)) : null;
+      const dirtyShw = (allowHyg && !hasLif && hasT('shw')) ? G.showers.find(s => (s.st === 2 || s.cash > 0) && free('mai_shw_' + s.id)) : null;
+      const dirtyRoomIdx = allowRooms ? G.rooms.findIndex((r, i) => i < nrooms() && (r.st === 2 || r.cash > 0) && free('mai_rm_' + i)) : -1;
+      const gymCash = (allowAttr && !hasLif && hasT('gym')) ? G.gym.find(g => g.cash > 0 && free('mai_gym_' + g.id)) : null;
+      const poolCash = (allowAttr && !hasLif && hasT('pool')) ? G.pool.find(p => p.cash > 0 && free('mai_pool_' + p.id)) : null;
+      const saunaCash = (allowAttr && !hasLif && hasT('sauna')) ? G.sauna.find(s => s.cash > 0 && free('mai_sauna_' + s.id)) : null;
+      const cinemaCash = (allowAttr && hasT('cinema') && !stf.cin) ? G.cinema.find(c => c.cash > 0 && free('mai_cin_' + c.id)) : null;
+      const casinoCash = (allowAttr && hasT('casino')) ? G.casino.find(c => c.cash > 0 && free('mai_cas_' + c.id)) : null;
+      const skybarCash = (allowAttr && hasT('skybar') && !stf.lou) ? G.skybar.find(b => b.cash > 0 && free('mai_sky_' + b.id)) : null;
+      const heliCash = (allowAttr && hasT('heli') && !stf.hel) ? G.heli.find(h => h.cash > 0 && free('mai_heli_' + h.id)) : null;
+      const dirtyTbl = (allowAttr && hasT('rest')) ? (G.tables || []).find((tb, ti) => (tb.dirty || tb.cash > 0) && free('mai_tbl_' + ti)) : null;
       const floorTrash = G.trash.find(t => free('mai_tr_' + t.id)) || null;
-      const urgent = dirtyWc || dirtyShw || dirtyRoomIdx >= 0 || S.wp <= 4 || (!hasLif && hasT('shw') && (S.towels || 0) <= 4);
+      const urgent = dirtyWc || dirtyShw || dirtyRoomIdx >= 0 || (allowHyg && S.wp <= 4) || (allowHyg && !hasLif && hasT('shw') && (S.towels || 0) <= 4);
 
       if((n.trash || 0) >= maxTrash - 1 || ((n.trash || 0) > 0 && !urgent && !poolCash && !saunaCash && !cinemaCash && !casinoCash && !skybarCash && !heliCash && !floorTrash)){
         setNavTarget(n, 'mai_recyc', { zone: 'recyc', entry: [785, 1055], door: [815, 1055], target: [865, 1035] });
@@ -1122,26 +1183,25 @@ function sim(dt){
           if(n.t <= 0){
             n.t = .25;
             const dumped = Math.max(1, n.trash || 1);
-            n.trash = 0;
-            G.recycler.vib = .45;
+            n.trash = 0; G.recycler.vib = .45;
             G.recycler.cash += Math.round((pr() * .6 + 14) * dumped);
             if(S.stats) S.stats.recycled = (S.stats.recycled || 0) + dumped;
             S.rate = cl(S.rate + .04 * dumped, 1, 5);
             spawnSparks(RECYCLER_BINS[0], RECYCLER_BINS[1], 10, 'recycle');
             snd('recycle', RECYCLER_BINS[0], RECYCLER_BINS[1]);
-            if(G.recycler.cash > 0){ money(G.recycler.cash, n.x, n.y); G.recycler.cash = 0; snd('cash', n.x, n.y); }
-            n.inZone = 'recyc';
-            n.navKey = ''; n.wps = [];
+            if(G.recycler.cash > 0){ money(G.recycler.cash, n.x, n.y, 'recycle'); G.recycler.cash = 0; snd('cash', n.x, n.y); }
+            addStaffXp('mai', ni, 4 * dumped, n.x, n.y);
+            n.inZone = 'recyc'; n.navKey = ''; n.wps = [];
           }
         }
       }else if(n.y < 430 && poolCash){
         setNavTarget(n, 'mai_pool_' + poolCash.id, { zone: 'pool', entry: [325, 200], target: [poolCash.x, poolCash.y + 10] });
         if(followWaypoints(n, npcSpeed, dt)) n.w = (n.w || 0) + dt * 11;
-        else{ n.w = 0; wantToMove = false; if(n.t <= 0){ n.t = 0.25 / u; money(poolCash.cash, n.x, n.y); poolCash.cash = 0; snd('cash', n.x, n.y); n.navKey = ''; } }
+        else{ n.w = 0; wantToMove = false; if(n.t <= 0){ n.t = 0.25 / u; money(poolCash.cash, n.x, n.y, 'wellness'); poolCash.cash = 0; snd('cash', n.x, n.y); addStaffXp('mai', ni, 3, n.x, n.y); n.navKey = ''; } }
       }else if(n.y < 430 && saunaCash){
         setNavTarget(n, 'mai_sauna_' + saunaCash.id, { zone: 'sauna', entry: [835, 200], target: [saunaCash.x, saunaCash.y + 10] });
         if(followWaypoints(n, npcSpeed, dt)) n.w = (n.w || 0) + dt * 11;
-        else{ n.w = 0; wantToMove = false; if(n.t <= 0){ n.t = 0.25 / u; money(saunaCash.cash, n.x, n.y); saunaCash.cash = 0; snd('cash', n.x, n.y); n.navKey = ''; } }
+        else{ n.w = 0; wantToMove = false; if(n.t <= 0){ n.t = 0.25 / u; money(saunaCash.cash, n.x, n.y, 'wellness'); saunaCash.cash = 0; snd('cash', n.x, n.y); addStaffXp('mai', ni, 3, n.x, n.y); n.navKey = ''; } }
       }else if(needSupply && (n.carry || 0) < capSup){
         setNavTarget(n, 'mai_sup', { zone: 'sup', entry: [246, 715], door: [217, 715], target: [165, 715] });
         if(followWaypoints(n, npcSpeed, dt)) n.w = (n.w || 0) + dt * 11;
@@ -1149,61 +1209,61 @@ function sim(dt){
       }else if(dirtyWc && (n.carry || 0) > 0){
         setNavTarget(n, 'mai_wc_clean_' + dirtyWc.id, { zone: 'wc', entry: [246, 865], door: [217, 865], target: [dirtyWc.x + 35, dirtyWc.y] });
         if(followWaypoints(n, npcSpeed, dt)) n.w = (n.w || 0) + dt * 11;
-        else{ n.w = 0; wantToMove = false; if(n.t <= 0){ n.t = 1.1 / u; n.carry--; dirtyWc.dirty = false; if(S.stats) S.stats.cleaned = (S.stats.cleaned || 0) + 1; spawnSparks(dirtyWc.x, dirtyWc.y, 10, 'star'); snd('clean', dirtyWc.x, dirtyWc.y); n.navKey = ''; } }
-      }else if(S.wp <= 4 && (n.carry || 0) > 0){
+        else{ n.w = 0; wantToMove = false; if(n.t <= 0){ n.t = 1.1 / u; n.carry--; dirtyWc.dirty = false; if(S.stats) S.stats.cleaned = (S.stats.cleaned || 0) + 1; spawnSparks(dirtyWc.x, dirtyWc.y, 10, 'star'); snd('clean', dirtyWc.x, dirtyWc.y); addStaffXp('mai', ni, 5, n.x, n.y); n.navKey = ''; } }
+      }else if(allowHyg && S.wp <= 4 && (n.carry || 0) > 0){
         setNavTarget(n, 'mai_wc', { zone: 'wc', entry: [246, 865], door: [217, 865], target: [168, 845] });
         if(followWaypoints(n, npcSpeed, dt)) n.w = (n.w || 0) + dt * 11;
-        else{ n.w = 0; wantToMove = false; if(n.t <= 0){ n.t = 1.0 / u; n.carry--; S.wp = Math.min(15, S.wp + 5); spawnSparks(WC_PAPER_RACK[0], WC_PAPER_RACK[1], 8, 'star'); snd('clean', WC_PAPER_RACK[0], WC_PAPER_RACK[1]); n.navKey = ''; } }
-      }else if(G.laundry && G.laundry.clean > 0 && (n.towels || 0) < capTow && ((!hasLif && hasT('shw') && (S.towels || 0) <= 4) || dirtyRoomIdx >= 0)){
+        else{ n.w = 0; wantToMove = false; if(n.t <= 0){ n.t = 1.0 / u; n.carry--; S.wp = Math.min(15, S.wp + 5); spawnSparks(WC_PAPER_RACK[0], WC_PAPER_RACK[1], 8, 'star'); snd('clean', WC_PAPER_RACK[0], WC_PAPER_RACK[1]); addStaffXp('mai', ni, 4, n.x, n.y); n.navKey = ''; } }
+      }else if(G.laundry && G.laundry.clean > 0 && (n.towels || 0) < capTow && ((allowHyg && !hasLif && hasT('shw') && (S.towels || 0) <= 4) || dirtyRoomIdx >= 0)){
         setNavTarget(n, 'mai_laun', { zone: 'laun', entry: [246, 1050], door: [217, 1050], target: [168, 1075] });
         if(followWaypoints(n, npcSpeed, dt)) n.w = (n.w || 0) + dt * 11;
         else{ n.w = 0; wantToMove = false; if(n.t <= 0 && G.laundry.clean > 0){ n.t = 0.9 / u; G.laundry.clean--; n.towels = (n.towels || 0) + 2; snd('pick'); } }
-      }else if(!hasLif && hasT('shw') && (S.towels || 0) <= 4 && ((n.towels || 0) > 0 || (n.carry || 0) > 0)){
+      }else if(allowHyg && !hasLif && hasT('shw') && (S.towels || 0) <= 4 && ((n.towels || 0) > 0 || (n.carry || 0) > 0)){
         setNavTarget(n, 'mai_towels', { zone: 'sh0', entry: [355, 955], door: [355, 827], target: [355, 795] });
         if(followWaypoints(n, npcSpeed, dt)) n.w = (n.w || 0) + dt * 11;
-        else{ n.w = 0; wantToMove = false; if(n.t <= 0){ n.t = 1.0 / u; if((n.towels || 0) > 0) n.towels--; else n.carry--; S.towels = Math.min(10, (S.towels || 0) + 5); spawnSparks(SHOWER_ZONE[0], SHOWER_ZONE[1], 8, 'star'); snd('clean', SHOWER_ZONE[0], SHOWER_ZONE[1]); n.navKey = ''; } }
+        else{ n.w = 0; wantToMove = false; if(n.t <= 0){ n.t = 1.0 / u; if((n.towels || 0) > 0) n.towels--; else n.carry--; S.towels = Math.min(10, (S.towels || 0) + 5); spawnSparks(SHOWER_ZONE[0], SHOWER_ZONE[1], 8, 'star'); snd('clean', SHOWER_ZONE[0], SHOWER_ZONE[1]); addStaffXp('mai', ni, 4, n.x, n.y); n.navKey = ''; } }
       }else if(dirtyShw){
         setNavTarget(n, 'mai_shw_' + dirtyShw.id, { zone: 'sh' + dirtyShw.id, entry: [355, 955], door: [355, 827], target: [dirtyShw.x, 785] });
         if(followWaypoints(n, npcSpeed, dt)) n.w = (n.w || 0) + dt * 11;
-        else{ n.w = 0; wantToMove = false; if(n.t <= 0){ n.t = 1.6 / u; if(dirtyShw.cash > 0){ money(dirtyShw.cash, n.x, n.y); dirtyShw.cash = 0; snd('cash', n.x, n.y); } if(dirtyShw.st === 2){ dirtyShw.st = 0; if(S.stats) S.stats.cleaned = (S.stats.cleaned || 0) + 1; spawnSparks(dirtyShw.x, dirtyShw.y, 10, 'star'); snd('clean', dirtyShw.x, dirtyShw.y); } n.navKey = ''; } }
+        else{ n.w = 0; wantToMove = false; if(n.t <= 0){ n.t = 1.6 / u; if(dirtyShw.cash > 0){ money(dirtyShw.cash, n.x, n.y, 'wellness'); dirtyShw.cash = 0; snd('cash', n.x, n.y); } if(dirtyShw.st === 2){ dirtyShw.st = 0; if(S.stats) S.stats.cleaned = (S.stats.cleaned || 0) + 1; spawnSparks(dirtyShw.x, dirtyShw.y, 10, 'star'); snd('clean', dirtyShw.x, dirtyShw.y); addStaffXp('mai', ni, 5, n.x, n.y); } n.navKey = ''; } }
       }else if(dirtyRoomIdx >= 0){
         const [rx, ry] = ROOMX[dirtyRoomIdx];
         setNavTarget(n, 'mai_rm_' + dirtyRoomIdx, { zone: 'r' + dirtyRoomIdx, entry: ROOM_ENTRY(dirtyRoomIdx), door: ROOM_DOOR(dirtyRoomIdx), target: [rx + 20, ry + 26] });
         if(followWaypoints(n, npcSpeed, dt)) n.w = (n.w || 0) + dt * 11;
-        else{ n.w = 0; wantToMove = false; if(n.t <= 0){ n.t = 1.8 / u; const r = G.rooms[dirtyRoomIdx]; if(r.cash > 0){ money(r.cash, n.x, n.y); r.cash = 0; snd('cash', n.x, n.y); } if(r.st === 2){ r.st = 0; r.dirtyLinen = false; if((n.towels || 0) > 0) n.towels--; if(S.stats) S.stats.cleaned = (S.stats.cleaned || 0) + 1; spawnSparks(rx, ry, 12, 'star'); snd('clean', rx, ry); } n.navKey = ''; } }
+        else{ n.w = 0; wantToMove = false; if(n.t <= 0){ n.t = 1.8 / u; const r = G.rooms[dirtyRoomIdx]; if(r.cash > 0){ money(r.cash, n.x, n.y, 'rooms'); r.cash = 0; snd('cash', n.x, n.y); } if(r.st === 2){ r.st = 0; r.dirtyLinen = false; if((n.towels || 0) > 0) n.towels--; if(S.stats) S.stats.cleaned = (S.stats.cleaned || 0) + 1; spawnSparks(rx, ry, 12, 'star'); snd('clean', rx, ry); addStaffXp('mai', ni, 6, n.x, n.y); } n.navKey = ''; } }
       }else if(heliCash){
         setNavTarget(n, 'mai_heli_' + heliCash.id, { zone: 'heli', entry: [1125, 1015], door: [1145, 1015], target: [heliCash.x, heliCash.y + 42] });
         if(followWaypoints(n, npcSpeed, dt)) n.w = (n.w || 0) + dt * 11;
-        else{ n.w = 0; wantToMove = false; if(n.t <= 0){ n.t = 0.25 / u; money(heliCash.cash, n.x, n.y); heliCash.cash = 0; snd('cash', n.x, n.y); n.navKey = ''; } }
+        else{ n.w = 0; wantToMove = false; if(n.t <= 0){ n.t = 0.25 / u; money(heliCash.cash, n.x, n.y, 'heli'); heliCash.cash = 0; snd('cash', n.x, n.y); addStaffXp('mai', ni, 4, n.x, n.y); n.navKey = ''; } }
       }else if(cinemaCash){
         setNavTarget(n, 'mai_cin_' + cinemaCash.id, { zone: 'cinema', entry: [1125, 320], door: [1145, 320], target: [cinemaCash.x, cinemaCash.y + 38] });
         if(followWaypoints(n, npcSpeed, dt)) n.w = (n.w || 0) + dt * 11;
-        else{ n.w = 0; wantToMove = false; if(n.t <= 0){ n.t = 0.25 / u; money(cinemaCash.cash, n.x, n.y); cinemaCash.cash = 0; snd('cash', n.x, n.y); n.navKey = ''; } }
+        else{ n.w = 0; wantToMove = false; if(n.t <= 0){ n.t = 0.25 / u; money(cinemaCash.cash, n.x, n.y, 'cinema'); cinemaCash.cash = 0; snd('cash', n.x, n.y); addStaffXp('mai', ni, 4, n.x, n.y); n.navKey = ''; } }
       }else if(casinoCash){
         setNavTarget(n, 'mai_cas_' + casinoCash.id, { zone: 'casino', entry: [1125, 545], door: [1145, 545], target: [casinoCash.x, casinoCash.y + 42] });
         if(followWaypoints(n, npcSpeed, dt)) n.w = (n.w || 0) + dt * 11;
-        else{ n.w = 0; wantToMove = false; if(n.t <= 0){ n.t = 0.25 / u; money(casinoCash.cash, n.x, n.y); casinoCash.cash = 0; snd('cash', n.x, n.y); n.navKey = ''; } }
+        else{ n.w = 0; wantToMove = false; if(n.t <= 0){ n.t = 0.25 / u; money(casinoCash.cash, n.x, n.y, 'casino'); casinoCash.cash = 0; snd('cash', n.x, n.y); addStaffXp('mai', ni, 4, n.x, n.y); n.navKey = ''; } }
       }else if(skybarCash){
         setNavTarget(n, 'mai_sky_' + skybarCash.id, { zone: 'skybar', entry: [1125, 775], door: [1145, 775], target: [skybarCash.x, skybarCash.y + 40] });
         if(followWaypoints(n, npcSpeed, dt)) n.w = (n.w || 0) + dt * 11;
-        else{ n.w = 0; wantToMove = false; if(n.t <= 0){ n.t = 0.25 / u; money(skybarCash.cash, n.x, n.y); skybarCash.cash = 0; snd('cash', n.x, n.y); n.navKey = ''; } }
+        else{ n.w = 0; wantToMove = false; if(n.t <= 0){ n.t = 0.25 / u; money(skybarCash.cash, n.x, n.y, 'skybar'); skybarCash.cash = 0; snd('cash', n.x, n.y); addStaffXp('mai', ni, 4, n.x, n.y); n.navKey = ''; } }
       }else if(poolCash){
         setNavTarget(n, 'mai_pool_' + poolCash.id, { zone: 'pool', entry: [325, 200], target: [poolCash.x, poolCash.y + 10] });
         if(followWaypoints(n, npcSpeed, dt)) n.w = (n.w || 0) + dt * 11;
-        else{ n.w = 0; wantToMove = false; if(n.t <= 0){ n.t = 0.25 / u; money(poolCash.cash, n.x, n.y); poolCash.cash = 0; snd('cash', n.x, n.y); n.navKey = ''; } }
+        else{ n.w = 0; wantToMove = false; if(n.t <= 0){ n.t = 0.25 / u; money(poolCash.cash, n.x, n.y, 'wellness'); poolCash.cash = 0; snd('cash', n.x, n.y); addStaffXp('mai', ni, 3, n.x, n.y); n.navKey = ''; } }
       }else if(saunaCash){
         setNavTarget(n, 'mai_sauna_' + saunaCash.id, { zone: 'sauna', entry: [835, 200], target: [saunaCash.x, saunaCash.y + 10] });
         if(followWaypoints(n, npcSpeed, dt)) n.w = (n.w || 0) + dt * 11;
-        else{ n.w = 0; wantToMove = false; if(n.t <= 0){ n.t = 0.25 / u; money(saunaCash.cash, n.x, n.y); saunaCash.cash = 0; snd('cash', n.x, n.y); n.navKey = ''; } }
+        else{ n.w = 0; wantToMove = false; if(n.t <= 0){ n.t = 0.25 / u; money(saunaCash.cash, n.x, n.y, 'wellness'); saunaCash.cash = 0; snd('cash', n.x, n.y); addStaffXp('mai', ni, 3, n.x, n.y); n.navKey = ''; } }
       }else if(gymCash){
         setNavTarget(n, 'mai_gym_' + gymCash.id, { zone: 'gm' + gymCash.id, entry: [355, 955], door: [355, 978], target: [gymCash.x, gymCash.y + 42] });
         if(followWaypoints(n, npcSpeed, dt)) n.w = (n.w || 0) + dt * 11;
-        else{ n.w = 0; wantToMove = false; if(n.t <= 0){ n.t = 0.25 / u; money(gymCash.cash, n.x, n.y); gymCash.cash = 0; snd('cash', n.x, n.y); n.navKey = ''; } }
+        else{ n.w = 0; wantToMove = false; if(n.t <= 0){ n.t = 0.25 / u; money(gymCash.cash, n.x, n.y, 'gym'); gymCash.cash = 0; snd('cash', n.x, n.y); addStaffXp('mai', ni, 3, n.x, n.y); n.navKey = ''; } }
       }else if(dirtyTbl){
         const tIdx = G.tables.indexOf(dirtyTbl);
         setNavTarget(n, 'mai_tbl_' + tIdx, { zone: 'rest_t' + tIdx, entry: [785, 855], door: [815, 855], target: [dirtyTbl.x, dirtyTbl.y + 28] });
         if(followWaypoints(n, npcSpeed, dt)) n.w = (n.w || 0) + dt * 11;
-        else{ n.w = 0; wantToMove = false; if(n.t <= 0){ n.t = 1.5 / u; if(dirtyTbl.cash > 0){ money(dirtyTbl.cash, n.x, n.y); dirtyTbl.cash = 0; snd('cash', n.x, n.y); } if(dirtyTbl.dirty){ dirtyTbl.dirty = false; if(S.stats) S.stats.cleaned = (S.stats.cleaned || 0) + 1; spawnSparks(dirtyTbl.x, dirtyTbl.y, 8, 'star'); snd('clean', dirtyTbl.x, dirtyTbl.y); } n.navKey = ''; } }
+        else{ n.w = 0; wantToMove = false; if(n.t <= 0){ n.t = 1.5 / u; if(dirtyTbl.cash > 0){ money(dirtyTbl.cash, n.x, n.y, 'rest'); dirtyTbl.cash = 0; snd('cash', n.x, n.y); } if(dirtyTbl.dirty){ dirtyTbl.dirty = false; if(S.stats) S.stats.cleaned = (S.stats.cleaned || 0) + 1; spawnSparks(dirtyTbl.x, dirtyTbl.y, 8, 'star'); snd('clean', dirtyTbl.x, dirtyTbl.y); addStaffXp('mai', ni, 4, n.x, n.y); } n.navKey = ''; } }
       }else if(floorTrash && (n.trash || 0) < maxTrash){
         const trNode = NAV_NODES[nearestNavNode(floorTrash.x, floorTrash.y)];
         setNavTarget(n, 'mai_tr_' + floorTrash.id, { zone: '', entry: trNode, target: [floorTrash.x, floorTrash.y] });
@@ -1231,12 +1291,12 @@ function sim(dt){
         }else{
           setNavTarget(n, 'wai_tbl_' + hIdx, { zone: 'rest_t' + hIdx, entry: [785, 855], door: [815, 855], target: [hTbl.x, hTbl.y + 28] });
           if(followWaypoints(n, npcSpeed, dt)) n.w = (n.w || 0) + dt * 11;
-          else{ n.w = 0; wantToMove = false; if(n.t <= 0){ n.t = 1.3 / u; n.carry = 0; hTbl.dish = false; hTbl.eatT = 3.5; fx(hTbl.x, hTbl.y - 20, '🍸🍽️'); spawnSparks(hTbl.x, hTbl.y - 8, 6, 'steam'); snd('pick'); n.navKey = ''; } }
+          else{ n.w = 0; wantToMove = false; if(n.t <= 0){ n.t = 1.3 / u; n.carry = 0; hTbl.dish = false; hTbl.eatT = 3.5; fx(hTbl.x, hTbl.y - 20, '🍸🍽️'); spawnSparks(hTbl.x, hTbl.y - 8, 6, 'steam'); snd('pick'); addStaffXp('wai', ni, 5, n.x, n.y); n.navKey = ''; } }
         }
       }else if(skyCashWai){
         setNavTarget(n, 'wai_sky_' + skyCashWai.id, { zone: 'skybar', entry: [1125, 775], door: [1145, 775], target: [skyCashWai.x, skyCashWai.y + 40] });
         if(followWaypoints(n, npcSpeed, dt)) n.w = (n.w || 0) + dt * 11;
-        else{ n.w = 0; wantToMove = false; if(n.t <= 0){ n.t = 0.25 / u; money(skyCashWai.cash, n.x, n.y); skyCashWai.cash = 0; snd('cash', n.x, n.y); n.navKey = ''; } }
+        else{ n.w = 0; wantToMove = false; if(n.t <= 0){ n.t = 0.25 / u; money(skyCashWai.cash, n.x, n.y, 'skybar'); skyCashWai.cash = 0; snd('cash', n.x, n.y); addStaffXp('wai', ni, 3, n.x, n.y); n.navKey = ''; } }
       }else{
         setNavTarget(n, 'wai_idle', { zone: 'rest_k', entry: [785, 855], door: [815, 855], target: [865, 775] });
         if(followWaypoints(n, npcSpeed, dt)) n.w = (n.w || 0) + dt * 11;
@@ -1248,46 +1308,132 @@ function sim(dt){
       if(spot){
         setNavTarget(n, A.key + spot.id, { zone: A.type === 'skybar' ? 'skybar' : A.type, entry: A.entry, door: A.door, target: [spot.x, spot.y + A.dy] });
         if(followWaypoints(n, npcSpeed * 1.1, dt)) n.w = (n.w || 0) + dt * 12;
-        else{ n.w = 0; wantToMove = false; if(n.t <= 0){ n.t = 0.25 / u; money(spot.cash, n.x, n.y); spot.cash = 0; snd('cash', n.x, n.y); n.navKey = ''; } }
+        else{ n.w = 0; wantToMove = false; if(n.t <= 0){ n.t = 0.25 / u; money(spot.cash, n.x, n.y, A.cat); spot.cash = 0; snd('cash', n.x, n.y); addStaffXp(n.k, ni, 4, n.x, n.y); n.navKey = ''; } }
       }else{
         setNavTarget(n, A.key + 'idle', { zone: A.type, entry: A.entry, door: A.door, target: A.idle });
         if(followWaypoints(n, npcSpeed, dt)) n.w = (n.w || 0) + dt * 11;
         else{ n.w = 0; wantToMove = false; atTarget = true; }
       }
+    }else if(n.k === 'tec'){
+      const ev = G.dynEv && G.dynEv.active;
+      const fixable = ev && (ev.type === 'blackout' || ev.type === 'water' || ev.type === 'fire');
+      if(fixable){
+        const spot = getEventTargetSpot(ev);
+        const node = NAV_NODES[nearestNavNode(spot[0], spot[1])];
+        setNavTarget(n, 'tec_' + ev.type, { zone: '', entry: node, target: [spot[0], spot[1]] });
+        if(followWaypoints(n, npcSpeed * 1.25, dt)) n.w = (n.w || 0) + dt * 13;
+        else{
+          n.w = 0; wantToMove = false;
+          ev.prog = (ev.prog || 0) + (dt * u * (1 + capX * 0.2)) / 1.4;
+          if(Math.random() < 0.25) spawnSparks(spot[0], spot[1], 2, ev.type === 'fire' ? 'water' : 'star');
+          if(ev.prog >= 1){
+            completeDynamicEventSuccess(ev, spot[0], spot[1]);
+            addStaffXp('tec', ni, 10, n.x, n.y);
+            n.navKey = ''; n.wps = [];
+          }
+        }
+      }else{
+        setNavTarget(n, 'tec_idle_' + ni, { zone: '', entry: [485, 845], target: [465 + ni * 26, 845] });
+        if(followWaypoints(n, npcSpeed, dt)) n.w = (n.w || 0) + dt * 11;
+        else{ n.w = 0; wantToMove = false; atTarget = true; }
+      }
+    }else if(n.k === 'chf'){
+      const dirtyTbl = hasT('rest') ? (G.tables || []).find(t => t.dirty) : null;
+      if(dirtyTbl && !stf.wai){
+        const tIdx = G.tables.indexOf(dirtyTbl);
+        setNavTarget(n, 'chf_tbl_' + tIdx, { zone: 'rest_t' + tIdx, entry: [785, 855], door: [815, 855], target: [dirtyTbl.x, dirtyTbl.y + 28] });
+        if(followWaypoints(n, npcSpeed, dt)) n.w = (n.w || 0) + dt * 11;
+        else{ n.w = 0; wantToMove = false; if(n.t <= 0){ n.t = 1.2 / u; dirtyTbl.dirty = false; if(S.stats) S.stats.cleaned = (S.stats.cleaned || 0) + 1; spawnSparks(dirtyTbl.x, dirtyTbl.y, 8, 'star'); snd('clean', dirtyTbl.x, dirtyTbl.y); addStaffXp('chf', ni, 4, n.x, n.y); n.navKey = ''; } }
+      }else{
+        setNavTarget(n, 'chf_kit', { zone: 'rest_k', entry: [785, 855], door: [815, 855], target: [960, 765] });
+        if(followWaypoints(n, npcSpeed, dt)) n.w = (n.w || 0) + dt * 11;
+        else{ n.w = 0; wantToMove = false; atTarget = true; }
+      }
+    }else if(n.k === 'mgr'){
+      if((G.tipsJar || 0) > 0){
+        setNavTarget(n, 'mgr_tips', { zone: '', entry: [690, 845], target: [TIPS_JAR[0] + 15, TIPS_JAR[1] + 20] });
+        if(followWaypoints(n, npcSpeed, dt)) n.w = (n.w || 0) + dt * 11;
+        else{ n.w = 0; wantToMove = false; if(n.t <= 0){ n.t = 0.4; money(G.tipsJar, n.x, n.y, 'tips'); G.tipsJar = 0; snd('cash', n.x, n.y); addStaffXp('mgr', ni, 4, n.x, n.y); n.navKey = ''; } }
+      }else{
+        setNavTarget(n, 'mgr_idle', { zone: '', entry: [690, 965], target: [655, 920] });
+        if(followWaypoints(n, npcSpeed, dt)) n.w = (n.w || 0) + dt * 11;
+        else{ n.w = 0; wantToMove = false; atTarget = true; if(n.t <= 0){ n.t = 8; addStaffXp('mgr', ni, 3); } }
+      }
+    }else if(n.k === 'med'){
+      const ev = G.dynEv && G.dynEv.active;
+      if(ev && ev.type === 'medical'){
+        const spot = getEventTargetSpot(ev);
+        const node = NAV_NODES[nearestNavNode(spot[0], spot[1])];
+        setNavTarget(n, 'med_help_' + ev.guestId, { zone: '', entry: node, target: [spot[0], spot[1]] });
+        if(followWaypoints(n, npcSpeed * 1.25, dt)) n.w = (n.w || 0) + dt * 13;
+        else{
+          n.w = 0; wantToMove = false;
+          ev.prog = (ev.prog || 0) + (dt * u * (1 + capX * 0.2)) / 1.1;
+          if(Math.random() < 0.25) spawnSparks(spot[0], spot[1], 2, 'star');
+          if(ev.prog >= 1){
+            completeDynamicEventSuccess(ev, spot[0], spot[1]);
+            addStaffXp('med', ni, 10, n.x, n.y);
+            n.navKey = ''; n.wps = [];
+          }
+        }
+      }else{
+        setNavTarget(n, 'med_idle', { zone: '', entry: [580, 965], target: [530, 955] });
+        if(followWaypoints(n, npcSpeed, dt)) n.w = (n.w || 0) + dt * 11;
+        else{ n.w = 0; wantToMove = false; atTarget = true; }
+      }
     }else{
+      const evFire = (G.dynEv && G.dynEv.active && G.dynEv.active.type === 'fire') ? G.dynEv.active : null;
       if(G.th){
         const catchRadius = 40 + u * 5 + capX * 8;
         const pursueSpeed = npcSpeed * (1.55 + u * 0.08);
         const dxTh = G.th.x - n.x, dyTh = G.th.y - n.y, dTh = Math.hypot(dxTh, dyTh);
         if(dTh <= catchRadius){
-          money(Math.round(45 * pr() / 14 * 10), G.th.x, G.th.y);
+          money(Math.round(45 * pr() / 14 * 10), G.th.x, G.th.y, 'events');
           if(S.stats) S.stats.thieves = (S.stats.thieves || 0) + 1;
           spawnSparks(G.th.x, G.th.y, 14, 'star'); progQuest('thief', 1);
           snd('cash', G.th.x, G.th.y); G.th = null; n.navKey = ''; n.wps = []; n.w = 0; wantToMove = false;
+          addStaffXp('sec', ni, 8, n.x, n.y);
         }else if(n.y < 885 && Math.abs(n.x - 580) < 75){
           setNavTarget(n, 'sec_around', { zone: '', entry: [690, 965], target: [690, 965] });
           if(followWaypoints(n, pursueSpeed, dt)) n.w = (n.w || 0) + dt * 13;
         }else{
           n.navKey = ''; n.wps = [];
           const step = Math.min(dTh, pursueSpeed * dt);
-          if(dTh > 0.01){
-            n.x += (dxTh / dTh) * step;
-            n.y += (dyTh / dTh) * step;
-          }
+          if(dTh > 0.01){ n.x += (dxTh / dTh) * step; n.y += (dyTh / dTh) * step; }
           col(n, OB, 9);
           n.w = (n.w || 0) + dt * 14;
           if(Math.hypot(G.th.x - n.x, G.th.y - n.y) <= catchRadius){
-            money(Math.round(45 * pr() / 14 * 10), G.th.x, G.th.y);
+            money(Math.round(45 * pr() / 14 * 10), G.th.x, G.th.y, 'events');
             if(S.stats) S.stats.thieves = (S.stats.thieves || 0) + 1;
             spawnSparks(G.th.x, G.th.y, 14, 'star'); progQuest('thief', 1);
             snd('cash', G.th.x, G.th.y); G.th = null; n.w = 0; wantToMove = false;
+            addStaffXp('sec', ni, 8, n.x, n.y);
           }
+        }
+      }else if(evFire && !(stf.tec > 0)){
+        setNavTarget(n, 'sec_fire', { zone: '', entry: [785, 855], target: [FIRE_SPOT[0], FIRE_SPOT[1]] });
+        if(followWaypoints(n, npcSpeed * 1.2, dt)) n.w = (n.w || 0) + dt * 12;
+        else{
+          n.w = 0; wantToMove = false;
+          evFire.prog = (evFire.prog || 0) + (dt * u) / 1.8;
+          if(evFire.prog >= 1){ completeDynamicEventSuccess(evFire, FIRE_SPOT[0], FIRE_SPOT[1]); addStaffXp('sec', ni, 8, n.x, n.y); n.navKey = ''; }
         }
       }else{
         setNavTarget(n, 'sec_idle', { zone: '', entry: [580, 965], target: [645, 1005] });
         if(followWaypoints(n, npcSpeed, dt)) n.w = (n.w || 0) + dt * 11;
         else{ n.w = 0; wantToMove = false; atTarget = true; }
       }
+    }
+
+    /* Spotreba energie pri práci / pohybe */
+    if(!atTarget){
+      const drainRate = 1.25 * shiftDef.fatigue * (hasMgr ? 0.75 : 1.0);
+      meta.energy = Math.max(0, meta.energy - drainRate * dt);
+      if(autoBreak && meta.energy <= 12 && (n.bagRoom === undefined || n.bagRoom < 0)){
+        meta.rest = true; n.navKey = ''; n.wps = [];
+      }
+    }else{
+      meta.energy = Math.min(100, meta.energy + 3.5 * dt);
     }
 
     if(wantToMove && !atTarget){
