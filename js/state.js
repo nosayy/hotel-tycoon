@@ -12,7 +12,7 @@ function mk(a, b){ return { x: a, y: b, st: 0, towels: 0, food: 0, trash: 0, bag
 function makeQuests(){ return QUEST_DEFS.map(q => ({ id: q.id, firstLabel: q.firstLabel, label: q.label, cur: 0, target: q.firstTarget, reward: q.reward, inc: q.inc, step: q.step, doneCount: 0 })); }
 function makeDefaultStats(){ return { guests: 0, earned: 0, cleaned: 0, recycled: 0, thieves: 0, bags: 0 }; }
 
-/* Oddelené dátové štruktúry pre budúce etapy (Etapa 1–8) */
+/* Oddelené dátové štruktúry pre budúce etapy */
 function makeDefaultPrices(){ return { roomStd: 'normal', roomVip: 'normal', rest: 'normal', wellness: 'basic', cinema: 'normal' }; }
 function makeDefaultEco(){
   return {
@@ -25,9 +25,10 @@ function makeDefaultStaffCfg(){ return { prio: {}, zones: {}, autoBreak: true, s
 function makeDefaultAchievements(){ return { unlocked: {}, claimed: {} }; }
 
 function fresh(){
+  const sVer = typeof SAVE_VERSION !== 'undefined' ? SAVE_VERSION : 2;
   return {
     S: {
-      saveVer: SAVE_VERSION,
+      saveVer: sVer,
       money: 0, rate: 3, wp: 10, towels: 10, worldId: 0, unlockedWorlds: [1,0,0,0],
       worlds: makeDefaultWorldsState(), outfit: ['manager','manager'], ownedOutfits: ['manager'],
       up: { spd: 0, cap: 0, prof: 0, mag: 0, rec: 0, mai: 0, bel: 0, lif: 0, wai: 0, sec: 0, cin: 0, lou: 0, hel: 0 },
@@ -86,12 +87,12 @@ function merge(d, s){
   return d;
 }
 
-/* Migrácia starších uložených hier (v3.5.x a staršie -> SAVE_VERSION 2) */
 function migrateSave(raw){
   if(!raw || typeof raw !== 'object' || !raw.S || typeof raw.S !== 'object') return null;
   let data;
   try{ data = JSON.parse(JSON.stringify(raw)); }catch(_){ return null; }
   const S = data.S;
+  const sVer = typeof SAVE_VERSION !== 'undefined' ? SAVE_VERSION : 2;
   const ver = Math.max(1, Math.floor(Number(data.saveVersion || S.saveVer || 1) || 1));
 
   if(ver < 2){
@@ -108,16 +109,16 @@ function migrateSave(raw){
   if(!S.achievements || typeof S.achievements !== 'object') S.achievements = makeDefaultAchievements();
   if(!Array.isArray(S.returning)) S.returning = [];
 
-  S.saveVer = SAVE_VERSION;
-  data.saveVersion = SAVE_VERSION;
+  S.saveVer = sVer;
+  data.saveVersion = sVer;
   return data;
 }
 
-/* Kontrola integrity herného stavu (oprava NaN, neplatných rozsahov a zaseknutých entít) */
 function verifyStateIntegrity(g = G){
   if(!g || !g.S) return 0;
   let fixes = 0;
   const S = g.S;
+  const sVer = typeof SAVE_VERSION !== 'undefined' ? SAVE_VERSION : 2;
   const fixNum = (obj, k, def, min = 0, max = Infinity) => {
     const v = Number(obj[k]);
     if(!isFinite(v) || v < min || v > max){
@@ -126,7 +127,7 @@ function verifyStateIntegrity(g = G){
     }
   };
 
-  S.saveVer = SAVE_VERSION;
+  S.saveVer = sVer;
   fixNum(S, 'money', 0, 0, 1e12);
   fixNum(S, 'rate', 3, 1, 5);
   fixNum(S, 'wp', 10, 0, 15);
@@ -175,7 +176,12 @@ function verifyStateIntegrity(g = G){
   if(!S.eco || typeof S.eco !== 'object'){ S.eco = makeDefaultEco(); fixes++; }
   if(!S.staffCfg || typeof S.staffCfg !== 'object'){ S.staffCfg = makeDefaultStaffCfg(); fixes++; }
   if(!S.achievements || typeof S.achievements !== 'object'){ S.achievements = makeDefaultAchievements(); fixes++; }
+
   if(!Array.isArray(S.returning)){ S.returning = []; fixes++; }
+  else if(typeof GUEST_TYPES !== 'undefined'){
+    const validRet = S.returning.filter(r => r && typeof r === 'object' && GUEST_TYPES[r.type] && typeof r.name === 'string').slice(0, 20);
+    if(validRet.length !== S.returning.length){ S.returning = validRet; fixes++; }
+  }
 
   if(!Array.isArray(g.rooms) || g.rooms.length !== ROOMX.length){
     g.rooms = ROOMX.map(() => ({ st: 0, t: 0, m: 15, cash: 0, dirtyLinen: false })); fixes++;
@@ -211,6 +217,7 @@ function verifyStateIntegrity(g = G){
     const before = g.gs.length;
     g.gs = g.gs.filter(gs => gs && isFinite(gs.x) && isFinite(gs.y));
     if(g.gs.length !== before) fixes++;
+    if(typeof ensureGuestProfile === 'function') g.gs.forEach(gs => ensureGuestProfile(gs));
   }
   if(!isFinite(g.desk) || g.desk < 0){ g.desk = 0; fixes++; }
   if(!isFinite(g.tipsJar) || g.tipsJar < 0){ g.tipsJar = 0; fixes++; }
@@ -229,11 +236,13 @@ function refreshSaveButton(){ sv = readSaved(false); $('bc').style.display = sv 
 function save(){
   if(!G || (role !== 'solo' && role !== 'host')) return;
   try{
-    G.S.saveVer = SAVE_VERSION;
+    const sVer = typeof SAVE_VERSION !== 'undefined' ? SAVE_VERSION : 2;
+    const aVer = typeof APP_VERSION !== 'undefined' ? APP_VERSION : 'v3.6.1-e1';
+    G.S.saveVer = sVer;
     const key = role === 'host' ? 'mph_ult_1160_coop' : 'mph_ult_1160';
     localStorage.setItem(key, JSON.stringify({
-      saveVersion: SAVE_VERSION,
-      appVersion: APP_VERSION,
+      saveVersion: sVer,
+      appVersion: aVer,
       S: G.S,
       quests: G.quests,
       qi: G.qi,
@@ -264,7 +273,7 @@ function loadSavedDataIntoG(savedObj){
     if(migrated.S.achievements.unlocked) G.S.achievements.unlocked = Object.assign({}, migrated.S.achievements.unlocked);
     if(migrated.S.achievements.claimed) G.S.achievements.claimed = Object.assign({}, migrated.S.achievements.claimed);
   }
-  if(Array.isArray(migrated.S.returning)) G.S.returning = migrated.S.returning.slice(0, 30);
+  if(Array.isArray(migrated.S.returning)) G.S.returning = migrated.S.returning.slice(0, 20);
 
   if(Array.isArray(migrated.quests)){
     migrated.quests.forEach(sq => {
@@ -394,12 +403,13 @@ function addGuestReview(good){
 }
 
 function mood(g, good){
-  G.S.rate = cl(G.S.rate + (good ? .05 : -.14), 1, 5);
-  fx(g.x, g.y - 36, good ? '😊 +⭐' : '😡 -⭐');
-  if(good && G.S.rate >= 4.5){
-    G.tipsJar = (G.tipsJar || 0) + Math.max(5, Math.round(pr() * 0.25));
+  if(typeof adjGuestSat === 'function'){
+    adjGuestSat(g, 's', good ? 8 : -18);
+    if(good) adjGuestSat(g, 'f', 6);
   }
-  if(Math.random() < (good ? 0.35 : 0.65)) addGuestReview(good);
+  G.S.rate = cl(G.S.rate + (good ? .03 : -.10), 1, 5);
+  fx(g.x, g.y - 36, good ? '😊 +⭐' : '😡 -⭐');
+  if(!good && Math.random() < 0.45) addGuestReview(false);
 }
 
 function progQuest(qId, delta = 1){
