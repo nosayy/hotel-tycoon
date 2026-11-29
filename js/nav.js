@@ -10,7 +10,7 @@ const NAV_NODES = [
   [850, 200],  [1125, 415], [1125, 640],[1125, 320],[1125, 545],
   [1125, 775], [1125, 1015],[485, 845], [655, 1122],[785, 1122],
 
-  /* 45 - 59: Nové uzly Východného krídla a Parkoviska (Etapa 5) */
+  /* 45 - 60: Uzly Východného krídla s bezpečnou obchádzkou Heliportu */
   [1125, 200],  /* 45: Spojovací koridor severovýchod */
   [1445, 165],  /* 46: Vstup Aquapark */
   [1445, 360],  /* 47: Vstup Masáže */
@@ -22,10 +22,11 @@ const NAV_NODES = [
   [1850, 575],  /* 53: Vstup Strešná reštaurácia */
   [1850, 790],  /* 54: Chodba Východ */
   [1850, 910],  /* 55: Vstup VIP apartmány */
-  [1480, 1205], /* 56: Cesta k parkovisku západ */
+  [1445, 1122], /* 56: Bezpečná chodba pod Heliportom */
   [1660, 1205], /* 57: Stred VIP Parkoviska */
   [1850, 1205], /* 58: Cesta k parkovisku východ */
-  [1230, 200]   /* 59: Zimná záhrada */
+  [1230, 200],  /* 59: Zimná záhrada */
+  [1445, 640]   /* 60: Stredová spojovacia chodba do Východného krídla */
 ];
 
 const NAV_EDGES = [
@@ -39,10 +40,11 @@ const NAV_EDGES = [
   [14,36],[8,37],[38,36],[36,39],[39,37],[37,40],[40,41],
   [23,24],[24,25],[24,26],[25,26],
 
-  /* Nové hrany Východného krídla */
-  [35,45],[45,59],[59,46],[45,38],[38,47],[39,48],[40,49],[41,50],
-  [46,47],[47,48],[48,49],[49,50],[50,56],
-  [0,56],[56,57],[57,58],
+  /* Bezpečné prepojenia Východného krídla (obchádzajú stenu Heliportu) */
+  [35,45],[45,59],[59,46],[45,38],[38,47],[39,48],
+  [37,60],[60,48],[60,49],               /* Hlavný stredový prechod popri Sky Bare */
+  [44,56],[56,50],[56,57],[57,58],       /* Spodná chodba popod Heliport k parkovisku */
+  [46,47],[47,48],[48,49],[49,50],
   [46,51],[47,52],[48,53],[49,54],[50,55],
   [51,52],[52,53],[53,54],[54,55],[55,58]
 ];
@@ -108,7 +110,7 @@ function getZoneExitPoints(zone){
   if(zone === 'sup') return [{ x: 217, y: 715 }, { x: 246, y: 715, clearZone: true }];
   if(zone === 'laun') return [{ x: 217, y: 1050 }, { x: 246, y: 1050, clearZone: true }];
 
-  /* Exity pre Východné krídlo (Etapa 5) */
+  /* Exity pre Východné krídlo */
   if(zone === 'aquapark') return [{ x: 1490, y: 165 }, { x: 1445, y: 165, clearZone: true }];
   if(zone === 'massage')  return [{ x: 1490, y: 360 }, { x: 1445, y: 360, clearZone: true }];
   if(zone === 'kids')     return [{ x: 1490, y: 575 }, { x: 1445, y: 575, clearZone: true }];
@@ -136,7 +138,7 @@ function detectEntityZone(px, py){
   if(hasT('skybar') && px > SKYBAR_ROOM.x && px < SKYBAR_ROOM.x + SKYBAR_ROOM.w && py > SKYBAR_ROOM.y && py < SKYBAR_ROOM.y + SKYBAR_ROOM.h) return 'skybar';
   if(hasT('heli') && px > HELI_ROOM.x && px < HELI_ROOM.x + HELI_ROOM.w && py > HELI_ROOM.y && py < HELI_ROOM.y + HELI_ROOM.h) return 'heli';
 
-  /* Východné krídlo (Etapa 5) */
+  /* Východné krídlo */
   if(hasT('parking') && px > PARK_ZONE.x && px < PARK_ZONE.x + PARK_ZONE.w && py > PARK_ZONE.y && py < PARK_ZONE.y + PARK_ZONE.h) return 'parking';
   if(hasT('garden') && px > GARDEN_ROOM.x && px < GARDEN_ROOM.x + GARDEN_ROOM.w && py > GARDEN_ROOM.y && py < GARDEN_ROOM.y + GARDEN_ROOM.h) return 'garden';
   if(hasT('aquapark') && px > AQUA_ROOM.x && px < AQUA_ROOM.x + AQUA_ROOM.w && py > AQUA_ROOM.y && py < AQUA_ROOM.y + AQUA_ROOM.h) return 'aquapark';
