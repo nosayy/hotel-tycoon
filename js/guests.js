@@ -203,6 +203,7 @@ function pickNextActivityForGuest(g){
 
   /* Nové budovy Východného krídla */
   if(hasT('aquapark')){ const s = (G.aquapark || []).find(x => x.st === 0 && !x.guestId); if(s) pushOpt('aquapark', 2.8, () => { g.mode = 'aquapark'; g.aquaIdx = s.id; s.guestId = g.id; g.wantIcon = '🌊'; }); }
+  if(hasT('garden')){ const s = (G.garden || []).find(x => x.st === 0 && !x.guestId); if(s) pushOpt('garden', 2.0, () => { g.mode = 'garden'; g.gardenIdx = s.id; s.guestId = g.id; g.wantIcon = '🌿'; }); }
   if(hasT('massage')){ const s = (G.massage || []).find(x => x.st === 0 && !x.guestId); if(s) pushOpt('massage', 2.4, () => { g.mode = 'massage'; g.massageIdx = s.id; s.guestId = g.id; g.wantIcon = '💆'; }); }
   if(hasT('kids')){ const s = (G.kids || []).find(x => x.st === 0 && !x.guestId); if(s) pushOpt('kids', 2.2, () => { g.mode = 'kids'; g.kidsIdx = s.id; s.guestId = g.id; g.wantIcon = '🎈'; }); }
   if(hasT('bowling')){ const s = (G.bowling || []).find(x => x.st === 0 && !x.guestId); if(s) pushOpt('bowling', 2.6, () => { g.mode = 'bowling'; g.bowlingIdx = s.id; s.guestId = g.id; g.wantIcon = '🎳'; }); }
