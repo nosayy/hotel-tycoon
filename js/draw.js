@@ -562,78 +562,136 @@ function drawRoomBadge(bx, by, text, bg = 'rgba(15,23,42,0.94)', fg = '#fde047',
 }
 
 function drawPerson(px, py, shirtColor, walkPhase, moving, label, skinColor = '#fcd34d', pantsColor = '#1e293b', hatType = '', carry = {}){
+  const OL = '#1e293b';
   const bob = moving ? Math.abs(Math.sin(walkPhase)) * 3.5 : 0;
-  const swing = moving ? Math.sin(walkPhase) * 4.2 : 0;
+  const swing = moving ? Math.sin(walkPhase) * 4.5 : 0;
 
-  x.fillStyle = 'rgba(15,23,42,0.3)'; x.beginPath(); x.ellipse(px, py + 11, 12, 5.2, 0, 0, Math.PI * 2); x.fill();
+  /* vlasy – farba podľa hashu (každá postava má stabilný vzhľad) */
+  const hs = String(shirtColor) + String(skinColor);
+  let hh = 0; for(let i = 0; i < hs.length; i++) hh = (hh * 31 + hs.charCodeAt(i)) >>> 0;
+  const hairCols = ['#3b2314', '#1f1a17', '#c98a2b', '#8a4b1f', '#d9631e', '#6b2d1a'];
+  const hairCol = hairCols[hh % hairCols.length];
 
-  rr(px - 6.5, py + 1 - swing * .4, 5.5, 9, pantsColor, 2.5); rrStroke(px - 6.5, py + 1 - swing * .4, 5.5, 9, '#0f172a', 1.8, 2.5);
-  rr(px + 1, py + 1 + swing * .4, 5.5, 9, pantsColor, 2.5); rrStroke(px + 1, py + 1 + swing * .4, 5.5, 9, '#0f172a', 1.8, 2.5);
+  /* tieň */
+  x.fillStyle = 'rgba(30,20,60,0.3)'; x.beginPath(); x.ellipse(px, py + 12, 13.5, 5.6, 0, 0, Math.PI * 2); x.fill();
+
+  /* nohy + topánky */
+  const l1 = py + 1 - swing * .45, l2 = py + 1 + swing * .45;
+  rr(px - 7, l1, 6, 9, pantsColor, 2.5); rr(px + 1, l2, 6, 9, pantsColor, 2.5);
+  rrStroke(px - 7, l1, 6, 9, OL, 1.9, 2.5); rrStroke(px + 1, l2, 6, 9, OL, 1.9, 2.5);
+  rr(px - 8, l1 + 7, 8, 4.5, '#6b3a1d', 2); rr(px, l2 + 7, 8, 4.5, '#6b3a1d', 2);
+  rrStroke(px - 8, l1 + 7, 8, 4.5, OL, 1.6, 2); rrStroke(px, l2 + 7, 8, 4.5, OL, 1.6, 2);
 
   const by = py - bob;
-  rr(px - 9.5, by - 13, 19, 15.5, shirtColor, 6); rrStroke(px - 9.5, by - 13, 19, 15.5, '#0f172a', 2, 6);
+
+  /* ruky (za telom) */
+  rr(px - 14, by - 11 + swing * .35, 5, 10.5, skinColor, 2.5); rrStroke(px - 14, by - 11 + swing * .35, 5, 10.5, OL, 1.8, 2.5);
+  rr(px + 9, by - 11 - swing * .35, 5, 10.5, skinColor, 2.5); rrStroke(px + 9, by - 11 - swing * .35, 5, 10.5, OL, 1.8, 2.5);
+  rr(px - 14, by - 11 + swing * .35, 5, 4.5, shirtColor, 2.5);
+  rr(px + 9, by - 11 - swing * .35, 5, 4.5, shirtColor, 2.5);
+
+  /* telo */
+  rr(px - 10, by - 13, 20, 16, shirtColor, 7);
+  x.fillStyle = 'rgba(255,255,255,0.28)'; rrPath(px - 8, by - 12, 8, 13, 4); x.fill();
+  x.fillStyle = 'rgba(0,0,0,0.12)'; rrPath(px - 9, by - 1.5, 18, 4, 3); x.fill();
+  rrStroke(px - 10, by - 13, 20, 16, OL, 2.2, 7);
 
   if(hatType === 'tie'){
-    x.fillStyle = '#fff'; x.beginPath(); x.moveTo(px - 4, by - 13); x.lineTo(px + 4, by - 13); x.lineTo(px, by - 7); x.fill();
-    x.fillStyle = '#ef4444'; x.beginPath(); x.moveTo(px - 1.5, by - 12); x.lineTo(px + 1.5, by - 12); x.lineTo(px, by - 4); x.fill();
+    x.fillStyle = '#fff'; x.beginPath(); x.moveTo(px - 4.5, by - 13); x.lineTo(px + 4.5, by - 13); x.lineTo(px, by - 6.5); x.closePath(); x.fill();
+    x.fillStyle = '#ef4444'; x.strokeStyle = OL; x.lineWidth = 1.2; x.beginPath(); x.moveTo(px - 1.6, by - 12); x.lineTo(px + 1.6, by - 12); x.lineTo(px + 2.2, by - 4); x.lineTo(px, by - 2.5); x.lineTo(px - 2.2, by - 4); x.closePath(); x.fill(); x.stroke();
   }else if(hatType === 'bellboy'){
     x.fillStyle = '#fde047';
-    x.fillRect(px - 3, by - 11, 1.8, 1.8); x.fillRect(px + 1.2, by - 11, 1.8, 1.8);
-    x.fillRect(px - 3, by - 7, 1.8, 1.8); x.fillRect(px + 1.2, by - 7, 1.8, 1.8);
+    [[-3.5, -11], [1.5, -11], [-3.5, -7], [1.5, -7]].forEach(([ox, oy]) => { x.beginPath(); x.arc(px + ox + 1, by + oy + 1, 1.1, 0, Math.PI * 2); x.fill(); });
   }else if(hatType === 'hero'){
-    x.fillStyle = '#fde047'; x.beginPath(); x.moveTo(px, by - 10); x.lineTo(px + 3, by - 6); x.lineTo(px, by - 3); x.lineTo(px - 3, by - 6); x.fill();
+    x.fillStyle = '#fde047'; x.strokeStyle = OL; x.lineWidth = 1.2;
+    x.beginPath(); x.moveTo(px, by - 11); x.lineTo(px + 4, by - 6); x.lineTo(px, by - 2); x.lineTo(px - 4, by - 6); x.closePath(); x.fill(); x.stroke();
   }else if(hatType === 'sec'){
-    x.fillStyle = '#fde047'; x.beginPath(); x.arc(px + 4, by - 8, 2.5, 0, Math.PI * 2); x.fill();
+    x.fillStyle = '#fde047'; x.strokeStyle = OL; x.lineWidth = 1.1; x.beginPath(); x.arc(px + 4.5, by - 8, 2.6, 0, Math.PI * 2); x.fill(); x.stroke();
   }
 
-  rr(px - 13, by - 11 + swing * .3, 4.5, 10, skinColor, 2.2); rrStroke(px - 13, by - 11 + swing * .3, 4.5, 10, '#0f172a', 1.7, 2.2);
-  rr(px + 8.5, by - 11 - swing * .3, 4.5, 10, skinColor, 2.2); rrStroke(px + 8.5, by - 11 - swing * .3, 4.5, 10, '#0f172a', 1.7, 2.2);
+  /* hlava – väčšia, cartoon proporcie */
+  const hx = px, hy = by - 23, hr = 11.5;
+  x.fillStyle = skinColor; x.strokeStyle = OL; x.lineWidth = 2.2;
+  x.beginPath(); x.arc(hx, hy, hr, 0, Math.PI * 2); x.fill(); x.stroke();
+  /* uši */
+  x.fillStyle = skinColor;
+  x.beginPath(); x.arc(hx - hr + 0.5, hy + 1.5, 2.6, 0, Math.PI * 2); x.fill(); x.stroke();
+  x.beginPath(); x.arc(hx + hr - 0.5, hy + 1.5, 2.6, 0, Math.PI * 2); x.fill(); x.stroke();
+  x.fillStyle = skinColor; x.beginPath(); x.arc(hx, hy, hr - 1, 0, Math.PI * 2); x.fill();
 
-  x.fillStyle = skinColor; x.strokeStyle = '#0f172a'; x.lineWidth = 2;
-  x.beginPath(); x.arc(px, by - 21, 9.5, 0, Math.PI * 2); x.fill(); x.stroke();
-  x.fillStyle = '#0f172a'; x.beginPath(); x.arc(px - 3.2, by - 21.5, 1.4, 0, Math.PI * 2); x.arc(px + 3.2, by - 21.5, 1.4, 0, Math.PI * 2); x.fill();
+  /* vlasy */
+  x.save(); x.beginPath(); x.arc(hx, hy, hr + 0.4, 0, Math.PI * 2); x.clip();
+  x.fillStyle = hairCol; x.beginPath();
+  x.moveTo(hx - hr - 2, hy - 1); x.quadraticCurveTo(hx - 6, hy - 6.5, hx + 1, hy - 5); x.quadraticCurveTo(hx + 7, hy - 7, hx + hr + 2, hy - 1);
+  x.lineTo(hx + hr + 2, hy - hr - 3); x.lineTo(hx - hr - 2, hy - hr - 3); x.closePath(); x.fill();
+  x.fillStyle = 'rgba(255,255,255,0.22)'; x.beginPath(); x.ellipse(hx - 4, hy - 8, 4.5, 2, -0.4, 0, Math.PI * 2); x.fill();
+  x.restore();
+  x.strokeStyle = OL; x.lineWidth = 2.2; x.beginPath(); x.arc(hx, hy, hr, 0, Math.PI * 2); x.stroke();
 
+  /* oči (biele + zreničky + odlesk), lícka, úsmev */
+  [-4.2, 4.2].forEach(ox => {
+    x.fillStyle = '#fff'; x.beginPath(); x.ellipse(hx + ox, hy + 1.2, 2.7, 3.2, 0, 0, Math.PI * 2); x.fill();
+    x.fillStyle = OL; x.beginPath(); x.arc(hx + ox + 0.3, hy + 1.7, 1.7, 0, Math.PI * 2); x.fill();
+    x.fillStyle = '#fff'; x.beginPath(); x.arc(hx + ox + 0.9, hy + 0.9, 0.7, 0, Math.PI * 2); x.fill();
+  });
+  x.fillStyle = 'rgba(255,100,120,0.42)';
+  x.beginPath(); x.ellipse(hx - 7, hy + 5.5, 2.4, 1.5, 0, 0, Math.PI * 2); x.fill();
+  x.beginPath(); x.ellipse(hx + 7, hy + 5.5, 2.4, 1.5, 0, 0, Math.PI * 2); x.fill();
+  x.strokeStyle = '#7c2d12'; x.lineWidth = 1.4; x.lineCap = 'round';
+  x.beginPath(); x.arc(hx, hy + 5.2, 2.6, 0.15 * Math.PI, 0.85 * Math.PI); x.stroke();
+  x.lineCap = 'butt';
+
+  /* čiapky a doplnky (o 3 px vyššie kvôli väčšej hlave) */
+  const hb = by - 3;
   if(hatType === 'chef'){
-    rr(px - 8, by - 35, 16, 8, '#fff', 4); rrStroke(px - 8, by - 35, 16, 8, '#0f172a', 1.8, 4);
+    x.fillStyle = '#fff'; x.strokeStyle = OL; x.lineWidth = 1.9;
+    x.beginPath(); x.arc(px - 6, hb - 37, 5.5, 0, Math.PI * 2); x.arc(px, hb - 40, 6.5, 0, Math.PI * 2); x.arc(px + 6, hb - 37, 5.5, 0, Math.PI * 2); x.fill(); x.stroke();
+    rr(px - 8.5, hb - 35, 17, 8, '#fff', 3); rrStroke(px - 8.5, hb - 35, 17, 8, OL, 1.9, 3);
   }else if(hatType === 'bellboy'){
-    rr(px - 7, by - 33, 14, 6, '#dc2626', 2); rrStroke(px - 7, by - 33, 14, 6, '#fde047', 1.6, 2);
+    rr(px - 8, hb - 35, 16, 8, '#dc2626', 3); rrStroke(px - 8, hb - 35, 16, 8, OL, 1.9, 3);
+    rr(px - 8, hb - 29.5, 16, 2.4, '#fde047', 1);
   }else if(hatType === 'cap'){
-    rr(px - 8, by - 31, 16, 5, '#dc2626', 3); rr(px - 2, by - 28, 12, 2.5, '#dc2626', 1.5);
+    rr(px - 9, hb - 34, 18, 7, '#dc2626', 4); rrStroke(px - 9, hb - 34, 18, 7, OL, 1.8, 4);
+    rr(px - 1, hb - 29, 14, 3.4, '#b91c1c', 1.7); rrStroke(px - 1, hb - 29, 14, 3.4, OL, 1.4, 1.7);
   }else if(hatType === 'beanie'){
-    rr(px - 8.5, by - 32, 17, 6, '#f59e0b', 4); rrStroke(px - 8.5, by - 32, 17, 6, '#0f172a', 1.6, 4);
+    rr(px - 9.5, hb - 35, 19, 8, '#f59e0b', 5); rrStroke(px - 9.5, hb - 35, 19, 8, OL, 1.8, 5);
+    x.fillStyle = '#fff'; x.strokeStyle = OL; x.lineWidth = 1.4; x.beginPath(); x.arc(px, hb - 36.5, 3, 0, Math.PI * 2); x.fill(); x.stroke();
   }else if(hatType === 'hero'){
-    rr(px - 9.5, by - 24, 19, 4.5, '#1e293b', 2);
+    rr(px - 11, by - 27, 22, 6, '#1e293b', 3);
+    x.fillStyle = '#fff'; [-4.2, 4.2].forEach(ox => { x.beginPath(); x.ellipse(hx + ox, by - 24, 2.6, 1.6, 0, 0, Math.PI * 2); x.fill(); });
   }else if(hatType === 'crown' || hatType === 'vip'){
-    x.fillStyle = '#fde047'; x.strokeStyle = '#1e293b'; x.lineWidth = 1.6;
-    x.beginPath(); x.moveTo(px - 7, by - 29); x.lineTo(px - 5, by - 36); x.lineTo(px, by - 32); x.lineTo(px + 5, by - 36); x.lineTo(px + 7, by - 29); x.closePath(); x.fill(); x.stroke();
+    x.fillStyle = '#ffd23f'; x.strokeStyle = OL; x.lineWidth = 1.8;
+    x.beginPath(); x.moveTo(px - 8, hb - 31); x.lineTo(px - 6.5, hb - 40); x.lineTo(px - 2.5, hb - 35); x.lineTo(px, hb - 42); x.lineTo(px + 2.5, hb - 35); x.lineTo(px + 6.5, hb - 40); x.lineTo(px + 8, hb - 31); x.closePath(); x.fill(); x.stroke();
+    x.fillStyle = '#ef4444'; x.beginPath(); x.arc(px, hb - 34, 1.4, 0, Math.PI * 2); x.fill();
   }else if(hatType === 'maid'){
-    rr(px - 7, by - 32, 14, 4, '#fff', 2); rrStroke(px - 7, by - 32, 14, 4, '#1e293b', 1.4, 2);
+    rr(px - 8, hb - 35, 16, 5, '#fff', 2.5); rrStroke(px - 8, hb - 35, 16, 5, OL, 1.6, 2.5);
   }else if(hatType === 'thief'){
-    rr(px - 9.5, by - 24, 19, 5, '#0f172a', 2);
-    x.fillStyle = '#fff'; x.fillRect(px - 5, by - 22.5, 3, 2); x.fillRect(px + 2, by - 22.5, 3, 2);
+    rr(px - 11, by - 27, 22, 6, '#0f172a', 3);
+    x.fillStyle = '#fff'; [-4.2, 4.2].forEach(ox => { x.beginPath(); x.ellipse(hx + ox, by - 24, 2.4, 1.4, 0, 0, Math.PI * 2); x.fill(); });
   }
 
-  let stackY = by - 34;
+  /* náklad na hlave/chrbte */
+  let stackY = by - 38;
   for(let k = 0; k < Math.min(4, carry.st || 0); k++){
-    rr(px - 6, stackY - 6, 12, 6, '#fff', 2); rrStroke(px - 6, stackY - 6, 12, 6, '#1e293b', 1.5, 2); stackY -= 6;
+    rr(px - 6, stackY - 6, 12, 6, '#fff', 2); rrStroke(px - 6, stackY - 6, 12, 6, OL, 1.6, 2); stackY -= 6;
   }
   for(let k = 0; k < Math.min(4, carry.towels || 0); k++){
-    rr(px - 7, stackY - 6, 14, 6, '#38bdf8', 2); rrStroke(px - 7, stackY - 6, 14, 6, '#0369a1', 1.5, 2); stackY -= 6;
+    rr(px - 7, stackY - 6, 14, 6, '#38bdf8', 2); rrStroke(px - 7, stackY - 6, 14, 6, '#0369a1', 1.6, 2); stackY -= 6;
   }
   for(let k = 0; k < Math.min(3, carry.food || 0); k++){
-    rr(px - 7, stackY - 5, 14, 5, '#fde047', 2.5); rrStroke(px - 7, stackY - 5, 14, 5, '#1e293b', 1.5, 2.5); stackY -= 5;
+    rr(px - 7, stackY - 5, 14, 5, '#fde047', 2.5); rrStroke(px - 7, stackY - 5, 14, 5, OL, 1.6, 2.5); stackY -= 5;
   }
   for(let k = 0; k < Math.min(3, carry.trash || 0); k++){
-    rr(px - 6, stackY - 6, 12, 6, '#16a34a', 3); rrStroke(px - 6, stackY - 6, 12, 6, '#1e293b', 1.5, 3); stackY -= 6;
+    rr(px - 6, stackY - 6, 12, 6, '#16a34a', 3); rrStroke(px - 6, stackY - 6, 12, 6, OL, 1.6, 3); stackY -= 6;
   }
   if(carry.bagRoom !== undefined && carry.bagRoom >= 0){
-    box25D(px + 10, by - 12, 12, 14, '#d97706', '#92400e', 3, 3, '#1e293b');
+    box25D(px + 11, by - 12, 12, 14, '#e08a2b', '#92400e', 3, 3, OL);
     x.fillStyle = '#fde047'; x.font = '900 8px "Nunito",sans-serif'; x.textAlign = 'center';
-    x.fillText('#' + (carry.bagRoom + 1), px + 16, by - 3);
+    x.fillText('#' + (carry.bagRoom + 1), px + 17, by - 3);
   }
   if(label){
     x.font = '800 9.5px "Nunito",sans-serif'; x.textAlign = 'center';
-    x.fillStyle = '#0f172a'; x.fillText(label, px + 1, stackY - 3);
+    x.lineJoin = 'round'; x.lineWidth = 3.2; x.strokeStyle = 'rgba(15,23,42,0.85)'; x.strokeText(label, px, stackY - 4);
     x.fillStyle = '#fff'; x.fillText(label, px, stackY - 4);
   }
 }
@@ -1093,4 +1151,4 @@ function cKitchenDraw(){
   const stk = G && G.kitchen ? G.kitchen.stock : 4;
   const maxK = (G && G.S && G.S.staff && G.S.staff.chf > 0) ? 10 : 6;
   drawRoomBadge(960, 694, `🍸 BAR & KUCHYŇA: ${stk}/${maxK}`, 'rgba(15,23,42,0.94)', '#fde047', '#f59e0b');
-}
+        }
