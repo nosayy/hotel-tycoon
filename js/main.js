@@ -246,6 +246,7 @@ function loop(now){
 
     /* Výber tržieb Východného krídla botom */
     if(hasT('aquapark')){ const a = G.aquapark.find(x => x.cash > 0); if(a) return { label: 'Peniaze: Aquapark', zone: 'aquapark', entry: [1445, 165], door: [1490, 165], target: [a.x, a.y + 20] }; }
+    if(hasT('garden')){ const a = G.garden.find(x => x.cash > 0); if(a) return { label: 'Peniaze: Záhrada', zone: 'garden', entry: [1230, 200], target: [a.x, a.y + 25] }; }
     if(hasT('massage')){ const m = G.massage.find(x => x.cash > 0); if(m) return { label: 'Peniaze: Masáže', zone: 'massage', entry: [1445, 360], door: [1490, 360], target: [m.x, m.y + 30] }; }
     if(hasT('kids')){ const k = G.kids.find(x => x.cash > 0); if(k) return { label: 'Peniaze: Detský klub', zone: 'kids', entry: [1445, 575], door: [1490, 575], target: [k.x, k.y + 30] }; }
     if(hasT('bowling')){ const b = G.bowling.find(x => x.cash > 0); if(b) return { label: 'Peniaze: Bowling', zone: 'bowling', entry: [1445, 790], door: [1490, 790], target: [b.x, b.y + 30] }; }
