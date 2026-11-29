@@ -707,7 +707,7 @@ function draw(dt = 0.016){
   }
 
   if(ws.built < bl().length){
-    const b = bl()[ws.built], [bx, by, bw, bh] = buildSpot(), rem = Math.max(0, Math.ceil(b[1] - (ws.paid || 0)));
+    const b = bl()[ws.built], [bx, by, bw, bh] = buildSpot(), rem = Math.max(0, Math.ceil(bcost(b) - (ws.paid || 0)));
     const pulseA = 0.14 + Math.sin(now * 4.5) * 0.06;
     rr(bx - bw / 2, by - bh / 2, bw, bh, `rgba(250,204,21,${pulseA.toFixed(3)})`, 14);
     x.save(); x.setLineDash([7, 5]); rrStroke(bx - bw / 2, by - bh / 2, bw, bh, '#facc15', 3, 14); x.restore();
@@ -738,10 +738,10 @@ function draw(dt = 0.016){
     drawPerson(vg.x, vg.y, g.vip ? '#9333ea' : g.bus ? '#0284c7' : g.rich ? '#eab308' : '#64748b', vg.w || 0, activeSit, g.vip ? '👑 VIP' : '', '#fed7aa', '#1e293b', g.vip ? 'vip' : '');
   }}));
   G.npc.forEach(n => ents.push({ y: n.y, fn: () => {
-    const vn = V('n' + n.k, n);
-    const colN = n.k === 'rec' ? '#0284c7' : n.k === 'mai' ? '#ec4899' : n.k === 'bel' ? '#dc2626' : n.k === 'lif' ? '#f97316' : n.k === 'wai' ? '#f59e0b' : '#1e293b';
-    const hatN = n.k === 'mai' ? 'maid' : n.k === 'bel' ? 'bellboy' : n.k === 'lif' ? 'cap' : n.k === 'wai' ? 'chef' : n.k === 'sec' ? 'sec' : 'tie';
-    const lblN = n.k === 'rec' ? 'Recepcia' : n.k === 'mai' ? 'Upratovačka' : n.k === 'bel' ? 'Poslíček' : n.k === 'lif' ? 'Plavčík' : n.k === 'wai' ? 'Čašník' : 'SBS';
+    const vn = V('n' + n.k + (n.i || 0), n);
+    const colN = n.k === 'rec' ? '#0284c7' : n.k === 'mai' ? '#ec4899' : n.k === 'bel' ? '#dc2626' : n.k === 'lif' ? '#f97316' : n.k === 'wai' ? '#f59e0b' : n.k === 'cin' ? '#7c3aed' : n.k === 'lou' ? '#0ea5e9' : n.k === 'hel' ? '#0f766e' : '#1e293b';
+    const hatN = n.k === 'mai' ? 'maid' : n.k === 'bel' ? 'bellboy' : n.k === 'lif' ? 'cap' : n.k === 'wai' ? 'chef' : n.k === 'sec' ? 'sec' : n.k === 'hel' ? 'cap' : n.k === 'lou' ? 'chef' : 'tie';
+    const lblN = n.k === 'rec' ? 'Recepcia' : n.k === 'mai' ? 'Upratovačka' : n.k === 'bel' ? 'Poslíček' : n.k === 'lif' ? 'Plavčík' : n.k === 'wai' ? 'Čašník' : n.k === 'cin' ? 'Kino' : n.k === 'lou' ? 'Lounge' : n.k === 'hel' ? 'Heliport' : 'SBS';
     drawPerson(vn.x, vn.y, colN, vn.w || 0, true, lblN, '#fcd34d', '#0f172a', hatN, { st: n.carry, towels: n.towels, trash: n.trash, bagRoom: n.bagRoom });
   }}));
   if(G.th) ents.push({ y: G.th.y, fn: () => {
