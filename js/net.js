@@ -134,6 +134,11 @@ function hookConn(c){
       if(typeof d.worldId === 'number' && G) doSelectWorld(d.worldId, d.aid);
       if(typeof d.outfit === 'string' && G) doEquipOrBuyOutfit(d.outfit, typeof d.pid === 'number' ? d.pid : 1, d.aid);
       if(d.b) doBuy(d.b, d.aid);
+      if(d.h) doHire(d.h, d.aid);
+      if(d.pg) doPrestige(d.aid);
+      if(typeof d.ps === 'string') doSkill(d.ps, d.aid);
+      if(Array.isArray(d.bu)) doBotUp(d.bu[0], d.bu[1], d.aid);
+      if(d.ci) doClearInv(typeof d.pid === 'number' ? d.pid : 1, d.aid);
     }else if(d.s && d.s.S){
       const prevWorld = G && G.S ? G.S.worldId : 0;
       const prevBuilt = G ? curBuilt() : 0;
