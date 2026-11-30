@@ -181,7 +181,7 @@ function pickNextActivityForGuest(g){
   const pushOpt = (typeKey, baseWeight, fn) => {
     const isPref = prefs.includes(typeKey);
     if(isPref) prefMatched++;
-    let w = baseWeight * (isPref ? 3.5 : 1.0);
+    let w = baseWeight * (isPref ? 3.5 : 1.0) * ((G.hot && G.hot.type === typeKey) ? 2.5 : 1);
     if(storm){
       if(typeKey === 'pool' || typeKey === 'aquapark') w *= 0.3;
       else if(['cinema', 'casino', 'rest', 'sauna', 'skybar', 'bowling', 'nightclub', 'kids', 'massage'].includes(typeKey)) w *= 1.7;
