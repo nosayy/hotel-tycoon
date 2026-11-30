@@ -1,4 +1,6 @@
-function makeDefaultWorldsState(){ return [0,1,2,3,4,5].map(() => ({ built: 0, paid: 0, rl: [1,1,1,1,1,1,1,1], rp: [0,0,0,0,0,0,0,0], bank: 0 })); }
+const ATTR_TYPES = ['cinema','casino','skybar','heli','garden','aquapark','massage','kids','bowling','congress','boutique','nightclub','rooftop','vipwing'];
+function makeDefaultWorldsState(){ return [0,1,2,3,4,5].map(() => ({ built: 0, paid: 0, rl: [1,1,1,1,1,1,1,1], rp: [0,0,0,0,0,0,0,0], bank: 0,
+  al: Object.fromEntries(ATTR_TYPES.map(t => [t, 1])), ap: Object.fromEntries(ATTR_TYPES.map(t => [t, 0])) })); }
 function makeShowers(){ return [0,1,2].map(i => ({ id: i, x: 295 + i * 60, y: 745, st: 0, t: 0, cash: 0, guestId: null })); }
 function makeGymMachines(){ return [{ id: 0, type: 'treadmill', x: 305, y: 1045, st: 0, t: 0, cash: 0, guestId: null }, { id: 1, type: 'weights', x: 405, y: 1045, st: 0, t: 0, cash: 0, guestId: null }]; }
 function makePoolSpots(){ return [0,1].map(i => ({ id: i, x: 260 + i * 130, y: 185, st: 0, t: 0, cash: 0, guestId: null })); }
@@ -593,6 +595,12 @@ const spd = (pid = myId) => {
 };
 const cap = (pid = myId) => 5 + (G.S.up.cap || 0) * 2 + (has('Sklad 2 (Rozšírenie)') ? 3 : 0) + (getOutfit(pid).capBonus || 0) + sk('pl_cap') + (sk('pl_legend') > 0 ? 3 : 0);
 const magnetRadius = () => 64 + (G.S.up.mag || 0) * 20 + sk('pl_mag') * 12;
+/* Vylepšenia atrakcií (úroveň 1 až 3): vyššie tržby z každej návštevy */
+const attrLvl = t => { const a = getWorldState().al; return Math.min(3, Math.max(1, (a && a[t]) || 1)); };
+const attrMult = t => [1, 1.6, 2.4][attrLvl(t) - 1];
+const attrBuild = t => bl().find(b => b[2] === t);
+const attrPad = t => { const b = attrBuild(t); return b ? [b[3] + b[5] / 2 - 42, b[4] + b[6] / 2 - 26] : null; };
+const attrCost = t => { const b = attrBuild(t); return b ? Math.round(bcost(b) * 0.5 * Math.pow(2.2, attrLvl(t) - 1)) : 0; };
 const ucost = r => Math.round(450 * (1 + r * .35) * getWorld().payMult * Math.pow(2.5, (curRl()[r] || 1) - 1) * roomDiscount());
 
 const claimedActionQueue = [];
@@ -911,4 +919,4 @@ function clearInv(){
   if(!G || inMenu()) return;
   if(role === 'guest'){ if(conn && conn.open) conn.send({ ci: 1, aid: 'g_' + sessionTag + '_' + myId + '_' + (++gseq) }); }
   else doClearInv(myId);
-                                        }
+    }
