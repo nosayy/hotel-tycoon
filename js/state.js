@@ -33,7 +33,7 @@ function makeDefaultPrices(){ return { roomStd: 'normal', roomVip: 'normal', res
 function makeDefaultEco(){
   return {
     income: { rooms: 0, rest: 0, wellness: 0, gym: 0, cinema: 0, casino: 0, skybar: 0, heli: 0, east: 0, tips: 0, events: 0, recycle: 0 },
-    expense: { wages: 0, power: 0, water: 0, food: 0, linen: 0, cleaning: 0, repairs: 0, maint: 0 },
+    expense: { wages: 0, power: 0, water: 0, food: 0, linen: 0, cleaning: 0, repairs: 0, maint: 0, thief: 0 },
     billTimer: 25
   };
 }
@@ -49,6 +49,7 @@ function fresh(){
       money: 0, rate: 3, wp: 10, towels: 10, worldId: 0, unlockedWorlds: [1,0,0,0,0,0],
       worlds: makeDefaultWorldsState(), outfit: ['manager','manager'], ownedOutfits: ['manager'],
       theme: 'default',
+      questStreak: 0,
       coopRoles: ['all', 'all'],
       coopTask: makeDefaultCoopTask(),
       up: { spd: 0, cap: 0, prof: 0, mag: 0, rec: 0, mai: 0, bel: 0, lif: 0, wai: 0, sec: 0, cin: 0, lou: 0, hel: 0, tec: 0, chf: 0, mgr: 0, med: 0 },
@@ -145,10 +146,12 @@ function migrateSave(raw){
   if(!S.staffCfg || typeof S.staffCfg !== 'object') S.staffCfg = makeDefaultStaffCfg();
   if(!S.prices || typeof S.prices !== 'object') S.prices = makeDefaultPrices();
   if(!S.eco || typeof S.eco !== 'object') S.eco = makeDefaultEco();
+  if(S.eco.expense && typeof S.eco.expense.thief !== 'number') S.eco.expense.thief = 0;
   if(!S.achievements || typeof S.achievements !== 'object') S.achievements = makeDefaultAchievements();
   if(!Array.isArray(S.returning)) S.returning = [];
   if(!S.stats || typeof S.stats !== 'object') S.stats = makeDefaultStats();
   if(!S.pr || typeof S.pr !== 'object') S.pr = makeDefaultPr();
+  if(typeof S.questStreak !== 'number') S.questStreak = 0;
 
   S.saveVer = sVer;
   data.saveVersion = sVer;
@@ -174,7 +177,9 @@ function verifyStateIntegrity(g = G){
   fixNum(S, 'wp', 10, 0, 15);
   fixNum(S, 'towels', 10, 0, 10);
   fixNum(S, 'worldId', 0, 0, WORLDS.length - 1);
+  fixNum(S, 'questStreak', 0, 0, 1e6);
   S.worldId = Math.round(S.worldId);
+  S.questStreak = Math.round(S.questStreak);
 
   if(!Array.isArray(S.unlockedWorlds) || S.unlockedWorlds.length !== WORLDS.length){
     S.unlockedWorlds = [1,0,0,0,0,0]; fixes++;
@@ -190,7 +195,8 @@ function verifyStateIntegrity(g = G){
     const b = Math.round(Number(ws.built) || 0);
     if(b !== ws.built || b < 0 || b > maxB){ ws.built = cl(b, 0, maxB); fixes++; }
     fixNum(ws, 'paid', 0, 0, 1e12);
-    fixNum(ws, 'bank', 0, 0, 35000);
+    const bankMax = Math.round(35000 * ((WORLDS[idx] && WORLDS[idx].payMult) || 1));
+    fixNum(ws, 'bank', 0, 0, bankMax);
     if(!Array.isArray(ws.rl) || ws.rl.length !== 8){ ws.rl = [1,1,1,1,1,1,1,1]; fixes++; }
     ws.rl = ws.rl.map(v => cl(Math.round(Number(v) || 1), 1, 3));
     if(!Array.isArray(ws.rp) || ws.rp.length !== 8){ ws.rp = [0,0,0,0,0,0,0,0]; fixes++; }
@@ -297,7 +303,7 @@ function save(){
   if(!G || (role !== 'solo' && role !== 'host')) return;
   try{
     const sVer = typeof SAVE_VERSION !== 'undefined' ? SAVE_VERSION : 4;
-    const aVer = typeof APP_VERSION !== 'undefined' ? APP_VERSION : 'v3.9.1';
+    const aVer = typeof APP_VERSION !== 'undefined' ? APP_VERSION : 'v3.9.2';
     G.S.saveVer = sVer;
     const key = role === 'host' ? 'mph_ult_1160_coop' : 'mph_ult_1160';
     localStorage.setItem(key, JSON.stringify({
@@ -693,6 +699,7 @@ function mood(g, good){
   if(!good && Math.random() < 0.45) addGuestReview(false);
 }
 
+/* Posunie postup úlohy a každú 5. splnenú úlohu odmení sériovou truhlicou (+1 Prestige bod) */
 function progQuest(qId, delta = 1){
   if(!G || !Array.isArray(G.quests) || !G.quests.length) return;
   const q = G.quests[G.qi % G.quests.length];
@@ -707,13 +714,25 @@ function progQuest(qId, delta = 1){
     snd('quest', G.p[0].x, G.p[0].y - 20); vibe(45);
     q.doneCount = (q.doneCount || 0) + 1; q.cur = 0; q.target += (q.step || 1); q.reward += (q.inc || 40);
     G.qi = (G.qi + 1) % G.quests.length;
+
+    G.S.questStreak = (G.S.questStreak || 0) + 1;
+    if(G.S.questStreak % 5 === 0){
+      const chestCash = Math.round(250 * getWorld().payMult);
+      if(typeof moneyCat === 'function') moneyCat(chestCash, G.p[0].x, G.p[0].y - 82, 'events');
+      else money(chestCash, G.p[0].x, G.p[0].y - 82);
+      G.S.pr.pts += 1; G.S.pr.total += 1;
+      burst(G.p[0].x, G.p[0].y - 30);
+      snd('boost', G.p[0].x, G.p[0].y - 30);
+      fx(G.p[0].x, G.p[0].y - 102, `🎁 SÉRIA 5 ÚLOH! +$${chestCash} & +1 🌟`);
+    }
   }
 }
 function updateQuestUI(){
   if(inMenu() || !G || !Array.isArray(G.quests) || !G.quests.length) return;
   const q = G.quests[G.qi % G.quests.length];
   const isFirst = (!q.doneCount && q.cur === 0 && q.firstLabel);
-  const str = '🎯 ' + (isFirst ? q.firstLabel : q.label) + ': ' + Math.min(q.cur, q.target) + '/' + q.target + ' (+$' + q.reward + ')';
+  const streak = (G.S && G.S.questStreak) ? (G.S.questStreak % 5) : 0;
+  const str = '🎯 ' + (isFirst ? q.firstLabel : q.label) + ': ' + Math.min(q.cur, q.target) + '/' + q.target + ' (+$' + q.reward + ') · 🔥' + streak + '/5';
   if(str !== lastQuestStr){ lastQuestStr = str; $('quest').textContent = str; }
 }
 function updateTopBarsVisibility(){
@@ -752,7 +771,7 @@ function resetWorldEntities(){
     n.x = sx; n.y = sy; n.t = 0;
     n.carry = 0; n.towels = 0; n.trash = 0;
     n.bagRoom = -1; n.bagReward = 0;
-    n.inZone = ''; n.wps = []; n.navKey = '';
+    n.inZone = ''; n.wps = []; n.navKey = ''; n.actIcon = '';
     n.chkX = sx; n.chkY = sy; n.chkT = 0;
   });
   G.p[0] = mk(520, 1020);
@@ -868,7 +887,7 @@ function npcSync(){
       let n = have[i];
       if(!n){
         const [sx, sy] = npcHome(k, i);
-        n = { k, i, x: sx, y: sy, t: 0, carry: 0, towels: 0, trash: 0, bagRoom: -1, bagReward: 0, inZone: '', wps: [], navKey: '', chkX: sx, chkY: sy, chkT: 0 };
+        n = { k, i, x: sx, y: sy, t: 0, carry: 0, towels: 0, trash: 0, bagRoom: -1, bagReward: 0, inZone: '', wps: [], navKey: '', actIcon: '', chkX: sx, chkY: sy, chkT: 0 };
       }
       n.i = i;
       getStaffMeta(k, i);
@@ -936,4 +955,4 @@ function clearInv(){
   if(!G || inMenu()) return;
   if(role === 'guest'){ if(conn && conn.open) conn.send({ ci: 1, aid: 'g_' + sessionTag + '_' + myId + '_' + (++gseq) }); }
   else doClearInv(myId);
-}
+  }
