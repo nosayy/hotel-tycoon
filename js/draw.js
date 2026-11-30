@@ -264,6 +264,18 @@ function drawFlowerBedC(ctx, fx, fy, n = 5){
   }
 }
 
+/* Smerová šípka na podlahe do Východného krídla */
+function drawFloorArrowC(ctx, ax, ay, label){
+  ctx.save();
+  rrC(ctx, ax - 70, ay - 12, 140, 24, 'rgba(217,119,6,0.18)', 8);
+  rrStrokeC(ctx, ax - 70, ay - 12, 140, 24, 'rgba(217,119,6,0.45)', 1.5, 8);
+  ctx.fillStyle = '#92400e';
+  ctx.font = '900 9.5px "Nunito",sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText(label, ax, ay + 3.5);
+  ctx.restore();
+}
+
 function rebuildStaticBg(){
   if(!bgCanvas){
     bgCanvas = document.createElement('canvas');
@@ -330,6 +342,11 @@ function rebuildStaticBg(){
   rrStrokeC(c, 528, 895, 104, 245, thm.carpetTrim, 2, 10);
   rrC(c, 120, 405, 920, 22, 'rgba(217,119,6,0.15)', 8);
   rrC(c, 120, 630, 920, 22, 'rgba(217,119,6,0.15)', 8);
+
+  /* Smerové šípky na podlahe do Východného krídla */
+  drawFloorArrowC(c, 1270, 640, 'VÝCHODNÉ KRÍDLO ➔');
+  drawFloorArrowC(c, 1270, 1130, 'VÝCHODNÉ KRÍDLO ➔');
+  drawFloorArrowC(c, 1650, 682, 'VIP ZÓNA ➔');
 
   LAMP_SPOTS.forEach(([lx, ly]) => drawWallLampC(c, lx, ly, 36));
 
@@ -496,11 +513,13 @@ function rebuildStaticBg(){
     c.fillText('🚁 STREŠNÝ HELIPORT', rx + 135, ry + 3);
   }
 
+  /* ===== VÝCHODNÉ KRÍDLO S INTERIÉROVÝM ZARIADENÍM ===== */
   if(hasT('garden')){
     const { x: rx, y: ry, w: rw, h: rh } = GARDEN_ROOM;
     rrC(c, rx, ry, rw, rh, '#064e3b', 12);
     rrStrokeC(c, rx, ry, rw, rh, '#22c55e', 2, 12);
-    drawPlantC(c, rx + 50, ry + 55); drawPlantC(c, rx + 170, ry + 55); drawPlantC(c, rx + 290, ry + 55);
+    drawPlantC(c, rx + 50, ry + 60); drawPlantC(c, rx + 170, ry + 60); drawPlantC(c, rx + 290, ry + 60);
+    drawFlowerBedC(c, rx + 110, ry + 82, 4); drawFlowerBedC(c, rx + 230, ry + 82, 4);
     c.fillStyle = '#86efac'; c.font = '900 11px "Nunito",sans-serif'; c.textAlign = 'center';
     c.fillText('🌿 ZIMNÁ ZÁHRADA & RELAX', rx + 170, ry + 24);
   }
@@ -519,13 +538,22 @@ function rebuildStaticBg(){
     const { x: rx, y: ry, w: rw, h: rh } = AQUA_ROOM;
     box25DC(c, rx, ry, rw, rh, '#0284c7', '#0369a1', 8, 12, '#1e293b');
     rrC(c, rx + 10, ry + 10, rw - 20, rh - 20, '#38bdf8', 10);
+    rrC(c, rx + 28, ry + 28, 70, 20, '#facc15', 8); rrStrokeC(c, rx + 28, ry + 28, 70, 20, '#1e293b', 1.8, 8);
+    rrC(c, rx + rw - 98, ry + 28, 70, 20, '#f472b6', 8); rrStrokeC(c, rx + rw - 98, ry + 28, 70, 20, '#1e293b', 1.8, 8);
     c.fillStyle = '#fff'; c.font = '900 14px "Nunito",sans-serif'; c.textAlign = 'center';
-    c.fillText('🌊 AQUAPARK & TOBOGANY 🏄', rx + rw / 2, ry + rh / 2 + 5);
+    c.fillText('🌊 AQUAPARK & TOBOGANY 🏄', rx + rw / 2, ry + rh / 2 + 12);
   }
   if(hasT('massage')){
     const { x: rx, y: ry, w: rw, h: rh, doorY } = MASSAGE_ROOM;
     rrC(c, rx, ry, rw, rh, '#78350f', 8);
     drawRoomShellC(c, rx, ry, rw, rh, '#d97706', '#92400e', 'left', doorY, 56);
+    [1590, 1710].forEach(bx => {
+      box25DC(c, bx - 26, ry + 48, 52, 76, '#fef3c7', '#b45309', 6, 7, '#1e293b');
+      rrC(c, bx - 18, ry + 54, 36, 14, '#fff', 4);
+      rrC(c, bx - 22, ry + 84, 44, 24, '#f59e0b', 4);
+      c.font = '14px serif'; c.fillText('🕯️', bx, ry + 42);
+    });
+    drawPlantC(c, rx + rw - 26, ry + rh - 26);
     rrC(c, rx + 45, ry - 8, 160, 16, '#1e293b', 6);
     c.fillStyle = '#fde047'; c.font = '900 9.5px "Nunito",sans-serif'; c.fillText('💆 MASÁŽE & SPA', rx + 125, ry + 3);
   }
@@ -533,6 +561,11 @@ function rebuildStaticBg(){
     const { x: rx, y: ry, w: rw, h: rh, doorY } = KIDS_ROOM;
     rrC(c, rx, ry, rw, rh, '#047857', 8);
     drawRoomShellC(c, rx, ry, rw, rh, '#10b981', '#065f46', 'left', doorY, 56);
+    rrC(c, rx + 40, ry + 32, rw - 80, rh - 64, '#fef08a', 14);
+    rrStrokeC(c, rx + 40, ry + 32, rw - 80, rh - 64, '#f59e0b', 2, 14);
+    box25DC(c, rx + 65, ry + 52, 42, 42, '#ef4444', '#991b1b', 6, 8, '#1e293b');
+    box25DC(c, rx + rw - 107, ry + 52, 42, 42, '#38bdf8', '#0284c7', 6, 8, '#1e293b');
+    c.font = '18px serif'; c.fillText('🧸', rx + 86, ry + 78); c.fillText('🎨', rx + rw - 86, ry + 78);
     rrC(c, rx + 45, ry - 8, 160, 16, '#1e293b', 6);
     c.fillStyle = '#fde047'; c.font = '900 9.5px "Nunito",sans-serif'; c.fillText('🎈 DETSKÝ KLUB', rx + 125, ry + 3);
   }
@@ -540,6 +573,12 @@ function rebuildStaticBg(){
     const { x: rx, y: ry, w: rw, h: rh, doorY } = BOWL_ROOM;
     rrC(c, rx, ry, rw, rh, '#1e1b4b', 8);
     drawRoomShellC(c, rx, ry, rw, rh, '#4f46e5', '#312e81', 'left', doorY, 56);
+    [1590, 1710].forEach(lx => {
+      rrC(c, lx - 24, ry + 24, 48, 128, '#fde68a', 4);
+      rrStrokeC(c, lx - 24, ry + 24, 48, 128, '#92400e', 2, 4);
+      rrC(c, lx - 20, ry + 24, 40, 16, '#ef4444', 3);
+      c.font = '13px serif'; c.fillText('🎳', lx, ry + 48);
+    });
     rrC(c, rx + 45, ry - 8, 160, 16, '#1e293b', 6);
     c.fillStyle = '#c7d2fe'; c.font = '900 9.5px "Nunito",sans-serif'; c.fillText('🎳 BOWLING & HERŇA', rx + 125, ry + 3);
   }
@@ -547,6 +586,10 @@ function rebuildStaticBg(){
     const { x: rx, y: ry, w: rw, h: rh, doorY } = CONG_ROOM;
     rrC(c, rx, ry, rw, rh, '#1e293b', 8);
     drawRoomShellC(c, rx, ry, rw, rh, '#94a3b8', '#475569', 'left', doorY, 58);
+    box25DC(c, rx + 65, ry + 54, rw - 130, 88, '#f8fafc', '#94a3b8', 7, 10, '#0f172a');
+    rrC(c, rx + 85, ry + 68, rw - 170, 60, '#e2e8f0', 6);
+    c.font = '18px serif'; c.fillText('🎤', rx + rw / 2, ry + 42);
+    c.fillText('💐', rx + rw / 2, ry + 104);
     rrC(c, rx + 45, ry - 8, 190, 16, '#1e293b', 6);
     c.fillStyle = '#fde047'; c.font = '900 9.5px "Nunito",sans-serif'; c.fillText('🏛️ KONGRES & SVADBY', rx + 140, ry + 3);
   }
@@ -554,6 +597,11 @@ function rebuildStaticBg(){
     const { x: rx, y: ry, w: rw, h: rh, doorY } = BOUTIQUE_ROOM;
     rrC(c, rx, ry, rw, rh, '#831843', 8);
     drawRoomShellC(c, rx, ry, rw, rh, '#ec4899', '#9d174d', 'left', doorY, 56);
+    [1990, 2120].forEach((bx, bi) => {
+      box25DC(c, bx - 28, ry + 36, 56, 36, '#fbcfe8', '#be185d', 5, 6, '#1e293b');
+      c.font = '16px serif'; c.fillText(bi === 0 ? '👗' : '💇', bx, ry + 59);
+    });
+    box25DC(c, rx + 45, ry + rh - 44, rw - 90, 22, '#f9a8d4', '#be185d', 4, 5, '#1e293b');
     rrC(c, rx + 45, ry - 8, 180, 16, '#1e293b', 6);
     c.fillStyle = '#fbcfe8'; c.font = '900 9.5px "Nunito",sans-serif'; c.fillText('🛍️ BUTIK & KADERNÍCTVO', rx + 135, ry + 3);
   }
@@ -561,6 +609,14 @@ function rebuildStaticBg(){
     const { x: rx, y: ry, w: rw, h: rh, doorY } = CLUB_ROOM;
     rrC(c, rx, ry, rw, rh, '#09090b', 8);
     drawRoomShellC(c, rx, ry, rw, rh, '#a21caf', '#701a75', 'left', doorY, 56);
+    const padCols = ['#ec4899', '#38bdf8', '#a855f7', '#facc15'];
+    for(let gx = 0; gx < 4; gx++){
+      for(let gy = 0; gy < 2; gy++){
+        rrC(c, rx + 62 + gx * 54, ry + 48 + gy * 44, 48, 38, padCols[(gx + gy) % 4], 5);
+      }
+    }
+    box25DC(c, rx + rw - 74, ry + 26, 48, 30, '#e879f9', '#701a75', 5, 5, '#fde047');
+    c.font = '16px serif'; c.fillText('🎧', rx + rw - 50, ry + 46);
     rrC(c, rx + 45, ry - 8, 160, 16, '#1e293b', 6);
     c.fillStyle = '#f472b6'; c.font = '900 9.5px "Nunito",sans-serif'; c.fillText('🪩 NOČNÝ KLUB', rx + 125, ry + 3);
   }
@@ -568,6 +624,11 @@ function rebuildStaticBg(){
     const { x: rx, y: ry, w: rw, h: rh, doorY } = ROOF_ROOM;
     rrC(c, rx, ry, rw, rh, '#1c1917', 8);
     drawRoomShellC(c, rx, ry, rw, rh, '#d97706', '#b45309', 'left', doorY, 56);
+    [1990, 2120].forEach(tx => {
+      box25DC(c, tx - 26, ry + 54, 52, 42, '#fef3c7', '#92400e', 6, 12, '#1e293b');
+      c.font = '16px serif'; c.fillText('🍷', tx, ry + 80);
+    });
+    drawPlantC(c, rx + rw - 28, ry + rh - 28);
     rrC(c, rx + 45, ry - 8, 190, 16, '#1e293b', 6);
     c.fillStyle = '#fde047'; c.font = '900 9.5px "Nunito",sans-serif'; c.fillText('🍷 STREŠNÁ REŠTAURÁCIA', rx + 140, ry + 3);
   }
@@ -575,6 +636,14 @@ function rebuildStaticBg(){
     const { x: rx, y: ry, w: rw, h: rh, doorY } = VIPW_ROOM;
     rrC(c, rx, ry, rw, rh, '#4c1d95', 10);
     drawRoomShellC(c, rx, ry, rw, rh, '#c084fc', '#7e22ce', 'left', doorY, 62);
+    [800, 990].forEach(sy => {
+      rrC(c, rx + 44, sy - 60, rw - 88, 120, '#6d28d9', 10);
+      rrStrokeC(c, rx + 44, sy - 60, rw - 88, 120, '#fde047', 2, 10);
+      box25DC(c, rx + 62, sy - 42, 76, 80, '#facc15', '#b45309', 7, 7, '#1e293b');
+      rrC(c, rx + 68, sy - 36, 28, 14, '#fff', 3); rrC(c, rx + 102, sy - 36, 28, 14, '#fff', 3);
+      box25DC(c, rx + rw - 110, sy - 38, 46, 34, '#38bdf8', '#0284c7', 5, 8, '#1e293b');
+      c.font = '14px serif'; c.fillText('🛁', rx + rw - 87, sy - 17);
+    });
     rrC(c, rx + 45, ry - 8, 190, 16, '#1e293b', 6);
     c.fillStyle = '#fde047'; c.font = '900 9.5px "Nunito",sans-serif'; c.fillText('👑 SÚKROMNÉ VIP KRÍDLO', rx + 140, ry + 3);
   }
@@ -777,7 +846,8 @@ function drawVehicle(vx, vy, bodyColor, isBus, label){
     x.fillStyle = '#fde047'; x.font = '900 6px "Nunito",sans-serif'; x.textAlign = 'center'; x.fillText('TAXI', vx, vy - vh / 2 + 1);
   }
   if(label){
-    x.fillStyle = '#fff'; x.font = '900 9px "Nunito",sans-serif'; x.textAlign = 'center';
+    x.fillStyle = (bodyColor === '#f8fafc' || bodyColor === '#facc15') ? '#0f172a' : '#fff';
+    x.font = '900 9px "Nunito",sans-serif'; x.textAlign = 'center';
     x.fillText(label, vx, vy + 8);
   }
   const wheels = isBus ? [-48, 0, 48] : [-20, 20];
@@ -1001,6 +1071,13 @@ function draw(dt = 0.016){
     });
   }
 
+  /* Vykreslenie zaparkovaných áut na VIP parkovisku */
+  if(hasT('parking') && Array.isArray(G.parking)){
+    G.parking.forEach(sp => {
+      if(sp.st === 1) drawVehicle(sp.x, sp.y + 8, sp.color || '#a855f7', false, 'VIP');
+    });
+  }
+
   const drawAttractionCash = (arr, oy = 25) => { if(Array.isArray(arr)) arr.forEach(sp => { if(sp.cash > 0) drawCashPile(sp.x, sp.y + oy, sp.cash); }); };
   if(hasT('aquapark')) drawAttractionCash(G.aquapark, 20);
   if(hasT('massage')) drawAttractionCash(G.massage, 30);
@@ -1100,17 +1177,21 @@ function draw(dt = 0.016){
     const gHat = (g.celeb || g.vip) ? 'vip' : (def ? def.hat : '');
     const gLbl = g.medLock ? '🩺' : g.celeb ? '🌟 CELEB' : g.vip ? '👑 VIP' : (def ? (def.icon + (g.prof && g.prof.ret ? '🔄' : '')) : '');
     drawPerson(vg.x, vg.y, gCol, vg.w || 0, activeSit, gLbl, '#fed7aa', '#1e293b', gHat);
-    
-    if(g.wantIcon && g.mode !== 'leave') {
-       drawWishBubble(vg.x, vg.y, g.wantIcon);
-    }
 
+    let urgentLevel = 0;
+    let wishIcon = g.wantIcon;
     if(g.mode === 'q' && !g.vip && g.wt > 6 && typeof getGuestPatienceLimit === 'function'){
       const lim = getGuestPatienceLimit(g);
       const ratio = cl(1 - (g.wt / Math.max(1, lim)), 0, 1);
+      if(ratio < 0.28){ urgentLevel = 2; wishIcon = '😡'; }
+      else if(ratio < 0.55){ urgentLevel = 1; wishIcon = '⏰'; }
       const colBar = ratio > 0.5 ? '#22c55e' : ratio > 0.25 ? '#f59e0b' : '#ef4444';
       rr(vg.x - 12, vg.y - 47, 24, 4, 'rgba(15,23,42,0.85)', 2);
       rr(vg.x - 11, vg.y - 46, Math.max(2, 22 * ratio), 2, colBar, 1);
+    }
+
+    if(wishIcon && g.mode !== 'leave'){
+      drawWishBubble(vg.x, vg.y, wishIcon, urgentLevel);
     }
   }}));
 
@@ -1250,28 +1331,31 @@ function cKitchenDraw(){
   drawRoomBadge(960, 694, `🍸 BAR & KUCHYŇA: ${stk}/${maxK}`, 'rgba(15,23,42,0.94)', '#fde047', '#f59e0b');
 }
 
-function drawWishBubble(px, py, icon){
+function drawWishBubble(px, py, icon, urgentLevel = 0){
   if(!icon) return;
-  const bob = Math.sin(nowt() / 250) * 2;
+  const t = nowt();
+  const bob = Math.sin(t / (urgentLevel === 2 ? 120 : 250)) * (urgentLevel === 2 ? 3.5 : 2);
   const bx = px, by = py - 56 + bob;
-  
-  x.fillStyle = 'rgba(255, 255, 255, 0.95)';
-  x.strokeStyle = '#1e293b';
-  x.lineWidth = 2;
+  const bg = urgentLevel === 2 ? '#fee2e2' : urgentLevel === 1 ? '#fef3c7' : 'rgba(255,255,255,0.95)';
+  const brd = urgentLevel === 2 ? '#ef4444' : urgentLevel === 1 ? '#f59e0b' : '#1e293b';
+
+  x.fillStyle = bg;
+  x.strokeStyle = brd;
+  x.lineWidth = urgentLevel > 0 ? 2.6 : 2;
   x.beginPath();
   x.roundRect(bx - 16, by - 16, 32, 32, 10);
   x.fill();
   x.stroke();
-  
+
   x.beginPath();
   x.moveTo(bx - 4, by + 16);
   x.lineTo(bx, by + 22);
   x.lineTo(bx + 4, by + 16);
-  x.fillStyle = 'rgba(255, 255, 255, 0.95)';
+  x.fillStyle = bg;
   x.fill();
-  
+
   x.font = '16px serif';
   x.textAlign = 'center';
   x.textBaseline = 'middle';
   x.fillText(icon, bx, by + 2);
-}
+                                                                                  }
