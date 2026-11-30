@@ -491,7 +491,7 @@ function sim(dt){
       if(Math.random() < .14) spawnSparks(cn.x, cn.y - 40, 1, 'star');
       cn.t -= dt;
       if(cn.t <= 0){
-        cn.st = 0; cn.cash += Math.round((pr() * 1.65 + 65) * cinPriceM * inMult);
+        cn.st = 0; cn.cash += Math.round((pr() * 1.65 + 65) * cinPriceM * inMult * attrMult('cinema'));
         const g = G.gs.find(a => a.id === cn.guestId); cn.guestId = null;
         if(g){
           adjGuestSat(g, 'f', 16);
@@ -510,7 +510,7 @@ function sim(dt){
       if(Math.random() < .18) spawnSparks(cs.x, cs.y - 10, 1, 'cash');
       cs.t -= dt;
       if(cs.t <= 0){
-        cs.st = 0; cs.cash += Math.round((pr() * 2.10 + 95) * inMult);
+        cs.st = 0; cs.cash += Math.round((pr() * 2.10 + 95) * inMult * attrMult('casino'));
         const g = G.gs.find(a => a.id === cs.guestId); cs.guestId = null;
         if(g){
           adjGuestSat(g, 'f', 16);
@@ -529,7 +529,7 @@ function sim(dt){
       if(Math.random() < .18) spawnSparks(sb.x, sb.y - 12, 1, 'bubble');
       sb.t -= dt;
       if(sb.t <= 0){
-        sb.st = 0; sb.cash += Math.round((pr() * 2.50 + 130) * inMult);
+        sb.st = 0; sb.cash += Math.round((pr() * 2.50 + 130) * inMult * attrMult('skybar'));
         const g = G.gs.find(a => a.id === sb.guestId); sb.guestId = null;
         if(g){
           adjGuestSat(g, 'f', 18);
@@ -566,7 +566,7 @@ function sim(dt){
       if(hl.t <= 0){
         hl.st = 0;
         const g = G.gs.find(a => a.id === hl.guestId); hl.guestId = null;
-        hl.cash += Math.round((pr() * 4.0 + 350) * (g && g.heliVip ? 1.5 : 1));
+        hl.cash += Math.round((pr() * 4.0 + 350) * (g && g.heliVip ? 1.5 : 1) * attrMult('heli'));
         if(g){
           adjGuestSat(g, 'f', 18);
           mood(g, 1); recordBusGuestCompleted(g); recordVipGuestCompleted(g);
@@ -585,7 +585,7 @@ function sim(dt){
         sp.t -= dt;
         if(sp.t <= 0){
           sp.st = 0;
-          sp.cash = (sp.cash || 0) + Math.round((pr() * baseRew + 45) * inMult);
+          sp.cash = (sp.cash || 0) + Math.round((pr() * baseRew + 45) * inMult * attrMult(typeName));
           const g = G.gs.find(a => a.id === sp.guestId); sp.guestId = null;
           if(g){
             adjGuestSat(g, satKey, satAmt);
@@ -923,7 +923,8 @@ function sim(dt){
     else if(ws.built < bl().length && Math.abs(p.x - buildSpot()[0]) < buildSpot()[2] / 2 + 12 && Math.abs(p.y - buildSpot()[1]) < buildSpot()[3] / 2 + 12) z = 'bld';
     else{
       const rl = curRl();
-      for(let r = 0; r < nrooms(); r++) if((rl[r] || 1) < 3 && dist(p.x, p.y, PAD(r)[0], PAD(r)[1]) < 34){ z = 'u' + r; break; }
+      for(const t of ATTR_TYPES){ if(!hasT(t) || attrLvl(t) >= 3) continue; const pd = attrPad(t); if(pd && dist(p.x, p.y, pd[0], pd[1]) < 34){ z = 'at:' + t; break; } }
+      if(!z) for(let r = 0; r < nrooms(); r++) if((rl[r] || 1) < 3 && dist(p.x, p.y, PAD(r)[0], PAD(r)[1]) < 34){ z = 'u' + r; break; }
       if(!z) for(let r = 0; r < nrooms(); r++) if(Math.abs(p.x - ROOMX[r][0]) < ROOM_W / 2 - 8 && Math.abs(p.y - ROOMX[r][1]) < ROOM_H / 2 - 8){ z = 'r' + r; break; }
     }
     if(z !== p.z){ p.z = z; if(!handlingEvent) p.pr = 0; }
@@ -945,6 +946,21 @@ function sim(dt){
 
     if(handlingEvent){ /* riadené v tryPlayerHandleEvent */ }
     else if(!z) p.pr = 0;
+    else if(z.startsWith('at:')){
+      p.pr = 0;
+      const t = z.slice(3), c = attrCost(t), cp = (ws.ap && ws.ap[t]) || 0, pay = Math.min(c / 1.4 * dt, S.money, c - cp);
+      if(pay > 0){
+        S.money -= pay; ws.ap[t] = cp + pay;
+        p.buildFxT = (p.buildFxT || 0) - dt;
+        if(p.buildFxT <= 0){ const pd = attrPad(t); G.it.push({ x: p.x, y: p.y - 12, tx: pd[0], ty: pd[1], t: 0 }); p.buildFxT = .12; }
+        if(Math.random() < .35) fx(p.x, p.y, '-');
+      }
+      if((ws.ap[t] || 0) >= c - .01){
+        const pd = attrPad(t); ws.ap[t] = 0; ws.al[t] = attrLvl(t) + 1;
+        snd('build', pd[0], pd[1]); burst(pd[0], pd[1]); progQuest('upgrade', 1); markBgDirty();
+        fx(pd[0], pd[1] - 30, '⭐ Úroveň ' + ws.al[t] + '!');
+      }
+    }
     else if(z === 'bld' || z[0] === 'u'){
       p.pr = 0;
       const isb = z === 'bld', r = +z.slice(1), c = isb ? bcost(bl()[ws.built]) : ucost(r);
