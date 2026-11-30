@@ -177,6 +177,7 @@ function updateSeason(dt){
   G.seasonWait = 180 + Math.random() * 90;
   const opts = SEASONS.filter(s => s.types.some(t => hasT(t)));
   if(!opts.length) return;
+  const fav = opts.find(s => s.id === worldRule().season); if(fav) opts.push(fav);
   const s = opts[Math.floor(Math.random() * opts.length)];
   G.season = { id: s.id, icon: s.icon, name: s.name, types: s.types.slice(), t: 120 };
   fx(OFF_ZONE[0], OFF_ZONE[1] - 90, s.icon + ' ' + s.name + ': ×1,5 tržby pre ' + s.types.filter(t => hasT(t)).length + ' atrakcie (2 min)');
@@ -209,6 +210,11 @@ function updateHotSpot(dt){
   if(!G || !G.S) return;
   G.simT = (G.simT || 0) + dt;
   if(G.club){ if(G.club.party > 0) G.club.party = Math.max(0, G.club.party - dt); else G.club.e = Math.max(0, G.club.e - dt / 150); }
+  if(G.ruleShown !== curWorldId()){
+    G.ruleShown = curWorldId();
+    const wr = worldRule();
+    fx(OFF_ZONE[0], OFF_ZONE[1] - 110, '🌍 ' + wr.name + ': ' + wr.desc);
+  }
   updateSeason(dt);
   updateFilm(dt);
   if(G.hot){
@@ -235,7 +241,7 @@ function sim(dt){
   if(typeof updateEconomy === 'function') updateEconomy(dt);
   if(typeof updateDynamicEvents === 'function') updateDynamicEvents(dt);
   updateHotSpot(dt);
-  S.rate = cl(S.rate - RATE_DECAY * Math.min(1, Math.max(0, (curBuilt() - 6) / 12)) * (S.rate - 1) * dt, 1, 5);
+  S.rate = cl(S.rate - RATE_DECAY * worldRule().decay * Math.min(1, Math.max(0, (curBuilt() - 6) / 12)) * (S.rate - 1) * dt, 1, 5);
 
   const pwrOut = typeof isPowerOut === 'function' && isPowerOut();
   const wtrOut = typeof isWaterOut === 'function' && isWaterOut();
