@@ -16,6 +16,38 @@ function vibe(pattern){ try{ if(navigator.vibrate) navigator.vibrate(pattern); }
 
 let AC = null, mute = false, activeNodes = 0;
 
+/* Nastavenia hlasitosti a režimu zvuku ukladané do localStorage */
+let audioCfg = { mode: 'all', sfxVol: 1.0, musVol: 0.65 };
+try{
+  const savedAudio = JSON.parse(localStorage.getItem('hotel_tycoon_audio'));
+  if(savedAudio && typeof savedAudio === 'object'){
+    if(['all','sfx','mute'].includes(savedAudio.mode)) audioCfg.mode = savedAudio.mode;
+    if(isFinite(savedAudio.sfxVol)) audioCfg.sfxVol = Math.max(0, Math.min(1, savedAudio.sfxVol));
+    if(isFinite(savedAudio.musVol)) audioCfg.musVol = Math.max(0, Math.min(1, savedAudio.musVol));
+  }
+}catch(_){}
+mute = (audioCfg.mode === 'mute');
+
+function saveAudioCfg(){
+  try{ localStorage.setItem('hotel_tycoon_audio', JSON.stringify(audioCfg)); }catch(_){}
+  mute = (audioCfg.mode === 'mute');
+  if(typeof syncAudioUi === 'function') syncAudioUi();
+}
+function setAudioMode(mode){
+  if(!['all','sfx','mute'].includes(mode)) return;
+  audioCfg.mode = mode;
+  if(mode !== 'mute' && typeof initAudio === 'function') initAudio();
+  saveAudioCfg();
+}
+function setSfxVol(pct){
+  audioCfg.sfxVol = Math.max(0, Math.min(1, (+pct || 0) / 100));
+  saveAudioCfg();
+}
+function setMusVol(pct){
+  audioCfg.musVol = Math.max(0, Math.min(1, (+pct || 0) / 100));
+  saveAudioCfg();
+}
+
 function initAudio() {
   if(!AC) {
     try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch(e){}
@@ -24,14 +56,15 @@ function initAudio() {
 }
 
 function tone(f, d, t = 'sine', v = .14, s = 0){
-  if(mute || activeNodes > 14) return;
+  if(mute || audioCfg.mode === 'mute' || audioCfg.sfxVol <= 0.01 || activeNodes > 14) return;
   try{
     initAudio();
     if(!AC) return;
     const o = AC.createOscillator(), g = AC.createGain(), n = AC.currentTime + s;
+    const vol = Math.max(0.001, v * audioCfg.sfxVol);
     activeNodes++;
     o.type = t; o.frequency.setValueAtTime(f, n);
-    g.gain.setValueAtTime(v, n); g.gain.exponentialRampToValueAtTime(.001, n + d);
+    g.gain.setValueAtTime(vol, n); g.gain.exponentialRampToValueAtTime(.001, n + d);
     o.connect(g); g.connect(AC.destination);
     o.onended = () => { activeNodes = Math.max(0, activeNodes - 1); try{ o.disconnect(); g.disconnect(); }catch(_){} };
     o.start(n); o.stop(n + d);
@@ -52,9 +85,8 @@ const sfx = {
   error: () => { tone(200, .15, 'square', .15); vibe([50, 50, 50]); }
 };
 
-
 /* ===== HOTELOVÁ HUDBA: generovaná, tichá, štýl podľa mapy ===== */
-const MUSIC_VOL = 0.16;
+const MUSIC_VOL = 0.22;
 const MUSIC_STYLES = [
   { bpm: 72, pad: 'sine', pluck: 'triangle', prob: .45, arp: [1, 2, 3, 5, 6, 7], chords: [[60, 64, 67, 71], [57, 60, 64, 67], [62, 65, 69, 72], [55, 59, 62, 65]] },
   { bpm: 84, pad: 'triangle', pluck: 'sine', prob: .55, arp: [0, 2, 3, 4, 6, 7], chords: [[65, 69, 72, 76], [62, 65, 69, 72], [67, 71, 74, 77], [60, 64, 67, 71]] },
@@ -93,13 +125,13 @@ function musicScheduleStep(st, step, t, sd){
 function musicTick(){
   try{
     if(!AC || AC.state !== 'running') return;
-    const play = !mute && !document.hidden && typeof inMenu === 'function' && !inMenu() && typeof G !== 'undefined' && !!G;
+    const play = !mute && audioCfg.mode === 'all' && audioCfg.musVol > 0.01 && !document.hidden && typeof inMenu === 'function' && !inMenu() && typeof G !== 'undefined' && !!G;
     if(!musicGain){
       musicGain = AC.createGain(); musicGain.gain.value = 0;
       musicFilter = AC.createBiquadFilter(); musicFilter.type = 'lowpass'; musicFilter.frequency.value = 1800;
       musicFilter.connect(musicGain); musicGain.connect(AC.destination);
     }
-    musicGain.gain.setTargetAtTime(play ? MUSIC_VOL : 0, AC.currentTime, .8);
+    musicGain.gain.setTargetAtTime(play ? MUSIC_VOL * audioCfg.musVol : 0, AC.currentTime, .4);
     if(!play){ musicNext = 0; return; }
     const w = (typeof curWorldId === 'function') ? curWorldId() : 0;
     if(w !== musicWorld){ musicWorld = w; musicStep = 0; musicNext = AC.currentTime + .3; }
