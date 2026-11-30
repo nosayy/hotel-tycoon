@@ -596,8 +596,18 @@ const spd = (pid = myId) => {
 const cap = (pid = myId) => 5 + (G.S.up.cap || 0) * 2 + (has('Sklad 2 (Rozšírenie)') ? 3 : 0) + (getOutfit(pid).capBonus || 0) + sk('pl_cap') + (sk('pl_legend') > 0 ? 3 : 0);
 const magnetRadius = () => 64 + (G.S.up.mag || 0) * 20 + sk('pl_mag') * 12;
 /* Vylepšenia atrakcií (úroveň 1 až 3): vyššie tržby z každej návštevy */
+/* Pravidlá jednotlivých máp: stále bonusy atrakcií, obľúbená sezóna, náročnosť hodnotenia a náklady */
+const WORLD_RULES = [
+  { name: 'Obchodné centrum', desc: 'Heliport, kongresy a butik platia viac.', attr: { heli: 1.2, congress: 1.2, boutique: 1.1 }, season: 'congress', decay: 1.0, bill: 1.0 },
+  { name: 'Prímorská pohoda', desc: 'Aquapark, detský klub a záhrada platia viac, hostia sú zhovievavejší.', attr: { aquapark: 1.3, kids: 1.2, garden: 1.2, skybar: 1.1 }, season: 'summer', decay: 0.85, bill: 0.9 },
+  { name: 'Alpská zima', desc: 'Masáže, sky bar a strecha platia viac, vykurovanie zvyšuje náklady.', attr: { massage: 1.3, skybar: 1.25, rooftop: 1.2, cinema: 1.15 }, season: 'xmas', decay: 1.1, bill: 1.15 },
+  { name: 'Kráľovské nároky', desc: 'Kasíno, VIP a butik platia viac, no hostia sú náročnejší.', attr: { vipwing: 1.4, casino: 1.3, boutique: 1.3, nightclub: 1.1 }, season: 'festival', decay: 1.25, bill: 1.0 },
+  { name: 'Automatizácia', desc: 'Nočný klub, kino a bowling platia viac, automatizácia znižuje náklady.', attr: { nightclub: 1.35, cinema: 1.3, bowling: 1.25, heli: 1.25 }, season: 'festival', decay: 1.0, bill: 0.8 },
+  { name: 'Divoká savana', desc: 'Záhrada, detský klub a Aquapark platia viac, hodnotenie klesá najrýchlejšie.', attr: { garden: 1.4, kids: 1.3, aquapark: 1.2, massage: 1.2 }, season: 'summer', decay: 1.4, bill: 1.2 }
+];
+const worldRule = () => WORLD_RULES[curWorldId()] || WORLD_RULES[0];
 const attrLvl = t => { const a = getWorldState().al; return Math.min(3, Math.max(1, (a && a[t]) || 1)); };
-const attrMult = t => [1, 1.6, 2.4][attrLvl(t) - 1] * ((G && G.hot && G.hot.type === t) ? 2 : 1) * ((G && G.season && G.season.types.includes(t)) ? 1.5 : 1);
+const attrMult = t => [1, 1.6, 2.4][attrLvl(t) - 1] * ((G && G.hot && G.hot.type === t) ? 2 : 1) * ((G && G.season && G.season.types.includes(t)) ? 1.5 : 1) * ((worldRule().attr || {})[t] || 1);
 const attrBuild = t => bl().find(b => b[2] === t);
 const attrPad = t => { const b = attrBuild(t); return b ? [b[3] + b[5] / 2 - 42, b[4] + b[6] / 2 - 26] : null; };
 const attrCost = t => { const b = attrBuild(t); return b ? Math.round(bcost(b) * 0.5 * Math.pow(2.2, attrLvl(t) - 1)) : 0; };
