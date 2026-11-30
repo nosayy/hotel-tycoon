@@ -10,7 +10,7 @@ function makeCasinoSpots(){ return [0,1].map(i => ({ id: i, x: 1235 + i * 90, y:
 function makeSkybarSpots(){ return [0,1].map(i => ({ id: i, x: 1235 + i * 90, y: 765, st: 0, t: 0, cash: 0, guestId: null })); }
 function makeHeliSpots(){ return [{ id: 0, x: 1280, y: 1005, st: 0, t: 0, cash: 0, guestId: null }]; }
 
-/* Nové atrakcie Východného krídla (Etapa 5) */
+/* Nové atrakcie Východného krídla */
 function makeEastSpots(key, xs, ys){ return xs.map((x, i) => ({ id: i, x, y: ys[i], st: 0, t: 0, cash: 0, guestId: null })); }
 function makeAquaparkSpots(){ return makeEastSpots('aquapark', [1600, 1720], [140, 140]); }
 function makeMassageSpots(){ return makeEastSpots('massage', [1590, 1710], [360, 360]); }
@@ -22,7 +22,7 @@ function makeNightclubSpots(){ return makeEastSpots('nightclub', [1990, 2120], [
 function makeRooftopSpots(){ return makeEastSpots('rooftop', [1990, 2120], [575, 575]); }
 function makeVipWingSpots(){ return makeEastSpots('vipwing', [2000, 2000], [800, 990]); }
 function makeGardenSpots(){ return makeEastSpots('garden', [1170, 1290], [125, 125]); }
-function makeParkingSpots(){ return [0,1,2].map(i => ({ id: i, x: 1540 + i * 95, y: 1245, st: 0, cash: 0 })); }
+function makeParkingSpots(){ return [0,1,2].map(i => ({ id: i, x: 1540 + i * 95, y: 1245, st: 0, cash: 0, color: '#a855f7' })); }
 
 function makeWcStalls(){ return WC_STALLS.map(s => ({ ...s })); }
 function mk(a, b){ return { x: a, y: b, st: 0, towels: 0, food: 0, trash: 0, bagRoom: -1, bagReward: 0, z: '', pr: 0, ph: 0, mv: 0, j: [0, 0], warn: '', warnT: 0, sprint: 0 }; }
@@ -230,7 +230,6 @@ function verifyStateIntegrity(g = G){
   if(!S.achievements || typeof S.achievements !== 'object'){ S.achievements = makeDefaultAchievements(); fixes++; }
   if(!Array.isArray(S.returning)){ S.returning = []; fixes++; }
 
-  /* Overenie a inicializácia polí atrakcií */
   const ensureSpots = (key, fn) => {
     if(!Array.isArray(g[key]) || !g[key].length){ g[key] = fn(); fixes++; }
   };
@@ -298,7 +297,7 @@ function save(){
   if(!G || (role !== 'solo' && role !== 'host')) return;
   try{
     const sVer = typeof SAVE_VERSION !== 'undefined' ? SAVE_VERSION : 4;
-    const aVer = typeof APP_VERSION !== 'undefined' ? APP_VERSION : 'v3.8.0';
+    const aVer = typeof APP_VERSION !== 'undefined' ? APP_VERSION : 'v3.9.1';
     G.S.saveVer = sVer;
     const key = role === 'host' ? 'mph_ult_1160_coop' : 'mph_ult_1160';
     localStorage.setItem(key, JSON.stringify({
@@ -469,7 +468,7 @@ function setShift(shiftId){
   else doSetShift(shiftId, a);
 }
 
-/* ===== ETAPA 8: ÚSPECHY A FARBY HOTELA ===== */
+/* ===== ÚSPECHY A FARBY HOTELA ===== */
 function checkAchievements(){
   if(!G || !G.S || !G.S.achievements) return;
   const ach = G.S.achievements;
@@ -525,11 +524,14 @@ function equipTheme(themeId){
   else doEquipTheme(themeId, a);
 }
 
-/* ===== ETAPA 7: CO-OP ROLE ===== */
+/* ===== CO-OP ROLE & ÚLOHY ===== */
 function doSetCoopRole(pid, roleId, aid){
   if(!claimId(aid) || !G || !G.S || !COOP_ROLES[roleId]) return;
   if(!Array.isArray(G.S.coopRoles)) G.S.coopRoles = ['all', 'all'];
   G.S.coopRoles[pid] = roleId;
+  const def = COOP_ROLES[roleId];
+  const pl = G.p[pid];
+  if(pl) fx(pl.x, pl.y - 48, `${def.label}: ${def.desc}`);
   snd('pick');
   save();
 }
@@ -538,9 +540,16 @@ function cycleCoopRole(){
   const cur = (G.S.coopRoles && G.S.coopRoles[myId]) || 'all';
   const keys = Object.keys(COOP_ROLES);
   const next = keys[(keys.indexOf(cur) + 1) % keys.length];
+  const def = COOP_ROLES[next];
   const a = 'cr_' + sessionTag + '_' + myId + '_' + (++gseq);
-  if(role === 'guest'){ if(conn && conn.open) conn.send({ cr: next, pid: myId, aid: a }); }
-  else doSetCoopRole(myId, next, a);
+  if(role === 'guest'){
+    if(conn && conn.open) conn.send({ cr: next, pid: myId, aid: a });
+    const me = (typeof VM !== 'undefined' && VM['p' + myId]) || G.p[myId];
+    if(me) fx(me.x, me.y - 48, `${def.label}: ${def.desc}`);
+    if(sfx.emote) sfx.emote();
+  }else{
+    doSetCoopRole(myId, next, a);
+  }
 }
 
 function progCoopTask(taskKind, delta = 1){
@@ -595,8 +604,7 @@ const spd = (pid = myId) => {
 };
 const cap = (pid = myId) => 5 + (G.S.up.cap || 0) * 2 + (has('Sklad 2 (Rozšírenie)') ? 3 : 0) + (getOutfit(pid).capBonus || 0) + sk('pl_cap') + (sk('pl_legend') > 0 ? 3 : 0);
 const magnetRadius = () => 64 + (G.S.up.mag || 0) * 20 + sk('pl_mag') * 12;
-/* Vylepšenia atrakcií (úroveň 1 až 3): vyššie tržby z každej návštevy */
-/* Pravidlá jednotlivých máp: stále bonusy atrakcií, obľúbená sezóna, náročnosť hodnotenia a náklady */
+
 const WORLD_RULES = [
   { name: 'Obchodné centrum', desc: 'Heliport, kongresy a butik platia viac.', attr: { heli: 1.2, congress: 1.2, boutique: 1.1 }, season: 'congress', decay: 1.0, bill: 1.0 },
   { name: 'Prímorská pohoda', desc: 'Aquapark, detský klub a záhrada platia viac, hostia sú zhovievavejší.', attr: { aquapark: 1.3, kids: 1.2, garden: 1.2, skybar: 1.1 }, season: 'summer', decay: 0.85, bill: 0.9 },
@@ -769,7 +777,6 @@ function doSelectWorld(wId, aid){
   save(); renderWorldModal();
 }
 
-/* ===== PRESTIGE ===== */
 const prestigeReady = () => !!G && curBuilt() >= bl().length;
 function prestigeGain(){
   const S = G.S, runEarned = Math.max(0, ((S.stats && S.stats.earned) || 0) - (S.pr.runStart || 0));
