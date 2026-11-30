@@ -101,7 +101,7 @@ function updateEconomy(dt){
   const inNow = Object.values(eco.income).reduce((a, b) => a + (Number(b) || 0), 0);
   const inPrev = isFinite(eco.lastIn) ? eco.lastIn : inNow;
   eco.lastIn = inNow;
-  const overhead = Math.round(Math.max(0, inNow - inPrev) * 0.10);
+  const overhead = Math.round(Math.max(0, inNow - inPrev) * 0.10 * worldRule().bill);
 
   const S = G.S;
   const built = curBuilt();
