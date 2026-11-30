@@ -70,7 +70,7 @@ const TRANSLATIONS = {
     "🚀 Spustiť hru": "🚀 Start Game",
     "🚪 Odpojiť Co-op": "🚪 Disconnect Co-op",
     "💾 Záloha / Prenos": "💾 Backup / Transfer",
-    "📜 Novinky v3.9.1": "📜 News v3.9.1",
+    "📜 Novinky v3.9.2": "📜 News v3.9.2",
     "Jazyk": "Language",
     "🏢 Kancelária vylepšení": "🏢 Upgrade Office",
     "Manažment personálu": "Staff Management",
@@ -82,6 +82,7 @@ const TRANSLATIONS = {
     "Šatník": "Wardrobe",
     "Zvuk": "Sound Settings",
     "Menu": "Menu",
+    "Rýchly návrat na recepciu": "Quick return to reception",
     "🤝 K partnerovi": "🤝 To Partner",
     "🔄 Znova": "🔄 Retry",
     "🔊 Nastavenia zvuku": "🔊 Sound Settings",
@@ -112,7 +113,15 @@ const TRANSLATIONS = {
     "Skopíruj si kód a vlož ho na druhom zariadení (mobil ↔ tablet).": "Copy the code and paste it on another device (phone ↔ tablet).",
     "📤 Exportovať": "📤 Export",
     "📥 Načítať": "📥 Import",
-    "Zavrieť": "Close"
+    "Zavrieť": "Close",
+    "📈 Celkové príjmy": "📈 Total Income",
+    "📉 Celkové výdavky": "📉 Total Expenses",
+    "💎 Čistý zisk": "💎 Net Profit",
+    "🛏️ Obsadenosť izieb": "🛏️ Room Occupancy",
+    "🚨 Krádeže zlodejov": "🚨 Thief Robberies",
+    "🏃 Hráč": "🏃 Player",
+    "➕ Nábor AI": "➕ Hire AI",
+    "⬆️ Vylepšenia AI": "⬆️ AI Upgrades"
   },
   cz: {
     "▶ Pokračovať v hre": "▶ Pokračovat ve hře",
@@ -125,7 +134,7 @@ const TRANSLATIONS = {
     "🚀 Spustiť hru": "🚀 Spustit hru",
     "🚪 Odpojiť Co-op": "🚪 Odpojit Co-op",
     "💾 Záloha / Prenos": "💾 Záloha / Přenos",
-    "📜 Novinky v3.9.1": "📜 Novinky v3.9.1",
+    "📜 Novinky v3.9.2": "📜 Novinky v3.9.2",
     "Jazyk": "Jazyk",
     "🏢 Kancelária vylepšení": "🏢 Kancelář vylepšení",
     "Manažment personálu": "Management personálu",
@@ -137,6 +146,7 @@ const TRANSLATIONS = {
     "Šatník": "Šatník",
     "Zvuk": "Nastavení zvuku",
     "Menu": "Menu",
+    "Rýchly návrat na recepciu": "Rychlý návrat na recepci",
     "🤝 K partnerovi": "🤝 K partnerovi",
     "🔄 Znova": "🔄 Znovu",
     "🔊 Nastavenia zvuku": "🔊 Nastavení zvuku",
@@ -167,7 +177,15 @@ const TRANSLATIONS = {
     "Skopíruj si kód a vlož ho na druhom zariadení (mobil ↔ tablet).": "Zkopíruj si kód a vlož ho na druhém zařízení (mobil ↔ tablet).",
     "📤 Exportovať": "📤 Exportovat",
     "📥 Načítať": "📥 Načíst",
-    "Zavrieť": "Zavřít"
+    "Zavrieť": "Zavřít",
+    "📈 Celkové príjmy": "📈 Celkové příjmy",
+    "📉 Celkové výdavky": "📉 Celkové výdaje",
+    "💎 Čistý zisk": "💎 Čistý zisk",
+    "🛏️ Obsadenosť izieb": "🛏️ Obsazenost pokojů",
+    "🚨 Krádeže zlodejov": "🚨 Krádeže zlodějů",
+    "🏃 Hráč": "🏃 Hráč",
+    "➕ Nábor AI": "➕ Nábor AI",
+    "⬆️ Vylepšenia AI": "⬆️ Vylepšení AI"
   },
   ru: {
     "▶ Pokračovať v hre": "▶ Продолжить игру",
@@ -180,7 +198,7 @@ const TRANSLATIONS = {
     "🚀 Spustiť hru": "🚀 Начать игру",
     "🚪 Odpojiť Co-op": "🚪 Отключить Co-op",
     "💾 Záloha / Prenos": "💾 Резервная копия",
-    "📜 Novinky v3.9.1": "📜 Новости v3.9.1",
+    "📜 Novinky v3.9.2": "📜 Новости v3.9.2",
     "Jazyk": "Язык",
     "🏢 Kancelária vylepšení": "🏢 Офис улучшений",
     "Manažment personálu": "Персонал",
@@ -192,6 +210,7 @@ const TRANSLATIONS = {
     "Šatník": "Гардероб",
     "Zvuk": "Настройки звука",
     "Menu": "Меню",
+    "Rýchly návrat na recepciu": "Быстрый возврат на ресепшн",
     "🤝 K partnerovi": "🤝 К партнеру",
     "🔄 Znova": "🔄 Повторить",
     "🔊 Nastavenia zvuku": "🔊 Настройки звука",
@@ -222,7 +241,15 @@ const TRANSLATIONS = {
     "Skopíruj si kód a vlož ho na druhom zariadení (mobil ↔ tablet).": "Скопируйте код и вставьте его на другом устройстве.",
     "📤 Exportovať": "📤 Экспорт",
     "📥 Načítať": "📥 Импорт",
-    "Zavrieť": "Закрыть"
+    "Zavrieť": "Закрыть",
+    "📈 Celkové príjmy": "📈 Общий доход",
+    "📉 Celkové výdavky": "📉 Общие расходы",
+    "💎 Čistý zisk": "💎 Чистая прибыль",
+    "🛏️ Obsadenosť izieb": "🛏️ Занятость номеров",
+    "🚨 Krádeže zlodejov": "🚨 Кражи воров",
+    "🏃 Hráč": "🏃 Игрок",
+    "➕ Nábor AI": "➕ Наем AI",
+    "⬆️ Vylepšenia AI": "⬆️ Улучшения AI"
   }
 };
 
