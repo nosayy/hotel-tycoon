@@ -26,7 +26,7 @@ if(typeof CanvasRenderingContext2D !== 'undefined' && !CanvasRenderingContext2D.
   };
 }
 
-const WORLD_W = 2280, WORLD_H = 1460;
+const WORLD_W = 2440, WORLD_H = 1460;
 let W = 360, H = 640, DPR = 1;
 let targetZoom = 1.15, camZoom = 1.15, camX = 580, camY = 960;
 
