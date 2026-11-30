@@ -597,7 +597,7 @@ const cap = (pid = myId) => 5 + (G.S.up.cap || 0) * 2 + (has('Sklad 2 (Rozšíre
 const magnetRadius = () => 64 + (G.S.up.mag || 0) * 20 + sk('pl_mag') * 12;
 /* Vylepšenia atrakcií (úroveň 1 až 3): vyššie tržby z každej návštevy */
 const attrLvl = t => { const a = getWorldState().al; return Math.min(3, Math.max(1, (a && a[t]) || 1)); };
-const attrMult = t => [1, 1.6, 2.4][attrLvl(t) - 1];
+const attrMult = t => [1, 1.6, 2.4][attrLvl(t) - 1] * ((G && G.hot && G.hot.type === t) ? 2 : 1);
 const attrBuild = t => bl().find(b => b[2] === t);
 const attrPad = t => { const b = attrBuild(t); return b ? [b[3] + b[5] / 2 - 42, b[4] + b[6] / 2 - 26] : null; };
 const attrCost = t => { const b = attrBuild(t); return b ? Math.round(bcost(b) * 0.5 * Math.pow(2.2, attrLvl(t) - 1)) : 0; };
@@ -919,4 +919,4 @@ function clearInv(){
   if(!G || inMenu()) return;
   if(role === 'guest'){ if(conn && conn.open) conn.send({ ci: 1, aid: 'g_' + sessionTag + '_' + myId + '_' + (++gseq) }); }
   else doClearInv(myId);
-    }
+}
