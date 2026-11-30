@@ -4,11 +4,11 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
   <meta name="theme-color" content="#3f78db">
-  <title>My Perfect Hotel Co-op v3.9.2</title>
+  <title>My Perfect Hotel Co-op v3.9.3</title>
   <link rel="manifest" href="manifest.json">
   <link rel="icon" type="image/png" href="icon-192.png">
-  <link rel="stylesheet" href="style.css?v=3.9.2">
-  <link rel="stylesheet" href="touch.css?v=3.9.2">
+  <link rel="stylesheet" href="style.css?v=3.9.3">
+  <link rel="stylesheet" href="touch.css?v=3.9.3">
 </head>
 <body>
   <canvas id="c"></canvas>
@@ -21,7 +21,7 @@
         <div class="menu-icon">🏨</div>
         <h1>Hotel Tycoon</h1>
       </div>
-      <div class="menu-sub">Grand Hotel Edition v3.9.2 · Solo &amp; Co-op</div>
+      <div class="menu-sub">Grand Hotel Edition v3.9.3 · Solo &amp; Co-op</div>
 
       <div class="menu-primary">
         <button id="bc" class="btn-green btn-hero" style="display:none" data-i18n="▶ Pokračovať v hre">▶ Pokračovať v hre</button>
@@ -43,7 +43,7 @@
 
       <div class="menu-footer-row">
         <button id="bbk" class="btn-ghost" type="button" data-i18n="💾 Záloha / Prenos">💾 Záloha / Prenos</button>
-        <button id="bcl" class="btn-ghost" type="button" data-i18n="📜 Novinky v3.9.2">📜 Novinky v3.9.2</button>
+        <button id="bcl" class="btn-ghost" type="button" data-i18n="📜 Novinky v3.9.3">📜 Novinky v3.9.3</button>
         <button id="lang-toggle-btn" class="btn-ghost" type="button" style="flex:0.6" title="Jazyk" data-i18n-title="Jazyk">🇸🇰 SK</button>
       </div>
     </div>
@@ -88,8 +88,8 @@
       </div>
 
       <div id="zoomControls">
-        <button id="zoomInBtn" class="zoom-btn" type="button" title="Priblížiť">➕</button>
-        <button id="zoomOutBtn" class="zoom-btn" type="button" title="Oddialiť">➖</button>
+        <button id="zoomInBtn" class="zoom-btn" type="button" title="Priblížiť" data-i18n-title="Priblížiť">➕</button>
+        <button id="zoomOutBtn" class="zoom-btn" type="button" title="Oddialiť" data-i18n-title="Oddialiť">➖</button>
       </div>
     </div>
   </div>
@@ -98,17 +98,17 @@
 
   <div id="netBar">
     <span id="st"></span>
-    <button id="coopRoleBtn" type="button" class="net-mini-btn" style="background:#0284c7" title="Prepnúť rolu v Co-ope">🎭 Rola</button>
-    <button id="tpBtn" type="button" class="net-mini-btn" style="background:#7c3aed" title="Teleportovať sa k partnerovi" data-i18n="🤝 K partnerovi">🤝 K partnerovi</button>
+    <button id="coopRoleBtn" type="button" class="net-mini-btn" style="background:#0284c7" title="Prepnúť rolu v Co-ope" data-i18n-title="Prepnúť rolu v Co-ope">🎭 Rola</button>
+    <button id="tpBtn" type="button" class="net-mini-btn" style="background:#7c3aed" title="Teleportovať sa k partnerovi" data-i18n="🤝 K partnerovi" data-i18n-title="🤝 K partnerovi">🤝 K partnerovi</button>
     <button id="rc" type="button" class="net-mini-btn" style="display:none" data-i18n="🔄 Znova">🔄 Znova</button>
   </div>
 
   <div id="actionStack">
-    <button id="clearInvBtn" class="fab-btn" type="button" title="Vyprázdniť inventár" style="display:none">🗑️</button>
+    <button id="clearInvBtn" class="fab-btn" type="button" title="Vyprázdniť inventár" data-i18n-title="Vyprázdniť inventár" style="display:none">🗑️</button>
     <button id="homeBtn" class="fab-btn" type="button" title="Rýchly návrat na recepciu" data-i18n-title="Rýchly návrat na recepciu">🏠</button>
-    <button id="sprintBtn" class="fab-btn" type="button" title="Šprint">⚡</button>
-    <button id="pingBtn" class="fab-btn" type="button" title="Označiť miesto partnerovi">📍</button>
-    <button id="emoteBtn" class="fab-btn" type="button" title="Rýchle správy">💬</button>
+    <button id="sprintBtn" class="fab-btn" type="button" title="Šprint" data-i18n-title="Šprint">⚡</button>
+    <button id="pingBtn" class="fab-btn" type="button" title="Označiť miesto partnerovi" data-i18n-title="Označiť miesto partnerovi">📍</button>
+    <button id="emoteBtn" class="fab-btn" type="button" title="Rýchle správy" data-i18n-title="Rýchle správy">💬</button>
   </div>
   <div id="emoteBar"></div>
   <div id="up"></div>
@@ -268,7 +268,7 @@
     <div class="modal-box">
       <div class="modal-title" data-i18n="💾 Záloha & Prenos hotela">💾 Záloha &amp; Prenos hotela</div>
       <div style="font-size:12.5px;color:#cbd5e1" data-i18n="Skopíruj si kód a vlož ho na druhom zariadení (mobil ↔ tablet).">Skopíruj si kód a vlož ho na druhom zariadení (mobil ↔ tablet).</div>
-      <textarea id="backupText" placeholder="Sem sa vygeneruje alebo sem vlož kód zálohy..."></textarea>
+      <textarea id="backupText" placeholder="Sem sa vygeneruje alebo sem vlož kód zálohy..." data-i18n-placeholder="Sem sa vygeneruje alebo sem vlož kód zálohy..."></textarea>
       <div id="bkStatus" style="font-size:12px;font-weight:800;color:#fde047;display:none"></div>
       <div class="coop-row">
         <button id="bkExportBtn" class="btn-green" type="button" style="flex:1;font-size:13.5px" data-i18n="📤 Exportovať">📤 Exportovať</button>
@@ -279,18 +279,18 @@
   </div>
 
   <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js" defer></script>
-  <script src="js/config.js?v=3.9.2"></script>
-  <script src="js/audio.js?v=3.9.2"></script>
-  <script src="js/state.js?v=3.9.2"></script>
-  <script src="js/guests.js?v=3.9.2"></script>
-  <script src="js/economy.js?v=3.9.2"></script>
-  <script src="js/events.js?v=3.9.2"></script>
-  <script src="js/nav.js?v=3.9.2"></script>
-  <script src="js/sim.js?v=3.9.2"></script>
-  <script src="js/net.js?v=3.9.2"></script>
-  <script src="js/draw.js?v=3.9.2"></script>
-  <script src="js/lang.js?v=3.9.2"></script>
-  <script src="js/ui.js?v=3.9.2"></script>
-  <script src="js/main.js?v=3.9.2"></script>
+  <script src="js/config.js?v=3.9.3"></script>
+  <script src="js/audio.js?v=3.9.3"></script>
+  <script src="js/state.js?v=3.9.3"></script>
+  <script src="js/guests.js?v=3.9.3"></script>
+  <script src="js/economy.js?v=3.9.3"></script>
+  <script src="js/events.js?v=3.9.3"></script>
+  <script src="js/nav.js?v=3.9.3"></script>
+  <script src="js/sim.js?v=3.9.3"></script>
+  <script src="js/net.js?v=3.9.3"></script>
+  <script src="js/draw.js?v=3.9.3"></script>
+  <script src="js/lang.js?v=3.9.3"></script>
+  <script src="js/ui.js?v=3.9.3"></script>
+  <script src="js/main.js?v=3.9.3"></script>
 </body>
 </html>

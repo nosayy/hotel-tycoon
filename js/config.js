@@ -1,7 +1,8 @@
 'use strict';
-const APP_VERSION = 'v3.9.2';
+const APP_VERSION = 'v3.9.3';
 const SAVE_VERSION = 4;
 const CHANGELOG = [
+  { ver: 'v3.9.3', date: '30.11.2026 20:58', notes: 'Opravy udalostí, Prestige schopností, ratingu a ekonomiky cien služieb. Doplnená lokalizácia hlášok, recenzií, typov hostí a budov do EN/CZ/RU. Herný svet rozšírený na šírku 2440 px.' },
   { ver: 'v3.9.2', date: '30.11.2026 12:45', notes: 'Nové funkcie & opravy: doladený zlodej s vracaním peňazí pri chytení a zápisom strát do výdavkov hotela, smerová šípka ku Co-op partnerovi, tlačidlo rýchleho návratu na recepciu (🏠), vizuálne odlíšenie úrovní atrakcií (Lvl 2/3), séria 5 úloh (truhlica + Prestige bod), ikonky činností nad zamestnancami, VIP hostia prichádzajú priamo z parkoviska, opravené prekrývanie peňazí na parkovisku a škálovaný limit banky iných svetov.' },
   { ver: 'v3.9.1', date: '30.11.2026 10:00', notes: 'Vylepšenia a opravy: plne funkčný prepínač jazyka (SK/EN/CZ/RU), reálne VIP autá na parkovisku s príchodom bohatých hostí, interiér pre budovy Východného krídla + smerové šípky na podlahe, panel nastavení zvuku s posuvníkmi hlasitosti hudby a efektov, jasnejšie hlášky pri zmene Co-op roly a pulzujúce bubliny prianí pri čakaní.' },
   { ver: 'v3.9.0', date: '29.11.2026 16:00', notes: 'Kritické opravy: opravené načítavanie nových verzií (Service Worker), sfunkčnené Co-op roly (recepcia/servis), opravený zvuk pri prvom kliknutí, hostia teraz zobrazujú bubliny prianí (🍸, 🍽️, 🚿), opravené odomykanie odmien, vybalansovaná ekonomika v neskorej fáze hry.' },

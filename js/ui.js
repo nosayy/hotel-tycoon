@@ -465,7 +465,7 @@ function renderChangelogModal(){
   list.innerHTML = '';
   (CHANGELOG || []).forEach(clItem => {
     const card = document.createElement('div'); card.className = 'review-card';
-    card.innerHTML = `<div style="display:flex;justify-content:space-between;font-weight:900;color:#fde047"><span>🚀 ${clItem.ver}</span><span style="color:#94a3b8;font-size:11.5px">${clItem.date}</span></div><div style="color:#e2e8f0">${clItem.notes}</div>`;
+    card.innerHTML = `<div style="display:flex;justify-content:space-between;font-weight:900;color:#fde047"><span>🚀 ${clItem.ver}</span><span style="color:#94a3b8;font-size:11.5px">${clItem.date}</span></div><div style="color:#e2e8f0">${t(clItem.notes)}</div>`;
     list.appendChild(card);
   });
 }
@@ -486,7 +486,7 @@ $('bkExportBtn').onclick = () => {
   try{
     if(G && role === 'solo') save();
     const sVer = typeof SAVE_VERSION !== 'undefined' ? SAVE_VERSION : 4;
-    const aVer = typeof APP_VERSION !== 'undefined' ? APP_VERSION : 'v3.9.2';
+    const aVer = typeof APP_VERSION !== 'undefined' ? APP_VERSION : 'v3.9.3';
     const data = (G && role === 'solo')
       ? { saveVersion: sVer, appVersion: aVer, S: G.S, quests: G.quests, qi: G.qi, reviews: G.reviews }
       : readSaved(false);

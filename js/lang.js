@@ -70,7 +70,7 @@ const TRANSLATIONS = {
     "🚀 Spustiť hru": "🚀 Start Game",
     "🚪 Odpojiť Co-op": "🚪 Disconnect Co-op",
     "💾 Záloha / Prenos": "💾 Backup / Transfer",
-    "📜 Novinky v3.9.2": "📜 News v3.9.2",
+    "📜 Novinky v3.9.3": "📜 News v3.9.3",
     "Jazyk": "Language",
     "🏢 Kancelária vylepšení": "🏢 Upgrade Office",
     "Manažment personálu": "Staff Management",
@@ -134,7 +134,7 @@ const TRANSLATIONS = {
     "🚀 Spustiť hru": "🚀 Spustit hru",
     "🚪 Odpojiť Co-op": "🚪 Odpojit Co-op",
     "💾 Záloha / Prenos": "💾 Záloha / Přenos",
-    "📜 Novinky v3.9.2": "📜 Novinky v3.9.2",
+    "📜 Novinky v3.9.3": "📜 Novinky v3.9.3",
     "Jazyk": "Jazyk",
     "🏢 Kancelária vylepšení": "🏢 Kancelář vylepšení",
     "Manažment personálu": "Management personálu",
@@ -198,7 +198,7 @@ const TRANSLATIONS = {
     "🚀 Spustiť hru": "🚀 Начать игру",
     "🚪 Odpojiť Co-op": "🚪 Отключить Co-op",
     "💾 Záloha / Prenos": "💾 Резервная копия",
-    "📜 Novinky v3.9.2": "📜 Новости v3.9.2",
+    "📜 Novinky v3.9.3": "📜 Новости v3.9.3",
     "Jazyk": "Язык",
     "🏢 Kancelária vylepšení": "🏢 Офис улучшений",
     "Manažment personálu": "Персонал",
@@ -663,6 +663,45 @@ const UI_TRANSLATION_ROWS = {
   "⚡ ŠPRINT!": ["⚡ SPRINT!", "⚡ SPRINT!", "⚡ СПРИНТ!"],
   "🏠 Návrat na recepciu!": ["🏠 Return to reception!", "🏠 Návrat na recepci!", "🏠 Возврат на ресепшен!"],
   "🗑️ Inventár vyprázdnený": ["🗑️ Inventory emptied", "🗑️ Inventář vyprázdněn", "🗑️ Инвентарь очищен"],
+  "Priblížiť": ["Zoom in", "Přiblížit", "Приблизить"],
+  "Oddialiť": ["Zoom out", "Oddálit", "Отдалить"],
+  "Prepnúť rolu v Co-ope": ["Switch co-op role", "Přepnout roli v co-opu", "Сменить роль в кооперативе"],
+  "🤝 K partnerovi": ["🤝 Go to partner", "🤝 K partnerovi", "🤝 К партнёру"],
+  "Vyprázdniť inventár": ["Empty inventory", "Vyprázdnit inventář", "Очистить инвентарь"],
+  "Šprint": ["Sprint", "Sprint", "Спринт"],
+  "Označiť miesto partnerovi": ["Mark a location for your partner", "Označit místo partnerovi", "Отметить место для партнёра"],
+  "Rýchle správy": ["Quick messages", "Rychlé zprávy", "Быстрые сообщения"],
+  "Sem sa vygeneruje alebo sem vlož kód zálohy...": ["A backup code will be generated here, or paste one here...", "Zde se vygeneruje nebo vložte kód zálohy...", "Здесь появится код резервной копии или вставьте его сюда..."],
+  "Opravy udalostí, Prestige schopností, ratingu a ekonomiky cien služieb. Doplnená lokalizácia hlášok, recenzií, typov hostí a budov do EN/CZ/RU. Herný svet rozšírený na šírku 2440 px.": [
+    "Fixed events, Prestige skills, hotel rating, and service-pricing economics. Added EN/CZ/RU localization for notifications, reviews, guest types, and buildings. Expanded the game world to 2,440 px wide.",
+    "Opravy událostí, schopností Prestige, hodnocení a ekonomiky cen služeb. Doplněna lokalizace hlášek, recenzí, typů hostů a budov do EN/CZ/RU. Herní svět rozšířen na šířku 2440 px.",
+    "Исправлены события, способности престижа, рейтинг отеля и экономика цен на услуги. Добавлена локализация уведомлений, отзывов, типов гостей и зданий на EN/CZ/RU. Игровой мир расширен до 2440 px."
+  ],
+  "Nové funkcie & opravy: doladený zlodej s vracaním peňazí pri chytení a zápisom strát do výdavkov hotela, smerová šípka ku Co-op partnerovi, tlačidlo rýchleho návratu na recepciu (🏠), vizuálne odlíšenie úrovní atrakcií (Lvl 2/3), séria 5 úloh (truhlica + Prestige bod), ikonky činností nad zamestnancami, VIP hostia prichádzajú priamo z parkoviska, opravené prekrývanie peňazí na parkovisku a škálovaný limit banky iných svetov.": [
+    "New features and fixes: refined thief behavior, including returning money when caught and recording losses as hotel expenses; a directional arrow to the co-op partner; a quick return-to-reception button (🏠); visual attraction level indicators (Lvl 2/3); a five-quest streak reward (chest + Prestige point); activity icons above staff; VIP guests arriving directly from the parking lot; fixed overlapping money indicators in the parking lot; and a scaled bank limit for other worlds.",
+    "Nové funkce a opravy: upravené chování zloděje včetně vrácení peněz po dopadení a započítání ztrát do výdajů hotelu; směrová šipka k co-op partnerovi; tlačítko rychlého návratu na recepci (🏠); vizuální rozlišení úrovní atrakcí (Lvl 2/3); odměna za sérii 5 úkolů (truhla + bod Prestige); ikony činností nad zaměstnanci; VIP hosté přijíždějí přímo z parkoviště; opravené překrývání peněz na parkovišti a škálovaný limit banky ostatních světů.",
+    "Новые функции и исправления: доработано поведение вора — при поимке деньги возвращаются, а потери учитываются в расходах отеля; добавлена стрелка к партнёру по кооперативу и кнопка быстрого возврата на ресепшен (🏠); уровни аттракционов визуально различаются (Lvl 2/3); за серию из 5 заданий выдаётся сундук и очко престижа; над сотрудниками отображаются значки действий; VIP-гости прибывают прямо с парковки; исправлено наложение денежных индикаторов на парковке и масштабирован лимит банка других миров."
+  ],
+  "Vylepšenia a opravy: plne funkčný prepínač jazyka (SK/EN/CZ/RU), reálne VIP autá na parkovisku s príchodom bohatých hostí, interiér pre budovy Východného krídla + smerové šípky na podlahe, panel nastavení zvuku s posuvníkmi hlasitosti hudby a efektov, jasnejšie hlášky pri zmene Co-op roly a pulzujúce bubliny prianí pri čakaní.": [
+    "Improvements and fixes: fully functional language switcher (SK/EN/CZ/RU); actual VIP cars in the parking lot bringing wealthy guests; interiors for East Wing buildings and directional floor arrows; an audio settings panel with music and effects volume sliders; clearer messages when changing co-op roles; and pulsing wish bubbles while guests wait.",
+    "Vylepšení a opravy: plně funkční přepínač jazyka (SK/EN/CZ/RU), skutečná VIP auta na parkovišti přivážející bohaté hosty, interiéry budov Východního křídla a směrové šipky na podlaze, panel nastavení zvuku s posuvníky hlasitosti hudby a efektů, jasnější hlášky při změně co-op role a pulzující bubliny přání při čekání.",
+    "Улучшения и исправления: полностью рабочее переключение языков (SK/EN/CZ/RU); VIP-автомобили на парковке привозят богатых гостей; добавлены интерьеры зданий восточного крыла и указатели направления на полу; в настройках звука появились ползунки громкости музыки и эффектов; сообщения о смене роли в кооперативе стали понятнее, а пузырьки желаний ожидающих гостей пульсируют."
+  ],
+  "Kritické opravy: opravené načítavanie nových verzií (Service Worker), sfunkčnené Co-op roly (recepcia/servis), opravený zvuk pri prvom kliknutí, hostia teraz zobrazujú bubliny prianí (🍸, 🍽️, 🚿), opravené odomykanie odmien, vybalansovaná ekonomika v neskorej fáze hry.": [
+    "Critical fixes: corrected new-version loading (Service Worker); enabled co-op roles (reception/service); fixed audio on the first click; guests now show wish bubbles (🍸, 🍽️, 🚿); fixed reward unlocking; and rebalanced the late-game economy.",
+    "Kritické opravy: opraveno načítání nových verzí (Service Worker), zprovozněny co-op role (recepce/servis), opraven zvuk při prvním kliknutí, hosté nyní zobrazují bubliny přání (🍸, 🍽️, 🚿), opraveno odemykání odměn a vyvážena ekonomika v pozdní fázi hry.",
+    "Критические исправления: исправлена загрузка новых версий (Service Worker); заработали роли в кооперативе (ресепшен/сервис); исправлен звук при первом нажатии; гости теперь показывают пузырьки желаний (🍸, 🍽️, 🚿); исправлено открытие наград и сбалансирована экономика поздней игры."
+  ],
+  "Opravy a rebalans: opravené preberanie odmien Hráčom 2 v Co-ope, sfunkčnené spoločné Co-op úlohy, rebalans cien budov, spojazdnené Východné krídlo a VIP parkovisko.": [
+    "Fixes and balance updates: fixed Player 2 reward collection in co-op; enabled shared co-op tasks; rebalanced building prices; and made the East Wing and VIP parking lot functional.",
+    "Opravy a vyvážení: opraveno přebírání odměn Hráčem 2 v co-opu, zprovozněny společné co-op úkoly, upraveny ceny budov a zprovozněno Východní křídlo i VIP parkoviště.",
+    "Исправления и баланс: исправлено получение наград игроком 2 в кооперативе; заработали общие задания; сбалансированы цены зданий; введены в действие восточное крыло и VIP-парковка."
+  ],
+  "Complete Edition: Rozšírenie mapy o Východné krídlo (+11 stavieb), 2 nové svety, Hotelové úspechy a Co-op role.": [
+    "Complete Edition: expanded the map with the East Wing (+11 buildings), 2 new worlds, hotel achievements, and co-op roles.",
+    "Complete Edition: rozšíření mapy o Východní křídlo (+11 budov), 2 nové světy, hotelové úspěchy a co-op role.",
+    "Complete Edition: карта расширена восточным крылом (+11 зданий), добавлены 2 новых мира, достижения отеля и роли в кооперативе."
+  ],
   "⚡ CO-OP FEVER! 2x ZISK & RÝCHLOSŤ!": ["⚡ CO-OP FEVER! 2× EARNINGS & SPEED!", "⚡ CO-OP FEVER! 2× VÝDĚLEK A RYCHLOST!", "⚡ CO-OP FEVER! ДОХОД И СКОРОСТЬ ×2!"],
   "🧳 Kufor → izba {room}": ["🧳 Luggage → Room {room}", "🧳 Kufr → pokoj {room}", "🧳 Багаж → номер {room}"],
   "🚌 TÍMOVÝ BONUS +${amount} & +0.3 ⭐!": ["🚌 TEAM BONUS +${amount} & +0.3 ⭐!", "🚌 TÝMOVÝ BONUS +${amount} a +0,3 ⭐!", "🚌 КОМАНДНЫЙ БОНУС +${amount} и +0,3 ⭐!"],

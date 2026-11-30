@@ -114,6 +114,21 @@ test('all world building names and guest descriptions have translations', () => 
   }
 });
 
+test('worlds, themes, achievements, prestige skills and roles have translations', () => {
+  const run = createGame();
+  for(const lang of ['en', 'cz', 'ru']){
+    assert.deepEqual(JSON.parse(run(`currentLang = '${lang}';
+      JSON.stringify([
+        ...WORLDS.flatMap(item => [item.name, item.desc]),
+        ...HOTEL_THEMES.flatMap(item => [item.name, item.desc]),
+        ...ACHIEVEMENTS.flatMap(item => [item.name, item.desc]),
+        ...PRESTIGE_SKILLS.flatMap(item => [item.name, item.desc]),
+        ...Object.values(STAFF).flatMap(item => [item.name, item.label, item.desc].filter(Boolean)),
+        ...Object.values(COOP_ROLES).flatMap(item => [item.label, item.desc].filter(Boolean))
+      ].filter(key => !Object.prototype.hasOwnProperty.call(TRANSLATIONS[currentLang], key)))`)), []);
+  }
+});
+
 test('generated guest reviews stay translated after changing languages', () => {
   const run = createGame();
   assert.equal(run(`{
@@ -133,6 +148,36 @@ test('generated guest reviews stay translated after changing languages', () => {
     const vars = Object.fromEntries(Object.entries(G.reviews[0].nameVars).map(([key, value]) => [key, t(value)]));
     t(G.reviews[0].nameKey, vars)
   }`), '📸 Test (Turista)');
+});
+
+test('all changelog entries stay translated in supported languages', () => {
+  const run = createGame();
+  for(const lang of ['en', 'cz', 'ru']){
+    assert.equal(run(`{
+      currentLang = '${lang}';
+      JSON.stringify(CHANGELOG.filter(item =>
+        !Object.prototype.hasOwnProperty.call(TRANSLATIONS[currentLang], item.notes)
+      ).map(item => item.ver))
+    }`), '[]');
+  }
+});
+
+test('player control tooltips and backup placeholder have translations', () => {
+  const run = createGame();
+  const keys = [
+    'Priblížiť', 'Oddialiť', 'Prepnúť rolu v Co-ope', '🤝 K partnerovi',
+    'Vyprázdniť inventár', 'Šprint', 'Označiť miesto partnerovi', 'Rýchle správy',
+    'Sem sa vygeneruje alebo sem vlož kód zálohy...'
+  ];
+  for(const lang of ['en', 'cz', 'ru']){
+    assert.deepEqual(JSON.parse(run(`{
+      currentLang = '${lang}';
+      const keys = ${JSON.stringify(keys)};
+      JSON.stringify(keys.filter(key =>
+        !Object.prototype.hasOwnProperty.call(TRANSLATIONS[currentLang], key)
+      ))
+    }`)), []);
+  }
 });
 
 test('dynamic event messages translate while preserving their reward amounts', () => {

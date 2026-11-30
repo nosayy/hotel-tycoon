@@ -303,7 +303,7 @@ function save(){
   if(!G || (role !== 'solo' && role !== 'host')) return;
   try{
     const sVer = typeof SAVE_VERSION !== 'undefined' ? SAVE_VERSION : 4;
-    const aVer = typeof APP_VERSION !== 'undefined' ? APP_VERSION : 'v3.9.2';
+    const aVer = typeof APP_VERSION !== 'undefined' ? APP_VERSION : 'v3.9.3';
     G.S.saveVer = sVer;
     const key = role === 'host' ? 'mph_ult_1160_coop' : 'mph_ult_1160';
     localStorage.setItem(key, JSON.stringify({
