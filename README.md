@@ -62,3 +62,11 @@ V hre možno prepínať Co-op rolu (univerzál, recepcia a stavby alebo logistik
 Postup sa automaticky ukladá v úložisku prehliadača. **✨ Nová hra** pred vymazaním existujúceho postupu vyžiada potvrdenie. Záloha umožňuje preniesť postup medzi zariadeniami cez exportovaný kód.
 
 Hru možno nainštalovať ako PWA z moderného prehliadača, ak je nasadená cez HTTPS. Service worker ukladá súbory aplikácie do vyrovnávacej pamäte; Co-op naďalej vyžaduje internet.
+
+## Testovanie
+
+Závislosti a prehliadač Playwright nainštaluj príkazmi `npm ci` a `npx playwright install chromium`. Na Linuxe môže byť potrebné nainštalovať aj systémové závislosti cez `npx playwright install --with-deps chromium`.
+
+- `npm test` – regresné testy hernej logiky.
+- `npm run test:e2e` – smoke testy v prehliadači.
+- `npm run test:all` – spustí obe sady testov.

@@ -116,7 +116,7 @@ function loop(now){
     if(!fab) return;
     const errN = dbg.errors.length;
     fab.classList.toggle('has-err', errN > 0);
-    fab.textContent = (dbg.active ? '🤖 ' : '🐛 ') + errN + (errN ? ' err' : '');
+    fab.textContent = (dbg.active ? '🤖 ' : '🐛 ') + errN + (errN ? ' ' + t('chýb') : '');
   }
 
   function recordError(kind, msg){
@@ -151,7 +151,7 @@ function loop(now){
     dbg.errors.forEach(e => lines.push(`<div class="dbg-err">${e.replace(/</g,'&lt;')}</div>`));
     dbg.warnings.slice(-6).forEach(w => lines.push(`<div class="dbg-warn">${w.replace(/</g,'&lt;')}</div>`));
     dbg.infos.slice(-4).forEach(i => lines.push(`<div class="dbg-ok">${i.replace(/</g,'&lt;')}</div>`));
-    logEl.innerHTML = lines.length ? lines.join('') : '<span class="dbg-ok">✅ 0 chýb · Pripravené</span>';
+    logEl.innerHTML = lines.length ? lines.join('') : `<span class="dbg-ok">${t('✅ 0 chýb · Pripravené')}</span>`;
     if(lines.length) logEl.scrollTop = logEl.scrollHeight;
   }
 
@@ -171,7 +171,7 @@ function loop(now){
   if($('dbgCloseBtn')) $('dbgCloseBtn').onclick = () => panel.classList.remove('open');
 
   const syncBotBtn = () => {
-    $('dbgBotToggle').textContent = dbg.active ? '⏸️ Pauza' : '▶️ Bot';
+    $('dbgBotToggle').textContent = t(dbg.active ? '⏸️ Pauza' : '▶️ Bot');
     $('dbgBotToggle').style.background = dbg.active ? '#16a34a' : '#d97706';
     updateFabBadge();
   };
@@ -189,7 +189,7 @@ function loop(now){
 
   const updateSpeedBtn = () => {
     debugSimSpeed = speeds[speedIdx];
-    $('dbgSpeedBtn').textContent = `⚡ ${debugSimSpeed}x`;
+    $('dbgSpeedBtn').textContent = t('⚡ {speed}x', { speed: debugSimSpeed });
     $('dbgSpeedBtn').style.background = debugSimSpeed > 1 ? '#9333ea' : '#d97706';
   };
   updateSpeedBtn();
@@ -199,26 +199,33 @@ function loop(now){
   };
 
   if($('dbgIntegrityBtn')) $('dbgIntegrityBtn').onclick = () => {
-    if(!G){ recordWarn('Hra ešte nebeží.'); return; }
+    if(!G){ recordWarn(t('Hra ešte nebeží.')); return; }
     const fixes = verifyStateIntegrity(G);
     const tot = typeof getEcoTotals === 'function' ? getEcoTotals() : { netProfit: 0 };
-    recordInfo(`🛡️ Integrita OK (saveVer=${G.S.saveVer}, opráv=${fixes}, čistý zisk=$${tot.netProfit}, svet=${curWorldId()})`);
+    recordInfo(t('🛡️ Integrita OK (saveVer={version}, opráv={fixes}, čistý zisk=${profit}, svet={world})', {
+      version: G.S.saveVer, fixes, profit: tot.netProfit, world: curWorldId()
+    }));
   };
 
   $('dbgCopyBtn').onclick = () => {
     const ws = G ? getWorldState() : { built: 0 };
     const totalEarn = G && G.S.stats ? Math.floor(G.S.stats.earned || 0) : 0;
     const report = [
-      `=== HOTEL TYCOON DEBUG (${APP_VERSION}, ${fmtTime(dbg.simSec)}) ===`,
-      `Ekonomika: $${dbg.perMinNow}/min | Priemer: $${dbg.avgPerMin}/min | Celkom: $${totalEarn}`,
-      `Stuck: ${dbg.stuckCount}x | Chyby: ${dbg.errors.length}`,
-      `Stav: Svet=${curWorldId()}, Peniaze=$${G ? Math.floor(G.S.money) : 0}, Rating=${G ? G.S.rate.toFixed(2) : 0}, Stavby=${ws.built}/${bl().length}, Izby=${nrooms()}`,
-      `Chyby:`, ...(dbg.errors.length ? dbg.errors : ['Žiadne chyby!']),
-      `Varovania:`, ...(dbg.warnings.length ? dbg.warnings : ['Žiadne varovania.'])
+      t('=== HOTEL TYCOON DEBUG ({version}, {time}) ===', { version: APP_VERSION, time: fmtTime(dbg.simSec) }),
+      t('Ekonomika: ${current}/min | Priemer: ${average}/min | Celkom: ${earned}', {
+        current: dbg.perMinNow, average: dbg.avgPerMin, earned: totalEarn
+      }),
+      t('Zaseknuté: {count}x | Chyby: {errors}', { count: dbg.stuckCount, errors: dbg.errors.length }),
+      t('Stav: Svet={world}, Peniaze=${money}, Rating={rating}, Stavby={built}/{total}, Izby={rooms}', {
+        world: curWorldId(), money: G ? Math.floor(G.S.money) : 0,
+        rating: G ? G.S.rate.toFixed(2) : 0, built: ws.built, total: bl().length, rooms: nrooms()
+      }),
+      t('Chyby:'), ...(dbg.errors.length ? dbg.errors : [t('Žiadne chyby!')]),
+      t('Varovania:'), ...(dbg.warnings.length ? dbg.warnings : [t('Žiadne varovania.')])
     ].join('\n');
     if(navigator.clipboard) navigator.clipboard.writeText(report).catch(() => {});
-    $('dbgCopyBtn').textContent = '✅ OK!';
-    setTimeout(() => { $('dbgCopyBtn').textContent = '📋 Výpis'; }, 1400);
+    $('dbgCopyBtn').textContent = t('✅ OK!');
+    setTimeout(() => { $('dbgCopyBtn').textContent = t('📋 Výpis'); }, 1400);
   };
 
   function isTaskSkipped(taskKey, nowMs){
@@ -229,33 +236,33 @@ function loop(now){
   }
 
   function pickCashGoal(){
-    if(G.desk > 0 || (G.tipsJar || 0) > 0) return { label: 'Peniaze: Recepcia', zone: 'deskback', entry: [690, 845], target: [660, 850] };
-    if(G.recycler && G.recycler.cash > 0) return { label: 'Peniaze: Recyklovňa', zone: 'recyc', entry: [785, 1055], door: [RECYC_ROOM.doorX, RECYC_ROOM.doorY], target: [RECYCLER_CASH[0], RECYCLER_CASH[1]] };
+    if(G.desk > 0 || (G.tipsJar || 0) > 0) return { label: t('Peniaze: Recepcia'), zone: 'deskback', entry: [690, 845], target: [660, 850] };
+    if(G.recycler && G.recycler.cash > 0) return { label: t('Peniaze: Recyklovňa'), zone: 'recyc', entry: [785, 1055], door: [RECYC_ROOM.doorX, RECYC_ROOM.doorY], target: [RECYCLER_CASH[0], RECYCLER_CASH[1]] };
     for(let i = 0; i < nrooms(); i++){
-      if(G.rooms[i].cash > 0) return { label: `Peniaze: Izba ${i + 1}`, zone: 'r' + i, entry: ROOM_ENTRY(i), door: ROOM_DOOR(i), target: PILE(i) };
+      if(G.rooms[i].cash > 0) return { label: t('Peniaze: Izba {room}', { room: i + 1 }), zone: 'r' + i, entry: ROOM_ENTRY(i), door: ROOM_DOOR(i), target: PILE(i) };
     }
-    if(hasT('shw')){ const s = G.showers.find(x => x.cash > 0); if(s) return { label: 'Peniaze: Sprchy', zone: 'sh' + s.id, entry: [355, 955], door: [355, 827], target: [s.x, s.y + 42] }; }
-    if(hasT('gym')){ const g = G.gym.find(x => x.cash > 0); if(g) return { label: 'Peniaze: Fitko', zone: 'gm' + g.id, entry: [355, 955], door: [355, 978], target: [g.x, g.y + 42] }; }
-    if(hasT('pool')){ const p = G.pool.find(x => x.cash > 0); if(p) return { label: 'Peniaze: Bazén', zone: 'pool', entry: [325, 200], target: [p.x, p.y + 15] }; }
-    if(hasT('sauna')){ const s = G.sauna.find(x => x.cash > 0); if(s) return { label: 'Peniaze: Sauna', zone: 'sauna', entry: [835, 200], target: [s.x, s.y + 15] }; }
-    if(hasT('cinema')){ const c = G.cinema.find(x => x.cash > 0); if(c) return { label: 'Peniaze: VIP Kino', zone: 'cinema', entry: [1125, 320], door: [1145, 320], target: [c.x, c.y + 38] }; }
-    if(hasT('casino')){ const c = G.casino.find(x => x.cash > 0); if(c) return { label: 'Peniaze: Kasíno', zone: 'casino', entry: [1125, 545], door: [1145, 545], target: [c.x, c.y + 42] }; }
-    if(hasT('skybar')){ const b = G.skybar.find(x => x.cash > 0); if(b) return { label: 'Peniaze: Sky Bar', zone: 'skybar', entry: [1125, 775], door: [1145, 775], target: [b.x, b.y + 40] }; }
-    if(hasT('heli')){ const h = G.heli.find(x => x.cash > 0); if(h) return { label: 'Peniaze: Heliport', zone: 'heli', entry: [1125, 1015], door: [1145, 1015], target: [h.x, h.y + 42] }; }
-    if(hasT('rest')){ const tIdx = (G.tables || []).findIndex(t => t.cash > 0); if(tIdx >= 0) return { label: 'Peniaze: Reštaurácia', zone: 'rest_t' + tIdx, entry: [785, 855], door: [815, 855], target: [G.tables[tIdx].x + 18, G.tables[tIdx].y - 16] }; }
+    if(hasT('shw')){ const s = G.showers.find(x => x.cash > 0); if(s) return { label: t('Peniaze: Sprchy'), zone: 'sh' + s.id, entry: [355, 955], door: [355, 827], target: [s.x, s.y + 42] }; }
+    if(hasT('gym')){ const g = G.gym.find(x => x.cash > 0); if(g) return { label: t('Peniaze: Fitko'), zone: 'gm' + g.id, entry: [355, 955], door: [355, 978], target: [g.x, g.y + 42] }; }
+    if(hasT('pool')){ const p = G.pool.find(x => x.cash > 0); if(p) return { label: t('Peniaze: Bazén'), zone: 'pool', entry: [325, 200], target: [p.x, p.y + 15] }; }
+    if(hasT('sauna')){ const s = G.sauna.find(x => x.cash > 0); if(s) return { label: t('Peniaze: Sauna'), zone: 'sauna', entry: [835, 200], target: [s.x, s.y + 15] }; }
+    if(hasT('cinema')){ const c = G.cinema.find(x => x.cash > 0); if(c) return { label: t('Peniaze: VIP Kino'), zone: 'cinema', entry: [1125, 320], door: [1145, 320], target: [c.x, c.y + 38] }; }
+    if(hasT('casino')){ const c = G.casino.find(x => x.cash > 0); if(c) return { label: t('Peniaze: Kasíno'), zone: 'casino', entry: [1125, 545], door: [1145, 545], target: [c.x, c.y + 42] }; }
+    if(hasT('skybar')){ const b = G.skybar.find(x => x.cash > 0); if(b) return { label: t('Peniaze: Sky Bar'), zone: 'skybar', entry: [1125, 775], door: [1145, 775], target: [b.x, b.y + 40] }; }
+    if(hasT('heli')){ const h = G.heli.find(x => x.cash > 0); if(h) return { label: t('Peniaze: Heliport'), zone: 'heli', entry: [1125, 1015], door: [1145, 1015], target: [h.x, h.y + 42] }; }
+    if(hasT('rest')){ const tIdx = (G.tables || []).findIndex(t => t.cash > 0); if(tIdx >= 0) return { label: t('Peniaze: Reštaurácia'), zone: 'rest_t' + tIdx, entry: [785, 855], door: [815, 855], target: [G.tables[tIdx].x + 18, G.tables[tIdx].y - 16] }; }
 
     /* Výber tržieb Východného krídla botom */
-    if(hasT('aquapark')){ const a = G.aquapark.find(x => x.cash > 0); if(a) return { label: 'Peniaze: Aquapark', zone: 'aquapark', entry: [1445, 165], door: [1490, 165], target: [a.x, a.y + 20] }; }
-    if(hasT('garden')){ const a = G.garden.find(x => x.cash > 0); if(a) return { label: 'Peniaze: Záhrada', zone: 'garden', entry: [1230, 200], target: [a.x, a.y + 25] }; }
-    if(hasT('massage')){ const m = G.massage.find(x => x.cash > 0); if(m) return { label: 'Peniaze: Masáže', zone: 'massage', entry: [1445, 360], door: [1490, 360], target: [m.x, m.y + 30] }; }
-    if(hasT('kids')){ const k = G.kids.find(x => x.cash > 0); if(k) return { label: 'Peniaze: Detský klub', zone: 'kids', entry: [1445, 575], door: [1490, 575], target: [k.x, k.y + 30] }; }
-    if(hasT('bowling')){ const b = G.bowling.find(x => x.cash > 0); if(b) return { label: 'Peniaze: Bowling', zone: 'bowling', entry: [1445, 790], door: [1490, 790], target: [b.x, b.y + 30] }; }
-    if(hasT('congress')){ const c = G.congress.find(x => x.cash > 0); if(c) return { label: 'Peniaze: Kongres', zone: 'congress', entry: [1445, 1015], door: [1490, 1015], target: [c.x, c.y + 35] }; }
-    if(hasT('boutique')){ const b = G.boutique.find(x => x.cash > 0); if(b) return { label: 'Peniaze: Butik', zone: 'boutique', entry: [1850, 140], door: [1895, 140], target: [b.x, b.y + 28] }; }
-    if(hasT('nightclub')){ const n = G.nightclub.find(x => x.cash > 0); if(n) return { label: 'Peniaze: Nočný klub', zone: 'nightclub', entry: [1850, 360], door: [1895, 360], target: [n.x, n.y + 32] }; }
-    if(hasT('rooftop')){ const r = G.rooftop.find(x => x.cash > 0); if(r) return { label: 'Peniaze: Strešná rešt.', zone: 'rooftop', entry: [1850, 575], door: [1895, 575], target: [r.x, r.y + 30] }; }
-    if(hasT('vipwing')){ const v = G.vipwing.find(x => x.cash > 0); if(v) return { label: 'Peniaze: VIP krídlo', zone: 'vipwing', entry: [1850, 910], door: [1895, 910], target: [v.x, v.y + 45] }; }
-    if(hasT('parking')){ const p = G.parking.find(x => x.cash > 0); if(p) return { label: 'Peniaze: Parkovisko', zone: 'parking', entry: [1660, 1205], target: [p.x, p.y + 25] }; }
+    if(hasT('aquapark')){ const a = G.aquapark.find(x => x.cash > 0); if(a) return { label: t('Peniaze: Aquapark'), zone: 'aquapark', entry: [1445, 165], door: [1490, 165], target: [a.x, a.y + 20] }; }
+    if(hasT('garden')){ const a = G.garden.find(x => x.cash > 0); if(a) return { label: t('Peniaze: Záhrada'), zone: 'garden', entry: [1230, 200], target: [a.x, a.y + 25] }; }
+    if(hasT('massage')){ const m = G.massage.find(x => x.cash > 0); if(m) return { label: t('Peniaze: Masáže'), zone: 'massage', entry: [1445, 360], door: [1490, 360], target: [m.x, m.y + 30] }; }
+    if(hasT('kids')){ const k = G.kids.find(x => x.cash > 0); if(k) return { label: t('Peniaze: Detský klub'), zone: 'kids', entry: [1445, 575], door: [1490, 575], target: [k.x, k.y + 30] }; }
+    if(hasT('bowling')){ const b = G.bowling.find(x => x.cash > 0); if(b) return { label: t('Peniaze: Bowling'), zone: 'bowling', entry: [1445, 790], door: [1490, 790], target: [b.x, b.y + 30] }; }
+    if(hasT('congress')){ const c = G.congress.find(x => x.cash > 0); if(c) return { label: t('Peniaze: Kongres'), zone: 'congress', entry: [1445, 1015], door: [1490, 1015], target: [c.x, c.y + 35] }; }
+    if(hasT('boutique')){ const b = G.boutique.find(x => x.cash > 0); if(b) return { label: t('Peniaze: Butik'), zone: 'boutique', entry: [1850, 140], door: [1895, 140], target: [b.x, b.y + 28] }; }
+    if(hasT('nightclub')){ const n = G.nightclub.find(x => x.cash > 0); if(n) return { label: t('Peniaze: Nočný klub'), zone: 'nightclub', entry: [1850, 360], door: [1895, 360], target: [n.x, n.y + 32] }; }
+    if(hasT('rooftop')){ const r = G.rooftop.find(x => x.cash > 0); if(r) return { label: t('Peniaze: Strešná rešt.'), zone: 'rooftop', entry: [1850, 575], door: [1895, 575], target: [r.x, r.y + 30] }; }
+    if(hasT('vipwing')){ const v = G.vipwing.find(x => x.cash > 0); if(v) return { label: t('Peniaze: VIP krídlo'), zone: 'vipwing', entry: [1850, 910], door: [1895, 910], target: [v.x, v.y + 45] }; }
+    if(hasT('parking')){ const p = G.parking.find(x => x.cash > 0); if(p) return { label: t('Peniaze: Parkovisko'), zone: 'parking', entry: [1660, 1205], target: [p.x, p.y + 25] }; }
     return null;
   }
 
@@ -296,7 +303,7 @@ function loop(now){
     try{
       if(inMenu()){
         currentTaskKey = 'menu_start';
-        $('dbgState').textContent = 'Spúšťam hru...';
+        $('dbgState').textContent = t('Spúšťam hru...');
         begin(0);
         dbg.simSec = 0; dbg.secAcc = 0; dbg.earnSamples = [];
         dbg.startEarned = G.S.stats ? (G.S.stats.earned || 0) : 0;
@@ -352,13 +359,14 @@ function loop(now){
         currentTaskKey = 'dyn_ev';
         const spot = getEventTargetSpot(evAct);
         if(spot){
-          goal = { label: 'Riešim udalosť: ' + evAct.type, zone: '', entry: NAV_NODES[nearestNavNode(spot[0], spot[1])], target: [spot[0], spot[1]] };
+          const eventLabels = { blackout: 'Výpadok elektriny', water: 'Porucha vody', fire: 'Požiar', medical: 'Zdravotná pomoc' };
+          goal = { label: t('Riešim udalosť: {event}', { event: t(eventLabels[evAct.type] || evAct.type) }), zone: '', entry: NAV_NODES[nearestNavNode(spot[0], spot[1])], target: [spot[0], spot[1]] };
           if(dist(p.x, p.y, spot[0], spot[1]) < 40) holdAtTarget = true;
         }
       }
       else if(G.th && !isTaskSkipped('thief', nowMs)){
         currentTaskKey = 'thief';
-        $('dbgState').textContent = 'Chytám zlodeja';
+        $('dbgState').textContent = t('Chytám zlodeja');
         const tdx = G.th.x - p.x, tdy = G.th.y - p.y, td = Math.hypot(tdx, tdy);
         if(!p.inZone && p.y >= 905 && G.th.y >= 905 && td > 4){
           p.botMove = false;
@@ -368,85 +376,85 @@ function loop(now){
           dbg.lastTaskKey = currentTaskKey; dbg.taskFailStreak = 0;
           return;
         }
-        goal = { label: 'Chytám zlodeja', zone: '', entry: NAV_NODES[nearestNavNode(G.th.x, G.th.y)], target: [G.th.x, G.th.y] };
+        goal = { label: t('Chytám zlodeja'), zone: '', entry: NAV_NODES[nearestNavNode(G.th.x, G.th.y)], target: [G.th.x, G.th.y] };
       }
       else if(G.suitcase && G.suitcase.active && !isTaskSkipped('suitcase', nowMs)){
         currentTaskKey = 'suitcase';
-        goal = { label: 'Beriem bonus kufor', zone: '', entry: NAV_NODES[nearestNavNode(G.suitcase.x, G.suitcase.y)], target: [G.suitcase.x, G.suitcase.y] };
+        goal = { label: t('Beriem bonus kufor'), zone: '', entry: NAV_NODES[nearestNavNode(G.suitcase.x, G.suitcase.y)], target: [G.suitcase.x, G.suitcase.y] };
       }
       else if(p.bagRoom >= 0 && p.bagRoom < nrooms() && !isTaskSkipped('deliver_bag', nowMs)){
         currentTaskKey = 'deliver_bag';
         const [rx, ry] = ROOMX[p.bagRoom];
-        goal = { label: `Nesiem kufor Izba ${p.bagRoom + 1}`, zone: 'r' + p.bagRoom, entry: ROOM_ENTRY(p.bagRoom), door: ROOM_DOOR(p.bagRoom), target: [rx + 15, ry + 20] };
+        goal = { label: t('Nesiem kufor Izba {room}', { room: p.bagRoom + 1 }), zone: 'r' + p.bagRoom, entry: ROOM_ENTRY(p.bagRoom), door: ROOM_DOOR(p.bagRoom), target: [rx + 15, ry + 20] };
       }
       else if(((p.trash || 0) >= 3 || ((p.trash || 0) > 0 && G.trash.length === 0)) && !isTaskSkipped('recycle', nowMs)){
         currentTaskKey = 'recycle';
-        goal = { label: `Recyklujem (${p.trash || 0})`, zone: 'recyc', entry: [785, 1055], door: [RECYC_ROOM.doorX, RECYC_ROOM.doorY], target: [RECYCLER_BINS[0], RECYCLER_BINS[1]] };
+        goal = { label: t('Recyklujem ({amount})', { amount: p.trash || 0 }), zone: 'recyc', entry: [785, 1055], door: [RECYC_ROOM.doorX, RECYC_ROOM.doorY], target: [RECYCLER_BINS[0], RECYCLER_BINS[1]] };
         if(dist(p.x, p.y, RECYCLER_BINS[0], RECYCLER_BINS[1]) < 48) holdAtTarget = true;
       }
       else if(G.trash && G.trash.length > 0 && curCarried < totalCap && !isTaskSkipped('pickup_trash', nowMs)){
         currentTaskKey = 'pickup_trash';
         const tr = G.trash[0];
-        goal = { label: 'Zbieram odpad', zone: '', entry: NAV_NODES[nearestNavNode(tr.x, tr.y)], target: [tr.x, tr.y] };
+        goal = { label: t('Zbieram odpad'), zone: '', entry: NAV_NODES[nearestNavNode(tr.x, tr.y)], target: [tr.x, tr.y] };
       }
       else if(Array.isArray(G.luggage) && G.luggage.length > 0 && !((S.staff && S.staff.bel) > 0) && !isTaskSkipped('pickup_luggage', nowMs)){
         currentTaskKey = 'pickup_luggage';
         const lg = G.luggage[0];
-        goal = { label: 'Beriem kufor hosťa', zone: '', entry: [485, 955], target: [lg.x, lg.y] };
+        goal = { label: t('Beriem kufor hosťa'), zone: '', entry: [485, 955], target: [lg.x, lg.y] };
       }
       else if(hasValidWaitingGuest() && hasFreeBuiltRoom() && !isTaskSkipped('checkin', nowMs)){
         currentTaskKey = 'checkin';
-        goal = { label: 'Ubytovávam hosťa', zone: 'deskback', entry: [690, 845], target: [580, 845] };
+        goal = { label: t('Ubytovávam hosťa'), zone: 'deskback', entry: [690, 845], target: [580, 845] };
         if(isNearDesk(p.x, p.y)) holdAtTarget = true;
       }
       else if(hasDirtyBuiltRoom() && !isTaskSkipped('clean_room', nowMs)){
         currentTaskKey = 'clean_room';
         const dIdx = G.rooms.findIndex((r, i) => i < nrooms() && r.st === 2);
         if((p.towels || 0) === 0 && (p.st || 0) === 0){
-          if(G.laundry && G.laundry.clean > 0) goal = { label: 'Beriem čisté prádlo', zone: 'laun', entry: [246, 1050], door: [LAUN_ROOM.doorX, LAUN_ROOM.doorY], target: [168, 1075] };
-          else goal = { label: 'Beriem zásoby zo Skladu', zone: 'sup', entry: [246, 715], door: [SUP_ROOM.doorX, SUP_ROOM.doorY], target: [165, 715] };
+          if(G.laundry && G.laundry.clean > 0) goal = { label: t('Beriem čisté prádlo'), zone: 'laun', entry: [246, 1050], door: [LAUN_ROOM.doorX, LAUN_ROOM.doorY], target: [168, 1075] };
+          else goal = { label: t('Beriem zásoby zo Skladu'), zone: 'sup', entry: [246, 715], door: [SUP_ROOM.doorX, SUP_ROOM.doorY], target: [165, 715] };
         }else{
           const [rx, ry] = ROOMX[dIdx];
-          goal = { label: `Upratujem Izbu ${dIdx + 1}`, zone: 'r' + dIdx, entry: ROOM_ENTRY(dIdx), door: ROOM_DOOR(dIdx), target: [rx + 20, ry + 26] };
+          goal = { label: t('Upratujem Izbu {room}', { room: dIdx + 1 }), zone: 'r' + dIdx, entry: ROOM_ENTRY(dIdx), door: ROOM_DOOR(dIdx), target: [rx + 20, ry + 26] };
         }
       }
       else if((G.wcStalls.some(s => s.dirty) || S.wp <= 5) && !isTaskSkipped('wc_service', nowMs)){
         currentTaskKey = 'wc_service';
-        if((p.st || 0) === 0) goal = { label: 'Sklad pre 🧻', zone: 'sup', entry: [246, 715], door: [SUP_ROOM.doorX, SUP_ROOM.doorY], target: [165, 715] };
+        if((p.st || 0) === 0) goal = { label: t('Sklad pre 🧻'), zone: 'sup', entry: [246, 715], door: [SUP_ROOM.doorX, SUP_ROOM.doorY], target: [165, 715] };
         else{
           const dStall = G.wcStalls.find(s => s.dirty);
-          if(dStall) goal = { label: 'Čistím WC kabínku', zone: 'wc', entry: [246, 865], door: [WC_ROOM.doorX, WC_ROOM.doorY], target: [dStall.x + 35, dStall.y] };
-          else goal = { label: 'Dopĺňam papier WC', zone: 'wc', entry: [246, 865], door: [WC_ROOM.doorX, WC_ROOM.doorY], target: [168, 845] };
+          if(dStall) goal = { label: t('Čistím WC kabínku'), zone: 'wc', entry: [246, 865], door: [WC_ROOM.doorX, WC_ROOM.doorY], target: [dStall.x + 35, dStall.y] };
+          else goal = { label: t('Dopĺňam papier WC'), zone: 'wc', entry: [246, 865], door: [WC_ROOM.doorX, WC_ROOM.doorY], target: [168, 845] };
         }
       }
       else if(hasT('shw') && (G.showers.some(s => s.st === 2) || (S.towels || 0) <= 4) && !isTaskSkipped('shower_service', nowMs)){
         currentTaskKey = 'shower_service';
         if((p.towels || 0) === 0 && (p.st || 0) === 0){
-          if(G.laundry && G.laundry.clean > 0) goal = { label: 'Práčovňa -> uteráky', zone: 'laun', entry: [246, 1050], door: [LAUN_ROOM.doorX, LAUN_ROOM.doorY], target: [168, 1075] };
-          else goal = { label: 'Sklad -> zásoby', zone: 'sup', entry: [246, 715], door: [SUP_ROOM.doorX, SUP_ROOM.doorY], target: [165, 715] };
+          if(G.laundry && G.laundry.clean > 0) goal = { label: t('Práčovňa -> uteráky'), zone: 'laun', entry: [246, 1050], door: [LAUN_ROOM.doorX, LAUN_ROOM.doorY], target: [168, 1075] };
+          else goal = { label: t('Sklad -> zásoby'), zone: 'sup', entry: [246, 715], door: [SUP_ROOM.doorX, SUP_ROOM.doorY], target: [165, 715] };
         }else{
           const dSh = G.showers.find(s => s.st === 2) || G.showers[0];
-          goal = { label: 'Obsluhujem sprchy', zone: 'sh' + dSh.id, entry: [355, 955], door: [SHW_ROOM.doorX, SHW_ROOM.doorY], target: [dSh.x, 795] };
+          goal = { label: t('Obsluhujem sprchy'), zone: 'sh' + dSh.id, entry: [355, 955], door: [SHW_ROOM.doorX, SHW_ROOM.doorY], target: [dSh.x, 795] };
         }
       }
       else if(hasT('rest') && (G.tables || []).some(t => (t.guestId && t.dish) || t.dirty) && !isTaskSkipped('rest_service', nowMs)){
         currentTaskKey = 'rest_service';
         const hTbl = G.tables.find(t => t.guestId && t.dish), dTbl = G.tables.find(t => t.dirty);
-        if(hTbl && (p.food || 0) === 0 && G.kitchen && G.kitchen.stock > 0) goal = { label: 'Kuchyňa -> jedlo', zone: 'rest_k', entry: [785, 855], door: [REST_ROOM.doorX, REST_ROOM.doorY], target: [960, 765] };
-        else if(hTbl && (p.food || 0) > 0){ const tIdx = G.tables.indexOf(hTbl); goal = { label: 'Nesiem jedlo', zone: 'rest_t' + tIdx, entry: [785, 855], door: [REST_ROOM.doorX, REST_ROOM.doorY], target: [hTbl.x, hTbl.y + 28] }; }
-        else if(dTbl){ const tIdx = G.tables.indexOf(dTbl); goal = { label: 'Upratujem stôl', zone: 'rest_t' + tIdx, entry: [785, 855], door: [REST_ROOM.doorX, REST_ROOM.doorY], target: [dTbl.x, dTbl.y + 28] }; }
+        if(hTbl && (p.food || 0) === 0 && G.kitchen && G.kitchen.stock > 0) goal = { label: t('Kuchyňa -> jedlo'), zone: 'rest_k', entry: [785, 855], door: [REST_ROOM.doorX, REST_ROOM.doorY], target: [960, 765] };
+        else if(hTbl && (p.food || 0) > 0){ const tIdx = G.tables.indexOf(hTbl); goal = { label: t('Nesiem jedlo'), zone: 'rest_t' + tIdx, entry: [785, 855], door: [REST_ROOM.doorX, REST_ROOM.doorY], target: [hTbl.x, hTbl.y + 28] }; }
+        else if(dTbl){ const tIdx = G.tables.indexOf(dTbl); goal = { label: t('Upratujem stôl'), zone: 'rest_t' + tIdx, entry: [785, 855], door: [REST_ROOM.doorX, REST_ROOM.doorY], target: [dTbl.x, dTbl.y + 28] }; }
       }
       else if(ws.built < bl().length && S.money >= (bcost(bl()[ws.built]) - (ws.paid || 0)) && !isTaskSkipped('build', nowMs)){
         currentTaskKey = 'build';
         const b = bl()[ws.built], [bx, by] = buildSpot();
         const tx = bx, ty = (b[2] === 'pool' || b[2] === 'sauna' || b[2] === 'garden') ? 195 : by;
-        goal = { label: `Staviam: ${b[0]}`, zone: '', entry: NAV_NODES[nearestNavNode(tx, ty)], target: [tx, ty] };
+        goal = { label: t('Staviam: {building}', { building: t(b[0]) }), zone: '', entry: NAV_NODES[nearestNavNode(tx, ty)], target: [tx, ty] };
       }
 
       if(!goal){
         const cg = pickCashGoal();
         if(cg){ currentTaskKey = 'collect_cash'; goal = cg; }
-        else{ currentTaskKey = 'idle'; goal = { label: 'Čakám v lobby', zone: '', entry: [580, 965], target: [580, 965] }; }
+        else{ currentTaskKey = 'idle'; goal = { label: t('Čakám v lobby'), zone: '', entry: [580, 965], target: [580, 965] }; }
       }
 
       $('dbgState').textContent = goal.label;
@@ -475,7 +483,7 @@ function loop(now){
           if(dbg.stuckT > 2.5){
             dbg.stuckT = 0; dbg.stuckCount++;
             p.x = 580; p.y = 965; p.inZone = ''; p.wps = []; p.navKey = '';
-            recordWarn(`Reset pozície pri "${goal.label}"`);
+            recordWarn(t('Reset pozície pri "{task}"', { task: goal.label }));
           }
         }else{
           dbg.stuckT = 0; dbg.lastPos = { x: p.x, y: p.y };
@@ -492,7 +500,7 @@ function loop(now){
       if(dbg.taskFailStreak >= 3){
         dbg.skippedTasks[currentTaskKey] = performance.now() + 10000;
         dbg.taskFailStreak = 0;
-        recordWarn(`Úloha "${currentTaskKey}" preskočená na 10s.`);
+        recordWarn(t('Úloha "{task}" preskočená na 10s.', { task: currentTaskKey }));
       }else{
         recordError('BOT_CRASH', `${currentTaskKey}: ${err && err.message ? err.message : String(err)}`);
       }
@@ -504,15 +512,21 @@ function loop(now){
     if(dbg.fpsAcc >= 0.5){ dbg.fpsVal = Math.round(dbg.fpsFrames / dbg.fpsAcc); dbg.fpsAcc = 0; dbg.fpsFrames = 0; }
     if(now - dbg.lastUi < 300) return;
     dbg.lastUi = now;
+    syncBotBtn();
+    updateSpeedBtn();
     $('dbgTime').textContent = fmtTime(dbg.simSec);
-    $('dbgFpsErr').textContent = `${dbg.fpsVal} FPS | ${dbg.errors.length} err`;
-    $('dbgEcon').textContent = `$${dbg.perMinNow}/min | Ø $${dbg.avgPerMin}/m`;
+    $('dbgFpsErr').textContent = t('{fps} FPS | {errors} err', { fps: dbg.fpsVal, errors: dbg.errors.length });
+    $('dbgEcon').textContent = t('${current}/min | Ø ${average}/m', {
+      current: dbg.perMinNow, average: dbg.avgPerMin
+    });
     const totalEarn = G && G.S.stats ? Math.floor(G.S.stats.earned || 0) : 0;
-    $('dbgTotalStuck').textContent = `$${totalEarn} | ${dbg.stuckCount} stuck`;
-    if(!dbg.active) $('dbgState').textContent = `Ručne: jv=[${jv[0].toFixed(2)}, ${jv[1].toFixed(2)}]`;
+    $('dbgTotalStuck').textContent = t('${money} | {stuck} stuck', { money: totalEarn, stuck: dbg.stuckCount });
+    if(!dbg.active) $('dbgState').textContent = t('Ručne: jv=[{x}, {y}]', { x: jv[0].toFixed(2), y: jv[1].toFixed(2) });
     if(G){
       const ws = getWorldState();
-      $('dbgHotel').textContent = `Svet ${curWorldId()} | Stavby: ${ws.built}/${bl().length} | Izby: ${nrooms()}`;
+      $('dbgHotel').textContent = t('Svet {world} | Stavby: {built}/{total} | Izby: {rooms}', {
+        world: curWorldId(), built: ws.built, total: bl().length, rooms: nrooms()
+      });
       const lClean = G.laundry ? G.laundry.clean : 0;
       $('dbgRes').textContent = `🧻${G.S.wp} | 🧺${lClean} | 🗑️${G.trash ? G.trash.length : 0}`;
     }

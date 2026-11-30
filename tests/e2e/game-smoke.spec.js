@@ -1,0 +1,70 @@
+const { expect, test } = require('@playwright/test');
+
+test.beforeEach(async ({ page }) => {
+  await page.route('https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js', route =>
+    route.fulfill({ contentType: 'application/javascript', body: '// Co-op network is not used in smoke tests.' })
+  );
+});
+
+test('menu, language switching, changelog, and solo game startup work', async ({ page }) => {
+  const pageErrors = [];
+  page.on('pageerror', error => pageErrors.push(error.message));
+
+  await page.goto('/');
+  await expect(page.locator('#menu')).toBeVisible();
+  await page.locator('#lang-toggle-btn').click();
+  await expect(page.locator('#bn')).toHaveText('✨ New Game');
+
+  await page.locator('#bcl').click();
+  await expect(page.locator('#changelogModal')).toBeVisible();
+  await expect(page.locator('#changelogList')).toContainText('Fixed events');
+  await page.locator('#changelogClose').click();
+
+  await page.locator('#bn').click();
+  await expect(page.locator('#menu')).toBeHidden();
+  await expect(page.locator('body')).toHaveClass(/game-active/);
+  await page.locator('#reviewsBtn').click();
+  await expect(page.locator('#reviewsModal')).toBeVisible();
+  await expect(pageErrors).toEqual([]);
+});
+
+test('backup export and import restore saved progress', async ({ page }) => {
+  await page.goto('/');
+  await page.locator('#bn').click();
+  await expect(page.locator('body')).toHaveClass(/game-active/);
+  await page.evaluate(() => {
+    G.S.money = 12345;
+    save();
+  });
+
+  await page.locator('#menuBtn').click();
+  await page.locator('#bbk').click();
+  await expect(page.locator('#backupModal')).toBeVisible();
+  await page.locator('#bkExportBtn').click();
+  const backupCode = await page.locator('#backupText').inputValue();
+  expect(backupCode).not.toBe('');
+
+  await page.evaluate(() => {
+    G.S.money = 7;
+    save();
+  });
+  await page.locator('#backupText').fill(backupCode);
+  await page.locator('#bkImportBtn').click();
+  await expect(page.locator('#bkStatus')).toContainText('Hotel úspešne načítaný');
+  expect(await page.evaluate(() => G.S.money)).toBe(12345);
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem('mph_ult_1160')).S.money)).toBe(12345);
+});
+
+test('debug console localizes its dynamic status after switching language', async ({ page }) => {
+  await page.goto('/?debug=1&dbgopen=1');
+  await expect(page.locator('#dbgPanel')).toBeVisible();
+
+  await page.locator('#lang-toggle-btn').click();
+  await expect(page.locator('#dbgTitle')).toHaveText('🤖 DEBUG & ECONOMY');
+  await expect(page.locator('#dbgEcon')).toHaveText('$0/min | avg. $0/m');
+
+  await page.locator('#lang-toggle-btn').click();
+  await expect(page.locator('#dbgSpeedBtn')).toHaveText('⚡ 1×');
+  await page.locator('#bn').click();
+  await expect(page.locator('#dbgHotel')).toContainText(/Svět \d+/);
+});

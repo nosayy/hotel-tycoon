@@ -5,6 +5,7 @@ const test = require('node:test');
 const vm = require('node:vm');
 
 function createGame(){
+  const storage = new Map();
   const document = {
     addEventListener(){},
     getElementById(id){
@@ -19,7 +20,11 @@ function createGame(){
   };
   const context = vm.createContext({
     document,
-    localStorage: { getItem(){ return null; } },
+    localStorage: {
+      getItem(key){ return storage.get(key) || null; },
+      setItem(key, value){ storage.set(key, value); },
+      removeItem(key){ storage.delete(key); }
+    },
     performance: { now(){ return 0; } },
     sfx: { alarm(){} },
     vibe(){},
@@ -27,7 +32,7 @@ function createGame(){
     console,
     Math
   });
-  for(const file of ['config.js', 'state.js', 'guests.js', 'economy.js', 'events.js', 'nav.js', 'sim.js']){
+  for(const file of ['config.js', 'state.js', 'guests.js', 'economy.js', 'events.js', 'nav.js', 'sim.js', 'net.js']){
     const source = fs.readFileSync(path.join(__dirname, '..', 'js', file), 'utf8');
     vm.runInContext(source, context, { filename: file });
   }
@@ -90,6 +95,128 @@ test('player work prestige skill speeds up repair actions', () => {
     tryPlayerHandleEvent({ x: spot[0], y: spot[1], pr: 0 }, 0.1);
     ev.prog`);
   assert.ok(Math.abs(progress - 0.1184) < 1e-10);
+});
+
+test('save and load preserve player progress', () => {
+  const run = createGame();
+  assert.deepEqual(JSON.parse(run(`(() => {
+    G.S.money = 12345;
+    G.S.worldId = 2;
+    G.S.unlockedWorlds[2] = 1;
+    save();
+    const saved = readSaved();
+    G = fresh();
+    loadSavedDataIntoG(saved);
+    return JSON.stringify({ money: G.S.money, worldId: G.S.worldId, saveVer: G.S.saveVer });
+  })()`)), { money: 12345, worldId: 2, saveVer: 4 });
+});
+
+test('legacy saves migrate world progression to the current schema', () => {
+  const run = createGame();
+  assert.deepEqual(JSON.parse(run(`(() => {
+    const migrated = migrateSave({
+      saveVersion: 3,
+      S: {
+        money: 2500,
+        unlockedWorlds: [1, 1, 0, 0],
+        worlds: [{ built: 4 }, { built: 2 }, { built: 0 }, { built: 0 }]
+      }
+    });
+    return JSON.stringify({
+      saveVersion: migrated.saveVersion,
+      unlockedWorlds: migrated.S.unlockedWorlds,
+      worldCount: migrated.S.worlds.length,
+      money: migrated.S.money
+    });
+  })()`)), {
+    saveVersion: 4,
+    unlockedWorlds: [1, 1, 0, 0, 0, 0],
+    worldCount: 6,
+    money: 2500
+  });
+});
+
+test('co-op host applies a repeated action id only once', () => {
+  const run = createGame();
+  assert.equal(run(`(() => {
+    let buyCount = 0;
+    role = 'host';
+    net = 1;
+    doBuy = (key, aid) => { if(claimId(aid)) buyCount++; };
+    const handlers = {};
+    const fakeConn = { open: false, on(name, callback){ handlers[name] = callback; }, close(){} };
+    hookConn(fakeConn);
+    handlers.data({ b: 'spd', aid: 'duplicate-upgrade' });
+    handlers.data({ b: 'spd', aid: 'duplicate-upgrade' });
+    return buyCount;
+  })()`), 1);
+});
+
+test('a late disconnect event cannot clear a replacement co-op connection', () => {
+  const run = createGame();
+  assert.equal(run(`(() => {
+    role = 'host';
+    const oldHandlers = {};
+    const oldConn = { open: false, on(name, callback){ oldHandlers[name] = callback; }, close(){} };
+    hookConn(oldConn);
+    const newHandlers = {};
+    const newConn = { open: false, on(name, callback){ newHandlers[name] = callback; }, close(){} };
+    hookConn(newConn);
+    oldHandlers.close();
+    return conn === newConn;
+  })()`), true);
+});
+
+test('Prestige progression unlocks each world in order', () => {
+  const run = createGame();
+  assert.deepEqual(JSON.parse(run(`(() => {
+    const reached = [];
+    renderWorldModal = () => {};
+    renderUpgradesList = () => {};
+    G.S.stats.earned = 100000;
+    for(let world = 0; world < WORLDS.length; world++){
+      G.S.worldId = world;
+      G.S.worlds[world].built = WORLD_BUILDS[world].length;
+      doPrestige('world-progression-' + world);
+      reached.push(G.S.worldId);
+    }
+    return JSON.stringify(reached);
+  })()`)), [1, 2, 3, 4, 5, 5]);
+});
+
+test('all hotel worlds simulate with finite finances and guest progression', () => {
+  const run = createGame();
+  const worlds = JSON.parse(run(`(() => {
+    const results = [];
+    for(let world = 0; world < WORLDS.length; world++){
+      G = fresh();
+      G.S.worldId = world;
+      G.S.unlockedWorlds[world] = 1;
+      G.S.money = 1000000;
+      G.S.worlds[world].built = WORLD_BUILDS[world].length;
+      G.S.staff.rec = 1;
+      G.S.staff.mai = 1;
+      G.S.staff.bel = 1;
+      resetWorldEntities();
+      npcSync();
+      for(let tick = 0; tick < 2400; tick++) sim(0.05);
+      results.push({
+        id: G.S.worldId,
+        money: G.S.money,
+        rate: G.S.rate,
+        guests: G.S.stats.guests,
+        earned: G.S.stats.earned
+      });
+    }
+    return JSON.stringify(results);
+  })()`));
+  assert.equal(worlds.length, 6);
+  for(const world of worlds){
+    assert.ok(Number.isFinite(world.money) && world.money >= 0);
+    assert.ok(Number.isFinite(world.rate) && world.rate >= 1 && world.rate <= 5);
+    assert.ok(world.guests > 0);
+    assert.ok(world.earned > 0);
+  }
 });
 
 test('all outfit names and descriptions are translated in supported languages', () => {
@@ -177,6 +304,47 @@ test('player control tooltips and backup placeholder have translations', () => {
         !Object.prototype.hasOwnProperty.call(TRANSLATIONS[currentLang], key)
       ))
     }`)), []);
+  }
+});
+
+test('debug console dynamic messages translate and retain their values', () => {
+  const run = createGame();
+  const expected = {
+    en: {
+      task: 'Delivering luggage to Room 3',
+      economy: '$12/min | avg. $8/m',
+      fps: '60 FPS | 2 errors',
+      speed: '⚡ 4x',
+      status: 'Status: World=2, Cash=$123, Rating=4.5, Buildings=3/8, Rooms=4'
+    },
+    cz: {
+      task: 'Nesu kufr do pokoje 3',
+      economy: '$12/min | průměr $8/m',
+      fps: '60 FPS | 2 chyb',
+      speed: '⚡ 4×',
+      status: 'Stav: Svět=2, Peníze=$123, Hodnocení=4.5, Budovy=3/8, Pokoje=4'
+    },
+    ru: {
+      task: 'Несу багаж в номер 3',
+      economy: '$12/мин | ср. $8/мин',
+      fps: '60 FPS | 2 ошибок',
+      speed: '⚡ 4×',
+      status: 'Состояние: Мир=2, Деньги=$123, Рейтинг=4.5, Постройки=3/8, Номера=4'
+    }
+  };
+  for(const [lang, messages] of Object.entries(expected)){
+    assert.deepEqual(JSON.parse(run(`{
+      currentLang = '${lang}';
+      JSON.stringify({
+        task: t('Nesiem kufor Izba {room}', { room: 3 }),
+        economy: t('\${current}/min | Ø \${average}/m', { current: 12, average: 8 }),
+        fps: t('{fps} FPS | {errors} err', { fps: 60, errors: 2 }),
+        speed: t('⚡ {speed}x', { speed: 4 }),
+        status: t('Stav: Svet={world}, Peniaze=\${money}, Rating={rating}, Stavby={built}/{total}, Izby={rooms}', {
+          world: 2, money: 123, rating: '4.5', built: 3, total: 8, rooms: 4
+        })
+      })
+    }`)), messages);
   }
 });
 

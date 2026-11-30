@@ -204,18 +204,18 @@ function updateSeason(dt){
   snd('boost', OFF_ZONE[0], OFF_ZONE[1]);
 }
 
-function specialMult(t, sp, arr){
-  if(t === 'aquapark'){
+function specialMult(type, sp, arr){
+  if(type === 'aquapark'){
     if(arr.some(o => o !== sp && o.st === 1)){ fx(sp.x, sp.y - 30, t('🌊 Spoločný zjazd ×1,5')); return 1.5; }
     return 1;
   }
-  if(t === 'bowling'){
+  if(type === 'bowling'){
     const now = G.simT || 0, b = G.bowl || (G.bowl = { n: 0, last: -99 });
     b.n = (now - b.last <= 25) ? Math.min(5, b.n + 1) : 1; b.last = now;
     if(b.n >= 2) fx(sp.x, sp.y - 30, t('🎳 Séria ×{count}', { count: b.n }));
     return 1 + 0.12 * (b.n - 1);
   }
-  if(t === 'nightclub'){
+  if(type === 'nightclub'){
     const c = G.club || (G.club = { e: 0, party: 0 });
     if(c.party > 0) return 2;
     c.e++;
