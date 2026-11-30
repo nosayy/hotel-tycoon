@@ -142,9 +142,7 @@ function moneyX(v, px, py, mult, cat = 'rooms'){
   return moneyCat(mult === 1 ? v : Math.round(v * mult), px, py, cat);
 }
 
-/* Horúca atrakcia: každé 2,5 až 4 min jedna atrakcia na 60 s zdvojnásobí tržby a láka hostí */
-const RATE_DECAY = 0.012; /* hodnotenie prirodzene klesá od strednej hry, treba ho udržiavať službami */
-/* Kino: každé 2,5 minúty sa mení film, ktorý milujú konkrétne typy hostí */
+const RATE_DECAY = 0.012;
 const FILMS = [
   { id: 'action', icon: '💥', name: 'Akčný film', likes: ['athlete', 'business'] },
   { id: 'comedy', icon: '😂', name: 'Komédia', likes: ['tourist', 'grumpy'] },
@@ -163,7 +161,6 @@ function updateFilm(dt){
   if(pd) fx(pd[0], pd[1] - 56, '🎬 Nový film: ' + G.film.icon + ' ' + G.film.name);
 }
 
-/* Sezónne udalosti: 2 minúty ×1,5 tržby pre vybrané atrakcie a väčší záujem hostí */
 const SEASONS = [
   { id: 'summer', icon: '☀️', name: 'Leto', types: ['aquapark', 'kids', 'garden'] },
   { id: 'xmas', icon: '🎄', name: 'Vianoce', types: ['skybar', 'rooftop', 'boutique'] },
@@ -184,7 +181,6 @@ function updateSeason(dt){
   snd('boost', OFF_ZONE[0], OFF_ZONE[1]);
 }
 
-/* Unikátne mechaniky atrakcií východného krídla */
 function specialMult(t, sp, arr){
   if(t === 'aquapark'){
     if(arr.some(o => o !== sp && o.st === 1)){ fx(sp.x, sp.y - 30, '🌊 Spoločný zjazd ×1,5'); return 1.5; }
@@ -338,6 +334,7 @@ function sim(dt){
     if(G.luggage[li].ttl <= 0) G.luggage.splice(li, 1);
   }
 
+  /* VIP Parkovisko: reálne luxusné autá, ktoré privážajú bohatých hostí a platia parkovné */
   if(hasT('parking') && Array.isArray(G.parking)){
     if(!G.parkTimer) G.parkTimer = 8;
     G.parkTimer -= dt;
@@ -345,9 +342,16 @@ function sim(dt){
       G.parkTimer = 14 + Math.random() * 10;
       const freeSpot = G.parking.find(p => p.st === 0);
       if(freeSpot){
+        const vipCols = ['#facc15', '#a855f7', '#0ea5e9', '#ef4444', '#f8fafc'];
         freeSpot.st = 1;
         freeSpot.stay = 18;
-        spawnSparks(freeSpot.x, freeSpot.y, 8, 'star');
+        freeSpot.color = vipCols[Math.floor(Math.random() * vipCols.length)];
+        spawnSparks(freeSpot.x, freeSpot.y, 10, 'star');
+        if(G.q.length < 7 && (!G.bus || !G.bus.active)){
+          if(spawnGuestAtEntrance(true, false, 0, false)){
+            fx(freeSpot.x, freeSpot.y - 26, '🚘 VIP hosť zaparkoval!');
+          }
+        }
       }
     }
     G.parking.forEach(p => {
@@ -685,7 +689,7 @@ function sim(dt){
     }
   });
 
-  const simEastSpot = (arr, typeName, baseRew, satKey, satAmt, catName = 'east') => {
+  const simEastSpot = (arr, typeName, baseRew, satKey, satAmt) => {
     if(!Array.isArray(arr) || !hasT(typeName)) return;
     arr.forEach(sp => {
       if(sp.st === 1){
@@ -1615,4 +1619,4 @@ function sim(dt){
   G.fx.forEach(f => f.t += dt); G.fx = G.fx.filter(f => f.t < 1);
   G.bl.forEach(b => b.t += dt); G.bl = G.bl.filter(b => b.t < b.d);
   G.it.forEach(i => i.t += dt); G.it = G.it.filter(i => i.t < .45);
-                                         }
+      }
