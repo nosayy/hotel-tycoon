@@ -101,9 +101,7 @@ html, body {
   font-size: 12.5px; color: var(--text-soft); font-weight: 700; margin-bottom: 4px;
 }
 
-.menu-primary {
-  display: flex; flex-direction: column; gap: 9px;
-}
+.menu-primary { display: flex; flex-direction: column; gap: 9px; }
 
 .menu-divider {
   display: flex; align-items: center; gap: 10px;
@@ -136,7 +134,6 @@ button:active:not(:disabled) {
 button:disabled { opacity: 0.5; filter: grayscale(0.4); cursor: not-allowed; }
 
 .btn-hero { font-size: 18px; padding: 13px 16px; }
-
 .btn-green  { background: linear-gradient(180deg, #8cf05a 0%, #2fb21f 100%); box-shadow: 0 5px 0 #1c7a12, 0 9px 12px rgba(0,0,0,.3), inset 0 3px 0 rgba(255,255,255,.5); }
 .btn-amber  { background: linear-gradient(180deg, #ffd84d 0%, #f59e0b 100%); box-shadow: 0 5px 0 #b45309, 0 9px 12px rgba(0,0,0,.3), inset 0 3px 0 rgba(255,255,255,.55); }
 .btn-purple { background: linear-gradient(180deg, #c99bff 0%, #8b3fe0 100%); box-shadow: 0 5px 0 #5b21b6, 0 9px 12px rgba(0,0,0,.3), inset 0 3px 0 rgba(255,255,255,.45); }
@@ -200,10 +197,7 @@ body.game-active #hudOverlay { display: flex; }
   gap: 6px; pointer-events: none;
 }
 
-.hud-group {
-  display: flex; align-items: center; gap: 5px;
-  pointer-events: auto;
-}
+.hud-group { display: flex; align-items: center; gap: 5px; pointer-events: auto; }
 .hud-stats { flex-shrink: 0; }
 .hud-actions { flex-wrap: wrap; justify-content: flex-end; }
 
@@ -240,16 +234,8 @@ body.game-active #hudOverlay { display: flex; }
   box-shadow: 0 4px 0 #b45309, inset 0 3px 0 rgba(255, 255, 255, 0.55);
 }
 
-#hudSubRow {
-  width: 100%;
-  display: flex; align-items: flex-start; justify-content: space-between;
-  gap: 8px; pointer-events: none;
-}
-
-#hudLeftCol {
-  display: flex; flex-direction: column; align-items: flex-start; gap: 5px;
-  flex: 1; min-width: 0; pointer-events: none;
-}
+#hudSubRow { width: 100%; display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; pointer-events: none; }
+#hudLeftCol { display: flex; flex-direction: column; align-items: flex-start; gap: 5px; flex: 1; min-width: 0; pointer-events: none; }
 
 #quest {
   position: relative; z-index: 10;
@@ -265,16 +251,9 @@ body.game-active #hudOverlay { display: flex; }
   pointer-events: none;
 }
 
-#zoomControls {
-  position: relative; z-index: 11; flex-shrink: 0;
-  display: flex; flex-direction: column; gap: 5px;
-  pointer-events: auto;
-}
+#zoomControls { position: relative; z-index: 11; flex-shrink: 0; display: flex; flex-direction: column; gap: 5px; pointer-events: auto; }
+#bannersStack { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 5px; pointer-events: none; }
 
-#bannersStack {
-  display: flex; flex-wrap: wrap; align-items: flex-start;
-  gap: 5px; pointer-events: none;
-}
 #coopTaskBanner, #boostHud, #bonus-banner, #vipBanner, #rushBanner, #feverBanner, #partyBanner, #hygieneBanner, #eventBanner {
   position: relative; z-index: 12; display: none;
   padding: 4px 10px; border-radius: 999px;
@@ -344,6 +323,8 @@ body.game-active #actionStack { display: flex; }
 }
 .fab-btn:active:not(:disabled) { transform: translateY(4px); box-shadow: 0 1px 0 rgba(10, 22, 55, 0.75); }
 
+#homeBtn { background: linear-gradient(180deg, #4ade80 0%, #16a34a 100%); font-size: 19px; }
+#homeBtn.cooling { background: #334155; font-size: 13px; border-color: var(--ink); color: #cbd5e1; }
 #sprintBtn { background: linear-gradient(180deg, #fbbf24 0%, #d97706 100%); font-size: 19px; }
 #sprintBtn.cooling { background: #334155; font-size: 13px; border-color: var(--ink); color: #cbd5e1; }
 #pingBtn { background: linear-gradient(180deg, #f472b6 0%, #db2777 100%); display: none; }
@@ -407,12 +388,7 @@ body.modal-backup #backupModal { display: flex; }
   text-shadow: 0 3px 0 #7c2d12, 0 0 2px #7c2d12;
 }
 
-.audio-slider {
-  width: 100%;
-  accent-color: #ffd23f;
-  height: 24px;
-  cursor: pointer;
-}
+.audio-slider { width: 100%; accent-color: #ffd23f; height: 24px; cursor: pointer; }
 
 #backupText {
   width: 100%; min-height: 86px; resize: vertical;
