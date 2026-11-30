@@ -97,6 +97,12 @@ function updateEconomy(dt){
   if(eco.billTimer > 0) return;
   eco.billTimer = 25;
 
+  /* Provízie, dane a údržba rastú s tržbami: 10 % príjmu za posledných 25 s */
+  const inNow = Object.values(eco.income).reduce((a, b) => a + (Number(b) || 0), 0);
+  const inPrev = isFinite(eco.lastIn) ? eco.lastIn : inNow;
+  eco.lastIn = inNow;
+  const overhead = Math.round(Math.max(0, inNow - inPrev) * 0.10);
+
   const S = G.S;
   const built = curBuilt();
   const shift = getShiftDef();
@@ -119,7 +125,7 @@ function updateEconomy(dt){
   const food = hasT('rest') ? Math.round(4 * wMult) : 0;
   const linen = built >= 1 ? Math.round((2 + (hasT('shw') ? 2 : 0)) * wMult) : 0;
   const cleaning = built >= 1 ? Math.round((2 + built * 0.5) * wMult) : 0;
-  const maint = built >= 3 ? Math.round((2 + built * 0.6) * wMult) : 0;
+  const maint = (built >= 3 ? Math.round((2 + built * 0.6) * wMult) : 0) + overhead;
 
   const parts = [
     ['wages', wages],
