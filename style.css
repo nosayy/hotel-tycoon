@@ -376,6 +376,7 @@ body.emote-open #emoteBar { display: flex; }
   -webkit-backdrop-filter: blur(4px);
   padding: 14px;
 }
+body.modal-audio #audioModal,
 body.modal-confirm #confirmModal,
 body.modal-staff #staffModal,
 body.modal-finance #financeModal,
@@ -404,6 +405,13 @@ body.modal-backup #backupModal { display: flex; }
   font-family: var(--font-display);
   font-size: 22px; font-weight: 800; line-height: 1.2; color: #ffe14d;
   text-shadow: 0 3px 0 #7c2d12, 0 0 2px #7c2d12;
+}
+
+.audio-slider {
+  width: 100%;
+  accent-color: #ffd23f;
+  height: 24px;
+  cursor: pointer;
 }
 
 #backupText {
