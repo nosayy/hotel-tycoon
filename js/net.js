@@ -56,6 +56,24 @@ function triggerSprint(){
   }
 }
 
+function teleportHome(){
+  if(!G || inMenu() || homeLocal.cd > 0) return;
+  homeLocal.cd = 15.0;
+  const [hx, hy] = [580, 965];
+  if(role === 'guest'){
+    if(conn && conn.open) try{ conn.send({ hm: 1 }); }catch(_){}
+    if(VM['p' + myId]){ VM['p' + myId].x = hx; VM['p' + myId].y = hy; }
+    camX = hx; camY = hy;
+  }else if(G.p[myId]){
+    G.p[myId].x = hx; G.p[myId].y = hy; G.p[myId].inZone = ''; G.p[myId].wps = []; G.p[myId].navKey = '';
+    camX = hx; camY = hy;
+  }
+  spawnSparks(hx, hy, 12, 'star');
+  fx(hx, hy - 34, '🏠 Návrat na recepciu!');
+  if(sfx.emote) sfx.emote();
+  vibe(25);
+}
+
 function teleportToPartner(){
   if(!G || inMenu() || !net || !connected()) return;
   const pid = myId, otherId = 1 - pid;
@@ -138,6 +156,7 @@ function hookConn(c){
     if(role === 'host'){
       if(d.j && Array.isArray(d.j) && G && G.p[1]) G.p[1].j = [cl(+d.j[0] || 0, -1, 1), cl(+d.j[1] || 0, -1, 1)];
       if(d.sp && G && G.p[1]){ G.p[1].sprint = 2.6; spawnSparks(G.p[1].x, G.p[1].y, 10, 'star'); }
+      if(d.hm && G && G.p[1]){ G.p[1].x = 580; G.p[1].y = 965; G.p[1].inZone = ''; G.p[1].wps = []; G.p[1].navKey = ''; spawnSparks(580, 965, 12, 'star'); }
       if(d.tp && G && G.p[1] && G.p[0]){
         const [nx, ny] = findNearestFree(G.p[0].x, G.p[0].y, obs(), 10);
         G.p[1].x = nx; G.p[1].y = ny; spawnSparks(nx, ny, 12, 'star');
@@ -224,6 +243,7 @@ function mkPeer(id){
   peer = id ? new Peer(id, opts) : new Peer(opts);
   peer.on('error', e => {
     connecting = false;
+    if(sfx.error) sfx.error();
     if(e.type === 'peer-unavailable'){
       setMsg('Miestnosť ' + code + ' sa nenašla (skontroluj kód)');
       if(inMenu()) autoRetry = false;
@@ -249,8 +269,8 @@ function gConnect(){
 
 function startNet(isHost){
   code = isHost ? String(1000 + Math.floor(Math.random() * 9000)) : $('code').value.trim();
-  if(!/^\d{4}$/.test(code)){ setMsg('Zadaj 4-miestny kód'); return; }
-  if(typeof Peer === 'undefined'){ setMsg('PeerJS sa nenačítal (potrebný internet)'); return; }
+  if(!/^\d{4}$/.test(code)){ if(sfx.error) sfx.error(); setMsg('Zadaj 4-miestny kód'); return; }
+  if(typeof Peer === 'undefined'){ if(sfx.error) sfx.error(); setMsg('PeerJS sa nenačítal (potrebný internet)'); return; }
   closeNet();
   role = isHost ? 'host' : 'guest'; myId = isHost ? 0 : 1; net = 1;
   lastRx = 0; lastTry = 0; userPausedInMenu = false; gotFirstState = false;
