@@ -163,8 +163,53 @@ function updateFilm(dt){
   if(pd) fx(pd[0], pd[1] - 56, '🎬 Nový film: ' + G.film.icon + ' ' + G.film.name);
 }
 
+/* Sezónne udalosti: 2 minúty ×1,5 tržby pre vybrané atrakcie a väčší záujem hostí */
+const SEASONS = [
+  { id: 'summer', icon: '☀️', name: 'Leto', types: ['aquapark', 'kids', 'garden'] },
+  { id: 'xmas', icon: '🎄', name: 'Vianoce', types: ['skybar', 'rooftop', 'boutique'] },
+  { id: 'festival', icon: '🎉', name: 'Festival', types: ['nightclub', 'bowling', 'casino'] },
+  { id: 'congress', icon: '💼', name: 'Veľtrh', types: ['congress', 'heli', 'vipwing'] }
+];
+function updateSeason(dt){
+  if(G.season){ G.season.t -= dt; if(G.season.t <= 0) G.season = null; return; }
+  G.seasonWait = (G.seasonWait == null ? 90 : G.seasonWait) - dt;
+  if(G.seasonWait > 0) return;
+  G.seasonWait = 180 + Math.random() * 90;
+  const opts = SEASONS.filter(s => s.types.some(t => hasT(t)));
+  if(!opts.length) return;
+  const s = opts[Math.floor(Math.random() * opts.length)];
+  G.season = { id: s.id, icon: s.icon, name: s.name, types: s.types.slice(), t: 120 };
+  fx(OFF_ZONE[0], OFF_ZONE[1] - 90, s.icon + ' ' + s.name + ': ×1,5 tržby pre ' + s.types.filter(t => hasT(t)).length + ' atrakcie (2 min)');
+  snd('boost', OFF_ZONE[0], OFF_ZONE[1]);
+}
+
+/* Unikátne mechaniky atrakcií východného krídla */
+function specialMult(t, sp, arr){
+  if(t === 'aquapark'){
+    if(arr.some(o => o !== sp && o.st === 1)){ fx(sp.x, sp.y - 30, '🌊 Spoločný zjazd ×1,5'); return 1.5; }
+    return 1;
+  }
+  if(t === 'bowling'){
+    const now = G.simT || 0, b = G.bowl || (G.bowl = { n: 0, last: -99 });
+    b.n = (now - b.last <= 25) ? Math.min(5, b.n + 1) : 1; b.last = now;
+    if(b.n >= 2) fx(sp.x, sp.y - 30, '🎳 Séria ×' + b.n);
+    return 1 + 0.12 * (b.n - 1);
+  }
+  if(t === 'nightclub'){
+    const c = G.club || (G.club = { e: 0, party: 0 });
+    if(c.party > 0) return 2;
+    c.e++;
+    if(c.e >= 4){ c.party = 20; c.e = 0; fx(sp.x, sp.y - 34, '🪩 PARTY! ×2 na 20 s'); spawnSparks(sp.x, sp.y - 10, 16, 'star'); snd('boost', sp.x, sp.y); }
+    return 1;
+  }
+  return 1;
+}
+
 function updateHotSpot(dt){
   if(!G || !G.S) return;
+  G.simT = (G.simT || 0) + dt;
+  if(G.club){ if(G.club.party > 0) G.club.party = Math.max(0, G.club.party - dt); else G.club.e = Math.max(0, G.club.e - dt / 150); }
+  updateSeason(dt);
   updateFilm(dt);
   if(G.hot){
     G.hot.t -= dt;
@@ -641,7 +686,7 @@ function sim(dt){
         sp.t -= dt;
         if(sp.t <= 0){
           sp.st = 0;
-          sp.cash = (sp.cash || 0) + Math.round((pr() * baseRew + 45) * inMult * attrMult(typeName));
+          sp.cash = (sp.cash || 0) + Math.round((pr() * baseRew + 45) * inMult * attrMult(typeName) * specialMult(typeName, sp, arr));
           const g = G.gs.find(a => a.id === sp.guestId); sp.guestId = null;
           if(g){
             adjGuestSat(g, satKey, satAmt);
