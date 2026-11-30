@@ -143,6 +143,7 @@ function moneyX(v, px, py, mult, cat = 'rooms'){
 }
 
 /* Horúca atrakcia: každé 2,5 až 4 min jedna atrakcia na 60 s zdvojnásobí tržby a láka hostí */
+const RATE_DECAY = 0.012; /* hodnotenie prirodzene klesá od strednej hry, treba ho udržiavať službami */
 function updateHotSpot(dt){
   if(!G || !G.S) return;
   if(G.hot){
@@ -169,6 +170,7 @@ function sim(dt){
   if(typeof updateEconomy === 'function') updateEconomy(dt);
   if(typeof updateDynamicEvents === 'function') updateDynamicEvents(dt);
   updateHotSpot(dt);
+  S.rate = cl(S.rate - RATE_DECAY * Math.min(1, Math.max(0, (curBuilt() - 6) / 12)) * (S.rate - 1) * dt, 1, 5);
 
   const pwrOut = typeof isPowerOut === 'function' && isPowerOut();
   const wtrOut = typeof isWaterOut === 'function' && isWaterOut();
