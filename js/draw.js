@@ -1038,6 +1038,7 @@ function draw(dt = 0.016){
   ATTR_TYPES.forEach(t => {
     if(!hasT(t)) return;
     const lv = attrLvl(t), pd = attrPad(t); if(!pd) return;
+    if(G.hot && G.hot.type === t){ x.fillStyle = '#fb923c'; x.font = '900 10px "Nunito",sans-serif'; x.textAlign = 'center'; x.fillText('🔥 ×2 ' + Math.ceil(G.hot.t) + 's', pd[0], pd[1] - 20); }
     if(lv >= 3){ x.fillStyle = '#facc15'; x.font = '900 9px "Nunito",sans-serif'; x.textAlign = 'center'; x.fillText('⭐⭐⭐ MAX', pd[0], pd[1] + 3); return; }
     const paid = (ws.ap && ws.ap[t]) || 0, uc = attrCost(t);
     rr(pd[0] - 34, pd[1] - 14, 68, 28, 'rgba(168,85,247,0.28)', 8);
