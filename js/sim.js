@@ -142,12 +142,33 @@ function moneyX(v, px, py, mult, cat = 'rooms'){
   return moneyCat(mult === 1 ? v : Math.round(v * mult), px, py, cat);
 }
 
+/* Horúca atrakcia: každé 2,5 až 4 min jedna atrakcia na 60 s zdvojnásobí tržby a láka hostí */
+function updateHotSpot(dt){
+  if(!G || !G.S) return;
+  if(G.hot){
+    G.hot.t -= dt;
+    if(G.hot.t <= 0 || !hasT(G.hot.type)) G.hot = null;
+    return;
+  }
+  G.hotWait = (G.hotWait == null ? 120 : G.hotWait) - dt;
+  if(G.hotWait > 0) return;
+  G.hotWait = 150 + Math.random() * 90;
+  const opts = ATTR_TYPES.filter(t => hasT(t));
+  if(!opts.length) return;
+  const t = opts[Math.floor(Math.random() * opts.length)], b = attrBuild(t), pd = attrPad(t);
+  G.hot = { type: t, t: 60 };
+  if(pd) fx(pd[0], pd[1] - 44, '🔥 HORÚCA ATRAKCIA ×2');
+  fx(OFF_ZONE[0], OFF_ZONE[1] - 60, '🔥 ' + (b ? b[0] : t) + ' ×2 tržby (60 s)');
+  snd('cash', OFF_ZONE[0], OFF_ZONE[1]);
+}
+
 function sim(dt){
   const S = G.S, OB = obs(), ws = getWorldState();
   const stfAll = S.staff || {};
 
   if(typeof updateEconomy === 'function') updateEconomy(dt);
   if(typeof updateDynamicEvents === 'function') updateDynamicEvents(dt);
+  updateHotSpot(dt);
 
   const pwrOut = typeof isPowerOut === 'function' && isPowerOut();
   const wtrOut = typeof isWaterOut === 'function' && isWaterOut();
