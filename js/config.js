@@ -1,7 +1,8 @@
 'use strict';
-const APP_VERSION = 'v3.9.0';
+const APP_VERSION = 'v3.9.1';
 const SAVE_VERSION = 4;
 const CHANGELOG = [
+  { ver: 'v3.9.1', date: '30.11.2026 10:00', notes: 'Vylepšenia a opravy: plne funkčný prepínač jazyka (SK/EN/CZ/RU), reálne VIP autá na parkovisku s príchodom bohatých hostí, interiér pre budovy Východného krídla + smerové šípky na podlahe, panel nastavení zvuku s posuvníkmi hlasitosti hudby a efektov, jasnejšie hlášky pri zmene Co-op roly a pulzujúce bubliny prianí pri čakaní.' },
   { ver: 'v3.9.0', date: '29.11.2026 16:00', notes: 'Kritické opravy: opravené načítavanie nových verzií (Service Worker), sfunkčnené Co-op roly (recepcia/servis), opravený zvuk pri prvom kliknutí, hostia teraz zobrazujú bubliny prianí (🍸, 🍽️, 🚿), opravené odomykanie odmien, vybalansovaná ekonomika v neskorej fáze hry.' },
   { ver: 'v3.8.1', date: '29.11.2026 14:15', notes: 'Opravy a rebalans: opravené preberanie odmien Hráčom 2 v Co-ope, sfunkčnené spoločné Co-op úlohy, rebalans cien budov (znížené ceny, odstránená nuda v strede hry), spojazdnené Východné krídlo a VIP parkovisko (reálne autá a tržby), opravené prechádzanie cez stenu pri Heliporte a bubliny prianí nad hosťami.' },
   { ver: 'v3.8.0', date: '29.11.2026 13:30', notes: 'Complete Edition: Rozšírenie mapy o Východné krídlo (+11 stavieb), 2 nové svety, Hotelové úspechy a Co-op role.' }
@@ -61,44 +62,13 @@ const OUTFITS = [
   { id: 'cyber_mgr', name: 'Kyber Manažér', icon: '🤖', color: '#14b8a6', hat: 'hero', costType: 'ach', cost: 'millionaire', spdBonus: 0.30, capBonus: 3, desc: 'Odmena za úspech Prvý milión · +30 % rýchlosť a +3 miesta.' }
 ];
 
-/* ===== 6 TYPOV HOSTÍ ===== */
 const GUEST_TYPES = {
-  tourist: {
-    id: 'tourist', name: 'Turista', icon: '📸', color: '#0ea5e9', hat: '',
-    budget: 1.0, patience: 38, stay: 1.1, pick: 0.9,
-    prefs: ['pool', 'cinema', 'rest', 'skybar', 'aquapark', 'bowling', 'boutique'],
-    desc: 'Navštevuje rôzne atrakcie a zaujíma sa o zážitky.'
-  },
-  business: {
-    id: 'business', name: 'Podnikateľ', icon: '💼', color: '#334155', hat: 'tie',
-    budget: 1.25, patience: 24, stay: 0.85, pick: 1.1,
-    prefs: ['rest', 'heli', 'sauna', 'skybar', 'congress', 'parking', 'rooftop'],
-    desc: 'Uprednostňuje rýchly check-in, VIP izbu a kvalitné služby.'
-  },
-  athlete: {
-    id: 'athlete', name: 'Športovec', icon: '🏃', color: '#10b981', hat: 'beanie',
-    budget: 1.1, patience: 32, stay: 0.95, pick: 1.0,
-    prefs: ['gym', 'pool', 'shower', 'sauna', 'aquapark', 'massage'],
-    desc: 'Preferuje fitness, bazén, sprchy a wellness.'
-  },
-  family: {
-    id: 'family', name: 'Rodina', icon: '👨‍👩‍👧', color: '#f59e0b', hat: '',
-    budget: 1.35, patience: 34, stay: 1.2, pick: 1.0,
-    prefs: ['pool', 'rest', 'cinema', 'shower', 'aquapark', 'kids', 'bowling', 'parking'],
-    desc: 'Navštevuje bazén, aquapark, detský klub a reštauráciu.'
-  },
-  millionaire: {
-    id: 'millionaire', name: 'Milionár', icon: '💎', color: '#7c3aed', hat: 'crown',
-    budget: 1.75, patience: 26, stay: 1.05, pick: 1.3,
-    prefs: ['heli', 'casino', 'skybar', 'sauna', 'vipwing', 'rooftop', 'nightclub', 'massage'],
-    desc: 'Má veľký rozpočet, ale vysoké nároky na kvalitu a servis.'
-  },
-  grumpy: {
-    id: 'grumpy', name: 'Nespokojný hosť', icon: '😠', color: '#991b1b', hat: '',
-    budget: 0.95, patience: 18, stay: 1.0, pick: 1.35,
-    prefs: ['wc', 'rest', 'sauna', 'garden'],
-    desc: 'Má menšiu trpezlivosť a pri problémoch môže odísť.'
-  }
+  tourist: { id: 'tourist', name: 'Turista', icon: '📸', color: '#0ea5e9', hat: '', budget: 1.0, patience: 38, stay: 1.1, pick: 0.9, prefs: ['pool', 'cinema', 'rest', 'skybar', 'aquapark', 'bowling', 'boutique'], desc: 'Navštevuje rôzne atrakcie a zaujíma sa o zážitky.' },
+  business: { id: 'business', name: 'Podnikateľ', icon: '💼', color: '#334155', hat: 'tie', budget: 1.25, patience: 24, stay: 0.85, pick: 1.1, prefs: ['rest', 'heli', 'sauna', 'skybar', 'congress', 'parking', 'rooftop'], desc: 'Uprednostňuje rýchly check-in, VIP izbu a kvalitné služby.' },
+  athlete: { id: 'athlete', name: 'Športovec', icon: '🏃', color: '#10b981', hat: 'beanie', budget: 1.1, patience: 32, stay: 0.95, pick: 1.0, prefs: ['gym', 'pool', 'shower', 'sauna', 'aquapark', 'massage'], desc: 'Preferuje fitness, bazén, sprchy a wellness.' },
+  family: { id: 'family', name: 'Rodina', icon: '👨‍👩‍👧', color: '#f59e0b', hat: '', budget: 1.35, patience: 34, stay: 1.2, pick: 1.0, prefs: ['pool', 'rest', 'cinema', 'shower', 'aquapark', 'kids', 'bowling', 'parking'], desc: 'Navštevuje bazén, aquapark, detský klub a reštauráciu.' },
+  millionaire: { id: 'millionaire', name: 'Milionár', icon: '💎', color: '#7c3aed', hat: 'crown', budget: 1.75, patience: 26, stay: 1.05, pick: 1.3, prefs: ['heli', 'casino', 'skybar', 'sauna', 'vipwing', 'rooftop', 'nightclub', 'massage'], desc: 'Má veľký rozpočet, ale vysoké nároky na kvalitu a servis.' },
+  grumpy: { id: 'grumpy', name: 'Nespokojný hosť', icon: '😠', color: '#991b1b', hat: '', budget: 0.95, patience: 18, stay: 1.0, pick: 1.35, prefs: ['wc', 'rest', 'sauna', 'garden'], desc: 'Má menšiu trpezlivosť a pri problémoch môže odísť.' }
 };
 const GUEST_TYPE_KEYS = Object.keys(GUEST_TYPES);
 const GUEST_NAMES = [
@@ -292,44 +262,11 @@ const SHIFT_MODES = {
 };
 
 const PRICE_CONFIG = {
-  roomStd: {
-    label: '🛏️ Štandardná izba',
-    opts: {
-      eco:    { name: 'Ekonomická', pay: 0.85, demand: 1.22, sat: 8 },
-      normal: { name: 'Normálna',   pay: 1.00, demand: 1.00, sat: 0 },
-      lux:    { name: 'Luxusná',    pay: 1.24, demand: 0.82, sat: -8 }
-    }
-  },
-  roomVip: {
-    label: '👑 VIP izba',
-    opts: {
-      normal: { name: 'Normálna',   pay: 1.00, demand: 1.00, sat: 2 },
-      prem:   { name: 'Prémiová',   pay: 1.22, demand: 0.90, sat: -4 },
-      excl:   { name: 'Exkluzívna', pay: 1.45, demand: 0.78, sat: -9 }
-    }
-  },
-  rest: {
-    label: '🍽️ Reštaurácia',
-    opts: {
-      cheap:  { name: 'Lacné menu',  pay: 0.85, demand: 1.15, sat: 6 },
-      normal: { name: 'Štandardné',  pay: 1.00, demand: 1.00, sat: 0 },
-      prem:   { name: 'Prémiové',    pay: 1.26, demand: 0.86, sat: -6 }
-    }
-  },
-  wellness: {
-    label: '🧖 Wellness & Bazén',
-    opts: {
-      basic:  { name: 'Základný',      pay: 1.00, demand: 1.00, sat: 0 },
-      lux:    { name: 'Luxusný balík', pay: 1.28, demand: 0.88, sat: -6 }
-    }
-  },
-  cinema: {
-    label: '🎬 VIP Kino',
-    opts: {
-      normal: { name: 'Bežné',       pay: 1.00, demand: 1.00, sat: 0 },
-      vip:    { name: 'VIP vstupné', pay: 1.30, demand: 0.85, sat: -6 }
-    }
-  }
+  roomStd: { label: '🛏️ Štandardná izba', opts: { eco: { name: 'Ekonomická', pay: 0.85, demand: 1.22, sat: 8 }, normal: { name: 'Normálna', pay: 1.00, demand: 1.00, sat: 0 }, lux: { name: 'Luxusná', pay: 1.24, demand: 0.82, sat: -8 } } },
+  roomVip: { label: '👑 VIP izba', opts: { normal: { name: 'Normálna', pay: 1.00, demand: 1.00, sat: 2 }, prem: { name: 'Prémiová', pay: 1.22, demand: 0.90, sat: -4 }, excl: { name: 'Exkluzívna', pay: 1.45, demand: 0.78, sat: -9 } } },
+  rest: { label: '🍽️ Reštaurácia', opts: { cheap: { name: 'Lacné menu', pay: 0.85, demand: 1.15, sat: 6 }, normal: { name: 'Štandardné', pay: 1.00, demand: 1.00, sat: 0 }, prem: { name: 'Prémiové', pay: 1.26, demand: 0.86, sat: -6 } } },
+  wellness: { label: '🧖 Wellness & Bazén', opts: { basic: { name: 'Základný', pay: 1.00, demand: 1.00, sat: 0 }, lux: { name: 'Luxusný balík', pay: 1.28, demand: 0.88, sat: -6 } } },
+  cinema: { label: '🎬 VIP Kino', opts: { normal: { name: 'Bežné', pay: 1.00, demand: 1.00, sat: 0 }, vip: { name: 'VIP vstupné', pay: 1.30, demand: 0.85, sat: -6 } } }
 };
 
 const ACHIEVEMENTS = [
@@ -516,7 +453,7 @@ const done = () => bl().slice(0, curBuilt());
 const has = n => done().some(b => b[0] === n);
 const hasT = t => t === 'w' ? true : done().some(b => b[2] === t);
 const inMenu = () => $('menu').style.display !== 'none';
-const isModalOpen = () => document.body.classList.contains('modal-confirm') || document.body.classList.contains('modal-staff') || document.body.classList.contains('modal-finance') || document.body.classList.contains('modal-ach') || document.body.classList.contains('modal-world') || document.body.classList.contains('modal-prestige') || document.body.classList.contains('modal-wardrobe') || document.body.classList.contains('modal-reviews') || document.body.classList.contains('modal-stats') || document.body.classList.contains('modal-changelog') || document.body.classList.contains('modal-backup');
+const isModalOpen = () => document.body.classList.contains('modal-audio') || document.body.classList.contains('modal-confirm') || document.body.classList.contains('modal-staff') || document.body.classList.contains('modal-finance') || document.body.classList.contains('modal-ach') || document.body.classList.contains('modal-world') || document.body.classList.contains('modal-prestige') || document.body.classList.contains('modal-wardrobe') || document.body.classList.contains('modal-reviews') || document.body.classList.contains('modal-stats') || document.body.classList.contains('modal-changelog') || document.body.classList.contains('modal-backup');
 const buildSpot = () => { const b = bl()[Math.min(curBuilt(), bl().length - 1)]; return [b[3], b[4], b[5], b[6]]; };
 
 function clearVisualCache(){ for(const k in VM) delete VM[k]; markBgDirty(); }
