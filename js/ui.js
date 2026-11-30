@@ -58,6 +58,7 @@ $('emoteBtn').onclick = () => { if(!inMenu()){ jEnd(); document.body.classList.t
 $('pingBtn').onclick = sendPing;
 { const cib = $('clearInvBtn'); if(cib) cib.onclick = clearInv; }
 $('sprintBtn').onclick = triggerSprint;
+$('homeBtn').onclick = teleportHome;
 $('tpBtn').onclick = teleportToPartner;
 { const crb = $('coopRoleBtn'); if(crb) crb.onclick = cycleCoopRole; }
 
@@ -174,10 +175,10 @@ function renderFinanceModal(){
   const tot = getEcoTotals();
   const grid = document.createElement('div'); grid.className = 'stat-grid';
   const cards = [
-    { val: '$' + tot.totalIn, lbl: '📈 Celkové príjmy', col: '#4ade80' },
-    { val: '$' + tot.totalOut, lbl: '📉 Celkové výdavky', col: '#f87171' },
-    { val: (tot.netProfit >= 0 ? '+$' : '-$') + Math.abs(tot.netProfit), lbl: '💎 Čistý zisk', col: tot.netProfit >= 0 ? '#fde047' : '#f87171' },
-    { val: tot.occPct + ' %', lbl: '🛏️ Obsadenosť izieb', col: '#7dd3fc' }
+    { val: '$' + tot.totalIn, lbl: t('📈 Celkové príjmy'), col: '#4ade80' },
+    { val: '$' + tot.totalOut, lbl: t('📉 Celkové výdavky'), col: '#f87171' },
+    { val: (tot.netProfit >= 0 ? '+$' : '-$') + Math.abs(tot.netProfit), lbl: t('💎 Čistý zisk'), col: tot.netProfit >= 0 ? '#fde047' : '#f87171' },
+    { val: tot.occPct + ' %', lbl: t('🛏️ Obsadenosť izieb'), col: '#7dd3fc' }
   ];
   cards.forEach(c => {
     const d = document.createElement('div'); d.className = 'stat-card';
@@ -207,10 +208,12 @@ function renderFinanceModal(){
   const expLabels = [
     ['wages', '👥 Mzdy zamestnancov'], ['power', '⚡ Elektrina'], ['water', '🚰 Voda'],
     ['food', '🍲 Jedlo & kuchyňa'], ['linen', '🧺 Uteráky & bielizeň'],
-    ['cleaning', '🧹 Čistiace prostriedky'], ['repairs', '🔧 Opravy porúch'], ['maint', '🛠️ Údržba hotela']
+    ['cleaning', '🧹 Čistiace prostriedky'], ['repairs', '🔧 Opravy porúch'], ['maint', '🛠️ Údržba hotela'],
+    ['thief', t('🚨 Krádeže zlodejov')]
   ];
   expLabels.forEach(([k, lbl]) => {
     const v = Math.round(eco.expense[k] || 0);
+    if(k === 'thief' && v <= 0) return;
     const r = document.createElement('div'); r.className = 'fin-row';
     r.innerHTML = `<span>${lbl}</span><b>$${v}</b>`;
     outCard.appendChild(r);
@@ -288,15 +291,22 @@ function renderWorldModal(){
   const box = $('worldList'); box.innerHTML = '';
   const pr0 = G.S.pr, ready = prestigeReady(), maxB = bl().length, wId = curWorldId();
   const nextId = Math.min(wId + 1, WORLDS.length - 1), nextName = WORLDS[nextId].name;
+  const gain = prestigeGain();
+  const runEarned = Math.max(0, ((G.S.stats && G.S.stats.earned) || 0) - (pr0.runStart || 0));
+  const nextPtGoal = 8000;
+  const progPct = cl(Math.round((runEarned % nextPtGoal) / nextPtGoal * 100), 0, 100);
+
   const pbox = document.createElement('div'); pbox.className = 'item-row'; pbox.style.cssText = 'flex-direction:column;align-items:stretch;gap:8px;border:2px solid #a855f7';
   const pinfo = document.createElement('div'); pinfo.className = 'item-info';
   pinfo.innerHTML = `<div class="item-name">🌟 Prestige · body: ${pr0.pts} (celkovo ${pr0.total}, ×${pr0.count})</div>` +
     `<div class="item-desc">${ready
-      ? `Hotel je dokončený! Prestige ti dá <b>+${prestigeGain()} bodov</b>. Resetuje peniaze, stavby, izby a AI tejto mapy a posunie ťa na: ${wId === nextId ? 'rovnakú mapu (poslednú)' : nextName}. Zostane oblečenie, štatistiky a strom schopností.`
-      : `Dostupný po postavení všetkého na tejto mape (${curBuilt()}/${maxB}). Tvoj postup medzi mapami je teraz cez Prestige.`}</div>`;
+      ? `Hotel je dokončený! Prestige ti dá <b>+${gain} bodov</b>. Resetuje peniaze, stavby, izby a AI tejto mapy a posunie ťa na: ${wId === nextId ? 'rovnakú mapu (poslednú)' : nextName}. Zostane oblečenie, štatistiky a strom schopností.`
+      : `Dostupný po postavení všetkého na tejto mape (${curBuilt()}/${maxB}). Progres k ďalšiemu Prestige bodu: ${progPct}%`}</div>` +
+    (!ready ? `<div class="mini-bar" style="margin-top:6px"><div class="mini-bar-fill" style="width:${progPct}%;background:#a855f7"></div></div>` : '');
+
   const pbtn = document.createElement('button'); pbtn.type = 'button'; pbtn.className = 'item-act gold';
   const confirming = Date.now() < prConfirmUntil;
-  pbtn.textContent = ready ? (confirming ? '❗ Naozaj? Ťukni znova' : `🌟 Prestige (+${prestigeGain()})`) : '🔒 Prestige (nedokončené)';
+  pbtn.textContent = ready ? (confirming ? '❗ Naozaj? Ťukni znova' : `🌟 Prestige (+${gain})`) : '🔒 Prestige (nedokončené)';
   pbtn.disabled = !ready;
   pbtn.onclick = () => {
     if(Date.now() < prConfirmUntil){ prConfirmUntil = 0; prestige(); }
@@ -467,7 +477,7 @@ $('bkExportBtn').onclick = () => {
   try{
     if(G && role === 'solo') save();
     const sVer = typeof SAVE_VERSION !== 'undefined' ? SAVE_VERSION : 4;
-    const aVer = typeof APP_VERSION !== 'undefined' ? APP_VERSION : 'v3.9.1';
+    const aVer = typeof APP_VERSION !== 'undefined' ? APP_VERSION : 'v3.9.2';
     const data = (G && role === 'solo')
       ? { saveVersion: sVer, appVersion: aVer, S: G.S, quests: G.quests, qi: G.qi, reviews: G.reviews }
       : readSaved(false);
