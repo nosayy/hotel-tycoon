@@ -144,8 +144,28 @@ function moneyX(v, px, py, mult, cat = 'rooms'){
 
 /* Horúca atrakcia: každé 2,5 až 4 min jedna atrakcia na 60 s zdvojnásobí tržby a láka hostí */
 const RATE_DECAY = 0.012; /* hodnotenie prirodzene klesá od strednej hry, treba ho udržiavať službami */
+/* Kino: každé 2,5 minúty sa mení film, ktorý milujú konkrétne typy hostí */
+const FILMS = [
+  { id: 'action', icon: '💥', name: 'Akčný film', likes: ['athlete', 'business'] },
+  { id: 'comedy', icon: '😂', name: 'Komédia', likes: ['tourist', 'grumpy'] },
+  { id: 'cartoon', icon: '🧸', name: 'Animák', likes: ['family'] },
+  { id: 'drama', icon: '🎭', name: 'Dráma', likes: ['millionaire', 'business'] }
+];
+const filmLikes = typ => !!(G && G.film && G.film.likes.includes(typ));
+function updateFilm(dt){
+  if(!G || !G.S || !hasT('cinema')) return;
+  G.filmT = (G.filmT == null ? 0 : G.filmT) - dt;
+  if(G.filmT > 0 && G.film) return;
+  G.filmT = 150;
+  const opts = FILMS.filter(f => !G.film || f.id !== G.film.id);
+  G.film = opts[Math.floor(Math.random() * opts.length)];
+  const pd = attrPad('cinema');
+  if(pd) fx(pd[0], pd[1] - 56, '🎬 Nový film: ' + G.film.icon + ' ' + G.film.name);
+}
+
 function updateHotSpot(dt){
   if(!G || !G.S) return;
+  updateFilm(dt);
   if(G.hot){
     G.hot.t -= dt;
     if(G.hot.t <= 0 || !hasT(G.hot.type)) G.hot = null;
@@ -514,7 +534,10 @@ function sim(dt){
       if(Math.random() < .14) spawnSparks(cn.x, cn.y - 40, 1, 'star');
       cn.t -= dt;
       if(cn.t <= 0){
-        cn.st = 0; cn.cash += Math.round((pr() * 1.65 + 65) * cinPriceM * inMult * attrMult('cinema'));
+        cn.st = 0;
+        const gFilm = G.gs.find(a => a.id === cn.guestId), loved = !!(gFilm && gFilm.prof && filmLikes(gFilm.prof.t));
+        cn.cash += Math.round((pr() * 1.65 + 65) * cinPriceM * inMult * attrMult('cinema') * (loved ? 1.6 : 1));
+        if(loved && gFilm) fx(cn.x, cn.y - 30, '😍 Milovaný film!');
         const g = G.gs.find(a => a.id === cn.guestId); cn.guestId = null;
         if(g){
           adjGuestSat(g, 'f', 16);
