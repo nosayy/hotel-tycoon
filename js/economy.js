@@ -35,7 +35,11 @@ function getPriceOpt(key){
 function getPricePayMult(key){ return getPriceOpt(key).pay || 1; }
 function getPriceSatMod(key){ return getPriceOpt(key).sat || 0; }
 
-function getPriceDemandMult(){
+function getPriceDemandMult(key){
+  if(key){
+    const priceKey = ['shower', 'pool', 'sauna'].includes(key) ? 'wellness' : key;
+    return getPriceOpt(priceKey).demand || 1;
+  }
   const s = getPriceOpt('roomStd').demand || 1;
   const v = getPriceOpt('roomVip').demand || 1;
   return (s * 0.7 + v * 0.3);
@@ -56,9 +60,11 @@ function recordExpense(cat, amt){
 }
 
 function moneyCat(v, px, py, cat = 'events'){
-  const amt = Math.max(0, Math.round(v));
+  const eventMult = cat === 'events' && typeof sk === 'function' ? 1 + 0.15 * sk('eco_events') : 1;
+  const amt = Math.max(0, Math.round(v * eventMult));
   money(amt, px, py);
   recordIncome(cat, amt);
+  return amt;
 }
 
 function getRoomOccupancyPct(){
@@ -136,6 +142,8 @@ function updateEconomy(dt){
     ['cleaning', cleaning],
     ['maint', maint]
   ];
+  const billMult = Math.max(0, 1 - 0.08 * (typeof sk === 'function' ? sk('eco_bills') : 0));
+  parts.forEach(part => { part[1] = Math.round(part[1] * billMult); });
   const rawTotal = parts.reduce((a, p) => a + p[1], 0);
   if(rawTotal <= 0) return;
 
@@ -152,7 +160,7 @@ function updateEconomy(dt){
   });
 
   if(actualTotal >= 12){
-    fx(OFF_ZONE[0], OFF_ZONE[1] - 32, `📑 Prevádzka -$${actualTotal}`);
+    fx(OFF_ZONE[0], OFF_ZONE[1] - 32, t('📑 Prevádzka -${amount}', { amount: actualTotal }));
   }
 }
 

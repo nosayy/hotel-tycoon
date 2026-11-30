@@ -60,7 +60,7 @@ function serve(byPlayer = false){
   if(Array.isArray(G.luggage) && G.luggage.length < 4 && (g.rich || g.vip || Math.random() < 0.72)){
     const slotIdx = G.luggage.length;
     G.luggage.push({ id: nid++, room: ri, x: LUGGAGE_PAD[0] - 12 + (slotIdx * 16), y: LUGGAGE_PAD[1], reward: Math.round(g.pay * 0.55 + 25), ttl: 60 });
-    fx(LUGGAGE_PAD[0], LUGGAGE_PAD[1] - 25, '🧳 Kufor -> Izba ' + (ri + 1));
+    fx(LUGGAGE_PAD[0], LUGGAGE_PAD[1] - 25, t('🧳 Kufor → izba {room}', { room: ri + 1 }));
   }
 
   progQuest('checkin', 1); snd('pick');
@@ -75,7 +75,7 @@ function recordBusGuestCompleted(g){
     const teamBonus = Math.round(300 * getWorld().payMult);
     G.S.rate = cl(G.S.rate + .3, 1, 5);
     moneyCat(teamBonus, 580, 960, 'events');
-    fx(580, 920, '🚌 TÍMOVÝ BONUS +$' + teamBonus + ' & +0.3 ⭐!');
+    fx(580, 920, t('🚌 TÍMOVÝ BONUS +${amount} & +0.3 ⭐!', { amount: teamBonus }));
     burst(580, 960); snd('boost', 580, 960);
   }
 }
@@ -86,7 +86,7 @@ function recordVipGuestCompleted(g){
   const vipBonus = Math.round(380 * getWorld().payMult);
   G.S.rate = cl(G.S.rate + .25, 1, 5);
   moneyCat(vipBonus, g.x, g.y - 30, 'events');
-  fx(g.x, g.y - 62, '👑 VIP INŠPEKCIA SPLNENÁ! +$' + vipBonus + ' & +0.25 ⭐');
+  fx(g.x, g.y - 62, t('👑 VIP INŠPEKCIA SPLNENÁ! +${amount} & +0.25 ⭐', { amount: vipBonus }));
   burst(g.x, g.y - 20); snd('boost', g.x, g.y - 20);
 }
 
@@ -148,7 +148,7 @@ function catchThiefReward(cx, cy){
   if(G.S.stats) G.S.stats.thieves = (G.S.stats.thieves || 0) + 1;
   spawnSparks(cx, cy, 18, 'star');
   progQuest('thief', 1);
-  fx(cx, cy - 30, rec > 0 ? `🚨 CHYTENÝ! Vrátené +$${rec}` : '🚨 ZLODEJ CHYTENÝ!');
+  fx(cx, cy - 30, rec > 0 ? t('🚨 CHYTENÝ! Vrátené +${amount}', { amount: rec }) : t('🚨 ZLODEJ CHYTENÝ!'));
   snd('cash', cx, cy);
   G.th = null;
 }
@@ -179,7 +179,7 @@ function updateFilm(dt){
   const opts = FILMS.filter(f => !G.film || f.id !== G.film.id);
   G.film = opts[Math.floor(Math.random() * opts.length)];
   const pd = attrPad('cinema');
-  if(pd) fx(pd[0], pd[1] - 56, '🎬 Nový film: ' + G.film.icon + ' ' + G.film.name);
+  if(pd) fx(pd[0], pd[1] - 56, t('🎬 Nový film: {film}', { film: G.film.icon + ' ' + t(G.film.name) }));
 }
 
 const SEASONS = [
@@ -198,26 +198,28 @@ function updateSeason(dt){
   const fav = opts.find(s => s.id === worldRule().season); if(fav) opts.push(fav);
   const s = opts[Math.floor(Math.random() * opts.length)];
   G.season = { id: s.id, icon: s.icon, name: s.name, types: s.types.slice(), t: 120 };
-  fx(OFF_ZONE[0], OFF_ZONE[1] - 90, s.icon + ' ' + s.name + ': ×1,5 tržby pre ' + s.types.filter(t => hasT(t)).length + ' atrakcie (2 min)');
+  fx(OFF_ZONE[0], OFF_ZONE[1] - 90, t('{icon} {name}: ×1,5 tržby pre {count} atrakcie (2 min)', {
+    icon: s.icon, name: t(s.name), count: s.types.filter(t => hasT(t)).length
+  }));
   snd('boost', OFF_ZONE[0], OFF_ZONE[1]);
 }
 
 function specialMult(t, sp, arr){
   if(t === 'aquapark'){
-    if(arr.some(o => o !== sp && o.st === 1)){ fx(sp.x, sp.y - 30, '🌊 Spoločný zjazd ×1,5'); return 1.5; }
+    if(arr.some(o => o !== sp && o.st === 1)){ fx(sp.x, sp.y - 30, t('🌊 Spoločný zjazd ×1,5')); return 1.5; }
     return 1;
   }
   if(t === 'bowling'){
     const now = G.simT || 0, b = G.bowl || (G.bowl = { n: 0, last: -99 });
     b.n = (now - b.last <= 25) ? Math.min(5, b.n + 1) : 1; b.last = now;
-    if(b.n >= 2) fx(sp.x, sp.y - 30, '🎳 Séria ×' + b.n);
+    if(b.n >= 2) fx(sp.x, sp.y - 30, t('🎳 Séria ×{count}', { count: b.n }));
     return 1 + 0.12 * (b.n - 1);
   }
   if(t === 'nightclub'){
     const c = G.club || (G.club = { e: 0, party: 0 });
     if(c.party > 0) return 2;
     c.e++;
-    if(c.e >= 4){ c.party = 20; c.e = 0; fx(sp.x, sp.y - 34, '🪩 PARTY! ×2 na 20 s'); spawnSparks(sp.x, sp.y - 10, 16, 'star'); snd('boost', sp.x, sp.y); }
+    if(c.e >= 4){ c.party = 20; c.e = 0; fx(sp.x, sp.y - 34, t('🪩 PARTY! ×2 na 20 s')); spawnSparks(sp.x, sp.y - 10, 16, 'star'); snd('boost', sp.x, sp.y); }
     return 1;
   }
   return 1;
@@ -230,7 +232,7 @@ function updateHotSpot(dt){
   if(G.ruleShown !== curWorldId()){
     G.ruleShown = curWorldId();
     const wr = worldRule();
-    fx(OFF_ZONE[0], OFF_ZONE[1] - 110, '🌍 ' + wr.name + ': ' + wr.desc);
+    fx(OFF_ZONE[0], OFF_ZONE[1] - 110, t('🌍 {name}: {description}', { name: t(wr.name), description: t(wr.desc) }));
   }
   updateSeason(dt);
   updateFilm(dt);
@@ -244,10 +246,10 @@ function updateHotSpot(dt){
   G.hotWait = 150 + Math.random() * 90;
   const opts = ATTR_TYPES.filter(t => hasT(t));
   if(!opts.length) return;
-  const t = opts[Math.floor(Math.random() * opts.length)], b = attrBuild(t), pd = attrPad(t);
-  G.hot = { type: t, t: 60 };
-  if(pd) fx(pd[0], pd[1] - 44, '🔥 HORÚCA ATRAKCIA ×2');
-  fx(OFF_ZONE[0], OFF_ZONE[1] - 60, '🔥 ' + (b ? b[0] : t) + ' ×2 tržby (60 s)');
+  const typeKey = opts[Math.floor(Math.random() * opts.length)], b = attrBuild(typeKey), pd = attrPad(typeKey);
+  G.hot = { type: typeKey, t: 60 };
+  if(pd) fx(pd[0], pd[1] - 44, t('🔥 HORÚCA ATRAKCIA ×2'));
+  fx(OFF_ZONE[0], OFF_ZONE[1] - 60, t('🔥 {name} ×2 tržby (60 s)', { name: t(b ? b[0] : typeKey) }));
   snd('cash', OFF_ZONE[0], OFF_ZONE[1]);
 }
 
@@ -326,7 +328,7 @@ function sim(dt){
         moneyCat(bonus, 580, 930, 'events');
         addGuestReview(true);
         burst(580, 930); snd('boost', 580, 930);
-        fx(580, 895, '🧼 KONTROLA OK! +$' + bonus + ' & +0.2 ⭐');
+        fx(580, 895, t('🧼 KONTROLA OK! +${amount} & +0.2 ⭐', { amount: bonus }));
       }else{
         const fine = Math.min(Math.floor(S.money), Math.round(110 * getWorld().payMult));
         S.money -= fine;
@@ -334,7 +336,7 @@ function sim(dt){
         S.rate = cl(S.rate - .18, 1, 5);
         addGuestReview(false);
         snd('alarm');
-        fx(580, 895, '🧼 POKUTA HYGIENY -$' + fine + ' & -⭐');
+        fx(580, 895, t('🧼 POKUTA HYGIENY -${amount} & -⭐', { amount: fine }));
       }
     }
   }
@@ -383,7 +385,7 @@ function sim(dt){
           const fee = Math.round(240 * getWorld().payMult + pr() * 0.4);
           p.cash = (p.cash || 0) + fee;
           snd('cash', p.x, p.y);
-          fx(p.x, p.y - 20, `🅿️ Parkovné +$${fee}`);
+          fx(p.x, p.y - 20, t('🅿️ Parkovné +${amount}', { amount: fee }));
         }
       }
     });
@@ -518,6 +520,7 @@ function sim(dt){
         const g = G.gs.find(a => a.id === tbl.guestId);
         if(g){
           adjGuestSat(g, 'f', 12); adjGuestSat(g, 's', 8);
+          applyServicePriceSatisfaction(g, 'rest');
           mood(g, 1); recordBusGuestCompleted(g); recordVipGuestCompleted(g);
           if(typeof recordWeddingGuestCompleted === 'function') recordWeddingGuestCompleted(g);
           finishGuestSatisfaction(g);
@@ -539,6 +542,7 @@ function sim(dt){
         const g = G.gs.find(a => a.id === sh.guestId); sh.guestId = null;
         if(g){
           adjGuestSat(g, 'c', 8); adjGuestSat(g, 'f', 8);
+          applyServicePriceSatisfaction(g, 'wellness');
           mood(g, 1); recordBusGuestCompleted(g); recordVipGuestCompleted(g);
           if(typeof recordWeddingGuestCompleted === 'function') recordWeddingGuestCompleted(g);
           finishGuestSatisfaction(g);
@@ -576,6 +580,7 @@ function sim(dt){
         const g = G.gs.find(a => a.id === pl.guestId); pl.guestId = null;
         if(g){
           adjGuestSat(g, 'f', 16);
+          applyServicePriceSatisfaction(g, 'wellness');
           mood(g, 1); recordBusGuestCompleted(g); recordVipGuestCompleted(g);
           if(typeof recordWeddingGuestCompleted === 'function') recordWeddingGuestCompleted(g);
           finishGuestSatisfaction(g);
@@ -595,6 +600,7 @@ function sim(dt){
         const g = G.gs.find(a => a.id === sn.guestId); sn.guestId = null;
         if(g){
           adjGuestSat(g, 'f', 14); adjGuestSat(g, 'k', 8);
+          applyServicePriceSatisfaction(g, 'wellness');
           mood(g, 1); recordBusGuestCompleted(g); recordVipGuestCompleted(g);
           if(typeof recordWeddingGuestCompleted === 'function') recordWeddingGuestCompleted(g);
           finishGuestSatisfaction(g);
@@ -617,6 +623,7 @@ function sim(dt){
         const g = G.gs.find(a => a.id === cn.guestId); cn.guestId = null;
         if(g){
           adjGuestSat(g, 'f', 16);
+          applyServicePriceSatisfaction(g, 'cinema');
           mood(g, 1); recordBusGuestCompleted(g); recordVipGuestCompleted(g);
           if(typeof recordWeddingGuestCompleted === 'function') recordWeddingGuestCompleted(g);
           finishGuestSatisfaction(g);
@@ -634,8 +641,8 @@ function sim(dt){
       if(cs.t <= 0){
         cs.st = 0;
         const csBase = Math.round((pr() * 2.10 + 95) * inMult * attrMult('casino')), csRoll = Math.random();
-        if(csRoll < .06){ cs.cash += csBase * 4; fx(cs.x, cs.y - 30, '🎰 JACKPOT! +$' + (csBase * 4)); spawnSparks(cs.x, cs.y - 10, 14, 'star'); snd('cash', cs.x, cs.y); }
-        else if(csRoll < .24){ const lost = Math.min(cs.cash, Math.round(csBase * .8)); cs.cash -= lost; fx(cs.x, cs.y - 30, '💸 Hosť vyhral' + (lost > 0 ? ' -$' + lost : '')); }
+        if(csRoll < .06){ cs.cash += csBase * 4; fx(cs.x, cs.y - 30, t('🎰 JACKPOT! +${amount}', { amount: csBase * 4 })); spawnSparks(cs.x, cs.y - 10, 14, 'star'); snd('cash', cs.x, cs.y); }
+        else if(csRoll < .24){ const lost = Math.min(cs.cash, Math.round(csBase * .8)); cs.cash -= lost; fx(cs.x, cs.y - 30, t('💸 Hosť vyhral{loss}', { loss: lost > 0 ? ' -$' + lost : '' })); }
         else cs.cash += Math.round(csBase * 1.2);
         const g = G.gs.find(a => a.id === cs.guestId); cs.guestId = null;
         if(g){
@@ -936,7 +943,7 @@ function sim(dt){
           th.stole = (th.stole || 0) + stolen;
           if(!S.eco.expense.thief) S.eco.expense.thief = 0;
           S.eco.expense.thief += stolen;
-          fx(th.x, th.y - 35, `🚨 Krádež -$${stolen}!`);
+          fx(th.x, th.y - 35, t('🚨 Krádež -${amount}!', { amount: stolen }));
         }
       }
     }else{
@@ -972,7 +979,7 @@ function sim(dt){
         const lg = G.luggage.splice(lIdx, 1)[0];
         p.bagRoom = lg.room;
         p.bagReward = lg.reward;
-        fx(p.x, p.y - 34, '🧳 Zanes do Izby ' + (lg.room + 1) + '!');
+        fx(p.x, p.y - 34, t('🧳 Zanes do izby {room}!', { room: lg.room + 1 }));
         snd('pick');
       }
     }
@@ -1077,7 +1084,7 @@ function sim(dt){
       progQuest('bellhop', 1);
       if(typeof progCoopTask === 'function') progCoopTask('bags', 1);
       spawnSparks(p.x, p.y - 12, 12, 'star');
-      fx(p.x, p.y - 46, '🧳 DORUČENÉ! +$' + rew);
+      fx(p.x, p.y - 46, t('🧳 DORUČENÉ! +${amount}', { amount: rew }));
       snd('cash', p.x, p.y);
     }
 
@@ -1085,17 +1092,17 @@ function sim(dt){
     else if(!z) p.pr = 0;
     else if(z.startsWith('at:')){
       p.pr = 0;
-      const t = z.slice(3), c = attrCost(t), cp = (ws.ap && ws.ap[t]) || 0, pay = Math.min(c / 1.4 * dt, S.money, c - cp);
+      const typeKey = z.slice(3), c = attrCost(typeKey), cp = (ws.ap && ws.ap[typeKey]) || 0, pay = Math.min(c / 1.4 * dt, S.money, c - cp);
       if(pay > 0){
-        S.money -= pay; ws.ap[t] = cp + pay;
+        S.money -= pay; ws.ap[typeKey] = cp + pay;
         p.buildFxT = (p.buildFxT || 0) - dt;
-        if(p.buildFxT <= 0){ const pd = attrPad(t); G.it.push({ x: p.x, y: p.y - 12, tx: pd[0], ty: pd[1], t: 0 }); p.buildFxT = .12; }
+        if(p.buildFxT <= 0){ const pd = attrPad(typeKey); G.it.push({ x: p.x, y: p.y - 12, tx: pd[0], ty: pd[1], t: 0 }); p.buildFxT = .12; }
         if(Math.random() < .35) fx(p.x, p.y, '-');
       }
-      if((ws.ap[t] || 0) >= c - .01){
-        const pd = attrPad(t); ws.ap[t] = 0; ws.al[t] = attrLvl(t) + 1;
+      if((ws.ap[typeKey] || 0) >= c - .01){
+        const pd = attrPad(typeKey); ws.ap[typeKey] = 0; ws.al[typeKey] = attrLvl(typeKey) + 1;
         snd('build', pd[0], pd[1]); burst(pd[0], pd[1]); progQuest('upgrade', 1); markBgDirty();
-        fx(pd[0], pd[1] - 30, '⭐ Úroveň ' + ws.al[t] + '!');
+        fx(pd[0], pd[1] - 30, t('⭐ Úroveň {level}!', { level: ws.al[typeKey] }));
       }
     }
     else if(z === 'bld' || z[0] === 'u'){
@@ -1141,7 +1148,8 @@ function sim(dt){
 
         const baseNeed = { sup: .14, laun: .15, desk: .22, off: .35, wc: .18, recyc: .14 }[z] ?? .30;
         const teamworkSpeed = (coopClose && z !== 'off') ? 1.55 : 1.0;
-        p.pr += (dt * teamworkSpeed * roleMult) / baseNeed;
+        const playerSpeed = z[0] === 'r' && typeof playerWorkMult === 'function' ? playerWorkMult() : 1;
+        p.pr += (dt * teamworkSpeed * roleMult * playerSpeed) / baseNeed;
 
         if(p.pr >= 1){
           p.pr = 0;
@@ -1238,7 +1246,7 @@ function sim(dt){
       setNavTarget(n, 'rest_' + n.k + '_' + ni, { zone: '', entry: NAV_NODES[nearestNavNode(hx, hy)], target: [hx, hy] });
       if(followWaypoints(n, npcSpeed * 1.1, dt)) n.w = (n.w || 0) + dt * 11;
       else{ n.w = 0; wantToMove = false; atTarget = true; }
-      meta.energy = Math.min(100, meta.energy + (hasMgr ? 26 : 20) * dt);
+      meta.energy = Math.min(100, meta.energy + (hasMgr ? 26 : 20) * (1 + 0.20 * sk('bot_rest')) * dt);
       if(meta.energy >= 96){ meta.rest = false; n.navKey = ''; n.wps = []; }
       n.actIcon = '💤';
       return;

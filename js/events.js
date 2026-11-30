@@ -36,13 +36,13 @@ function getEventBannerText(){
   if(d.active){
     const ev = d.active;
     const rem = Math.max(0, Math.ceil(ev.rem || 0));
-    if(ev.type === 'blackout') return `⚡ VÝPADOK ELEKTRINY · ${rem}s`;
-    if(ev.type === 'water') return `🚰 PORUCHA VODY · ${rem}s`;
-    if(ev.type === 'fire') return `🔥 POŽIAR PRI REŠTAURÁCII · ${rem}s`;
-    if(ev.type === 'medical') return `🩺 HOSŤ POTREBUJE POMOC · ${rem}s`;
-    if(ev.type === 'wedding') return `💍 SVADBA (${ev.served || 0}/${ev.total || 3}) · ${rem}s`;
+    if(ev.type === 'blackout') return t('⚡ VÝPADOK ELEKTRINY · {seconds}s', { seconds: rem });
+    if(ev.type === 'water') return t('🚰 PORUCHA VODY · {seconds}s', { seconds: rem });
+    if(ev.type === 'fire') return t('🔥 POŽIAR PRI REŠTAURÁCII · {seconds}s', { seconds: rem });
+    if(ev.type === 'medical') return t('🩺 HOSŤ POTREBUJE POMOC · {seconds}s', { seconds: rem });
+    if(ev.type === 'wedding') return t('💍 SVADBA ({served}/{total}) · {seconds}s', { served: ev.served || 0, total: ev.total || 3, seconds: rem });
   }
-  if(d.weather > 0) return `⛈️ BÚRKA (+45% VNÚTRI) · ${Math.ceil(d.weather)}s`;
+  if(d.weather > 0) return t('⛈️ BÚRKA (+45% VNÚTRI) · {seconds}s', { seconds: Math.ceil(d.weather) });
   return '';
 }
 
@@ -56,7 +56,7 @@ function completeDynamicEventSuccess(ev, px, py){
   const sx = px !== undefined ? px : (ev.x || 580);
   const sy = py !== undefined ? py : (ev.y || 900);
 
-  if(typeof moneyCat === 'function') moneyCat(rew, sx, sy - 20, 'events');
+  if(typeof moneyCat === 'function') rew = moneyCat(rew, sx, sy - 20, 'events');
   else money(rew, sx, sy - 20);
 
   G.S.rate = cl(G.S.rate + (ev.repGain || 0.10), 1, 5);
@@ -64,18 +64,18 @@ function completeDynamicEventSuccess(ev, px, py){
   snd('boost', sx, sy);
   vibe([30, 20, 40]);
 
-  if(ev.type === 'blackout') fx(sx, sy - 44, `⚡ ELEKTRINA OPRAVENÁ! +$${rew}`);
-  else if(ev.type === 'water') fx(sx, sy - 44, `🚰 VODA OPRAVENÁ! +$${rew}`);
-  else if(ev.type === 'fire') fx(sx, sy - 44, `🔥 POŽIAR UHASENÝ! +$${rew}`);
+  if(ev.type === 'blackout') fx(sx, sy - 44, t('⚡ ELEKTRINA OPRAVENÁ! +${amount}', { amount: rew }));
+  else if(ev.type === 'water') fx(sx, sy - 44, t('🚰 VODA OPRAVENÁ! +${amount}', { amount: rew }));
+  else if(ev.type === 'fire') fx(sx, sy - 44, t('🔥 POŽIAR UHASENÝ! +${amount}', { amount: rew }));
   else if(ev.type === 'medical'){
     const g = G.gs.find(x => x.id === ev.guestId);
     if(g){
       g.medLock = false;
       if(typeof adjGuestSat === 'function'){ adjGuestSat(g, 's', 25); adjGuestSat(g, 'c', 10); }
     }
-    fx(sx, sy - 44, `🩺 HOSŤ ZACHRÁNENÝ! +$${rew}`);
+    fx(sx, sy - 44, t('🩺 HOSŤ ZACHRÁNENÝ! +${amount}', { amount: rew }));
   }else if(ev.type === 'wedding'){
-    fx(580, 910, `💍 SVADBA ÚSPEŠNÁ! +$${rew} & +⭐`);
+    fx(580, 910, t('💍 SVADBA ÚSPEŠNÁ! +${amount} & +⭐', { amount: rew }));
     burst(580, 930);
   }
 
@@ -103,7 +103,7 @@ function failDynamicEvent(ev){
       g.mode = 'leave'; g.navKey = ''; g.wps = [];
     }
   }
-  fx(ev.x || 580, (ev.y || 900) - 35, `⚠️ UDALOSŤ NEVYRIEŠENÁ -$${fine}`);
+  fx(ev.x || 580, (ev.y || 900) - 35, t('⚠️ UDALOSŤ NEVYRIEŠENÁ -${amount}', { amount: fine }));
   d.active = null;
 }
 
@@ -186,7 +186,8 @@ function tryPlayerHandleEvent(p, dt){
 
   if(dist(p.x, p.y, spot[0], spot[1]) < 48){
     const needTime = ev.type === 'fire' ? 1.5 : 1.25;
-    ev.prog = (ev.prog || 0) + dt / needTime;
+    const workMult = ev.type === 'medical' ? 1 : (typeof playerWorkMult === 'function' ? playerWorkMult() : 1);
+    ev.prog = (ev.prog || 0) + (dt * workMult) / needTime;
     p.pr = Math.max(p.pr || 0, cl(ev.prog, 0, 1));
     if(Math.random() < 0.3) spawnSparks(spot[0], spot[1], 2, ev.type === 'fire' ? 'water' : 'star');
     if(ev.prog >= 1){
@@ -216,8 +217,8 @@ function updateDynamicEvents(dt){
       if(Math.random() < 0.35) spawnSparks(ev.x, ev.y - 10, 2, 'confetti');
     }else if(ev.type === 'wedding'){
       if(!G.gs.some(g => g.wedBatch === ev.batchId && g.mode !== 'leave')){
-        if((ev.served || 0) >= 1) completeDynamicEventSuccess(ev, 580, 920);
-        else d.active = null;
+        if((ev.served || 0) >= (ev.total || 0) && ev.total > 0) completeDynamicEventSuccess(ev, 580, 920);
+        else failDynamicEvent(ev);
         return;
       }
     }

@@ -76,8 +76,8 @@ function renderStaffModal(){
 
   const topCard = document.createElement('div'); topCard.className = 'fin-card';
   const mgrBon = typeof getMgrTeamBonus === 'function' ? Math.round(getMgrTeamBonus() * 100) : 0;
-  topCard.innerHTML = `<div class="item-name">⚙️ Pracovný režim &amp; prestávky</div>` +
-    `<div class="item-desc">Smena ovplyvňuje tempo, únavu a mzdy.${mgrBon > 0 ? ` 👔 Vedúci dáva tímu +${mgrBon}% výkon &amp; -25% únavu.` : ''}</div>`;
+  topCard.innerHTML = `<div class="item-name">${t('⚙️ Pracovný režim & prestávky')}</div>` +
+    `<div class="item-desc">${t('Smena ovplyvňuje tempo, únavu a mzdy.')}${mgrBon > 0 ? ` ${t('👔 Vedúci dáva tímu +{bonus}% výkon & -25% únavu.', { bonus: mgrBon })}` : ''}</div>`;
 
   const shRow = document.createElement('div'); shRow.className = 'seg-row';
   Object.keys(SHIFT_MODES).forEach(sid => {
@@ -93,7 +93,7 @@ function renderStaffModal(){
   const abBtn = document.createElement('button'); abBtn.type = 'button';
   abBtn.className = 'item-act ' + (autoB ? 'g' : 's');
   abBtn.style.marginTop = '4px';
-  abBtn.textContent = autoB ? '☕ Automatické prestávky: ZAPNUTÉ' : '☕ Automatické prestávky: VYPNUTÉ';
+  abBtn.textContent = t(autoB ? '☕ Automatické prestávky: ZAPNUTÉ' : '☕ Automatické prestávky: VYPNUTÉ');
   abBtn.onclick = toggleAutoBreak;
   topCard.appendChild(abBtn);
   ctrl.appendChild(topCard);
@@ -112,9 +112,9 @@ function renderStaffModal(){
       const enCol = en > 50 ? '#22c55e' : en > 20 ? '#f59e0b' : '#ef4444';
 
       const card = document.createElement('div'); card.className = 'fin-card';
-      card.innerHTML = `<div class="fin-row"><b>${def.icon} ${def.name}${cnt > 1 ? ' #' + (i + 1) : ''}</b><span style="color:#fde047">★ Lvl ${meta.lvl}${meta.lvl >= 10 ? ' MAX' : ` (${Math.floor(meta.xp)}/${needXp} XP)`}</span></div>` +
-        `<div class="fin-row"><span>Efektivita: <b>${effPct}%</b> · Úlohy: <b>${meta.tasks || 0}</b></span><span>Mzda: <b>$${def.wage}/25s</b></span></div>` +
-        `<div class="fin-row"><span>${meta.rest ? '💤 Oddychuje' : '⚡ Energia'}: <b>${en}%</b></span></div>` +
+      card.innerHTML = `<div class="fin-row"><b>${def.icon} ${t(def.name)}${cnt > 1 ? ' #' + (i + 1) : ''}</b><span style="color:#fde047">★ ${t('Úroveň')} ${meta.lvl}${meta.lvl >= 10 ? ' MAX' : ` (${Math.floor(meta.xp)}/${needXp} XP)`}</span></div>` +
+        `<div class="fin-row"><span>${t('Efektivita')}: <b>${effPct}%</b> · ${t('Úlohy')}: <b>${meta.tasks || 0}</b></span><span>${t('Mzda')}: <b>$${def.wage}/25s</b></span></div>` +
+        `<div class="fin-row"><span>${t(meta.rest ? '💤 Oddychuje' : '⚡ Energia')}: <b>${en}%</b></span></div>` +
         `<div class="mini-bar"><div class="mini-bar-fill" style="width:${en}%;background:${enCol}"></div></div>`;
 
       if(k === 'mai'){
@@ -123,7 +123,7 @@ function renderStaffModal(){
         STAFF_ZONES.forEach(z => {
           const zb = document.createElement('button'); zb.type = 'button';
           zb.className = 'seg-btn' + (curZ === z.id ? ' active' : '');
-          zb.textContent = z.label;
+          zb.textContent = t(z.label);
           zb.onclick = () => setStaffZone('mai_' + i, z.id);
           zRow.appendChild(zb);
         });
@@ -136,7 +136,7 @@ function renderStaffModal(){
   if(totalStaff === 0){
     const empty = document.createElement('div'); empty.className = 'item-desc';
     empty.style.cssText = 'text-align:center;padding:12px';
-    empty.textContent = 'Zatiaľ nemáš žiadnych zamestnancov. Najmi ich v 🏢 Kancelárii vylepšení (záložka ➕ Nábor AI).';
+    empty.textContent = t('Zatiaľ nemáš žiadnych zamestnancov. Najmi ich v 🏢 Kancelárii vylepšení (záložka ➕ Nábor AI).');
     list.appendChild(empty);
   }
 }
@@ -155,13 +155,17 @@ function renderFinanceModal(){
       const curVal = prices[key];
       const curOpt = cfg.opts[curVal];
       const card = document.createElement('div'); card.className = 'fin-card';
-      card.innerHTML = `<div class="fin-row"><b>${cfg.label}</b><span style="color:#fde047">${Math.round((curOpt.pay || 1) * 100)}% cena · ${Math.round((curOpt.demand || 1) * 100)}% dopyt</span></div>`;
+      card.innerHTML = `<div class="fin-row"><b>${t(cfg.label)}</b><span style="color:#fde047">${t('{pay}% cena · {demand}% dopyt · {sat} spokojnosť', {
+        pay: Math.round((curOpt.pay || 1) * 100),
+        demand: Math.round((curOpt.demand || 1) * 100),
+        sat: (curOpt.sat || 0) > 0 ? '+' + curOpt.sat : (curOpt.sat || 0)
+      })}</span></div>`;
       const row = document.createElement('div'); row.className = 'seg-row';
       Object.keys(cfg.opts).forEach(optKey => {
         const opt = cfg.opts[optKey];
         const btn = document.createElement('button'); btn.type = 'button';
         btn.className = 'seg-btn' + (curVal === optKey ? ' active' : '');
-        btn.textContent = opt.name;
+        btn.textContent = t(opt.name);
         btn.onclick = () => setPrice(key, optKey);
         row.appendChild(btn);
       });
@@ -188,7 +192,7 @@ function renderFinanceModal(){
   body.appendChild(grid);
 
   const inCard = document.createElement('div'); inCard.className = 'fin-card';
-  inCard.innerHTML = '<div class="item-name" style="color:#4ade80">📈 Príjmy podľa služieb</div>';
+  inCard.innerHTML = `<div class="item-name" style="color:#4ade80">${t('📈 Príjmy podľa služieb')}</div>`;
   const incLabels = [
     ['rooms', '🛏️ Ubytovanie'], ['rest', '🍽️ Reštaurácia'], ['wellness', '🧖 Wellness & Bazén'],
     ['gym', '💪 Fitness'], ['cinema', '🎬 Kino'], ['casino', '🎰 Kasíno'],
@@ -198,13 +202,13 @@ function renderFinanceModal(){
   incLabels.forEach(([k, lbl]) => {
     const v = Math.round(eco.income[k] || 0);
     const r = document.createElement('div'); r.className = 'fin-row';
-    r.innerHTML = `<span>${lbl}</span><b>$${v}</b>`;
+    r.innerHTML = `<span>${t(lbl)}</span><b>$${v}</b>`;
     inCard.appendChild(r);
   });
   body.appendChild(inCard);
 
   const outCard = document.createElement('div'); outCard.className = 'fin-card';
-  outCard.innerHTML = '<div class="item-name" style="color:#f87171">📉 Prevádzkové výdavky</div>';
+  outCard.innerHTML = `<div class="item-name" style="color:#f87171">${t('📉 Prevádzkové výdavky')}</div>`;
   const expLabels = [
     ['wages', '👥 Mzdy zamestnancov'], ['power', '⚡ Elektrina'], ['water', '🚰 Voda'],
     ['food', '🍲 Jedlo & kuchyňa'], ['linen', '🧺 Uteráky & bielizeň'],
@@ -215,7 +219,7 @@ function renderFinanceModal(){
     const v = Math.round(eco.expense[k] || 0);
     if(k === 'thief' && v <= 0) return;
     const r = document.createElement('div'); r.className = 'fin-row';
-    r.innerHTML = `<span>${lbl}</span><b>$${v}</b>`;
+    r.innerHTML = `<span>${t(lbl)}</span><b>$${v}</b>`;
     outCard.appendChild(r);
   });
   body.appendChild(outCard);
@@ -246,12 +250,12 @@ function renderAchModal(){
       const active = curTheme === th.id;
       const row = document.createElement('div'); row.className = 'item-row';
       const info = document.createElement('div'); info.className = 'item-info';
-      info.innerHTML = `<div class="item-name">${th.icon} ${th.name}</div><div class="item-desc">${th.desc}</div>`;
+      info.innerHTML = `<div class="item-name">${th.icon} ${t(th.name)}</div><div class="item-desc">${t(th.desc)}</div>`;
       const btn = document.createElement('button'); btn.type = 'button';
       btn.className = 'item-act ' + (active ? 's' : owned ? 'g' : 'gold');
-      if(active){ btn.textContent = 'Aktívna'; btn.disabled = true; }
-      else if(owned){ btn.textContent = 'Nastaviť'; btn.onclick = () => equipTheme(th.id); }
-      else{ btn.textContent = '🔒 Zamknuté'; btn.disabled = true; }
+      if(active){ btn.textContent = t('Aktívna'); btn.disabled = true; }
+      else if(owned){ btn.textContent = t('Nastaviť'); btn.onclick = () => equipTheme(th.id); }
+      else{ btn.textContent = t('🔒 Zamknuté'); btn.disabled = true; }
       row.appendChild(info); row.appendChild(btn); body.appendChild(row);
     });
     return;
@@ -263,13 +267,13 @@ function renderAchModal(){
     const claimed = !!(ach.claimed && ach.claimed[ac.id]);
     const row = document.createElement('div'); row.className = 'item-row';
     const info = document.createElement('div'); info.className = 'item-info';
-    info.innerHTML = `<div class="item-name">${ac.icon} ${ac.name} ${claimed ? '✅' : unlocked ? '⭐' : '🔒'}</div>` +
-      `<div class="item-desc">${ac.desc}<br><b style="color:#86efac">Odmena: +$${ac.cash} &amp; +${ac.pts} Prestige b.</b></div>`;
+    info.innerHTML = `<div class="item-name">${ac.icon} ${t(ac.name)} ${claimed ? '✅' : unlocked ? '⭐' : '🔒'}</div>` +
+      `<div class="item-desc">${t(ac.desc)}<br><b style="color:#86efac">${t('Odmena')}: +$${ac.cash} &amp; +${ac.pts} ${t('Prestige b.')}</b></div>`;
     const btn = document.createElement('button'); btn.type = 'button';
     btn.className = 'item-act ' + (claimed ? 's' : unlocked ? 'gold' : 's');
-    if(claimed){ btn.textContent = 'Prevzaté'; btn.disabled = true; }
-    else if(unlocked){ btn.textContent = '🎁 Prevziať'; btn.onclick = () => claimAchievement(ac.id); }
-    else{ btn.textContent = 'Nedokončené'; btn.disabled = true; }
+    if(claimed){ btn.textContent = t('Prevzaté'); btn.disabled = true; }
+    else if(unlocked){ btn.textContent = t('🎁 Prevziať'); btn.onclick = () => claimAchievement(ac.id); }
+    else{ btn.textContent = t('Nedokončené'); btn.disabled = true; }
     row.appendChild(info); row.appendChild(btn); body.appendChild(row);
   });
 }
@@ -298,22 +302,22 @@ function renderWorldModal(){
 
   const pbox = document.createElement('div'); pbox.className = 'item-row'; pbox.style.cssText = 'flex-direction:column;align-items:stretch;gap:8px;border:2px solid #a855f7';
   const pinfo = document.createElement('div'); pinfo.className = 'item-info';
-  pinfo.innerHTML = `<div class="item-name">🌟 Prestige · body: ${pr0.pts} (celkovo ${pr0.total}, ×${pr0.count})</div>` +
+  pinfo.innerHTML = `<div class="item-name">${t('🌟 Prestige · body: {points} (celkovo {total}, ×{count})', { points: pr0.pts, total: pr0.total, count: pr0.count })}</div>` +
     `<div class="item-desc">${ready
-      ? `Hotel je dokončený! Prestige ti dá <b>+${gain} bodov</b>. Resetuje peniaze, stavby, izby a AI tejto mapy a posunie ťa na: ${wId === nextId ? 'rovnakú mapu (poslednú)' : nextName}. Zostane oblečenie, štatistiky a strom schopností.`
-      : `Dostupný po postavení všetkého na tejto mape (${curBuilt()}/${maxB}). Progres k ďalšiemu Prestige bodu: ${progPct}%`}</div>` +
+      ? t('Hotel je dokončený! Prestige ti dá <b>+{gain} bodov</b>. Resetuje peniaze, stavby, izby a AI tejto mapy a posunie ťa na: {next}. Zostane oblečenie, štatistiky a strom schopností.', { gain, next: wId === nextId ? t('rovnakú mapu (poslednú)') : t(nextName) })
+      : t('Dostupný po postavení všetkého na tejto mape ({built}/{total}). Progres k ďalšiemu Prestige bodu: {progress}%', { built: curBuilt(), total: maxB, progress: progPct })}</div>` +
     (!ready ? `<div class="mini-bar" style="margin-top:6px"><div class="mini-bar-fill" style="width:${progPct}%;background:#a855f7"></div></div>` : '');
 
   const pbtn = document.createElement('button'); pbtn.type = 'button'; pbtn.className = 'item-act gold';
   const confirming = Date.now() < prConfirmUntil;
-  pbtn.textContent = ready ? (confirming ? '❗ Naozaj? Ťukni znova' : `🌟 Prestige (+${gain})`) : '🔒 Prestige (nedokončené)';
+  pbtn.textContent = ready ? (confirming ? t('❗ Naozaj? Ťukni znova') : t('🌟 Prestige (+{gain})', { gain })) : t('🔒 Prestige (nedokončené)');
   pbtn.disabled = !ready;
   pbtn.onclick = () => {
     if(Date.now() < prConfirmUntil){ prConfirmUntil = 0; prestige(); }
     else { prConfirmUntil = Date.now() + 4000; renderWorldModal(); setTimeout(() => { if(Date.now() >= prConfirmUntil && document.body.classList.contains('modal-world')) renderWorldModal(); }, 4100); }
   };
   const tbtn = document.createElement('button'); tbtn.type = 'button'; tbtn.className = 'item-act s';
-  tbtn.textContent = `🌳 Strom schopností (${pr0.pts} b.)`;
+  tbtn.textContent = t('🌳 Strom schopností ({points} b.)', { points: pr0.pts });
   tbtn.onclick = () => { document.body.classList.remove('modal-world'); renderPrestigeModal(); document.body.classList.add('modal-prestige'); };
   pbox.appendChild(pinfo); pbox.appendChild(pbtn); pbox.appendChild(tbtn); box.appendChild(pbox);
 
@@ -322,16 +326,16 @@ function renderWorldModal(){
     const mB = (WORLD_BUILDS[w.id] || []).length, bankAmt = Math.floor(ws.bank || 0);
     const row = document.createElement('div'); row.className = 'item-row';
     const info = document.createElement('div'); info.className = 'item-info';
-    const progTxt = unlocked ? ` · Stavby: ${ws.built}/${mB}${bankAmt > 0 ? ' · 💵 $' + bankAmt : ''}` : '';
-    info.innerHTML = `<div class="item-name">${w.icon} ${w.name} (${w.payMult.toFixed(1)}x)${progTxt}</div><div class="item-desc">${w.desc}</div>`;
+    const progTxt = unlocked ? ` · ${t('Stavby')}: ${ws.built}/${mB}${bankAmt > 0 ? ' · 💵 $' + bankAmt : ''}` : '';
+    info.innerHTML = `<div class="item-name">${w.icon} ${t(w.name)} (${w.payMult.toFixed(1)}x)${progTxt}</div><div class="item-desc">${t(w.desc)}</div>`;
     const btn = document.createElement('button'); btn.type = 'button';
     btn.className = 'item-act ' + (active ? 's' : unlocked ? 'g' : 'gold');
-    if(active){ btn.textContent = 'Aktívny'; btn.disabled = true; }
+    if(active){ btn.textContent = t('Aktívny'); btn.disabled = true; }
     else if(unlocked){
-      btn.textContent = bankAmt > 0 ? `Prejsť (+$${bankAmt})` : 'Prepnúť';
+      btn.textContent = bankAmt > 0 ? t('Prejsť ({amount})', { amount: '$' + bankAmt }) : t('Prepnúť');
       btn.onclick = () => { const a = 'w_' + sessionTag + '_' + myId + '_' + (++gseq); if(role === 'guest' && conn && conn.open) conn.send({ worldId: w.id, aid: a }); else doSelectWorld(w.id, a); };
     }else{
-      btn.textContent = '🔒 Prestige'; btn.disabled = true;
+      btn.textContent = t('🔒 Prestige'); btn.disabled = true;
     }
     row.appendChild(info); row.appendChild(btn); box.appendChild(row);
   });
@@ -342,19 +346,19 @@ function renderPrestigeModal(){
   const box = $('prestigeList'); if(!box) return;
   box.innerHTML = '';
   const head = document.createElement('div'); head.className = 'item-name'; head.style.cssText = 'font-size:16px;margin-bottom:6px';
-  head.textContent = `🌟 Body na minutie: ${G.S.pr.pts}`;
+  head.textContent = t('🌟 Body na minutie: {points}', { points: G.S.pr.pts });
   box.appendChild(head);
   Object.keys(PRESTIGE_BRANCHES).forEach(bid => {
     const br = PRESTIGE_BRANCHES[bid];
     const sum = PRESTIGE_SKILLS.filter(o => o.branch === bid && !o.capstone).reduce((a, o) => a + sk(o.id), 0);
-    const t = document.createElement('div'); t.className = 'item-name'; t.style.cssText = 'margin:10px 0 4px;font-size:14px;opacity:.9';
-    t.textContent = `${br.icon} ${br.name} · úrovne: ${sum}`;
-    box.appendChild(t);
+    const branchTitle = document.createElement('div'); branchTitle.className = 'item-name'; branchTitle.style.cssText = 'margin:10px 0 4px;font-size:14px;opacity:.9';
+    branchTitle.textContent = `${br.icon} ${t(br.name)} · ${t('úrovne')}: ${sum}`;
+    box.appendChild(branchTitle);
     PRESTIGE_SKILLS.filter(o => o.branch === bid).forEach(sd => {
       const lvl = sk(sd.id), av = skillAvailable(sd);
       const row = document.createElement('div'); row.className = 'item-row';
       const info = document.createElement('div'); info.className = 'item-info';
-      info.innerHTML = `<div class="item-name">${sd.icon} ${sd.name}${sd.capstone ? ' ⭐' : ''} [${lvl}/${sd.max}]</div><div class="item-desc">${sd.desc}${(!av.ok && av.why && av.why !== 'MAX' && av.why !== 'Málo bodov') ? '<br>🔒 ' + av.why : ''}</div>`;
+      info.innerHTML = `<div class="item-name">${sd.icon} ${t(sd.name)}${sd.capstone ? ' ⭐' : ''} [${lvl}/${sd.max}]</div><div class="item-desc">${t(sd.desc)}${(!av.ok && av.why && av.why !== 'MAX' && av.why !== 'Málo bodov') ? '<br>🔒 ' + t(av.why) : ''}</div>`;
       const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'item-act g';
       btn.textContent = lvl >= sd.max ? 'MAX' : `${sd.cost[lvl]} b.`;
       btn.disabled = !av.ok;
@@ -372,22 +376,22 @@ function renderWardrobeModal(){
     const owned = G.S.ownedOutfits.includes(o.id), active = curId === o.id;
     const row = document.createElement('div'); row.className = 'item-row';
     const info = document.createElement('div'); info.className = 'item-info';
-    info.innerHTML = `<div class="item-name">${o.icon} ${o.name}</div><div class="item-desc">${o.desc}</div>`;
+    info.innerHTML = `<div class="item-name">${o.icon} ${t(o.name)}</div><div class="item-desc">${t(o.desc)}</div>`;
     const btn = document.createElement('button'); btn.type = 'button';
     btn.className = 'item-act ' + (active ? 's' : owned ? 'g' : 'p');
-    if(active){ btn.textContent = 'Oblečené'; btn.disabled = true; }
+    if(active){ btn.textContent = t('Oblečené'); btn.disabled = true; }
     else if(owned){
-      btn.textContent = 'Obliecť';
+      btn.textContent = t('Obliecť');
       btn.onclick = () => { const a = 'o_' + sessionTag + '_' + myId + '_' + (++gseq); if(role === 'guest' && conn && conn.open) conn.send({ outfit: o.id, pid: myId, aid: a }); else doEquipOrBuyOutfit(o.id, myId, a); };
     }else if(o.costType === 'stars'){
       btn.textContent = `⭐ ${o.cost.toFixed(1)}`; btn.disabled = G.S.rate < o.cost;
       btn.onclick = () => { const a = 'o_' + sessionTag + '_' + myId + '_' + (++gseq); if(role === 'guest' && conn && conn.open) conn.send({ outfit: o.id, pid: myId, aid: a }); else doEquipOrBuyOutfit(o.id, myId, a); };
     }else if(o.costType === 'ach'){
       const achDone = G.S.achievements && G.S.achievements.claimed && G.S.achievements.claimed[o.cost];
-      btn.textContent = achDone ? 'Prevziať' : '🔒 Úspech'; btn.disabled = !achDone;
+      btn.textContent = achDone ? t('Prevziať') : t('🔒 Úspech'); btn.disabled = !achDone;
       btn.onclick = () => { const a = 'o_' + sessionTag + '_' + myId + '_' + (++gseq); if(role === 'guest' && conn && conn.open) conn.send({ outfit: o.id, pid: myId, aid: a }); else doEquipOrBuyOutfit(o.id, myId, a); };
     }else{
-      btn.textContent = `Kúpiť $${o.cost}`; btn.disabled = G.S.money < o.cost;
+      btn.textContent = t('Kúpiť {amount}', { amount: '$' + o.cost }); btn.disabled = G.S.money < o.cost;
       btn.onclick = () => { const a = 'o_' + sessionTag + '_' + myId + '_' + (++gseq); if(role === 'guest' && conn && conn.open) conn.send({ outfit: o.id, pid: myId, aid: a }); else doEquipOrBuyOutfit(o.id, myId, a); };
     }
     row.appendChild(info); row.appendChild(btn); box.appendChild(row);
@@ -406,10 +410,12 @@ function renderReviewsModal(){
   let satLine = '';
   if(Array.isArray(G.gs) && G.gs.length && typeof getGuestSatAvg === 'function'){
     const avgSat = Math.round(G.gs.reduce((a, g) => a + getGuestSatAvg(g), 0) / G.gs.length);
-    satLine = ` · 😊 Spokojnosť hostí: ${avgSat}%`;
+    satLine = t(' · 😊 Spokojnosť hostí: {average}%', { average: avgSat });
   }
-  $('reviewsSummary').textContent = `Aktuálne hodnotenie: ⭐ ${r.toFixed(2)} / 5.00${satLine} · 🔄 Stáli hostia: ${retList.length}` +
-    (perks.length ? ' · ' + perks.join(' | ') : ' (Dosiahni ⭐ 4.2 pre prestížne obleky!)');
+  $('reviewsSummary').textContent = t('Aktuálne hodnotenie: ⭐ {rating} / 5.00{sat} · 🔄 Stáli hostia: {returning}{perks}', {
+    rating: r.toFixed(2), sat: satLine, returning: retList.length,
+    perks: perks.length ? ' · ' + perks.map(perk => t(perk)).join(' | ') : t(' (Dosiahni ⭐ 4.2 pre prestížne obleky!)')
+  });
 
   const list = $('reviewsList'); list.innerHTML = '';
   if(retList.length > 0){
@@ -419,12 +425,15 @@ function renderReviewsModal(){
       const def = (typeof GUEST_TYPES !== 'undefined' && GUEST_TYPES[rt.type]) ? GUEST_TYPES[rt.type] : { icon: '👤' };
       return `${def.icon} ${rt.name} (${rt.visits || 1}×)`;
     }).join(', ');
-    retCard.innerHTML = `<div style="font-weight:900;color:#7dd3fc">🔄 Vracajúci sa stáli hostia (${retList.length})</div><div style="color:#cbd5e1">${preview}${retList.length > 4 ? '…' : ''}</div>`;
+    retCard.innerHTML = `<div style="font-weight:900;color:#7dd3fc">${t('🔄 Vracajúci sa stáli hostia ({count})', { count: retList.length })}</div><div style="color:#cbd5e1">${preview}${retList.length > 4 ? '…' : ''}</div>`;
     list.appendChild(retCard);
   }
   (G.reviews || []).forEach(rv => {
     const card = document.createElement('div'); card.className = 'review-card';
-    card.innerHTML = `<div style="display:flex;justify-content:space-between;font-weight:900;color:#fde047"><span>${rv.name}</span><span>${'⭐'.repeat(rv.stars)}</span></div><div style="color:#e2e8f0">${rv.text}</div>`;
+    const reviewNameVars = Object.fromEntries(Object.entries(rv.nameVars || {}).map(([key, value]) => [key, t(value)]));
+    const reviewName = rv.nameKey ? t(rv.nameKey, reviewNameVars) : rv.name;
+    const reviewVars = Object.fromEntries(Object.entries(rv.textVars || {}).map(([key, value]) => [key, t(value)]));
+    card.innerHTML = `<div style="display:flex;justify-content:space-between;font-weight:900;color:#fde047"><span>${reviewName}</span><span>${'⭐'.repeat(rv.stars)}</span></div><div style="color:#e2e8f0">${t(rv.textKey || rv.text, reviewVars)}</div>`;
     list.appendChild(card);
   });
 }
@@ -434,14 +443,14 @@ function renderStatsModal(){
   const st = G.S.stats || makeDefaultStats();
   const retCount = Array.isArray(G.S.returning) ? G.S.returning.length : 0;
   const items = [
-    { val: st.guests || 0, lbl: '🛎️ Ubytovaní hostia' },
-    { val: '$' + Math.floor(st.earned || 0), lbl: '💵 Celkový zárobok' },
-    { val: st.cleaned || 0, lbl: '🧹 Upratané miestnosti' },
-    { val: st.recycled || 0, lbl: '♻️ Zrecyklovaný odpad' },
-    { val: st.bags || 0, lbl: '🧳 Doručené kufre' },
-    { val: st.thieves || 0, lbl: '🚨 Chytení zlodeji' },
-    { val: st.coopTasks || 0, lbl: '🤝 Dokončené Co-op úlohy' },
-    { val: retCount, lbl: '🔄 Stáli hostia' }
+    { val: st.guests || 0, lbl: t('🛎️ Ubytovaní hostia') },
+    { val: '$' + Math.floor(st.earned || 0), lbl: t('💵 Celkový zárobok') },
+    { val: st.cleaned || 0, lbl: t('🧹 Upratané miestnosti') },
+    { val: st.recycled || 0, lbl: t('♻️ Zrecyklovaný odpad') },
+    { val: st.bags || 0, lbl: t('🧳 Doručené kufre') },
+    { val: st.thieves || 0, lbl: t('🚨 Chytení zlodeji') },
+    { val: st.coopTasks || 0, lbl: t('🤝 Dokončené Co-op úlohy') },
+    { val: retCount, lbl: t('🔄 Stáli hostia') }
   ];
   const grid = $('statsGrid'); grid.innerHTML = '';
   items.forEach(it => {
@@ -463,7 +472,7 @@ function renderChangelogModal(){
 
 function setBkStatus(txt, ok = true){
   const el = $('bkStatus');
-  el.textContent = txt;
+  el.textContent = t(txt);
   el.style.color = ok ? '#4ade80' : '#f87171';
   el.style.display = txt ? 'block' : 'none';
 }
@@ -591,44 +600,48 @@ function upUI(){
   if(hasCoopTask){
     const ct = G.S.coopTask;
     const banner = $('coopTaskBanner');
-    if(banner) banner.textContent = `🤝 ${ct.label}: ${ct.cur}/${ct.target} (+$${ct.reward})`;
+    if(banner) banner.textContent = t('🤝 {task}: {current}/{target} (+${reward})', {
+      task: t(ct.label), current: ct.cur, target: ct.target, reward: ct.reward
+    });
   }
 
   const roleBtn = $('coopRoleBtn');
   if(roleBtn){
     const curR = (G.S && G.S.coopRoles && G.S.coopRoles[myId]) || 'all';
     const defR = COOP_ROLES[curR] || COOP_ROLES.all;
-    roleBtn.textContent = defR.label.split(' ')[0] + ' Rola';
-    roleBtn.title = `${defR.label} — ${defR.desc}`;
+    roleBtn.textContent = t(defR.label.split(' ')[0] + ' Rola');
+    roleBtn.title = `${t(defR.label)} — ${t(defR.desc)}`;
   }
 
   const hasBoost = activeGame && G.boost && G.boost.rem > 0;
   document.body.classList.toggle('has-boost', !!hasBoost);
-  if(hasBoost) $('boostHud').textContent = `🧳 ${G.boost.type === 'speed' ? '⚡ 2x Rýchlosť' : '💰 2x Zárobok'} · ${Math.ceil(G.boost.rem)}s`;
+  if(hasBoost) $('boostHud').textContent = t('🧳 {boost} · {seconds}s', {
+    boost: t(G.boost.type === 'speed' ? '⚡ 2x Rýchlosť' : '💰 2x Zárobok'), seconds: Math.ceil(G.boost.rem)
+  });
 
   const hasBus = activeGame && G.bus && G.bus.active;
   document.body.classList.toggle('has-bus', !!hasBus);
-  if(hasBus) $('bonus-banner').textContent = `🚌 AUTOBUS TURISTOV (${G.bus.served}/${G.bus.total})`;
+  if(hasBus) $('bonus-banner').textContent = t('🚌 AUTOBUS TURISTOV ({served}/{total})', { served: G.bus.served, total: G.bus.total });
 
   const hasVip = activeGame && G.vip && G.vip.active;
   document.body.classList.toggle('has-vip', !!hasVip);
-  if(hasVip) $('vipBanner').textContent = `👑 VIP INŠPEKCIA · ${Math.max(0, Math.ceil(G.vip.rem))}s`;
+  if(hasVip) $('vipBanner').textContent = t('👑 VIP INŠPEKCIA · {seconds}s', { seconds: Math.max(0, Math.ceil(G.vip.rem)) });
 
   const hasRush = activeGame && G.rush && G.rush.active;
   document.body.classList.toggle('has-rush', !!hasRush);
-  if(hasRush) $('rushBanner').textContent = `🔥 RUSH HOUR · ${Math.max(0, Math.ceil(G.rush.rem))}s`;
+  if(hasRush) $('rushBanner').textContent = t('🔥 RUSH HOUR · {seconds}s', { seconds: Math.max(0, Math.ceil(G.rush.rem)) });
 
   const hasFever = activeGame && G.fever && G.fever.rem > 0;
   document.body.classList.toggle('has-fever', !!hasFever);
-  if(hasFever) $('feverBanner').textContent = `⚡ CO-OP FEVER (2x ZISK) · ${Math.max(0, Math.ceil(G.fever.rem))}s`;
+  if(hasFever) $('feverBanner').textContent = t('⚡ CO-OP FEVER (2x ZISK) · {seconds}s', { seconds: Math.max(0, Math.ceil(G.fever.rem)) });
 
   const hasParty = activeGame && G.party && G.party.active;
   document.body.classList.toggle('has-party', !!hasParty);
-  if(hasParty) $('partyBanner').textContent = `🎉 VIP PÁRTY (+50% ZISK) · ${Math.max(0, Math.ceil(G.party.rem))}s`;
+  if(hasParty) $('partyBanner').textContent = t('🎉 VIP PÁRTY (+50% ZISK) · {seconds}s', { seconds: Math.max(0, Math.ceil(G.party.rem)) });
 
   const hasHyg = activeGame && G.hygiene && G.hygiene.active;
   document.body.classList.toggle('has-hygiene', !!hasHyg);
-  if(hasHyg) $('hygieneBanner').textContent = `🧼 HYGIENICKÁ KONTROLA ZA ${Math.max(0, Math.ceil(G.hygiene.rem))}s!`;
+  if(hasHyg) $('hygieneBanner').textContent = t('🧼 HYGIENICKÁ KONTROLA ZA {seconds}s!', { seconds: Math.max(0, Math.ceil(G.hygiene.rem)) });
 
   const evTxt = (activeGame && typeof getEventBannerText === 'function') ? getEventBannerText() : '';
   document.body.classList.toggle('has-event', !!evTxt);
@@ -643,7 +656,7 @@ function upUI(){
   }
   const hasAlert = activeGame && me && me.warn && me.warnT > 0;
   document.body.classList.toggle('has-alert', !!hasAlert);
-  if(hasAlert) $('alertToast').textContent = '⚠️ ' + me.warn;
+  if(hasAlert) $('alertToast').textContent = '⚠️ ' + t(me.warn);
 
   if(activeGame && document.body.classList.contains('modal-staff')){
     const m0 = G.npc && G.npc[0] ? Math.round(getStaffMeta(G.npc[0].k, G.npc[0].i || 0).energy / 5) : 0;
@@ -683,17 +696,17 @@ function upUI(){
     const mx = staffMax(k);
     b.disabled = locked || have >= mx || G.S.money < hireCost(k);
     b.textContent = locked
-      ? `${d.icon} ${d.name} (Postav ${REQ_TXT[d.reqT] || d.reqT})`
-      : `${d.icon} Najať: ${d.name} [${have}/${mx}] ` + (have >= mx ? 'MAX' : '$' + hireCost(k));
+      ? `${d.icon} ${t(d.name)} (${t('Postav')} ${t(REQ_TXT[d.reqT] || d.reqT)})`
+      : `${d.icon} ${t('Najať')}: ${t(d.name)} [${have}/${mx}] ` + (have >= mx ? 'MAX' : '$' + hireCost(k));
   }
   if(activeUpTab === 'bots') for(const k in STAFF){
     if(!((G.S.staff && G.S.staff[k]) > 0)) continue;
-    for(const t in BOT_UP){
-      const b = $('b' + k + '_' + t); if(!b) continue;
-      const l = (G.S.bu && G.S.bu[k] && G.S.bu[k][t]) || 0, def = BOT_UP[t];
-      const nm = t === 'cap' ? STAFF[k].capName : def.name, ic = t === 'cap' ? STAFF[k].capIcon : def.icon;
-      b.disabled = l >= def.max || G.S.money < botUpCost(k, t);
-      b.textContent = `${ic} ${nm} [${l}/${def.max}] ` + (l >= def.max ? 'MAX' : '$' + botUpCost(k, t));
+    for(const upKey in BOT_UP){
+      const b = $('b' + k + '_' + upKey); if(!b) continue;
+      const l = (G.S.bu && G.S.bu[k] && G.S.bu[k][upKey]) || 0, def = BOT_UP[upKey];
+      const nm = upKey === 'cap' ? STAFF[k].capName : def.name, ic = upKey === 'cap' ? STAFF[k].capIcon : def.icon;
+      b.disabled = l >= def.max || G.S.money < botUpCost(k, upKey);
+      b.textContent = `${ic} ${t(nm)} [${l}/${def.max}] ` + (l >= def.max ? 'MAX' : '$' + botUpCost(k, upKey));
     }
   }
   if(activeUpTab === 'player') for(const k in UPS){
@@ -701,7 +714,7 @@ function upUI(){
     const b = $('u' + k); if(!b) continue;
     const l = G.S.up[k] || 0;
     b.disabled = l >= UPS[k].max || G.S.money < cost(k);
-    b.textContent = `${UPS[k].icon} ${UPS[k].name} [${l}/${UPS[k].max}] ` + (l >= UPS[k].max ? 'MAX' : '$' + cost(k));
+    b.textContent = `${UPS[k].icon} ${t(UPS[k].name)} [${l}/${UPS[k].max}] ` + (l >= UPS[k].max ? 'MAX' : '$' + cost(k));
   }
 }
 

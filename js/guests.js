@@ -119,6 +119,12 @@ function adjGuestSat(g, key, delta){
   prof.sat[key] = cl(Math.round(prof.sat[key] + scaled), 0, 100);
 }
 
+function applyServicePriceSatisfaction(g, key){
+  if(!g || typeof getPriceSatMod !== 'function') return;
+  const mod = getPriceSatMod(key);
+  if(mod) adjGuestSat(g, 'p', mod);
+}
+
 function getGuestSatAvg(g){
   const prof = ensureGuestProfile(g);
   const s = prof.sat;
@@ -162,7 +168,7 @@ function applyCheckinSatisfaction(g, roomIdx){
   if(G && Array.isArray(G.wcStalls) && G.wcStalls.every(s => s.dirty)) adjGuestSat(g, 'c', -10);
   if(typeof isFireActive === 'function' && isFireActive()) adjGuestSat(g, 'c', -12);
   if(prof.ret){
-    fx(g.x, g.y - 44, `🔄 Stály hosť ${prof.nm}!`);
+    fx(g.x, g.y - 44, t('🔄 Stály hosť {name}!', { name: prof.nm }));
   }else if(isVipSuite && (prof.t === 'millionaire' || prof.t === 'business')){
     fx(g.x, g.y - 44, '✨ VIP komfort!');
   }
@@ -182,6 +188,9 @@ function pickNextActivityForGuest(g){
     const isPref = prefs.includes(typeKey);
     if(isPref) prefMatched++;
     let w = baseWeight * (isPref ? 3.5 : 1.0) * ((G.hot && G.hot.type === typeKey) ? 2.5 : 1) * ((G.season && G.season.types.includes(typeKey)) ? 1.6 : 1) * ((typeKey === 'cinema' && g.prof && filmLikes(g.prof.t)) ? 1.8 : 1);
+    if(['rest', 'cinema', 'sauna', 'pool', 'shower'].includes(typeKey) && typeof getPriceDemandMult === 'function'){
+      w *= getPriceDemandMult(typeKey);
+    }
     if(storm){
       if(typeKey === 'pool' || typeKey === 'aquapark') w *= 0.3;
       else if(['cinema', 'casino', 'rest', 'sauna', 'skybar', 'bowling', 'nightclub', 'kids', 'massage'].includes(typeKey)) w *= 1.7;
@@ -253,19 +262,32 @@ function buildDetailedReview(g, avg, reason = ''){
   const worst = entries[0];
   const best = entries[entries.length - 1];
 
-  let txt = '';
+  let textKey = '';
+  let textVars = {};
   if(reason){
-    txt = `„Odišiel som predčasne – ${reason}.“`;
+    textKey = '„Odišiel som predčasne – {reason}.“';
+    textVars = { reason };
   }else if(stars >= 4){
-    txt = `„${best[2].charAt(0).toUpperCase() + best[2].slice(1)}!` + (prof.ret ? ' Rád sa sem opäť vraciam.' : ' Určite sa vrátim.') + `“`;
+    textKey = '„{best}! {returnText}“';
+    textVars = {
+      best: best[2].charAt(0).toUpperCase() + best[2].slice(1),
+      returnText: prof.ret ? 'Rád sa sem opäť vraciam.' : 'Určite sa vrátim.'
+    };
   }else if(stars === 3){
-    txt = `„Celkom fajn pobyt, ${best[2]}, ale ${worst[3]}.“`;
+    textKey = '„Celkom fajn pobyt, {best}, ale {worst}.“';
+    textVars = { best: best[2], worst: worst[3] };
   }else{
-    txt = `„Som sklamaný – ${worst[3]}.“`;
+    textKey = '„Som sklamaný – {worst}.“';
+    textVars = { worst: worst[3] };
   }
 
+  const nameKey = g.celeb ? '🌟 {name} ({type})' : '{icon} {name}{returning} ({type})';
+  const nameVars = g.celeb
+    ? { name: prof.nm, type: 'Celebrita' }
+    : { icon: def.icon, name: prof.nm, returning: prof.ret ? ' 🔄' : '', type: def.name };
   const label = g.celeb ? `🌟 ${prof.nm} (Celebrita)` : `${def.icon} ${prof.nm}${prof.ret ? ' 🔄' : ''} (${def.name})`;
-  G.reviews.unshift({ id: nid++, name: label, stars, text: txt });
+  const translatedVars = Object.fromEntries(Object.entries(textVars).map(([key, value]) => [key, t(value)]));
+  G.reviews.unshift({ id: nid++, name: label, nameKey, nameVars, stars, textKey, textVars, text: t(textKey, translatedVars) });
   if(G.reviews.length > 10) G.reviews.length = 10;
 }
 
@@ -310,7 +332,7 @@ function finishGuestSatisfaction(g, reason = ''){
     if(typeof moneyCat === 'function') moneyCat(celebBon, g.x, g.y - 54, 'events');
     else money(celebBon, g.x, g.y - 54);
     G.S.rate = cl(G.S.rate + 0.18, 1, 5);
-    fx(g.x, g.y - 72, `🌟 CELEBRITA NADŠENÁ! +$${celebBon}`);
+    fx(g.x, g.y - 72, t('🌟 CELEBRITA NADŠENÁ! +${amount}', { amount: celebBon }));
   }
 
   if(avg >= 72 || G.S.rate >= 4.5){

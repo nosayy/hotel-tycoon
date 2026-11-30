@@ -408,7 +408,7 @@ function addStaffXp(k, i = 0, gain = 5, px, py){
   if(m.xp >= need){
     m.xp -= need;
     m.lvl++;
-    if(px !== undefined) fx(px, py - 34, `${STAFF[k].icon} LVL ${m.lvl}!`);
+    if(px !== undefined) fx(px, py - 34, t('{icon} LVL {level}!', { icon: STAFF[k].icon, level: m.lvl }));
   }
 }
 
@@ -482,7 +482,7 @@ function checkAchievements(){
   ACHIEVEMENTS.forEach(ac => {
     if(!ach.unlocked[ac.id] && ac.check(G.S)){
       ach.unlocked[ac.id] = true;
-      fx(580, 890, `🏆 ÚSPECH: ${ac.name}!`);
+      fx(580, 890, t('🏆 ÚSPECH: {name}!', { name: t(ac.name) }));
       spawnSparks(580, 920, 16, 'star');
       snd('quest');
     }
@@ -537,7 +537,7 @@ function doSetCoopRole(pid, roleId, aid){
   G.S.coopRoles[pid] = roleId;
   const def = COOP_ROLES[roleId];
   const pl = G.p[pid];
-  if(pl) fx(pl.x, pl.y - 48, `${def.label}: ${def.desc}`);
+  if(pl) fx(pl.x, pl.y - 48, `${t(def.label)}: ${t(def.desc)}`);
   snd('pick');
   save();
 }
@@ -551,7 +551,7 @@ function cycleCoopRole(){
   if(role === 'guest'){
     if(conn && conn.open) conn.send({ cr: next, pid: myId, aid: a });
     const me = (typeof VM !== 'undefined' && VM['p' + myId]) || G.p[myId];
-    if(me) fx(me.x, me.y - 48, `${def.label}: ${def.desc}`);
+    if(me) fx(me.x, me.y - 48, `${t(def.label)}: ${t(def.desc)}`);
     if(sfx.emote) sfx.emote();
   }else{
     doSetCoopRole(myId, next, a);
@@ -571,7 +571,7 @@ function progCoopTask(taskKind, delta = 1){
     if(G.S.stats) G.S.stats.coopTasks = (G.S.stats.coopTasks || 0) + 1;
     burst(580, 930);
     snd('quest', 580, 930);
-    fx(580, 895, `🤝 CO-OP ÚLOHA SPLNENÁ! +$${rew} & +⭐`);
+    fx(580, 895, t('🤝 CO-OP ÚLOHA SPLNENÁ! +${amount} & +⭐', { amount: rew }));
     ct.count = (ct.count || 0) + 1;
     const nextDef = COOP_TASK_DEFS[ct.count % COOP_TASK_DEFS.length];
     ct.id = nextDef.id;
@@ -586,6 +586,7 @@ const getOutfit = pid => OUTFITS.find(o => o.id === ((G && G.S && G.S.outfit && 
 const nrooms = () => Math.min(8, 1 + done().filter(b => b[2] === 'r').length);
 const sk = id => (G && G.S && G.S.pr && G.S.pr.skills && G.S.pr.skills[id]) || 0;
 const prProfitMult = () => 1 + .08 * sk('eco_profit') + (sk('eco_cap') > 0 ? .25 : 0);
+const playerWorkMult = () => 1 + .12 * sk('pl_fast');
 const buildDiscount = () => Math.max(.4, 1 - .04 * sk('eco_build'));
 const roomDiscount = () => Math.max(.4, 1 - .05 * sk('eco_rooms'));
 const botSpeedMult = () => 1 + .06 * sk('bot_spd') + (sk('bot_cap') > 0 ? .15 : 0);
@@ -650,6 +651,7 @@ function snd(n, bx, by){
 }
 function fx(px, py, v){
   if(G.fx.length >= 28) G.fx.shift();
+  if(typeof v === 'string' && typeof t === 'function') v = t(v);
   G.fx.push({ x: px, y: py, t: 0, v });
 }
 function money(v, px, py){
@@ -685,7 +687,7 @@ function addGuestReview(good){
   if(!Array.isArray(G.reviews)) G.reviews = [];
   const pool = good ? FUNNY_REVIEWS_GOOD : FUNNY_REVIEWS_BAD;
   const pickRev = pool[Math.floor(Math.random() * pool.length)];
-  G.reviews.unshift({ ...pickRev, id: nid++ });
+  G.reviews.unshift({ ...pickRev, textKey: pickRev.text, id: nid++ });
   if(G.reviews.length > 10) G.reviews.length = 10;
 }
 
@@ -694,8 +696,7 @@ function mood(g, good){
     adjGuestSat(g, 's', good ? 8 : -18);
     if(good) adjGuestSat(g, 'f', 6);
   }
-  G.S.rate = cl(G.S.rate + (good ? .03 : -.10), 1, 5);
-  fx(g.x, g.y - 36, good ? '😊 +⭐' : '😡 -⭐');
+  fx(g.x, g.y - 36, good ? '😊' : '😡');
   if(!good && Math.random() < 0.45) addGuestReview(false);
 }
 
@@ -723,7 +724,7 @@ function progQuest(qId, delta = 1){
       G.S.pr.pts += 1; G.S.pr.total += 1;
       burst(G.p[0].x, G.p[0].y - 30);
       snd('boost', G.p[0].x, G.p[0].y - 30);
-      fx(G.p[0].x, G.p[0].y - 102, `🎁 SÉRIA 5 ÚLOH! +$${chestCash} & +1 🌟`);
+      fx(G.p[0].x, G.p[0].y - 102, t('🎁 SÉRIA 5 ÚLOH! +${amount} & +1 🌟', { amount: chestCash }));
     }
   }
 }
@@ -732,7 +733,10 @@ function updateQuestUI(){
   const q = G.quests[G.qi % G.quests.length];
   const isFirst = (!q.doneCount && q.cur === 0 && q.firstLabel);
   const streak = (G.S && G.S.questStreak) ? (G.S.questStreak % 5) : 0;
-  const str = '🎯 ' + (isFirst ? q.firstLabel : q.label) + ': ' + Math.min(q.cur, q.target) + '/' + q.target + ' (+$' + q.reward + ') · 🔥' + streak + '/5';
+  const str = t('🎯 {quest}: {current}/{target} (+${reward}) · 🔥{streak}/5', {
+    quest: t(isFirst ? q.firstLabel : q.label), current: Math.min(q.cur, q.target),
+    target: q.target, reward: q.reward, streak
+  });
   if(str !== lastQuestStr){ lastQuestStr = str; $('quest').textContent = str; }
 }
 function updateTopBarsVisibility(){
@@ -791,7 +795,7 @@ function doSelectWorld(wId, aid){
   if(passiveEarnings > 0){
     if(typeof moneyCat === 'function') moneyCat(passiveEarnings, 580, 930, 'events');
     else money(passiveEarnings, 580, 930);
-    fx(580, 895, '🏦 Zisk z rezortu +$' + passiveEarnings);
+    fx(580, 895, t('🏦 Zisk z rezortu +${amount}', { amount: passiveEarnings }));
   }
   save(); renderWorldModal();
 }
@@ -824,7 +828,7 @@ function doPrestige(aid){
   npcSync();
   resetWorldEntities();
   snd('build', 580, 900); burst(580, 900);
-  fx(580, 880, '🌟 PRESTIGE! +' + gain + ' bodov');
+  fx(580, 880, t('🌟 PRESTIGE! +{amount} bodov', { amount: gain }));
   save(); renderWorldModal(); renderUpgradesList();
 }
 function prestige(){
