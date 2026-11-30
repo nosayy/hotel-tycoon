@@ -1,86 +1,64 @@
-# Hotel Tycoon 2.5D Co-op
+# Hotel Tycoon 2.5D
 
-Vybuduj a spravuj vlastný hotel v 2.5D. Ubytovávaj hostí, zarábaj, staraj sa o izby a služby a postupne rozširuj hotel o nové vybavenie a atrakcie. Hra podporuje jedného hráča aj online co-op pre dvoch hráčov a dá sa nainštalovať ako PWA.
+Hotel Tycoon je prehliadačová manažérska hra pre jedného alebo dvoch hráčov. Buduj hotel, obsluhuj hostí, zarábaj a staraj sa o každodennú prevádzku. Hra ponúka šesť svetov: Mestský Grand Hotel, Plážový Rezort, Horský Ski Rezort, Kráľovský Luxusný Palác, Futuristický Ostrov a Safari Rezort.
 
-## Spustenie hry
+## Spustenie
 
-Hru otvor v modernom prehliadači na jej nasadenej webovej adrese. Na počítači môžeš na lokálne testovanie spustiť jednoduchý webový server z koreňového priečinka projektu:
+Hra je statická webová aplikácia bez samostatného buildu a inštalácie závislostí. Otvor ju cez nasadenú webovú adresu alebo spusti lokálny server v koreňovom priečinku:
 
 ```bash
 python3 -m http.server 8000
 ```
 
-Potom otvor [http://localhost:8000](http://localhost:8000). Na inštaláciu PWA a hranie cez internet musí byť hra nasadená cez HTTPS (localhost je výnimka pre lokálne testovanie). Projekt je statická webová aplikácia; samostatný build ani inštalácia závislostí nie sú potrebné.
+Potom otvor [http://localhost:8000](http://localhost:8000). Na nasadenie a inštaláciu PWA použi HTTPS; `localhost` je pri vývoji výnimka.
 
-## Ako hrať
+## Hranie
 
-1. V hlavnom menu vyber **✨ Nová hra**. Ak už máš uložený postup, môžeš použiť **▶ Pokračovať**.
-2. Pohybuj svojou postavou po hoteli. Priblíž sa k hosťom, izbám a miestam, kde treba vykonať úlohu; hra zobrazuje aktuálne úlohy a upozornenia.
-3. Zarábaj peniaze a používaj **🏢 Kanceláriu vylepšení** na nákup vylepšení. Sleduj zostatok, hodnotenie hostí a štatistiky v hornom paneli.
-4. Rozširuj hotel, odomykaj ďalšie svety a atrakcie cez **🌍 Výber hotela** a zlepšuj jeho hodnotenie poskytovaním služieb.
-5. Postup sa ukladá automaticky v prehliadači. **✨ Nová hra** môže existujúci postup vymazať; hra si predtým vyžiada potvrdenie.
+Začni cez **✨ Nová hra**, prípadne pokračuj uloženým postupom. Rozširuj hotel o izby, sklady a služby, napríklad reštauráciu, wellness, bazén, kino, kasíno a atrakcie Východného krídla. V hre pomáhaš hosťom s ubytovaním a batožinou, dopĺňaš zásoby, upratuješ, recykluješ odpad a riešiš poruchy či zlodejov. Aktuálne úlohy a upozornenia sa zobrazujú v HUD.
 
-## Zamestnanci (AI boti)
+Zarábaj poskytovaním služieb, sleduj hodnotenie hostí a upravuj ceny izieb, reštaurácie, wellness a kina. Panel financií zobrazuje príjmy, výdavky a obsadenosť. Hotel postupne odomyká hostí, udalosti, odmeny a ďalšie možnosti rozvoja.
 
-V **🏢 Kancelárii vylepšení** nájdeš tri záložky: **🏃 Hráč**, **➕ Nábor AI** (najímanie botov, každý ďalší kus stojí dvojnásobok) a **⬆️ Vylepšenia AI** (rýchlosť pohybu, rýchlosť práce a špeciálne vylepšenie – nosnosť / bonus tržby / dosah – zvlášť pre každý typ bota).
+### Personál a rozvoj
 
-- 🧹 Upratovačka – až 4 kusy, 🧳 Poslíček – až 2 kusy
-- 🛎️ Recepčný, 🛟 Plavčík, 🍸 Čašník, 🛡️ Bezpečnosť – po 1 kuse
-- 🎬 Obsluha kina, 🥂 Obsluha Lounge, 🚁 Obsluha Heliportu – po 1 kuse (po postavení budovy); vyberajú tržby z danej atrakcie
+- Najímaj AI zamestnancov na recepciu, upratovanie, batožinu, wellness, reštauráciu, bezpečnosť, atrakcie, opravy a ďalšie služby.
+- V **Manažmente personálu** sleduj úroveň, energiu, úlohy a mzdy; nastav pracovnú smenu a automatické prestávky. Upratovačky môžeš priradiť k zónam.
+- V **Kancelárii vylepšení** zvyšuj vlastnosti hráča, najímaj personál a vylepšuj jeho pohyb, prácu a špeciálne schopnosti.
+- Úspechy prinášajú odmeny a Prestige body. Po dokončení všetkých stavieb na svete môžeš použiť **Prestige**: obnoví jeho postup a sprístupní ďalší svet. Body míňaj v strome schopností na trvalé vylepšenia.
+- Šatník ponúka obleky s hernými bonusmi; úspechy odomykajú aj alternatívne farebné štýly hotela.
 
-Tlačidlo **🗑️** pri ovládacích prvkoch vpravo dole (zobrazí sa, keď niečo nesieš) okamžite vyprázdni tvoj inventár.
-
-## Prestige
-
-Mapy sa už neodomykajú za peniaze. Keď **dokončíš všetky budovy** na aktuálnej mape, v 🌍 Výbere hotela sa sprístupní **🌟 Prestige**:
-
-- resetuje peniaze, stavby, izby a AI zamestnancov **len aktuálnej mapy** a posunie ťa na ďalšiu mapu (na poslednej mape ju opakuješ),
-- dá ti Prestige body (viac za vyššie zárobky v danom behu a za ťažšiu mapu),
-- zostanú ti oblečenie, štatistiky, hráčske vylepšenia a strom schopností.
-
-**🌳 Strom schopností** má tri vetvy (💰 Ekonomika, 🤖 Personál, 🧍 Hráč) s vylepšeniami za body a po jednej vetvovej top schopnosti, ktorá sa odomkne po 8 úrovniach vo vetve.
+Ďalšie panely obsahujú recenzie hostí, štatistiky hotela, nastavenia zvuku, výber sveta a históriu zmien. V hlavnom menu nájdeš prepínač jazykov **SK / EN / CZ / RU** a možnosť exportovať alebo importovať zálohu postupu.
 
 ## Ovládanie
 
 ### Počítač
 
 - **WASD** alebo **šípky** – pohyb postavy.
-- **Koliesko myši** – priblíženie/oddialenie pohľadu.
-- Tlačidlá **➕ / ➖** na obrazovke – priblíženie/oddialenie.
-- Klikateľné tlačidlá v hornom paneli otvárajú vylepšenia, štatistiky, recenzie, výber hotela, šatník a menu.
+- **Koliesko myši** alebo tlačidlá **➕ / ➖** na obrazovke – priblíženie a oddialenie.
+- Tlačidlá v hornom paneli otvárajú správu hotela, personálu, financií, úspechov, štatistík, sveta, šatníka a zvuku.
 
 ### Mobil a tablet
 
-- Potiahni prstom po hernej ploche v smere, ktorým sa chceš pohybovať. Virtuálny joystick sa aktivuje pod prstom; jeho stred sa počas ťahania prispôsobuje.
-- Použi **➕ / ➖** na zmenu priblíženia.
-- **⚡** – krátky šprint (po použití má čas na dobitie).
-- V co-ope **📍** označí tvoje miesto a **💬** otvorí rýchle správy.
-- Tlačidlo **🤝 K partnerovi** ťa v pripojenom co-ope presunie k druhému hráčovi.
+- Potiahni prstom po hernej ploche; virtuálny joystick sa aktivuje pod prstom.
+- Tlačidlami **➕ / ➖** uprav priblíženie.
+- **⚡** – krátky šprint; po použití sa dobíja.
+- **🏠** – rýchly návrat na recepciu.
+- **🗑️** – vyprázdni inventár, keď nesieš predmety.
+- V Co-ope **📍** označí tvoje miesto a **💬** otvorí rýchle správy.
+
+Hra nemá minimapu. Na orientáciu môžeš použiť priblíženie, smerové značky v hernom svete a v Co-ope šípku k partnerovi.
 
 ## Co-op pre dvoch hráčov
 
-Co-op potrebuje internetové pripojenie. Hráči sa pripájajú cez PeerJS; ak sa knižnica nenačíta, skontroluj pripojenie na internet.
+Co-op vyžaduje internetové pripojenie a používa PeerJS.
 
-### Hostiteľ
+1. **Hostiteľ** vyberie **👥 Vytvoriť Co-op miestnosť** a pošle druhému hráčovi zobrazený kód.
+2. **Hráč 2** zadá kód do poľa **Kód** a vyberie **🔗 Pripojiť sa**.
+3. Hostiteľ spustí hru tlačidlom **🚀 Spustiť hru**. Obaja hráči zdieľajú postup hotela a môžu plniť spoločné úlohy.
 
-1. V hlavnom menu stlač **👥 Vytvoriť Co-op (Host)**.
-2. Zobrazí sa štvormiestny kód miestnosti. Pošli ho druhému hráčovi; môžeš použiť **📋 Skopírovať kód**.
-3. Počkaj, kým sa hráč 2 pripojí. Potom stlač **🚀 Spustiť hru** (po pripojení sa tlačidlo môže zmeniť na **▶ Pokračovať v hre**).
+V hre možno prepínať Co-op rolu (univerzál, recepcia a stavby alebo logistika a servis), teleportovať sa k partnerovi a posielať mu značky či rýchle správy. Ak sa spojenie preruší, hráč 2 môže skúsiť **🔄 Znova**; hostiteľ môže Co-op ukončiť tlačidlom **🚪 Odpojiť Co-op**.
 
-### Hráč 2
+## Ukladanie a PWA
 
-1. V hlavnom menu zadaj hostiteľov štvormiestny kód do poľa **Kód**.
-2. Stlač **🔗 Pripojiť sa** a počkaj na spojenie. Po úspešnom pripojení môžeš stlačiť **▶ Pokračovať v hre**, ak menu zostalo otvorené.
-3. Ak sa spojenie preruší, použi **🔄 Znova**. Hostiteľ musí mať miestnosť stále otvorenú.
+Postup sa automaticky ukladá v úložisku prehliadača. **✨ Nová hra** pred vymazaním existujúceho postupu vyžiada potvrdenie. Záloha umožňuje preniesť postup medzi zariadeniami cez exportovaný kód.
 
-Hostiteľ riadi spoločný stav hotela a jeho postup. Hráč 2 sa pripája k hostiteľovej hre; pre najspoľahlivejšie spojenie nechajte obe zariadenia online, kým hráte. Na ukončenie co-opu použite **🚪 Odpojiť Co-op**.
-
-## Inštalácia ako PWA
-
-Hru možno pridať na domovskú obrazovku alebo nainštalovať z prehliadača. Musí byť dostupná cez HTTPS (alebo `localhost` pri vývoji). Možnosť inštalácie závisí od prehliadača a zariadenia.
-
-- **Android (Chrome):** otvor stránku hry, klepni na menu **⋮** a vyber **Inštalovať aplikáciu** alebo **Pridať na plochu**.
-- **iPhone/iPad (Safari):** otvor stránku hry, klepni na **Zdieľať** a vyber **Pridať na plochu**.
-- **Počítač (Chrome/Edge):** otvor stránku hry a použi ikonu inštalácie v adresnom riadku alebo položku **Inštalovať** v menu prehliadača.
-
-Hra obsahuje web app manifest a service worker, ktorý ukladá súbory aplikácie do vyrovnávacej pamäte. Po prvom načítaní môžu byť niektoré časti hry dostupné aj bez pripojenia, no co-op vyžaduje internet. Uložený postup je viazaný na úložisko konkrétneho prehliadača/zariadenia; využi **💾 Záloha / Prenos** na export a prenos medzi zariadeniami.
+Hru možno nainštalovať ako PWA z moderného prehliadača, ak je nasadená cez HTTPS. Service worker ukladá súbory aplikácie do vyrovnávacej pamäte; Co-op naďalej vyžaduje internet.

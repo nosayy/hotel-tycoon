@@ -935,54 +935,9 @@ function drawEdgeArrows(now){
   }
 }
 
-/* Vykreslenie priehľadnej minimapy a smerovej šípky ku Co-op partnerovi */
-function drawMiniMap(now){
+/* Smerová šípka ku Co-op partnerovi */
+function drawCoopPartnerArrow(){
   if(!G || inMenu() || isModalOpen()) return;
-  const mw = 140, mh = 90, mx = W - mw - 14, my = 100;
-  const scX = mw / WORLD_W, scY = mh / WORLD_H;
-
-  x.save();
-  x.setTransform(DPR, 0, 0, DPR, 0, 0);
-  rr(mx - 4, my - 4, mw + 8, mh + 8, 'rgba(15,23,42,0.85)', 10);
-  rrStroke(mx - 4, my - 4, mw + 8, mh + 8, '#38bdf8', 1.8, 10);
-  x.save();
-  x.beginPath(); x.roundRect(mx, my, mw, mh, 8); x.clip();
-
-  x.fillStyle = '#1e293b'; x.fillRect(mx, my, mw, mh);
-  x.fillStyle = 'rgba(255,255,255,0.12)';
-  x.fillRect(mx + 30 * scX, my + 300 * scY, (WORLD_W - 60) * scX, 850 * scY);
-
-  /* Hlavné miestnosti a kľúčové zóny na minimape */
-  x.fillStyle = '#38bdf8'; x.fillRect(mx + SUP_ROOM.x * scX, my + SUP_ROOM.y * scY, SUP_ROOM.w * scX, SUP_ROOM.h * scY);
-  x.fillStyle = '#eab308'; x.fillRect(mx + 480 * scX, my + 820 * scY, 200 * scX, 80 * scY);
-  x.fillStyle = '#22c55e';
-  G.rooms.forEach((r, i) => {
-    if(i < nrooms()){
-      const [rx, ry] = ROOMX[i];
-      x.fillRect(mx + (rx - 110) * scX, my + (ry - 90) * scY, 220 * scX, 180 * scY);
-    }
-  });
-
-  /* Hráči na minimape */
-  G.p.forEach((p, idx) => {
-    if(idx === 1 && (!net || !connected())) return;
-    const vp = V('p' + idx, p);
-    x.fillStyle = PLAYER_META[idx].color;
-    x.beginPath(); x.arc(mx + vp.x * scX, my + vp.y * scY, 3.5, 0, Math.PI * 2); x.fill();
-  });
-
-  /* Zlodej alebo poruchy na minimape */
-  if(G.th){
-    x.fillStyle = '#ef4444';
-    x.beginPath(); x.arc(mx + G.th.x * scX, my + G.th.y * scY, 3, 0, Math.PI * 2); x.fill();
-  }
-
-  x.restore();
-  x.fillStyle = '#fde047'; x.font = '900 8px "Nunito",sans-serif'; x.textAlign = 'center';
-  x.fillText('🗺️ MAPA', mx + mw / 2, my + mh - 3);
-  x.restore();
-
-  /* Šípka ku Co-op partnerovi */
   if(net && connected() && G.p[1]){
     const otherId = 1 - myId;
     const partner = G.p[otherId];
@@ -1374,7 +1329,7 @@ function draw(dt = 0.016){
   }
 
   drawEdgeArrows(now);
-  drawMiniMap(now);
+  drawCoopPartnerArrow();
 
   if(joy && !inMenu() && !isModalOpen()){
     x.save();
