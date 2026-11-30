@@ -510,7 +510,11 @@ function sim(dt){
       if(Math.random() < .18) spawnSparks(cs.x, cs.y - 10, 1, 'cash');
       cs.t -= dt;
       if(cs.t <= 0){
-        cs.st = 0; cs.cash += Math.round((pr() * 2.10 + 95) * inMult * attrMult('casino'));
+        cs.st = 0;
+        const csBase = Math.round((pr() * 2.10 + 95) * inMult * attrMult('casino')), csRoll = Math.random();
+        if(csRoll < .06){ cs.cash += csBase * 4; fx(cs.x, cs.y - 30, '🎰 JACKPOT! +$' + (csBase * 4)); spawnSparks(cs.x, cs.y - 10, 14, 'star'); snd('cash', cs.x, cs.y); }
+        else if(csRoll < .24){ const lost = Math.min(cs.cash, Math.round(csBase * .8)); cs.cash -= lost; fx(cs.x, cs.y - 30, '💸 Hosť vyhral' + (lost > 0 ? ' -$' + lost : '')); }
+        else cs.cash += Math.round(csBase * 1.2);
         const g = G.gs.find(a => a.id === cs.guestId); cs.guestId = null;
         if(g){
           adjGuestSat(g, 'f', 16);
