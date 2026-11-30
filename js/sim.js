@@ -573,6 +573,12 @@ function sim(dt){
   if(hasT('heli')){
     if(!G.heliEv) G.heliEv = { timer: 45 };
     G.heliEv.timer -= dt;
+    const hpad = G.heli[0];
+    if(G.heliEv.timer <= 10 && G.heliEv.timer > 0 && !G.heliEv.warned && hpad && !hpad.guestId){ G.heliEv.warned = true; fx(hpad.x, hpad.y - 50, '🚁 Vrtuľník pristane o 10 s – čakaj pri heliporte!'); snd('boost', hpad.x, hpad.y); }
+    if(G.heliEv.greetT > 0 && hpad){
+      G.heliEv.greetT -= dt;
+      if(G.p.some(pl => pl && dist(pl.x, pl.y, hpad.x, hpad.y + 30) < 85)){ G.heliEv.greetT = 0; hpad.greeted = true; fx(hpad.x, hpad.y - 40, '🤝 Privítaný! VIP platí o 50 % viac'); spawnSparks(hpad.x, hpad.y, 10, 'star'); }
+    }
     if(G.heliEv.timer <= 0){
       const pad = G.heli.find(h => h.st === 0 && !h.guestId);
       if(pad && G.gs.length < 40){
@@ -580,7 +586,7 @@ function sim(dt){
         const gid = nid++;
         const prof = createGuestProfile({ rich: true, isBus: false, isVip: false });
         G.gs.push({ id: gid, x: pad.x, y: pad.y + 32, mode: 'heli', heliIdx: pad.id, rich: true, heliVip: true, pt: 0, wt: 0, inZone: 'heli', wps: [], navKey: '', prof, wantIcon: '🚁' });
-        pad.guestId = gid;
+        pad.guestId = gid; G.heliEv.warned = false; G.heliEv.greetT = 10; pad.greeted = false;
         snd('boost', pad.x, pad.y); spawnSparks(pad.x, pad.y, 16, 'star');
         fx(pad.x, pad.y - 40, '🚁 VIP hosť priletel vrtuľníkom!');
       }else G.heliEv.timer = 8;
@@ -593,7 +599,7 @@ function sim(dt){
       if(hl.t <= 0){
         hl.st = 0;
         const g = G.gs.find(a => a.id === hl.guestId); hl.guestId = null;
-        hl.cash += Math.round((pr() * 4.0 + 350) * (g && g.heliVip ? 1.5 : 1) * attrMult('heli'));
+        hl.cash += Math.round((pr() * 4.0 + 350) * (g && g.heliVip ? 1.5 : 1) * (hl.greeted ? 1.5 : 1) * attrMult('heli')); hl.greeted = false;
         if(g){
           adjGuestSat(g, 'f', 18);
           mood(g, 1); recordBusGuestCompleted(g); recordVipGuestCompleted(g);
