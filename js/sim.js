@@ -1359,8 +1359,9 @@ function sim(dt){
       const allowRooms = zMode === 'all' || zMode === 'rooms';
       const allowHyg   = zMode === 'all' || zMode === 'hygiene';
       const allowAttr  = zMode === 'all' || zMode === 'attr';
+      const allowCommon = zMode === 'all';
 
-      if((n.trash || 0) < maxTrash){
+      if(allowCommon && (n.trash || 0) < maxTrash){
         for(let ti = G.trash.length - 1; ti >= 0; ti--){
           if(dist(n.x, n.y, G.trash[ti].x, G.trash[ti].y) < 30){
             n.trash = (n.trash || 0) + 1; G.trash.splice(ti, 1); snd('pick');
@@ -1388,7 +1389,7 @@ function sim(dt){
         ['rooftop', G.rooftop, 30], ['vipwing', G.vipwing, 45], ['parking', G.parking, 25]
       ].find(([k, arr]) => hasT(k) && Array.isArray(arr) && arr.some(sp => sp.cash > 0 && free(`mai_e_${k}_${sp.id}`))) : null;
 
-      const floorTrash = G.trash.find(t => free('mai_tr_' + t.id)) || null;
+      const floorTrash = allowCommon ? (G.trash.find(t => free('mai_tr_' + t.id)) || null) : null;
       const urgent = dirtyWc || dirtyShw || dirtyRoomIdx >= 0 || (allowHyg && S.wp <= 4) || (allowHyg && !hasLif && hasT('shw') && (S.towels || 0) <= 4);
 
       if((n.trash || 0) >= maxTrash - 1 || ((n.trash || 0) > 0 && !urgent && !poolCash && !saunaCash && !cinemaCash && !casinoCash && !skybarCash && !heliCash && !eastCashCandidate && !floorTrash)){
@@ -1494,6 +1495,7 @@ function sim(dt){
     }else if(n.k === 'wai'){
       n.actIcon = '🍸';
       const hIdx = hasT('rest') ? (G.tables || []).findIndex(tb => tb.guestId && tb.dish) : -1;
+      const dirtyIdx = hasT('rest') ? (G.tables || []).findIndex((tb, i) => tb.dirty && free('wai_clean_' + i)) : -1;
       const skyCashWai = (n.carry || 0) === 0 && hasT('skybar') && !stf.lou ? G.skybar.find(b => b.cash > 0) : null;
       if(hasT('rest') && hIdx >= 0){
         const hTbl = G.tables[hIdx];
@@ -1505,6 +1507,24 @@ function sim(dt){
           setNavTarget(n, 'wai_tbl_' + hIdx, { zone: 'rest_t' + hIdx, entry: [785, 855], door: [815, 855], target: [hTbl.x, hTbl.y + 28] });
           if(followWaypoints(n, npcSpeed, dt)) n.w = (n.w || 0) + dt * 11;
           else{ n.w = 0; wantToMove = false; if(n.t <= 0){ n.t = 1.3 / u; n.carry = 0; hTbl.dish = false; hTbl.eatT = 3.5; fx(hTbl.x, hTbl.y - 20, '🍸🍽️'); spawnSparks(hTbl.x, hTbl.y - 8, 6, 'steam'); snd('pick'); addStaffXp('wai', ni, 5, n.x, n.y); n.navKey = ''; } }
+        }
+      }else if(dirtyIdx >= 0){
+        const dirtyTbl = G.tables[dirtyIdx];
+        setNavTarget(n, 'wai_clean_' + dirtyIdx, { zone: 'rest_t' + dirtyIdx, entry: [785, 855], door: [815, 855], target: [dirtyTbl.x, dirtyTbl.y + 28] });
+        if(followWaypoints(n, npcSpeed, dt)) n.w = (n.w || 0) + dt * 11;
+        else{
+          n.w = 0; wantToMove = false;
+          if(n.t <= 0){
+            n.t = 1.5 / u;
+            if(dirtyTbl.cash > 0){ money(dirtyTbl.cash, n.x, n.y, 'rest'); dirtyTbl.cash = 0; snd('cash', n.x, n.y); }
+            if(dirtyTbl.dirty){
+              dirtyTbl.dirty = false;
+              if(S.stats) S.stats.cleaned = (S.stats.cleaned || 0) + 1;
+              spawnSparks(dirtyTbl.x, dirtyTbl.y, 8, 'star'); snd('clean', dirtyTbl.x, dirtyTbl.y);
+              addStaffXp('wai', ni, 4, n.x, n.y);
+            }
+            n.navKey = ''; n.wps = [];
+          }
         }
       }else if(skyCashWai){
         setNavTarget(n, 'wai_sky_' + skyCashWai.id, { zone: 'skybar', entry: [1125, 775], door: [1145, 775], target: [skyCashWai.x, skyCashWai.y + 40] });
@@ -1599,7 +1619,7 @@ function sim(dt){
         if(followWaypoints(n, npcSpeed, dt)) n.w = (n.w || 0) + dt * 11;
         else{ n.w = 0; wantToMove = false; atTarget = true; n.actIcon = ''; }
       }
-    }else{
+    }else if(n.k === 'sec'){
       n.actIcon = '🛡️';
       const evFire = (G.dynEv && G.dynEv.active && G.dynEv.active.type === 'fire') ? G.dynEv.active : null;
       if(G.th){
@@ -1638,6 +1658,9 @@ function sim(dt){
         if(followWaypoints(n, npcSpeed, dt)) n.w = (n.w || 0) + dt * 11;
         else{ n.w = 0; wantToMove = false; atTarget = true; n.actIcon = ''; }
       }
+    }else{
+      n.actIcon = '';
+      n.w = 0; wantToMove = false; atTarget = true;
     }
 
     if(!atTarget){

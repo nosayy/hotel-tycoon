@@ -1,7 +1,9 @@
 'use strict';
-const APP_VERSION = 'v3.9.3';
-const SAVE_VERSION = 4;
+const APP_VERSION = 'v3.9.5';
+const SAVE_VERSION = 5;
 const CHANGELOG = [
+  { ver: 'v3.9.5', date: '30.11.2026 21:44', notes: 'Plynulejší Co-op so zobrazením pingu, prehľad úloh AI personálu, denné výzvy s odmenami, prehľadnejšie financie s pomerovými ukazovateľmi a automatické zálohy s obnovou.' },
+  { ver: 'v3.9.4', date: '30.11.2026 21:29', notes: 'Skontrolované AI všetkých 13 typov personálu, opravené upratovanie stolov čašníkom a zber odpadu mimo zvolenej zóny, doplnené testy správania personálu a znížené zahltenie synchronizácie v Co-ope.' },
   { ver: 'v3.9.3', date: '30.11.2026 20:58', notes: 'Opravy udalostí, Prestige schopností, ratingu a ekonomiky cien služieb. Doplnená lokalizácia hlášok, recenzií, typov hostí a budov do EN/CZ/RU. Herný svet rozšírený na šírku 2440 px.' },
   { ver: 'v3.9.2', date: '30.11.2026 12:45', notes: 'Nové funkcie & opravy: doladený zlodej s vracaním peňazí pri chytení a zápisom strát do výdavkov hotela, smerová šípka ku Co-op partnerovi, tlačidlo rýchleho návratu na recepciu (🏠), vizuálne odlíšenie úrovní atrakcií (Lvl 2/3), séria 5 úloh (truhlica + Prestige bod), ikonky činností nad zamestnancami, VIP hostia prichádzajú priamo z parkoviska, opravené prekrývanie peňazí na parkovisku a škálovaný limit banky iných svetov.' },
   { ver: 'v3.9.1', date: '30.11.2026 10:00', notes: 'Vylepšenia a opravy: plne funkčný prepínač jazyka (SK/EN/CZ/RU), reálne VIP autá na parkovisku s príchodom bohatých hostí, interiér pre budovy Východného krídla + smerové šípky na podlahe, panel nastavení zvuku s posuvníkmi hlasitosti hudby a efektov, jasnejšie hlášky pri zmene Co-op roly a pulzujúce bubliny prianí pri čakaní.' },
@@ -341,6 +343,14 @@ const QUEST_DEFS = [
   { id: 'clean', firstLabel: 'Uprac izby, WC alebo sprchy', label: 'Uprac izby a sociálne zariadenia', target: 4, firstTarget: 4, reward: 85, step: 4, inc: 45 },
   { id: 'upgrade', firstLabel: 'Vylepši izbu', label: 'Vylepši izbu', target: 1, firstTarget: 1, reward: 150, step: 1, inc: 120 },
   { id: 'thief', firstLabel: 'Chyť zlodeja', label: 'Chyť zlodeja', target: 1, firstTarget: 1, reward: 120, step: 1, inc: 80 }
+];
+
+const DAILY_CHALLENGE_DEFS = [
+  { id: 'guests', label: 'Ubytuj hostí', stat: 'guests', target: 8, reward: 300 },
+  { id: 'clean', label: 'Uprac miestnosti', stat: 'cleaned', target: 10, reward: 250 },
+  { id: 'recycle', label: 'Zrecykluj odpad', stat: 'recycled', target: 6, reward: 220 },
+  { id: 'bags', label: 'Doruč batožinu', stat: 'bags', target: 5, reward: 280 },
+  { id: 'earn', label: 'Zarob peniaze', stat: 'earned', target: 1800, reward: 350 }
 ];
 
 const FUNNY_REVIEWS_GOOD = [

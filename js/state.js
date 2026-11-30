@@ -42,7 +42,7 @@ function makeDefaultAchievements(){ return { unlocked: {}, claimed: {} }; }
 function makeDefaultCoopTask(){ return { id: 'checkin', label: 'Spoločne ubytujte hostí', cur: 0, target: 5, reward: 220, count: 0 }; }
 
 function fresh(){
-  const sVer = typeof SAVE_VERSION !== 'undefined' ? SAVE_VERSION : 4;
+  const sVer = typeof SAVE_VERSION !== 'undefined' ? SAVE_VERSION : 5;
   return {
     S: {
       saveVer: sVer,
@@ -50,6 +50,7 @@ function fresh(){
       worlds: makeDefaultWorldsState(), outfit: ['manager','manager'], ownedOutfits: ['manager'],
       theme: 'default',
       questStreak: 0,
+      dailyChallenge: null,
       coopRoles: ['all', 'all'],
       coopTask: makeDefaultCoopTask(),
       up: { spd: 0, cap: 0, prof: 0, mag: 0, rec: 0, mai: 0, bel: 0, lif: 0, wai: 0, sec: 0, cin: 0, lou: 0, hel: 0, tec: 0, chf: 0, mgr: 0, med: 0 },
@@ -119,7 +120,7 @@ function migrateSave(raw){
   let data;
   try{ data = JSON.parse(JSON.stringify(raw)); }catch(_){ return null; }
   const S = data.S;
-  const sVer = typeof SAVE_VERSION !== 'undefined' ? SAVE_VERSION : 4;
+  const sVer = typeof SAVE_VERSION !== 'undefined' ? SAVE_VERSION : 5;
   const ver = Math.max(1, Math.floor(Number(data.saveVersion || S.saveVer || 1) || 1));
 
   if(ver < 4){
@@ -150,6 +151,7 @@ function migrateSave(raw){
   if(!S.achievements || typeof S.achievements !== 'object') S.achievements = makeDefaultAchievements();
   if(!Array.isArray(S.returning)) S.returning = [];
   if(!S.stats || typeof S.stats !== 'object') S.stats = makeDefaultStats();
+  if(!S.dailyChallenge || typeof S.dailyChallenge !== 'object') S.dailyChallenge = null;
   if(!S.pr || typeof S.pr !== 'object') S.pr = makeDefaultPr();
   if(typeof S.questStreak !== 'number') S.questStreak = 0;
 
@@ -162,7 +164,7 @@ function verifyStateIntegrity(g = G){
   if(!g || !g.S) return 0;
   let fixes = 0;
   const S = g.S;
-  const sVer = typeof SAVE_VERSION !== 'undefined' ? SAVE_VERSION : 4;
+  const sVer = typeof SAVE_VERSION !== 'undefined' ? SAVE_VERSION : 5;
   const fixNum = (obj, k, def, min = 0, max = Infinity) => {
     const v = Number(obj[k]);
     if(!isFinite(v) || v < min || v > max){
@@ -299,23 +301,53 @@ function readSaved(isCoop = false){
 }
 function refreshSaveButton(){ sv = readSaved(false); $('bc').style.display = sv ? 'block' : 'none'; }
 
+const AUTO_BACKUP_INTERVAL_MS = 2 * 60 * 1000;
+const AUTO_BACKUP_LIMIT = 5;
+
+function readAutoBackups(saveKey = role === 'host' ? 'mph_ult_1160_coop' : 'mph_ult_1160'){
+  try{
+    const backups = JSON.parse(localStorage.getItem(saveKey + '_auto') || '[]');
+    return Array.isArray(backups) ? backups.filter(b => b && Number.isFinite(b.savedAt) && b.data && b.data.S) : [];
+  }catch(error){
+    console.warn('Automatic save backup history could not be read.', error);
+    return [];
+  }
+}
+
+function createAutoBackup(saveKey, data, now = Date.now()){
+  const backups = readAutoBackups(saveKey);
+  if(backups.length && now - backups[0].savedAt < AUTO_BACKUP_INTERVAL_MS) return false;
+  backups.unshift({ savedAt: now, data });
+  try{
+    localStorage.setItem(saveKey + '_auto', JSON.stringify(backups.slice(0, AUTO_BACKUP_LIMIT)));
+    return true;
+  }catch(error){
+    console.warn('Automatic save backup could not be written.', error);
+    return false;
+  }
+}
+
 function save(){
   if(!G || (role !== 'solo' && role !== 'host')) return;
   try{
-    const sVer = typeof SAVE_VERSION !== 'undefined' ? SAVE_VERSION : 4;
-    const aVer = typeof APP_VERSION !== 'undefined' ? APP_VERSION : 'v3.9.3';
+    const sVer = typeof SAVE_VERSION !== 'undefined' ? SAVE_VERSION : 5;
+    const aVer = typeof APP_VERSION !== 'undefined' ? APP_VERSION : 'v3.9.5';
     G.S.saveVer = sVer;
     const key = role === 'host' ? 'mph_ult_1160_coop' : 'mph_ult_1160';
-    localStorage.setItem(key, JSON.stringify({
+    const data = {
       saveVersion: sVer,
       appVersion: aVer,
       S: G.S,
       quests: G.quests,
       qi: G.qi,
       reviews: G.reviews
-    }));
+    };
+    localStorage.setItem(key, JSON.stringify(data));
+    createAutoBackup(key, data);
     if(role === 'solo') refreshSaveButton();
-  }catch(_){}
+  }catch(error){
+    console.warn('Game save could not be written.', error);
+  }
 }
 
 function loadSavedDataIntoG(savedObj){
@@ -343,6 +375,9 @@ function loadSavedDataIntoG(savedObj){
   if(migrated.S.theme) G.S.theme = migrated.S.theme;
   if(Array.isArray(migrated.S.coopRoles)) G.S.coopRoles = migrated.S.coopRoles.slice(0, 2);
   if(migrated.S.coopTask) G.S.coopTask = Object.assign({}, migrated.S.coopTask);
+  if(migrated.S.dailyChallenge && typeof migrated.S.dailyChallenge === 'object'){
+    G.S.dailyChallenge = Object.assign({}, migrated.S.dailyChallenge);
+  }
   if(Array.isArray(migrated.S.returning)) G.S.returning = migrated.S.returning.slice(0, 20);
 
   if(Array.isArray(migrated.quests)){
@@ -379,6 +414,66 @@ function loadSavedDataIntoG(savedObj){
   STAFF_KINDS.forEach(k => { S.up[k] = 0; });
 
   verifyStateIntegrity(G);
+}
+
+function getDailyChallenge(now = Date.now()){
+  if(!G || !G.S) return null;
+  const date = new Date(now);
+  const day = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+  const defs = DAILY_CHALLENGE_DEFS;
+  let challenge = G.S.dailyChallenge;
+  let def = challenge && defs.find(item => item.id === challenge.id);
+  if(!def || challenge.day !== day){
+    const index = Math.floor(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()) / 86400000) % defs.length;
+    def = defs[index];
+    const stats = G.S.stats || makeDefaultStats();
+    challenge = G.S.dailyChallenge = {
+      day, id: def.id, baseline: Math.max(0, Number(stats[def.stat]) || 0),
+      progress: 0, claimed: false
+    };
+  }
+  const stats = G.S.stats || makeDefaultStats();
+  const current = Math.max(0, Number(stats[def.stat]) || 0);
+  challenge.progress = Math.min(def.target, Math.max(0, current - (Number(challenge.baseline) || 0)));
+  challenge.claimed = challenge.claimed === true;
+  return { ...def, ...challenge };
+}
+
+function doClaimDailyChallenge(aid){
+  if(!claimId(aid) || !G || !G.S || (role !== 'solo' && role !== 'host')) return false;
+  const challenge = getDailyChallenge();
+  if(!challenge || challenge.claimed || challenge.progress < challenge.target) return false;
+  G.S.dailyChallenge.claimed = true;
+  const reward = Math.round(challenge.reward * getWorld().payMult);
+  moneyCat(reward, 580, 930, 'events');
+  snd('quest', 580, 930);
+  fx(580, 895, t('🎯 Denná výzva splnená! +${amount}', { amount: reward }));
+  save();
+  return true;
+}
+
+function claimDailyChallenge(){
+  const aid = 'dc_' + sessionTag + '_' + myId + '_' + (++gseq);
+  if(role === 'guest'){
+    if(conn && conn.open) conn.send({ dc: 1, aid });
+    return;
+  }
+  doClaimDailyChallenge(aid);
+}
+
+function restoreAutoBackup(index){
+  if((role !== 'solo' && role !== 'host') || !Number.isInteger(index) || index < 0) return false;
+  const key = role === 'host' ? 'mph_ult_1160_coop' : 'mph_ult_1160';
+  const entry = readAutoBackups(key)[index];
+  if(!entry) return false;
+  const migrated = migrateSave(entry.data);
+  if(!migrated || !migrated.S || !Array.isArray(migrated.S.worlds)) return false;
+  G = fresh();
+  loadSavedDataIntoG(migrated);
+  if(typeof clearVisualCache === 'function') clearVisualCache();
+  save();
+  if(role === 'solo') refreshSaveButton();
+  return true;
 }
 
 /* ===== MANAŽMENT PERSONÁLU (XP, energia, zóny, smeny) ===== */
@@ -431,6 +526,50 @@ function getStaffEffMult(k, i = 0){
 function getMaidZone(i = 0){
   const z = G && G.S && G.S.staffCfg && G.S.staffCfg.zones ? G.S.staffCfg.zones['mai_' + i] : 'all';
   return ['all', 'rooms', 'hygiene', 'attr'].includes(z) ? z : 'all';
+}
+
+function getStaffTaskLabelKey(n){
+  if(!n) return 'Čaká na úlohu';
+  if(n.actIcon === '💤') return 'Oddychuje';
+  if(!n.navKey || String(n.navKey).includes('idle')) return 'Čaká na úlohu';
+  const key = String(n.navKey);
+  if(n.k === 'rec') return 'Obsluhuje recepciu';
+  if(n.k === 'bel') return key.startsWith('bel_pick_') ? 'Zbiera batožinu' : 'Doručuje batožinu';
+  if(n.k === 'lif'){
+    if(key.includes('towel') || key.includes('laun')) return 'Dopĺňa uteráky';
+    if(key.includes('shw')) return 'Upratuje sprchy';
+    if(key.includes('idle')) return 'Čaká na úlohu';
+    return 'Vyberá tržby z atrakcie';
+  }
+  if(n.k === 'mai'){
+    if(key.startsWith('mai_rm_')) return 'Upratuje izbu';
+    if(key.startsWith('mai_wc')) return 'Upratuje WC';
+    if(key.startsWith('mai_shw')) return 'Upratuje sprchy';
+    if(key.startsWith('mai_tbl_')) return 'Upratuje reštauráciu';
+    if(key.startsWith('mai_tr_') || key === 'mai_recyc') return 'Zbiera odpad';
+    if(key === 'mai_sup') return 'Dopĺňa zásoby';
+    if(key === 'mai_laun' || key === 'mai_towels') return 'Dopĺňa uteráky';
+    if(key.includes('idle')) return 'Čaká na úlohu';
+    return 'Vyberá tržby z atrakcie';
+  }
+  if(n.k === 'wai'){
+    if(key.startsWith('wai_clean_')) return 'Upratuje reštauráciu';
+    if(key === 'wai_kit') return 'Pripravuje jedlo';
+    if(key.startsWith('wai_tbl_')) return 'Podáva jedlo';
+    if(key.startsWith('wai_sky_')) return 'Vyberá tržby z atrakcie';
+    return 'Obsluhuje hostí';
+  }
+  if(n.k === 'tec') return key.includes('idle') ? 'Čaká na úlohu' : 'Opravuje poruchu';
+  if(n.k === 'chf') return key === 'chf_kit' ? 'Pripravuje jedlo' : 'Upratuje reštauráciu';
+  if(n.k === 'mgr') return key === 'mgr_tips' ? 'Zbiera prepitné' : 'Koordinuje tím';
+  if(n.k === 'med') return key.startsWith('med_help_') ? 'Pomáha hosťovi' : 'Čaká na úlohu';
+  if(n.k === 'sec'){
+    if(key === 'sec_fire') return 'Rieši požiar';
+    if(key === 'sec_around' || G && G.th) return 'Prenasleduje zlodeja';
+    return 'Stráži hotel';
+  }
+  if(['cin', 'lou', 'hel'].includes(n.k)) return key.includes('idle') ? 'Čaká na úlohu' : 'Vyberá tržby z atrakcie';
+  return 'Pracuje';
 }
 
 function doSetStaffZone(key, zone, aid){

@@ -37,10 +37,12 @@ function loop(now){
       G.p[0].j = jv;
       G.c1 = connected() ? 1 : 0;
       sim(dt);
-      if(connected() && now - lastNetSend >= 45){
+      if(connected() && shouldSendCoopState(now, lastNetSend)){
         lastNetSend = now;
         try{ conn.send({ s: packState(G) }); }catch(_){}
         G.ev = []; G.bubbles = []; G.pins = [];
+      }else if(connected() && conn.dataChannel && conn.dataChannel.bufferedAmount > COOP_MAX_BUFFERED_BYTES){
+        G.ev = [];
       }
     }else if(role === 'guest'){
       if(connected() && now - lastNetSend >= 45){
@@ -54,6 +56,7 @@ function loop(now){
     if(role === 'guest' && autoRetry && !connected() && now - lastTry > 4500) gConnect();
   }
 
+  if(net && !inMenu()) tickNetworkProbe(now);
   draw(dt);
 
   if(now - lastUiTick >= 150){

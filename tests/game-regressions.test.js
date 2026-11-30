@@ -108,7 +108,43 @@ test('save and load preserve player progress', () => {
     G = fresh();
     loadSavedDataIntoG(saved);
     return JSON.stringify({ money: G.S.money, worldId: G.S.worldId, saveVer: G.S.saveVer });
-  })()`)), { money: 12345, worldId: 2, saveVer: 4 });
+  })()`)), { money: 12345, worldId: 2, saveVer: 5 });
+});
+
+test('daily challenge progress can be claimed only once', () => {
+  const run = createGame();
+  assert.deepEqual(JSON.parse(run(`(() => {
+    const now = new Date();
+    const day = \`\${now.getFullYear()}-\${String(now.getMonth() + 1).padStart(2, '0')}-\${String(now.getDate()).padStart(2, '0')}\`;
+    G.S.dailyChallenge = { day, id: 'guests', baseline: 0, progress: 0, claimed: false };
+    G.S.stats.guests = 8;
+    const challenge = getDailyChallenge();
+    const first = doClaimDailyChallenge('daily-test-first');
+    const second = doClaimDailyChallenge('daily-test-second');
+    return JSON.stringify({ progress: challenge.progress, first, second, claimed: G.S.dailyChallenge.claimed });
+  })()`)), { progress: 8, first: true, second: false, claimed: true });
+});
+
+test('automatic backups keep five restore points and restore saved progress', () => {
+  const run = createGame();
+  assert.deepEqual(JSON.parse(run(`(() => {
+    role = 'solo';
+    G.S.money = 1234;
+    save();
+    G.S.money = 9999;
+    save();
+    for(let i = 1; i <= 6; i++){
+      createAutoBackup('test', { S: { money: i } }, i * AUTO_BACKUP_INTERVAL_MS);
+    }
+    const count = readAutoBackups('test').length;
+    const restored = restoreAutoBackup(0);
+    return JSON.stringify({ count, restored, money: G.S.money });
+  })()`)), { count: 5, restored: true, money: 1234 });
+});
+
+test('Co-op net status renders the ping without shadowing the translation helper', () => {
+  const run = createGame();
+  assert.equal(run(`role = 'host'; conn = { open: true }; lastRx = 0; netRttMs = 42; netUI(); lastNetSt.includes('Ping: 42 ms')`), true);
 });
 
 test('legacy saves migrate world progression to the current schema', () => {
@@ -129,7 +165,7 @@ test('legacy saves migrate world progression to the current schema', () => {
       money: migrated.S.money
     });
   })()`)), {
-    saveVersion: 4,
+    saveVersion: 5,
     unlockedWorlds: [1, 1, 0, 0, 0, 0],
     worldCount: 6,
     money: 2500
@@ -165,6 +201,19 @@ test('a late disconnect event cannot clear a replacement co-op connection', () =
     oldHandlers.close();
     return conn === newConn;
   })()`), true);
+});
+
+test('co-op host skips snapshots when the data channel is congested', () => {
+  const run = createGame();
+  assert.equal(run(`(() => {
+    conn = { dataChannel: { bufferedAmount: 64 * 1024 + 1 } };
+    return shouldSendCoopState(1000, 900);
+  })()`), false);
+  assert.equal(run(`(() => {
+    conn.dataChannel.bufferedAmount = 64 * 1024;
+    return shouldSendCoopState(1000, 900);
+  })()`), true);
+  assert.equal(run('shouldSendCoopState(974, 900)'), false);
 });
 
 test('Prestige progression unlocks each world in order', () => {
@@ -217,6 +266,78 @@ test('all hotel worlds simulate with finite finances and guest progression', () 
     assert.ok(world.guests > 0);
     assert.ok(world.earned > 0);
   }
+});
+
+test('all staff AI roles remain active in simulation', () => {
+  const run = createGame();
+  assert.deepEqual(JSON.parse(run(`(() => {
+    G = fresh();
+    G.S.worlds[0].built = WORLD_BUILDS[0].length;
+    G.S.money = 1000000;
+    STAFF_KINDS.forEach(kind => { G.S.staff[kind] = 1; });
+    resetWorldEntities();
+    npcSync();
+    G.tt = { t: 100000, car: 100000, trash: 100000 };
+    G.cars = [];
+    G.bus.timer = G.vip.timer = G.rush.timer = G.party.timer = G.hygiene.timer = 100000;
+    G.S.staffCfg.zones.mai_0 = 'rooms';
+    for(let tick = 0; tick < 200; tick++) sim(0.05);
+    return JSON.stringify({
+      hired: G.npc.map(n => n.k).sort(),
+      positionsValid: G.npc.every(n => Number.isFinite(n.x) && Number.isFinite(n.y)),
+      serviceStaffWorked: G.npc.some(n => n.k === 'chf' && G.kitchen.stock > 4)
+    });
+  })()`)), {
+    hired: ['bel', 'chf', 'cin', 'hel', 'lif', 'mai', 'med', 'mgr', 'rec', 'sec', 'tec', 'wai', 'lou'].sort(),
+    positionsValid: true,
+    serviceStaffWorked: true
+  });
+});
+
+test('waiter clears dirty restaurant tables when maids are assigned elsewhere', () => {
+  const run = createGame();
+  assert.equal(run(`(() => {
+    G = fresh();
+    G.S.worlds[0].built = WORLD_BUILDS[0].length;
+    G.S.money = 1000000;
+    G.S.staff.wai = 1;
+    G.S.staff.chf = 1;
+    G.S.staff.mai = 1;
+    G.S.staffCfg.zones.mai_0 = 'rooms';
+    resetWorldEntities();
+    npcSync();
+    G.tt = { t: 100000, car: 100000, trash: 100000 };
+    G.cars = [];
+    G.bus.timer = G.vip.timer = G.rush.timer = G.party.timer = G.hygiene.timer = 100000;
+    G.gs = [];
+    G.q = [];
+    G.tables[0].dirty = true;
+    for(let tick = 0; tick < 600; tick++) sim(0.05);
+    return G.tables[0].dirty;
+  })()`), false);
+});
+
+test('zone-assigned maids do not recycle trash from outside their zone', () => {
+  const run = createGame();
+  assert.deepEqual(JSON.parse(run(`(() => {
+    G = fresh();
+    G.S.worlds[0].built = WORLD_BUILDS[0].length;
+    G.S.money = 1000000;
+    G.S.staff.mai = 1;
+    G.S.staffCfg.zones.mai_0 = 'rooms';
+    resetWorldEntities();
+    npcSync();
+    G.tt = { t: 100000, car: 100000, trash: 100000 };
+    G.cars = [];
+    G.bus.timer = G.vip.timer = G.rush.timer = G.party.timer = G.hygiene.timer = 100000;
+    G.gs = [];
+    G.q = [];
+    const maid = G.npc.find(n => n.k === 'mai');
+    maid.x = 760; maid.y = 1015;
+    G.trash = [{ id: 99999, x: maid.x, y: maid.y, k: 'can' }];
+    for(let tick = 0; tick < 200; tick++) sim(0.05);
+    return JSON.stringify({ trashLeft: G.trash.length, recycled: G.S.stats.recycled || 0 });
+  })()`)), { trashLeft: 1, recycled: 0 });
 });
 
 test('all outfit names and descriptions are translated in supported languages', () => {

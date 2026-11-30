@@ -1,4 +1,22 @@
 let netMetaTick = 0;
+let netRttMs = null, lastNetProbe = 0;
+const COOP_STATE_INTERVAL = 75;
+const COOP_MAX_BUFFERED_BYTES = 64 * 1024;
+const COOP_PROBE_INTERVAL = 2000;
+
+function shouldSendCoopState(now, lastSent){
+  if(now - lastSent < COOP_STATE_INTERVAL) return false;
+  const bufferedAmount = conn && conn.dataChannel && conn.dataChannel.bufferedAmount;
+  return !Number.isFinite(bufferedAmount) || bufferedAmount <= COOP_MAX_BUFFERED_BYTES;
+}
+
+function tickNetworkProbe(now){
+  if(!connected() || now - lastNetProbe < COOP_PROBE_INTERVAL) return;
+  const bufferedAmount = conn && conn.dataChannel && conn.dataChannel.bufferedAmount;
+  if(Number.isFinite(bufferedAmount) && bufferedAmount > COOP_MAX_BUFFERED_BYTES) return;
+  lastNetProbe = now;
+  try{ conn.send({ np: now }); }catch(_){}
+}
 
 function pushLocalBubble(pid, text){
   if(!text) return;
@@ -99,6 +117,7 @@ const connected = () => !!(conn && conn.open && nowt() - lastRx < 6000);
 
 function closeNet(){
   connecting = false; autoRetry = false; gotFirstState = false; netMetaTick = 0;
+  netRttMs = null; lastNetProbe = 0;
   if(conn){ try{ conn.close(); }catch(_){} conn = null; }
   if(peer){ try{ peer.destroy(); }catch(_){} peer = null; }
   $('bd').style.display = 'none';
@@ -109,7 +128,7 @@ function packState(g){
   const out = {
     ...g,
     gs: g.gs.map(({ wps, navKey, ...rest }) => rest),
-    npc: g.npc.map(({ wps, navKey, chkX, chkY, chkT, ...rest }) => rest),
+    npc: g.npc.map(({ wps, chkX, chkY, chkT, ...rest }) => rest),
     th: g.th ? (({ wps, navKey, ...rest }) => rest)(g.th) : null
   };
   if(!sendMeta){
@@ -127,6 +146,7 @@ function hookConn(c){
   conn = c; lastRx = nowt(); netMetaTick = 0;
   const onOpen = () => {
     lastRx = nowt(); connecting = false; netMetaTick = 0; clearVisualCache();
+    netRttMs = null; lastNetProbe = 0;
     if(!userPausedInMenu){ $('menu').style.display = 'none'; updateTopBarsVisibility(); }
     if(role === 'host'){
       setMsg('Hráč 2 pripojený! Kód: ' + code);
@@ -138,6 +158,13 @@ function hookConn(c){
   c.on('data', d => {
     lastRx = nowt();
     if(!d || typeof d !== 'object') return;
+    if(Number.isFinite(d.np) && d.np >= 0){
+      if(conn && conn.open) try{ conn.send({ na: d.np }); }catch(_){}
+    }
+    if(Number.isFinite(d.na)){
+      const sample = nowt() - d.na;
+      if(sample >= 0 && sample < 60000) netRttMs = sample;
+    }
     if(d.em && typeof d.em === 'string'){
       if(claimId(d.aid)){
         const sPid = (typeof d.pid === 'number') ? d.pid : (role === 'host' ? 1 : 0);
@@ -176,6 +203,7 @@ function hookConn(c){
       if(typeof d.ac === 'string' && typeof doClaimAchievement === 'function') doClaimAchievement(d.ac, d.aid);
       if(typeof d.thm === 'string' && typeof doEquipTheme === 'function') doEquipTheme(d.thm, d.aid);
       if(typeof d.cr === 'string' && typeof doSetCoopRole === 'function') doSetCoopRole(typeof d.pid === 'number' ? d.pid : 1, d.cr, d.aid);
+      if(d.dc === 1 && typeof doClaimDailyChallenge === 'function') doClaimDailyChallenge(d.aid);
     }else if(d.s && d.s.S && Array.isArray(d.s.p)){
       const prevWorld = G && G.S ? G.S.worldId : 0;
       const prevBuilt = G ? curBuilt() : 0;
@@ -298,10 +326,13 @@ function startNet(isHost){
 }
 
 function netUI(){
-  let t = '', b = false;
-  if(role === 'host') t = connected() ? '🟢 Co-op · kód ' + code : (G && G.c1 === 0 && lastRx ? '🔴 Hráč 2 odpojený · ' + code : '🟡 Čakám na H2 · ' + code);
-  else if(role === 'guest'){ t = connected() ? '🟢 Co-op' : (connecting ? '🟡 Pripájam…' : '🔴 Odpojený'); b = !connected(); }
-  if(t !== lastNetSt){ lastNetSt = t; $('st').textContent = t; }
+  let statusText = '', b = false;
+  const ping = Number.isFinite(netRttMs) ? Math.round(netRttMs) : null;
+  const signal = ping === null ? '⚪' : ping < 120 ? '🟢' : ping < 250 ? '🟡' : '🔴';
+  const pingText = ping === null ? t('Ping…') : t('Ping: {ping} ms', { ping });
+  if(role === 'host') statusText = connected() ? `${signal} Co-op · ${pingText} · ${t('Kód')} ${code}` : (G && G.c1 === 0 && lastRx ? '🔴 Hráč 2 odpojený · ' + code : '🟡 Čakám na H2 · ' + code);
+  else if(role === 'guest'){ statusText = connected() ? `${signal} Co-op · ${pingText}` : (connecting ? '🟡 Pripájam…' : '🔴 Odpojený'); b = !connected(); }
+  if(statusText !== lastNetSt){ lastNetSt = statusText; $('st').textContent = statusText; }
   $('rc').style.display = b ? 'inline-block' : 'none';
   $('tpBtn').style.display = connected() ? 'inline-block' : 'none';
   { const crb = $('coopRoleBtn'); if(crb) crb.style.display = connected() ? 'inline-block' : 'none'; }

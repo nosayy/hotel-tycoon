@@ -23,6 +23,14 @@ test('menu, language switching, changelog, and solo game startup work', async ({
   await page.locator('#bn').click();
   await expect(page.locator('#menu')).toBeHidden();
   await expect(page.locator('body')).toHaveClass(/game-active/);
+  await expect(page.locator('#dailyChallengeBanner')).toBeVisible();
+  await page.evaluate(() => {
+    const challenge = getDailyChallenge();
+    G.S.stats[challenge.stat] = challenge.baseline + challenge.target;
+  });
+  await expect(page.locator('.daily-challenge-claim')).toBeVisible();
+  await page.locator('.daily-challenge-claim').click();
+  await expect(page.locator('#dailyChallengeBanner')).toContainText('Daily challenge completed');
   await page.locator('#reviewsBtn').click();
   await expect(page.locator('#reviewsModal')).toBeVisible();
   await expect(pageErrors).toEqual([]);
@@ -40,9 +48,14 @@ test('backup export and import restore saved progress', async ({ page }) => {
   await page.locator('#menuBtn').click();
   await page.locator('#bbk').click();
   await expect(page.locator('#backupModal')).toBeVisible();
+  await expect(page.locator('#autoBackupList .auto-backup-row')).toHaveCount(1);
   await page.locator('#bkExportBtn').click();
   const backupCode = await page.locator('#backupText').inputValue();
   expect(backupCode).not.toBe('');
+  page.once('dialog', dialog => dialog.accept());
+  await page.locator('#autoBackupList .auto-backup-row button').click();
+  await expect(page.locator('#bkStatus')).toContainText('Záloha obnovená.');
+  expect(await page.evaluate(() => G.S.money)).toBe(0);
 
   await page.evaluate(() => {
     G.S.money = 7;
