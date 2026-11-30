@@ -16,10 +16,34 @@ cv.addEventListener('wheel', e => {
   targetZoom = cl(targetZoom + (e.deltaY < 0 ? 0.1 : -0.1), 0.72, 1.65);
 }, { passive: false });
 
+/* ===== NASTAVENIA ZVUKU (režim + posuvníky hlasitosti) ===== */
+function syncAudioUi(){
+  if(typeof audioCfg === 'undefined') return;
+  const ic = audioCfg.mode === 'mute' ? '🔇' : audioCfg.mode === 'sfx' ? '🔔' : '🔊';
+  if($('mute')) $('mute').textContent = ic;
+  const sPct = Math.round((audioCfg.sfxVol || 0) * 100);
+  const mPct = Math.round((audioCfg.musVol || 0) * 100);
+  if($('sfxVolRange')) $('sfxVolRange').value = sPct;
+  if($('sfxVolVal')) $('sfxVolVal').textContent = sPct + ' %';
+  if($('musVolRange')) $('musVolRange').value = mPct;
+  if($('musVolVal')) $('musVolVal').textContent = mPct + ' %';
+  document.querySelectorAll('#audioModeRow button').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.amode === audioCfg.mode);
+  });
+}
 $('mute').onclick = () => {
-  mute = !mute; $('mute').textContent = mute ? '🔇' : '🔊';
-  if(!mute && typeof initAudio === 'function') initAudio();
+  if(typeof initAudio === 'function') initAudio();
+  jEnd();
+  syncAudioUi();
+  document.body.classList.add('modal-audio');
 };
+if($('audioClose')) $('audioClose').onclick = () => document.body.classList.remove('modal-audio');
+document.querySelectorAll('#audioModeRow button').forEach(btn => {
+  btn.onclick = () => { if(typeof setAudioMode === 'function') setAudioMode(btn.dataset.amode); };
+});
+if($('sfxVolRange')) $('sfxVolRange').oninput = e => { if(typeof setSfxVol === 'function') setSfxVol(e.target.value); };
+if($('musVolRange')) $('musVolRange').oninput = e => { if(typeof setMusVol === 'function') setMusVol(e.target.value); };
+syncAudioUi();
 
 function closeEmoteBar(){ document.body.classList.remove('emote-open'); }
 (function(){
@@ -443,7 +467,7 @@ $('bkExportBtn').onclick = () => {
   try{
     if(G && role === 'solo') save();
     const sVer = typeof SAVE_VERSION !== 'undefined' ? SAVE_VERSION : 4;
-    const aVer = typeof APP_VERSION !== 'undefined' ? APP_VERSION : 'v3.9.0';
+    const aVer = typeof APP_VERSION !== 'undefined' ? APP_VERSION : 'v3.9.1';
     const data = (G && role === 'solo')
       ? { saveVersion: sVer, appVersion: aVer, S: G.S, quests: G.quests, qi: G.qi, reviews: G.reviews }
       : readSaved(false);
@@ -565,6 +589,7 @@ function upUI(){
     const curR = (G.S && G.S.coopRoles && G.S.coopRoles[myId]) || 'all';
     const defR = COOP_ROLES[curR] || COOP_ROLES.all;
     roleBtn.textContent = defR.label.split(' ')[0] + ' Rola';
+    roleBtn.title = `${defR.label} — ${defR.desc}`;
   }
 
   const hasBoost = activeGame && G.boost && G.boost.rem > 0;
@@ -699,9 +724,9 @@ cv.addEventListener('pointerdown', e => {
   if(document.body.classList.contains('emote-open')) closeEmoteBar();
   if(inMenu() || isModalOpen()) return;
   if(joy && !e.isPrimary) return;
-  
+
   if(typeof initAudio === 'function') initAudio();
-  
+
   requestWakeLock();
   joy = { id: e.pointerId, sx: e.clientX, sy: e.clientY, cx: e.clientX, cy: e.clientY };
   jv = [0, 0];
