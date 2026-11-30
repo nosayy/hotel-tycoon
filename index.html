@@ -4,11 +4,11 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
   <meta name="theme-color" content="#3f78db">
-  <title>My Perfect Hotel Co-op v3.9.0</title>
+  <title>My Perfect Hotel Co-op v3.9.1</title>
   <link rel="manifest" href="manifest.json">
   <link rel="icon" type="image/png" href="icon-192.png">
-  <link rel="stylesheet" href="style.css?v=3.9.0">
-  <link rel="stylesheet" href="touch.css?v=3.9.0">
+  <link rel="stylesheet" href="style.css?v=3.9.1">
+  <link rel="stylesheet" href="touch.css?v=3.9.1">
 </head>
 <body>
   <canvas id="c"></canvas>
@@ -21,29 +21,30 @@
         <div class="menu-icon">🏨</div>
         <h1>Hotel Tycoon</h1>
       </div>
-      <div class="menu-sub">Grand Hotel Edition v3.9.0 · Solo &amp; Co-op</div>
+      <div class="menu-sub">Grand Hotel Edition v3.9.1 · Solo &amp; Co-op</div>
 
       <div class="menu-primary">
-        <button id="bc" class="btn-green btn-hero" style="display:none">▶ Pokračovať v hre</button>
-        <button id="bn" class="btn-amber btn-hero">✨ Nová hra</button>
+        <button id="bc" class="btn-green btn-hero" style="display:none" data-i18n="▶ Pokračovať v hre">▶ Pokračovať v hre</button>
+        <button id="bn" class="btn-amber btn-hero" data-i18n="✨ Nová hra">✨ Nová hra</button>
       </div>
 
-      <div class="menu-divider"><span>SPOLOČNÉ HRANIE (CO-OP)</span></div>
+      <div class="menu-divider"><span data-i18n="SPOLOČNÉ HRANIE (CO-OP)">SPOLOČNÉ HRANIE (CO-OP)</span></div>
 
-      <button id="bh" class="btn-purple">👥 Vytvoriť Co-op miestnosť</button>
+      <button id="bh" class="btn-purple" data-i18n="👥 Vytvoriť Co-op miestnosť">👥 Vytvoriť Co-op miestnosť</button>
       <div class="coop-row">
-        <input id="code" type="text" maxlength="4" inputmode="numeric" placeholder="Kód">
-        <button id="bj" class="btn-blue" style="flex:1">🔗 Pripojiť sa</button>
+        <input id="code" type="text" maxlength="4" inputmode="numeric" placeholder="Kód" data-i18n-placeholder="Kód">
+        <button id="bj" class="btn-blue" style="flex:1" data-i18n="🔗 Pripojiť sa">🔗 Pripojiť sa</button>
       </div>
 
       <div id="msg"></div>
-      <button id="cp" class="btn-slate" style="display:none">📋 Skopírovať kód</button>
-      <button id="bs" class="btn-green" style="display:none">🚀 Spustiť hru</button>
-      <button id="bd" class="btn-danger" style="display:none">🚪 Odpojiť Co-op</button>
+      <button id="cp" class="btn-slate" style="display:none" data-i18n="📋 Skopírovať kód">📋 Skopírovať kód</button>
+      <button id="bs" class="btn-green" style="display:none" data-i18n="🚀 Spustiť hru">🚀 Spustiť hru</button>
+      <button id="bd" class="btn-danger" style="display:none" data-i18n="🚪 Odpojiť Co-op">🚪 Odpojiť Co-op</button>
 
       <div class="menu-footer-row">
-        <button id="bbk" class="btn-ghost" type="button">💾 Záloha / Prenos</button>
-        <button id="bcl" class="btn-ghost" type="button">📜 Novinky v3.9</button>
+        <button id="bbk" class="btn-ghost" type="button" data-i18n="💾 Záloha / Prenos">💾 Záloha / Prenos</button>
+        <button id="bcl" class="btn-ghost" type="button" data-i18n="📜 Novinky v3.9.1">📜 Novinky v3.9.1</button>
+        <button id="lang-toggle-btn" class="btn-ghost" type="button" style="flex:0.6" title="Jazyk" data-i18n-title="Jazyk">🇸🇰 SK</button>
       </div>
     </div>
   </div>
@@ -53,20 +54,20 @@
     <div id="hudTop">
       <div class="hud-group hud-stats">
         <div id="hudMoney" class="pill pill-money">💵 $0</div>
-        <div id="hudRate" class="pill pill-rate" style="cursor:pointer" title="Klikni pre recenzie hostí">⭐ 3.0</div>
+        <div id="hudRate" class="pill pill-rate" style="cursor:pointer" title="Klikni pre recenzie hostí" data-i18n-title="Recenzie">⭐ 3.0</div>
         <div id="hudWorld" class="pill pill-world">🏙️</div>
       </div>
       <div class="hud-group hud-actions">
-        <button id="upHudBtn" class="icon-btn icon-btn-accent" type="button" title="Kancelária vylepšení">🏢</button>
-        <button id="staffBtn" class="icon-btn" type="button" title="Manažment personálu">👥</button>
-        <button id="finBtn" class="icon-btn" type="button" title="Financie & Ceny">💰</button>
-        <button id="achBtn" class="icon-btn" type="button" title="Úspechy & Farby hotela">🏆</button>
-        <button id="statsBtn" class="icon-btn" type="button" title="Štatistiky">📊</button>
-        <button id="reviewsBtn" class="icon-btn" type="button" title="Recenzie & Prestíž">📝</button>
-        <button id="worldBtn" class="icon-btn" type="button" title="Výber hotela">🌍</button>
-        <button id="wardrobeBtn" class="icon-btn" type="button" title="Šatník & Obleky">👔</button>
-        <button id="mute" class="icon-btn" type="button" title="Zvuk">🔊</button>
-        <button id="menuBtn" class="icon-btn" type="button" title="Menu">⚙️</button>
+        <button id="upHudBtn" class="icon-btn icon-btn-accent" type="button" title="Kancelária vylepšení" data-i18n-title="🏢 Kancelária vylepšení">🏢</button>
+        <button id="staffBtn" class="icon-btn" type="button" title="Manažment personálu" data-i18n-title="Manažment personálu">👥</button>
+        <button id="finBtn" class="icon-btn" type="button" title="Financie & Ceny" data-i18n-title="Financie & Ceny">💰</button>
+        <button id="achBtn" class="icon-btn" type="button" title="Úspechy & Farby hotela" data-i18n-title="Úspechy & Farby">🏆</button>
+        <button id="statsBtn" class="icon-btn" type="button" title="Štatistiky" data-i18n-title="Štatistiky">📊</button>
+        <button id="reviewsBtn" class="icon-btn" type="button" title="Recenzie & Prestíž" data-i18n-title="Recenzie">📝</button>
+        <button id="worldBtn" class="icon-btn" type="button" title="Výber hotela" data-i18n-title="🌍 Výber hotela">🌍</button>
+        <button id="wardrobeBtn" class="icon-btn" type="button" title="Šatník & Obleky" data-i18n-title="Šatník">👔</button>
+        <button id="mute" class="icon-btn" type="button" title="Nastavenia zvuku" data-i18n-title="Zvuk">🔊</button>
+        <button id="menuBtn" class="icon-btn" type="button" title="Menu" data-i18n-title="Menu">⚙️</button>
       </div>
     </div>
 
@@ -98,8 +99,8 @@
   <div id="netBar">
     <span id="st"></span>
     <button id="coopRoleBtn" type="button" class="net-mini-btn" style="background:#0284c7" title="Prepnúť rolu v Co-ope">🎭 Rola</button>
-    <button id="tpBtn" type="button" class="net-mini-btn" style="background:#7c3aed" title="Teleportovať sa k partnerovi">🤝 K partnerovi</button>
-    <button id="rc" type="button" class="net-mini-btn" style="display:none">🔄 Znova</button>
+    <button id="tpBtn" type="button" class="net-mini-btn" style="background:#7c3aed" title="Teleportovať sa k partnerovi" data-i18n="🤝 K partnerovi">🤝 K partnerovi</button>
+    <button id="rc" type="button" class="net-mini-btn" style="display:none" data-i18n="🔄 Znova">🔄 Znova</button>
   </div>
 
   <div id="actionStack">
@@ -136,14 +137,36 @@
     <div id="dbgLog"><span class="dbg-ok">✅ Žiadne chyby. Pripravené.</span></div>
   </div>
 
+  <!-- Nastavenia zvuku -->
+  <div id="audioModal" class="modal-bg">
+    <div class="modal-box">
+      <div class="modal-title" data-i18n="🔊 Nastavenia zvuku">🔊 Nastavenia zvuku</div>
+      <div class="fin-card">
+        <div class="item-name" data-i18n="Režim zvuku">Režim zvuku</div>
+        <div class="seg-row" id="audioModeRow">
+          <button type="button" class="seg-btn" data-amode="all" data-i18n="🔊 Všetko">🔊 Všetko</button>
+          <button type="button" class="seg-btn" data-amode="sfx" data-i18n="🔔 Len efekty">🔔 Len efekty</button>
+          <button type="button" class="seg-btn" data-amode="mute" data-i18n="🔇 Ticho">🔇 Ticho</button>
+        </div>
+      </div>
+      <div class="fin-card">
+        <div class="fin-row"><span data-i18n="🔔 Hlasitosť efektov">🔔 Hlasitosť efektov</span><b id="sfxVolVal">100 %</b></div>
+        <input id="sfxVolRange" class="audio-slider" type="range" min="0" max="100" value="100">
+        <div class="fin-row" style="margin-top:6px"><span data-i18n="🎵 Hlasitosť hudby">🎵 Hlasitosť hudby</span><b id="musVolVal">65 %</b></div>
+        <input id="musVolRange" class="audio-slider" type="range" min="0" max="100" value="65">
+      </div>
+      <button id="audioClose" class="btn-slate" type="button" data-i18n="Zavrieť">Zavrieť</button>
+    </div>
+  </div>
+
   <!-- Potvrdenie novej hry -->
   <div id="confirmModal" class="modal-bg">
     <div class="modal-box">
-      <div class="modal-title">⚠️ Naozaj nová hra?</div>
-      <div style="font-size:14px;color:#cbd5e1;line-height:1.4">Aktuálny uložený postup sa vymaže a začnete budovať hotel odznova.</div>
+      <div class="modal-title" data-i18n="⚠️ Naozaj nová hra?">⚠️ Naozaj nová hra?</div>
+      <div style="font-size:14px;color:#cbd5e1;line-height:1.4" data-i18n="Aktuálny uložený postup sa vymaže a začnete budovať hotel odznova.">Aktuálny uložený postup sa vymaže a začnete budovať hotel odznova.</div>
       <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:4px">
-        <button id="confNo" class="btn-slate" type="button">Zrušiť</button>
-        <button id="confYes" class="btn-danger" type="button">Áno, nová hra</button>
+        <button id="confNo" class="btn-slate" type="button" data-i18n="Zrušiť">Zrušiť</button>
+        <button id="confYes" class="btn-danger" type="button" data-i18n="Áno, nová hra">Áno, nová hra</button>
       </div>
     </div>
   </div>
@@ -151,122 +174,122 @@
   <!-- Manažment personálu -->
   <div id="staffModal" class="modal-bg">
     <div class="modal-box">
-      <div class="modal-title">👥 Manažment personálu</div>
+      <div class="modal-title" data-i18n="👥 Manažment personálu">👥 Manažment personálu</div>
       <div id="staffControls"></div>
       <div id="staffList" style="display:flex;flex-direction:column;gap:8px"></div>
-      <button id="staffClose" class="btn-slate" type="button">Zavrieť</button>
+      <button id="staffClose" class="btn-slate" type="button" data-i18n="Zavrieť">Zavrieť</button>
     </div>
   </div>
 
   <!-- Financie a ceny -->
   <div id="financeModal" class="modal-bg">
     <div class="modal-box">
-      <div class="modal-title">💰 Financie &amp; Ceny hotela</div>
+      <div class="modal-title" data-i18n="💰 Financie & Ceny hotela">💰 Financie &amp; Ceny hotela</div>
       <div class="up-tabs">
-        <button type="button" id="finTabOver" class="up-tab active">📊 Prehľad</button>
-        <button type="button" id="finTabPrice" class="up-tab">🏷️ Ceny</button>
+        <button type="button" id="finTabOver" class="up-tab active" data-i18n="📊 Prehľad">📊 Prehľad</button>
+        <button type="button" id="finTabPrice" class="up-tab" data-i18n="🏷️ Ceny">🏷️ Ceny</button>
       </div>
       <div id="financeBody" style="display:flex;flex-direction:column;gap:8px"></div>
-      <button id="finClose" class="btn-slate" type="button">Zavrieť</button>
+      <button id="finClose" class="btn-slate" type="button" data-i18n="Zavrieť">Zavrieť</button>
     </div>
   </div>
 
   <!-- Úspechy & Farby hotela -->
   <div id="achModal" class="modal-bg">
     <div class="modal-box">
-      <div class="modal-title">🏆 Úspechy &amp; Štýl hotela</div>
+      <div class="modal-title" data-i18n="🏆 Úspechy & Štýl hotela">🏆 Úspechy &amp; Štýl hotela</div>
       <div class="up-tabs">
-        <button type="button" id="achTabList" class="up-tab active">🏆 Úspechy</button>
-        <button type="button" id="achTabTheme" class="up-tab">🎨 Farby hotela</button>
+        <button type="button" id="achTabList" class="up-tab active" data-i18n="🏆 Úspechy">🏆 Úspechy</button>
+        <button type="button" id="achTabTheme" class="up-tab" data-i18n="🎨 Farby hotela">🎨 Farby hotela</button>
       </div>
       <div id="achBody" style="display:flex;flex-direction:column;gap:8px"></div>
-      <button id="achClose" class="btn-slate" type="button">Zavrieť</button>
+      <button id="achClose" class="btn-slate" type="button" data-i18n="Zavrieť">Zavrieť</button>
     </div>
   </div>
 
   <!-- Svety -->
   <div id="worldModal" class="modal-bg">
     <div class="modal-box">
-      <div class="modal-title">🌍 Výber hotela</div>
+      <div class="modal-title" data-i18n="🌍 Výber hotela">🌍 Výber hotela</div>
       <div id="worldList"></div>
-      <button id="worldClose" class="btn-slate" type="button">Zavrieť</button>
+      <button id="worldClose" class="btn-slate" type="button" data-i18n="Zavrieť">Zavrieť</button>
     </div>
   </div>
 
   <!-- Prestige strom -->
   <div id="prestigeModal" class="modal-bg">
     <div class="modal-box">
-      <div class="modal-title">🌳 Prestige strom schopností</div>
+      <div class="modal-title" data-i18n="🌳 Prestige strom schopností">🌳 Prestige strom schopností</div>
       <div id="prestigeList"></div>
-      <button id="prestigeClose" class="btn-slate" type="button">Späť</button>
+      <button id="prestigeClose" class="btn-slate" type="button" data-i18n="Späť">Späť</button>
     </div>
   </div>
 
   <!-- Šatník -->
   <div id="wardrobeModal" class="modal-bg">
     <div class="modal-box">
-      <div class="modal-title">👔 Šatník & Obleky</div>
+      <div class="modal-title" data-i18n="👔 Šatník & Obleky">👔 Šatník & Obleky</div>
       <div id="wardrobeList"></div>
-      <button id="wardrobeClose" class="btn-slate" type="button">Zavrieť</button>
+      <button id="wardrobeClose" class="btn-slate" type="button" data-i18n="Zavrieť">Zavrieť</button>
     </div>
   </div>
 
   <!-- Recenzie & Prestíž -->
   <div id="reviewsModal" class="modal-bg">
     <div class="modal-box">
-      <div class="modal-title">⭐ Recenzie hostí & Prestíž</div>
+      <div class="modal-title" data-i18n="⭐ Recenzie hostí & Prestíž">⭐ Recenzie hostí & Prestíž</div>
       <div id="reviewsSummary" style="font-size:13px;color:#fef08a;font-weight:800"></div>
       <div id="reviewsList" style="display:flex;flex-direction:column;gap:7px"></div>
-      <button id="reviewsClose" class="btn-slate" type="button">Zavrieť</button>
+      <button id="reviewsClose" class="btn-slate" type="button" data-i18n="Zavrieť">Zavrieť</button>
     </div>
   </div>
 
   <!-- Štatistiky hotela -->
   <div id="statsModal" class="modal-bg">
     <div class="modal-box">
-      <div class="modal-title">📊 Štatistiky hotela</div>
+      <div class="modal-title" data-i18n="📊 Štatistiky hotela">📊 Štatistiky hotela</div>
       <div id="statsGrid" class="stat-grid"></div>
-      <button id="statsClose" class="btn-slate" type="button">Zavrieť</button>
+      <button id="statsClose" class="btn-slate" type="button" data-i18n="Zavrieť">Zavrieť</button>
     </div>
   </div>
 
   <!-- História zmien (Changelog) -->
   <div id="changelogModal" class="modal-bg">
     <div class="modal-box">
-      <div class="modal-title">📜 História zmien (Changelog)</div>
+      <div class="modal-title" data-i18n="📜 História zmien (Changelog)">📜 História zmien (Changelog)</div>
       <div id="changelogList" style="display:flex;flex-direction:column;gap:8px"></div>
-      <button id="changelogClose" class="btn-slate" type="button">Zavrieť</button>
+      <button id="changelogClose" class="btn-slate" type="button" data-i18n="Zavrieť">Zavrieť</button>
     </div>
   </div>
 
   <!-- Záloha a prenos hry -->
   <div id="backupModal" class="modal-bg">
     <div class="modal-box">
-      <div class="modal-title">💾 Záloha &amp; Prenos hotela</div>
-      <div style="font-size:12.5px;color:#cbd5e1">Skopíruj si kód a vlož ho na druhom zariadení (mobil ↔ tablet).</div>
+      <div class="modal-title" data-i18n="💾 Záloha & Prenos hotela">💾 Záloha &amp; Prenos hotela</div>
+      <div style="font-size:12.5px;color:#cbd5e1" data-i18n="Skopíruj si kód a vlož ho na druhom zariadení (mobil ↔ tablet).">Skopíruj si kód a vlož ho na druhom zariadení (mobil ↔ tablet).</div>
       <textarea id="backupText" placeholder="Sem sa vygeneruje alebo sem vlož kód zálohy..."></textarea>
       <div id="bkStatus" style="font-size:12px;font-weight:800;color:#fde047;display:none"></div>
       <div class="coop-row">
-        <button id="bkExportBtn" class="btn-green" type="button" style="flex:1;font-size:13.5px">📤 Exportovať</button>
-        <button id="bkImportBtn" class="btn-amber" type="button" style="flex:1;font-size:13.5px">📥 Načítať</button>
+        <button id="bkExportBtn" class="btn-green" type="button" style="flex:1;font-size:13.5px" data-i18n="📤 Exportovať">📤 Exportovať</button>
+        <button id="bkImportBtn" class="btn-amber" type="button" style="flex:1;font-size:13.5px" data-i18n="📥 Načítať">📥 Načítať</button>
       </div>
-      <button id="bkClose" class="btn-slate" type="button">Zavrieť</button>
+      <button id="bkClose" class="btn-slate" type="button" data-i18n="Zavrieť">Zavrieť</button>
     </div>
   </div>
 
   <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js" defer></script>
-  <script src="js/config.js?v=3.9.0"></script>
-  <script src="js/audio.js?v=3.9.0"></script>
-  <script src="js/state.js?v=3.9.0"></script>
-  <script src="js/guests.js?v=3.9.0"></script>
-  <script src="js/economy.js?v=3.9.0"></script>
-  <script src="js/events.js?v=3.9.0"></script>
-  <script src="js/nav.js?v=3.9.0"></script>
-  <script src="js/sim.js?v=3.9.0"></script>
-  <script src="js/net.js?v=3.9.0"></script>
-  <script src="js/draw.js?v=3.9.0"></script>
-  <script src="js/ui.js?v=3.9.0"></script>
-  <script src="js/main.js?v=3.9.0"></script>
-  <script src="js/lang.js?v=3.9.0"></script>
+  <script src="js/config.js?v=3.9.1"></script>
+  <script src="js/audio.js?v=3.9.1"></script>
+  <script src="js/state.js?v=3.9.1"></script>
+  <script src="js/guests.js?v=3.9.1"></script>
+  <script src="js/economy.js?v=3.9.1"></script>
+  <script src="js/events.js?v=3.9.1"></script>
+  <script src="js/nav.js?v=3.9.1"></script>
+  <script src="js/sim.js?v=3.9.1"></script>
+  <script src="js/net.js?v=3.9.1"></script>
+  <script src="js/draw.js?v=3.9.1"></script>
+  <script src="js/ui.js?v=3.9.1"></script>
+  <script src="js/main.js?v=3.9.1"></script>
+  <script src="js/lang.js?v=3.9.1"></script>
 </body>
 </html>
