@@ -547,7 +547,24 @@ window.addEventListener('load', () => {
   rs();
   draw();
   if('serviceWorker' in navigator){
-    navigator.serviceWorker.register('./sw.js').catch(() => {});
+    navigator.serviceWorker.register('./sw.js').then(registration => {
+      registration.addEventListener('updatefound', () => {
+        const worker = registration.installing;
+        if(!worker) return;
+        worker.addEventListener('statechange', () => {
+          if(worker.state === 'activated' && navigator.serviceWorker.controller){
+            window.location.reload();
+          }
+        });
+
+        window.addEventListener('offline', () => {
+          if($('alertToast')) $('alertToast').textContent = '⚠️ Offline mode. Co-op requires an internet connection.';
+        });
+        window.addEventListener('online', () => {
+          if($('alertToast')) $('alertToast').textContent = '✅ Internet connection restored.';
+        });
+      });
+    }).catch(() => {});
   }
 });
 

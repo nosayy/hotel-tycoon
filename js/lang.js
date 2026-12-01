@@ -465,7 +465,6 @@ const UI_TRANSLATION_ROWS = {
   "Stráži hotel": ["Guarding the hotel", "Hlídá hotel", "Охраняет отель"],
   "Obsluhuje atrakciu": ["Operating an attraction", "Obsluhuje atrakci", "Обслуживает аттракцион"],
   "Pracuje": ["Working", "Pracuje", "Работает"],
-  "Ubytuj hostí": ["Check in guests", "Ubytuj hosty", "Заселите гостей"],
   "Uprac miestnosti": ["Clean rooms", "Uklidit pokoje", "Уберите номера"],
   "Zrecykluj odpad": ["Recycle trash", "Recykluj odpad", "Переработайте мусор"],
   "Doruč batožinu": ["Deliver luggage", "Doruč zavazadla", "Доставьте багаж"],

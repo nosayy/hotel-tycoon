@@ -5,9 +5,20 @@
   "scripts": {
     "test": "node --test tests/*.test.js",
     "test:e2e": "playwright test",
-    "test:all": "npm test && npm run test:e2e"
+    "test:all": "npm test && npm run test:e2e",
+    "lint": "for f in js/*.js tests/*.test.js tests/e2e/*.js; do node --check \"$f\" || exit 1; done",
+    "check": "npm run lint && npm run eslint && npm test",
+    "eslint": "eslint js/*.js tests/*.test.js tests/e2e/*.js",
+    "format:check": "prettier --check package.json .github/workflows/*.yml tests/*.test.js tests/e2e/*.js"
   },
   "devDependencies": {
-    "@playwright/test": "1.65.1"
+    "@eslint/js": "^10.0.1",
+    "@playwright/test": "1.65.1",
+    "eslint": "^10.16.0",
+    "globals": "^17.14.0",
+    "prettier": "^3.10.1"
+  },
+  "dependencies": {
+    "peerjs": "^1.5.4"
   }
 }

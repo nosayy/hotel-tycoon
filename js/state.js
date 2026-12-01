@@ -328,7 +328,7 @@ function createAutoBackup(saveKey, data, now = Date.now()){
 }
 
 function save(){
-  if(!G || (role !== 'solo' && role !== 'host')) return;
+  if(!G || (role !== 'solo' && role !== 'host')) return false;
   try{
     const sVer = typeof SAVE_VERSION !== 'undefined' ? SAVE_VERSION : 5;
     const aVer = typeof APP_VERSION !== 'undefined' ? APP_VERSION : 'v3.9.5';
@@ -345,8 +345,14 @@ function save(){
     localStorage.setItem(key, JSON.stringify(data));
     createAutoBackup(key, data);
     if(role === 'solo') refreshSaveButton();
+    return true;
   }catch(error){
     console.warn('Game save could not be written.', error);
+    if(typeof $ === 'function'){
+      const toast = $('alertToast');
+      if(toast) toast.textContent = '⚠️ Save could not be written. Export a backup if storage is unavailable.';
+    }
+    return false;
   }
 }
 

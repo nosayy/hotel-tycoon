@@ -262,8 +262,8 @@ function buildDetailedReview(g, avg, reason = ''){
   const worst = entries[0];
   const best = entries[entries.length - 1];
 
-  let textKey = '';
-  let textVars = {};
+  let textKey;
+  let textVars;
   if(reason){
     textKey = '„Odišiel som predčasne – {reason}.“';
     textVars = { reason };

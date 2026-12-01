@@ -1,83 +1,121 @@
-const { expect, test } = require('@playwright/test');
+const { expect, test } = require("@playwright/test");
 
-test.beforeEach(async ({ page }) => {
-  await page.route('https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js', route =>
-    route.fulfill({ contentType: 'application/javascript', body: '// Co-op network is not used in smoke tests.' })
-  );
-});
-
-test('menu, language switching, changelog, and solo game startup work', async ({ page }) => {
+test("menu, language switching, changelog, and solo game startup work", async ({
+  page,
+}) => {
   const pageErrors = [];
-  page.on('pageerror', error => pageErrors.push(error.message));
+  page.on("pageerror", (error) => pageErrors.push(error.message));
 
-  await page.goto('/');
-  await expect(page.locator('#menu')).toBeVisible();
-  await page.locator('#lang-toggle-btn').click();
-  await expect(page.locator('#bn')).toHaveText('✨ New Game');
+  await page.goto("/");
+  await expect(page.locator("#menu")).toBeVisible();
+  await page.locator("#lang-toggle-btn").click();
+  await expect(page.locator("#bn")).toHaveText("✨ New Game");
 
-  await page.locator('#bcl').click();
-  await expect(page.locator('#changelogModal')).toBeVisible();
-  await expect(page.locator('#changelogList')).toContainText('Fixed events');
-  await page.locator('#changelogClose').click();
+  await page.locator("#bcl").click();
+  await expect(page.locator("#changelogModal")).toBeVisible();
+  await expect(page.locator("#changelogList")).toContainText("Fixed events");
+  await page.locator("#changelogClose").click();
 
-  await page.locator('#bn').click();
-  await expect(page.locator('#menu')).toBeHidden();
-  await expect(page.locator('body')).toHaveClass(/game-active/);
-  await expect(page.locator('#dailyChallengeBanner')).toBeVisible();
+  await page.locator("#bn").click();
+  await expect(page.locator("#menu")).toBeHidden();
+  await expect(page.locator("body")).toHaveClass(/game-active/);
+  await expect(page.locator("#dailyChallengeBanner")).toBeVisible();
   await page.evaluate(() => {
     const challenge = getDailyChallenge();
     G.S.stats[challenge.stat] = challenge.baseline + challenge.target;
   });
-  await expect(page.locator('.daily-challenge-claim')).toBeVisible();
-  await page.locator('.daily-challenge-claim').click();
-  await expect(page.locator('#dailyChallengeBanner')).toContainText('Daily challenge completed');
-  await page.locator('#reviewsBtn').click();
-  await expect(page.locator('#reviewsModal')).toBeVisible();
+  await expect(page.locator(".daily-challenge-claim")).toBeVisible();
+  await page.locator(".daily-challenge-claim").click();
+  await expect(page.locator("#dailyChallengeBanner")).toContainText(
+    "Daily challenge completed",
+  );
+  await page.locator("#reviewsBtn").click();
+  await expect(page.locator("#reviewsModal")).toBeVisible();
   await expect(pageErrors).toEqual([]);
 });
 
-test('backup export and import restore saved progress', async ({ page }) => {
-  await page.goto('/');
-  await page.locator('#bn').click();
-  await expect(page.locator('body')).toHaveClass(/game-active/);
+test("backup export and import restore saved progress", async ({ page }) => {
+  await page.goto("/");
+  await page.locator("#bn").click();
+  await expect(page.locator("body")).toHaveClass(/game-active/);
   await page.evaluate(() => {
     G.S.money = 12345;
     save();
   });
 
-  await page.locator('#menuBtn').click();
-  await page.locator('#bbk').click();
-  await expect(page.locator('#backupModal')).toBeVisible();
-  await expect(page.locator('#autoBackupList .auto-backup-row')).toHaveCount(1);
-  await page.locator('#bkExportBtn').click();
-  const backupCode = await page.locator('#backupText').inputValue();
-  expect(backupCode).not.toBe('');
-  page.once('dialog', dialog => dialog.accept());
-  await page.locator('#autoBackupList .auto-backup-row button').click();
-  await expect(page.locator('#bkStatus')).toContainText('Záloha obnovená.');
+  await page.locator("#menuBtn").click();
+  await page.locator("#bbk").click();
+  await expect(page.locator("#backupModal")).toBeVisible();
+  await expect(page.locator("#autoBackupList .auto-backup-row")).toHaveCount(1);
+  await page.locator("#bkExportBtn").click();
+  const backupCode = await page.locator("#backupText").inputValue();
+  expect(backupCode).not.toBe("");
+  page.once("dialog", (dialog) => dialog.accept());
+  await page.locator("#autoBackupList .auto-backup-row button").click();
+  await expect(page.locator("#bkStatus")).toContainText("Záloha obnovená.");
   expect(await page.evaluate(() => G.S.money)).toBe(0);
 
   await page.evaluate(() => {
     G.S.money = 7;
     save();
   });
-  await page.locator('#backupText').fill(backupCode);
-  await page.locator('#bkImportBtn').click();
-  await expect(page.locator('#bkStatus')).toContainText('Hotel úspešne načítaný');
+  await page.locator("#backupText").fill(backupCode);
+  await page.locator("#bkImportBtn").click();
+  await expect(page.locator("#bkStatus")).toContainText(
+    "Hotel úspešne načítaný",
+  );
   expect(await page.evaluate(() => G.S.money)).toBe(12345);
-  expect(await page.evaluate(() => JSON.parse(localStorage.getItem('mph_ult_1160')).S.money)).toBe(12345);
+  expect(
+    await page.evaluate(
+      () => JSON.parse(localStorage.getItem("mph_ult_1160")).S.money,
+    ),
+  ).toBe(12345);
 });
 
-test('debug console localizes its dynamic status after switching language', async ({ page }) => {
-  await page.goto('/?debug=1&dbgopen=1');
-  await expect(page.locator('#dbgPanel')).toBeVisible();
+test("debug console localizes its dynamic status after switching language", async ({
+  page,
+}) => {
+  await page.goto("/?debug=1&dbgopen=1");
+  await expect(page.locator("#dbgPanel")).toBeVisible();
 
-  await page.locator('#lang-toggle-btn').click();
-  await expect(page.locator('#dbgTitle')).toHaveText('🤖 DEBUG & ECONOMY');
-  await expect(page.locator('#dbgEcon')).toHaveText('$0/min | avg. $0/m');
+  await page.locator("#lang-toggle-btn").click();
+  await expect(page.locator("#dbgTitle")).toHaveText("🤖 DEBUG & ECONOMY");
+  await expect(page.locator("#dbgEcon")).toHaveText("$0/min | avg. $0/m");
 
-  await page.locator('#lang-toggle-btn').click();
-  await expect(page.locator('#dbgSpeedBtn')).toHaveText('⚡ 1×');
-  await page.locator('#bn').click();
-  await expect(page.locator('#dbgHotel')).toContainText(/Svět \d+/);
+  await page.locator("#lang-toggle-btn").click();
+  await expect(page.locator("#dbgSpeedBtn")).toHaveText("⚡ 1×");
+  await page.locator("#bn").click();
+  await expect(page.locator("#dbgHotel")).toContainText(/Svět \d+/);
+});
+
+test("major management panels open and invalid backups are rejected", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await page.locator("#bn").click();
+
+  const panels = [
+    ["upHudBtn", "#upClose"],
+    ["staffBtn", "#staffClose"],
+    ["finBtn", "#finClose"],
+    ["achBtn", "#achClose"],
+    ["statsBtn", "#statsClose"],
+    ["reviewsBtn", "#reviewsClose"],
+    ["worldBtn", "#worldClose"],
+    ["wardrobeBtn", "#wardrobeClose"],
+    ["mute", "#audioClose"],
+  ];
+  for (const [buttonId, closeSelector] of panels) {
+    await page.locator("#" + buttonId).click();
+    await expect(page.locator(closeSelector)).toBeVisible();
+    await page.locator(closeSelector).click();
+  }
+
+  await page.locator("#menuBtn").click();
+  await page.locator("#bbk").click();
+  await page.locator("#backupText").fill("not-a-valid-backup");
+  await page.locator("#bkImportBtn").click();
+  await expect(page.locator("#bkStatus")).toContainText(
+    "Chybný alebo poškodený kód zálohy",
+  );
 });

@@ -10,6 +10,20 @@ function shouldSendCoopState(now, lastSent){
   return !Number.isFinite(bufferedAmount) || bufferedAmount <= COOP_MAX_BUFFERED_BYTES;
 }
 
+function validCoopString(value, maxLength = 64){
+  return typeof value === 'string' && value.length > 0 && value.length <= maxLength;
+}
+
+function validCoopNumber(value, min, max){
+  return Number.isFinite(value) && value >= min && value <= max;
+}
+
+function sanitizeGuestCoopState(incoming){
+  if(!incoming || typeof incoming !== 'object' || !incoming.S || typeof incoming.S !== 'object') return null;
+  if(!Array.isArray(incoming.p) || incoming.p.length < 2) return null;
+  return incoming;
+}
+
 function tickNetworkProbe(now){
   if(!connected() || now - lastNetProbe < COOP_PROBE_INTERVAL) return;
   const bufferedAmount = conn && conn.dataChannel && conn.dataChannel.bufferedAmount;
@@ -188,29 +202,30 @@ function hookConn(c){
         const [nx, ny] = findNearestFree(G.p[0].x, G.p[0].y, obs(), 10);
         G.p[1].x = nx; G.p[1].y = ny; spawnSparks(nx, ny, 12, 'star');
       }
-      if(typeof d.worldId === 'number' && G) doSelectWorld(d.worldId, d.aid);
-      if(typeof d.outfit === 'string' && G) doEquipOrBuyOutfit(d.outfit, typeof d.pid === 'number' ? d.pid : 1, d.aid);
-      if(d.b) doBuy(d.b, d.aid);
-      if(d.h) doHire(d.h, d.aid);
+      if(validCoopNumber(d.worldId, 0, WORLDS.length - 1) && G) doSelectWorld(Math.floor(d.worldId), d.aid);
+      if(validCoopString(d.outfit, 32) && G) doEquipOrBuyOutfit(d.outfit, validCoopNumber(d.pid, 0, 1) ? d.pid : 1, d.aid);
+      if(validCoopString(d.b, 32)) doBuy(d.b, d.aid);
+      if(validCoopString(d.h, 32)) doHire(d.h, d.aid);
       if(d.pg) doPrestige(d.aid);
-      if(typeof d.ps === 'string') doSkill(d.ps, d.aid);
-      if(Array.isArray(d.bu)) doBotUp(d.bu[0], d.bu[1], d.aid);
+      if(validCoopString(d.ps, 32)) doSkill(d.ps, d.aid);
+      if(Array.isArray(d.bu) && d.bu.length === 2 && validCoopString(d.bu[0], 32) && validCoopString(d.bu[1], 32)) doBotUp(d.bu[0], d.bu[1], d.aid);
       if(d.ci) doClearInv(typeof d.pid === 'number' ? d.pid : 1, d.aid);
-      if(Array.isArray(d.spc) && d.spc.length === 2 && typeof doSetPrice === 'function') doSetPrice(d.spc[0], d.spc[1], d.aid);
-      if(Array.isArray(d.sz) && d.sz.length === 2 && typeof doSetStaffZone === 'function') doSetStaffZone(d.sz[0], d.sz[1], d.aid);
+      if(Array.isArray(d.spc) && d.spc.length === 2 && validCoopString(d.spc[0], 32) && validCoopString(d.spc[1], 32) && typeof doSetPrice === 'function') doSetPrice(d.spc[0], d.spc[1], d.aid);
+      if(Array.isArray(d.sz) && d.sz.length === 2 && validCoopString(d.sz[0], 32) && validCoopString(d.sz[1], 32) && typeof doSetStaffZone === 'function') doSetStaffZone(d.sz[0], d.sz[1], d.aid);
       if(d.ab && typeof doToggleAutoBreak === 'function') doToggleAutoBreak(d.aid);
-      if(typeof d.shf === 'string' && typeof doSetShift === 'function') doSetShift(d.shf, d.aid);
-      if(typeof d.ac === 'string' && typeof doClaimAchievement === 'function') doClaimAchievement(d.ac, d.aid);
-      if(typeof d.thm === 'string' && typeof doEquipTheme === 'function') doEquipTheme(d.thm, d.aid);
-      if(typeof d.cr === 'string' && typeof doSetCoopRole === 'function') doSetCoopRole(typeof d.pid === 'number' ? d.pid : 1, d.cr, d.aid);
+      if(validCoopString(d.shf, 32) && typeof doSetShift === 'function') doSetShift(d.shf, d.aid);
+      if(validCoopString(d.ac, 32) && typeof doClaimAchievement === 'function') doClaimAchievement(d.ac, d.aid);
+      if(validCoopString(d.thm, 32) && typeof doEquipTheme === 'function') doEquipTheme(d.thm, d.aid);
+      if(validCoopString(d.cr, 32) && typeof doSetCoopRole === 'function') doSetCoopRole(validCoopNumber(d.pid, 0, 1) ? d.pid : 1, d.cr, d.aid);
       if(d.dc === 1 && typeof doClaimDailyChallenge === 'function') doClaimDailyChallenge(d.aid);
-    }else if(d.s && d.s.S && Array.isArray(d.s.p)){
+    }else if(sanitizeGuestCoopState(d.s)){
       const prevWorld = G && G.S ? G.S.worldId : 0;
       const prevBuilt = G ? curBuilt() : 0;
       const prevReviews = G && Array.isArray(G.reviews) ? G.reviews : [];
       const prevEco = G && G.S && G.S.eco ? G.S.eco : makeDefaultEco();
       const prevRet = G && G.S && Array.isArray(G.S.returning) ? G.S.returning : [];
       G = d.s;
+      if(typeof verifyStateIntegrity === 'function') verifyStateIntegrity(G);
       if(!Array.isArray(G.reviews)) G.reviews = prevReviews;
       if(!G.S.eco) G.S.eco = prevEco;
       if(!Array.isArray(G.S.returning)) G.S.returning = prevRet;

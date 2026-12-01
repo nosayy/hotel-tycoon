@@ -6,6 +6,7 @@ const ASSETS = [
   './style.css' + V,
   './touch.css' + V,
   './manifest.json',
+  './vendor/peerjs.min.js?v=1.5.4',
   './js/lang.js' + V,
   './js/config.js' + V,
   './js/audio.js' + V,

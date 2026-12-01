@@ -1,92 +1,157 @@
-const assert = require('node:assert/strict');
-const fs = require('node:fs');
-const path = require('node:path');
-const test = require('node:test');
-const vm = require('node:vm');
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const path = require("node:path");
+const test = require("node:test");
+const vm = require("node:vm");
 
-function createGame(){
+function createGame() {
   const storage = new Map();
   const document = {
-    addEventListener(){},
-    getElementById(id){
-      if(id === 'c') return { getContext(){ return {}; } };
+    addEventListener() {},
+    getElementById(id) {
+      if (id === "c")
+        return {
+          getContext() {
+            return {};
+          },
+        };
       return {
         style: {},
-        classList: { contains(){ return false; }, add(){}, remove(){}, toggle(){} },
-        textContent: ''
+        classList: {
+          contains() {
+            return false;
+          },
+          add() {},
+          remove() {},
+          toggle() {},
+        },
+        textContent: "",
       };
     },
-    body: { classList: { contains(){ return false; }, add(){}, remove(){}, toggle(){} } }
+    body: {
+      classList: {
+        contains() {
+          return false;
+        },
+        add() {},
+        remove() {},
+        toggle() {},
+      },
+    },
   };
   const context = vm.createContext({
     document,
     localStorage: {
-      getItem(key){ return storage.get(key) || null; },
-      setItem(key, value){ storage.set(key, value); },
-      removeItem(key){ storage.delete(key); }
+      getItem(key) {
+        return storage.get(key) || null;
+      },
+      setItem(key, value) {
+        storage.set(key, value);
+      },
+      removeItem(key) {
+        storage.delete(key);
+      },
     },
-    performance: { now(){ return 0; } },
-    sfx: { alarm(){} },
-    vibe(){},
-    setTimeout(){},
+    performance: {
+      now() {
+        return 0;
+      },
+    },
+    sfx: { alarm() {} },
+    vibe() {},
+    setTimeout() {},
     console,
-    Math
+    Math,
   });
-  for(const file of ['config.js', 'state.js', 'guests.js', 'economy.js', 'events.js', 'nav.js', 'sim.js', 'net.js']){
-    const source = fs.readFileSync(path.join(__dirname, '..', 'js', file), 'utf8');
+  for (const file of [
+    "config.js",
+    "state.js",
+    "guests.js",
+    "economy.js",
+    "events.js",
+    "nav.js",
+    "sim.js",
+    "net.js",
+  ]) {
+    const source = fs.readFileSync(
+      path.join(__dirname, "..", "js", file),
+      "utf8",
+    );
     vm.runInContext(source, context, { filename: file });
   }
-  const langSource = fs.readFileSync(path.join(__dirname, '..', 'js', 'lang.js'), 'utf8');
-  vm.runInContext(langSource, context, { filename: 'lang.js' });
-  vm.runInContext('G = fresh()', context);
-  return expression => vm.runInContext(expression, context);
+  const langSource = fs.readFileSync(
+    path.join(__dirname, "..", "js", "lang.js"),
+    "utf8",
+  );
+  vm.runInContext(langSource, context, { filename: "lang.js" });
+  vm.runInContext("G = fresh()", context);
+  return (expression) => vm.runInContext(expression, context);
 }
 
-test('incomplete wedding fails instead of paying a success reward', () => {
+test("incomplete wedding fails instead of paying a success reward", () => {
   const run = createGame();
   run(`G.S.money = 0; G.S.rate = 3; G.gs = [];
     G.dynEv.active = { type: 'wedding', batchId: 1, total: 3, served: 1, rem: 40, reward: 320, fine: 0, repLoss: 0.08 };
     updateDynamicEvents(0.01);`);
-  assert.equal(run('G.dynEv.active'), null);
-  assert.equal(run('G.S.money'), 0);
-  assert.equal(run('G.S.rate'), 2.92);
+  assert.equal(run("G.dynEv.active"), null);
+  assert.equal(run("G.S.money"), 0);
+  assert.equal(run("G.S.rate"), 2.92);
 });
 
-test('event prestige skill increases event-category rewards', () => {
+test("event prestige skill increases event-category rewards", () => {
   const run = createGame();
-  assert.equal(run(`G.S.pr.skills.eco_events = 4;
-    const before = G.S.money; moneyCat(100, 0, 0, 'events'); G.S.money - before`), 160);
+  assert.equal(
+    run(`G.S.pr.skills.eco_events = 4;
+    const before = G.S.money; moneyCat(100, 0, 0, 'events'); G.S.money - before`),
+    160,
+  );
 });
 
-test('bill discount reduces actual operating costs', () => {
+test("bill discount reduces actual operating costs", () => {
   const run = createGame();
   const noSkillCost = run(`(() => { G.S.money = 10000; G.S.worlds[0].built = 1;
     const before = G.S.money; updateEconomy(25); return before - G.S.money; })()`);
-  const discountedCost = run(`(() => { G.S.money = 10000; G.S.eco.billTimer = 25; G.S.pr.skills.eco_bills = 5;
+  const discountedCost =
+    run(`(() => { G.S.money = 10000; G.S.eco.billTimer = 25; G.S.pr.skills.eco_bills = 5;
     const before = G.S.money; updateEconomy(25); return before - G.S.money; })()`);
   assert.ok(discountedCost < noSkillCost);
 });
 
-test('one guest satisfaction update changes hotel rating only once', () => {
+test("one guest satisfaction update changes hotel rating only once", () => {
   const run = createGame();
-  assert.equal(run(`G.S.rate = 3;
+  assert.equal(
+    run(`G.S.rate = 3;
     const guest = { x: 0, y: 0, prof: { t: 'tourist', nm: 'Test', b: 1, pat: 30, stay: 1, pick: 1,
       sat: { c: 100, k: 100, s: 100, f: 100, p: 100 } } };
-    mood(guest, true); finishGuestSatisfaction(guest); G.S.rate`), 3.06);
+    mood(guest, true); finishGuestSatisfaction(guest); G.S.rate`),
+    3.06,
+  );
 });
 
-test('service prices affect demand and guest price satisfaction', () => {
+test("service prices affect demand and guest price satisfaction", () => {
   const run = createGame();
-  assert.equal(run(`G.S.prices.rest = 'prem'; getPriceDemandMult('rest')`), 0.86);
-  assert.equal(run(`G.S.prices.wellness = 'lux'; getPriceDemandMult('shower')`), 0.88);
-  assert.equal(run(`G.S.prices.cinema = 'vip'; getPriceDemandMult('cinema')`), 0.85);
-  assert.equal(run(`G.S.prices.rest = 'prem';
+  assert.equal(
+    run(`G.S.prices.rest = 'prem'; getPriceDemandMult('rest')`),
+    0.86,
+  );
+  assert.equal(
+    run(`G.S.prices.wellness = 'lux'; getPriceDemandMult('shower')`),
+    0.88,
+  );
+  assert.equal(
+    run(`G.S.prices.cinema = 'vip'; getPriceDemandMult('cinema')`),
+    0.85,
+  );
+  assert.equal(
+    run(`G.S.prices.rest = 'prem';
     const guest = { prof: { t: 'tourist', nm: 'Test', b: 1, pat: 30, stay: 1, pick: 1,
       sat: { c: 80, k: 80, s: 80, f: 80, p: 80 } } };
-    applyServicePriceSatisfaction(guest, 'rest'); guest.prof.sat.p`), 74);
+    applyServicePriceSatisfaction(guest, 'rest'); guest.prof.sat.p`),
+    74,
+  );
 });
 
-test('player work prestige skill speeds up repair actions', () => {
+test("player work prestige skill speeds up repair actions", () => {
   const run = createGame();
   const progress = run(`G.S.pr.skills.pl_fast = 4;
     const ev = { type: 'blackout', prog: 0, rem: 10 };
@@ -97,9 +162,11 @@ test('player work prestige skill speeds up repair actions', () => {
   assert.ok(Math.abs(progress - 0.1184) < 1e-10);
 });
 
-test('save and load preserve player progress', () => {
+test("save and load preserve player progress", () => {
   const run = createGame();
-  assert.deepEqual(JSON.parse(run(`(() => {
+  assert.deepEqual(
+    JSON.parse(
+      run(`(() => {
     G.S.money = 12345;
     G.S.worldId = 2;
     G.S.unlockedWorlds[2] = 1;
@@ -108,12 +175,17 @@ test('save and load preserve player progress', () => {
     G = fresh();
     loadSavedDataIntoG(saved);
     return JSON.stringify({ money: G.S.money, worldId: G.S.worldId, saveVer: G.S.saveVer });
-  })()`)), { money: 12345, worldId: 2, saveVer: 5 });
+  })()`),
+    ),
+    { money: 12345, worldId: 2, saveVer: 5 },
+  );
 });
 
-test('daily challenge progress can be claimed only once', () => {
+test("daily challenge progress can be claimed only once", () => {
   const run = createGame();
-  assert.deepEqual(JSON.parse(run(`(() => {
+  assert.deepEqual(
+    JSON.parse(
+      run(`(() => {
     const now = new Date();
     const day = \`\${now.getFullYear()}-\${String(now.getMonth() + 1).padStart(2, '0')}-\${String(now.getDate()).padStart(2, '0')}\`;
     G.S.dailyChallenge = { day, id: 'guests', baseline: 0, progress: 0, claimed: false };
@@ -122,12 +194,17 @@ test('daily challenge progress can be claimed only once', () => {
     const first = doClaimDailyChallenge('daily-test-first');
     const second = doClaimDailyChallenge('daily-test-second');
     return JSON.stringify({ progress: challenge.progress, first, second, claimed: G.S.dailyChallenge.claimed });
-  })()`)), { progress: 8, first: true, second: false, claimed: true });
+  })()`),
+    ),
+    { progress: 8, first: true, second: false, claimed: true },
+  );
 });
 
-test('automatic backups keep five restore points and restore saved progress', () => {
+test("automatic backups keep five restore points and restore saved progress", () => {
   const run = createGame();
-  assert.deepEqual(JSON.parse(run(`(() => {
+  assert.deepEqual(
+    JSON.parse(
+      run(`(() => {
     role = 'solo';
     G.S.money = 1234;
     save();
@@ -139,17 +216,27 @@ test('automatic backups keep five restore points and restore saved progress', ()
     const count = readAutoBackups('test').length;
     const restored = restoreAutoBackup(0);
     return JSON.stringify({ count, restored, money: G.S.money });
-  })()`)), { count: 5, restored: true, money: 1234 });
+  })()`),
+    ),
+    { count: 5, restored: true, money: 1234 },
+  );
 });
 
-test('Co-op net status renders the ping without shadowing the translation helper', () => {
+test("Co-op net status renders the ping without shadowing the translation helper", () => {
   const run = createGame();
-  assert.equal(run(`role = 'host'; conn = { open: true }; lastRx = 0; netRttMs = 42; netUI(); lastNetSt.includes('Ping: 42 ms')`), true);
+  assert.equal(
+    run(
+      `role = 'host'; conn = { open: true }; lastRx = 0; netRttMs = 42; netUI(); lastNetSt.includes('Ping: 42 ms')`,
+    ),
+    true,
+  );
 });
 
-test('legacy saves migrate world progression to the current schema', () => {
+test("legacy saves migrate world progression to the current schema", () => {
   const run = createGame();
-  assert.deepEqual(JSON.parse(run(`(() => {
+  assert.deepEqual(
+    JSON.parse(
+      run(`(() => {
     const migrated = migrateSave({
       saveVersion: 3,
       S: {
@@ -164,17 +251,21 @@ test('legacy saves migrate world progression to the current schema', () => {
       worldCount: migrated.S.worlds.length,
       money: migrated.S.money
     });
-  })()`)), {
-    saveVersion: 5,
-    unlockedWorlds: [1, 1, 0, 0, 0, 0],
-    worldCount: 6,
-    money: 2500
-  });
+  })()`),
+    ),
+    {
+      saveVersion: 5,
+      unlockedWorlds: [1, 1, 0, 0, 0, 0],
+      worldCount: 6,
+      money: 2500,
+    },
+  );
 });
 
-test('co-op host applies a repeated action id only once', () => {
+test("co-op host applies a repeated action id only once", () => {
   const run = createGame();
-  assert.equal(run(`(() => {
+  assert.equal(
+    run(`(() => {
     let buyCount = 0;
     role = 'host';
     net = 1;
@@ -185,12 +276,15 @@ test('co-op host applies a repeated action id only once', () => {
     handlers.data({ b: 'spd', aid: 'duplicate-upgrade' });
     handlers.data({ b: 'spd', aid: 'duplicate-upgrade' });
     return buyCount;
-  })()`), 1);
+  })()`),
+    1,
+  );
 });
 
-test('a late disconnect event cannot clear a replacement co-op connection', () => {
+test("a late disconnect event cannot clear a replacement co-op connection", () => {
   const run = createGame();
-  assert.equal(run(`(() => {
+  assert.equal(
+    run(`(() => {
     role = 'host';
     const oldHandlers = {};
     const oldConn = { open: false, on(name, callback){ oldHandlers[name] = callback; }, close(){} };
@@ -200,25 +294,35 @@ test('a late disconnect event cannot clear a replacement co-op connection', () =
     hookConn(newConn);
     oldHandlers.close();
     return conn === newConn;
-  })()`), true);
+  })()`),
+    true,
+  );
 });
 
-test('co-op host skips snapshots when the data channel is congested', () => {
+test("co-op host skips snapshots when the data channel is congested", () => {
   const run = createGame();
-  assert.equal(run(`(() => {
+  assert.equal(
+    run(`(() => {
     conn = { dataChannel: { bufferedAmount: 64 * 1024 + 1 } };
     return shouldSendCoopState(1000, 900);
-  })()`), false);
-  assert.equal(run(`(() => {
+  })()`),
+    false,
+  );
+  assert.equal(
+    run(`(() => {
     conn.dataChannel.bufferedAmount = 64 * 1024;
     return shouldSendCoopState(1000, 900);
-  })()`), true);
-  assert.equal(run('shouldSendCoopState(974, 900)'), false);
+  })()`),
+    true,
+  );
+  assert.equal(run("shouldSendCoopState(974, 900)"), false);
 });
 
-test('Prestige progression unlocks each world in order', () => {
+test("Prestige progression unlocks each world in order", () => {
   const run = createGame();
-  assert.deepEqual(JSON.parse(run(`(() => {
+  assert.deepEqual(
+    JSON.parse(
+      run(`(() => {
     const reached = [];
     renderWorldModal = () => {};
     renderUpgradesList = () => {};
@@ -230,12 +334,16 @@ test('Prestige progression unlocks each world in order', () => {
       reached.push(G.S.worldId);
     }
     return JSON.stringify(reached);
-  })()`)), [1, 2, 3, 4, 5, 5]);
+  })()`),
+    ),
+    [1, 2, 3, 4, 5, 5],
+  );
 });
 
-test('all hotel worlds simulate with finite finances and guest progression', () => {
+test("all hotel worlds simulate with finite finances and guest progression", () => {
   const run = createGame();
-  const worlds = JSON.parse(run(`(() => {
+  const worlds = JSON.parse(
+    run(`(() => {
     const results = [];
     for(let world = 0; world < WORLDS.length; world++){
       G = fresh();
@@ -258,19 +366,24 @@ test('all hotel worlds simulate with finite finances and guest progression', () 
       });
     }
     return JSON.stringify(results);
-  })()`));
+  })()`),
+  );
   assert.equal(worlds.length, 6);
-  for(const world of worlds){
+  for (const world of worlds) {
     assert.ok(Number.isFinite(world.money) && world.money >= 0);
-    assert.ok(Number.isFinite(world.rate) && world.rate >= 1 && world.rate <= 5);
+    assert.ok(
+      Number.isFinite(world.rate) && world.rate >= 1 && world.rate <= 5,
+    );
     assert.ok(world.guests > 0);
     assert.ok(world.earned > 0);
   }
 });
 
-test('all staff AI roles remain active in simulation', () => {
+test("all staff AI roles remain active in simulation", () => {
   const run = createGame();
-  assert.deepEqual(JSON.parse(run(`(() => {
+  assert.deepEqual(
+    JSON.parse(
+      run(`(() => {
     G = fresh();
     G.S.worlds[0].built = WORLD_BUILDS[0].length;
     G.S.money = 1000000;
@@ -287,16 +400,34 @@ test('all staff AI roles remain active in simulation', () => {
       positionsValid: G.npc.every(n => Number.isFinite(n.x) && Number.isFinite(n.y)),
       serviceStaffWorked: G.npc.some(n => n.k === 'chf' && G.kitchen.stock > 4)
     });
-  })()`)), {
-    hired: ['bel', 'chf', 'cin', 'hel', 'lif', 'mai', 'med', 'mgr', 'rec', 'sec', 'tec', 'wai', 'lou'].sort(),
-    positionsValid: true,
-    serviceStaffWorked: true
-  });
+  })()`),
+    ),
+    {
+      hired: [
+        "bel",
+        "chf",
+        "cin",
+        "hel",
+        "lif",
+        "mai",
+        "med",
+        "mgr",
+        "rec",
+        "sec",
+        "tec",
+        "wai",
+        "lou",
+      ].sort(),
+      positionsValid: true,
+      serviceStaffWorked: true,
+    },
+  );
 });
 
-test('waiter clears dirty restaurant tables when maids are assigned elsewhere', () => {
+test("waiter clears dirty restaurant tables when maids are assigned elsewhere", () => {
   const run = createGame();
-  assert.equal(run(`(() => {
+  assert.equal(
+    run(`(() => {
     G = fresh();
     G.S.worlds[0].built = WORLD_BUILDS[0].length;
     G.S.money = 1000000;
@@ -314,12 +445,16 @@ test('waiter clears dirty restaurant tables when maids are assigned elsewhere', 
     G.tables[0].dirty = true;
     for(let tick = 0; tick < 600; tick++) sim(0.05);
     return G.tables[0].dirty;
-  })()`), false);
+  })()`),
+    false,
+  );
 });
 
-test('zone-assigned maids do not recycle trash from outside their zone', () => {
+test("zone-assigned maids do not recycle trash from outside their zone", () => {
   const run = createGame();
-  assert.deepEqual(JSON.parse(run(`(() => {
+  assert.deepEqual(
+    JSON.parse(
+      run(`(() => {
     G = fresh();
     G.S.worlds[0].built = WORLD_BUILDS[0].length;
     G.S.money = 1000000;
@@ -337,35 +472,50 @@ test('zone-assigned maids do not recycle trash from outside their zone', () => {
     G.trash = [{ id: 99999, x: maid.x, y: maid.y, k: 'can' }];
     for(let tick = 0; tick < 200; tick++) sim(0.05);
     return JSON.stringify({ trashLeft: G.trash.length, recycled: G.S.stats.recycled || 0 });
-  })()`)), { trashLeft: 1, recycled: 0 });
+  })()`),
+    ),
+    { trashLeft: 1, recycled: 0 },
+  );
 });
 
-test('all outfit names and descriptions are translated in supported languages', () => {
+test("all outfit names and descriptions are translated in supported languages", () => {
   const run = createGame();
-  for(const lang of ['en', 'cz', 'ru']){
-    assert.deepEqual(JSON.parse(run(`currentLang = '${lang}';
+  for (const lang of ["en", "cz", "ru"]) {
+    assert.deepEqual(
+      JSON.parse(
+        run(`currentLang = '${lang}';
       JSON.stringify(OUTFITS.filter(outfit =>
         !Object.prototype.hasOwnProperty.call(TRANSLATIONS[${JSON.stringify(lang)}], outfit.name) ||
         !Object.prototype.hasOwnProperty.call(TRANSLATIONS[${JSON.stringify(lang)}], outfit.desc))
-        .map(outfit => outfit.name))`)), []);
+        .map(outfit => outfit.name))`),
+      ),
+      [],
+    );
   }
 });
 
-test('all world building names and guest descriptions have translations', () => {
+test("all world building names and guest descriptions have translations", () => {
   const run = createGame();
-  for(const lang of ['en', 'cz', 'ru']){
-    assert.deepEqual(JSON.parse(run(`currentLang = '${lang}';
+  for (const lang of ["en", "cz", "ru"]) {
+    assert.deepEqual(
+      JSON.parse(
+        run(`currentLang = '${lang}';
       JSON.stringify([...new Set([
         ...WORLD_BUILDS.flat().map(build => build[0]),
         ...Object.values(GUEST_TYPES).flatMap(guest => [guest.name, guest.desc])
-      ])].filter(key => !Object.prototype.hasOwnProperty.call(TRANSLATIONS[${JSON.stringify(lang)}], key)))`)), []);
+      ])].filter(key => !Object.prototype.hasOwnProperty.call(TRANSLATIONS[${JSON.stringify(lang)}], key)))`),
+      ),
+      [],
+    );
   }
 });
 
-test('worlds, themes, achievements, prestige skills and roles have translations', () => {
+test("worlds, themes, achievements, prestige skills and roles have translations", () => {
   const run = createGame();
-  for(const lang of ['en', 'cz', 'ru']){
-    assert.deepEqual(JSON.parse(run(`currentLang = '${lang}';
+  for (const lang of ["en", "cz", "ru"]) {
+    assert.deepEqual(
+      JSON.parse(
+        run(`currentLang = '${lang}';
       JSON.stringify([
         ...WORLDS.flatMap(item => [item.name, item.desc]),
         ...HOTEL_THEMES.flatMap(item => [item.name, item.desc]),
@@ -373,88 +523,117 @@ test('worlds, themes, achievements, prestige skills and roles have translations'
         ...PRESTIGE_SKILLS.flatMap(item => [item.name, item.desc]),
         ...Object.values(STAFF).flatMap(item => [item.name, item.label, item.desc].filter(Boolean)),
         ...Object.values(COOP_ROLES).flatMap(item => [item.label, item.desc].filter(Boolean))
-      ].filter(key => !Object.prototype.hasOwnProperty.call(TRANSLATIONS[currentLang], key)))`)), []);
+      ].filter(key => !Object.prototype.hasOwnProperty.call(TRANSLATIONS[currentLang], key)))`),
+      ),
+      [],
+    );
   }
 });
 
-test('generated guest reviews stay translated after changing languages', () => {
+test("generated guest reviews stay translated after changing languages", () => {
   const run = createGame();
-  assert.equal(run(`{
+  assert.equal(
+    run(`{
     currentLang = 'en';
     const guest = { x: 0, y: 0, prof: { t: 'tourist', nm: 'Test', ret: false,
       sat: { c: 100, k: 70, s: 80, f: 60, p: 50 } } };
     buildDetailedReview(guest, 72);
     const vars = Object.fromEntries(Object.entries(G.reviews[0].textVars).map(([key, value]) => [key, t(value)]));
     t(G.reviews[0].textKey, vars)
-  }`), "“The hotel was spotless! I'll definitely be back.”");
-  assert.equal(run(`{
+  }`),
+    "“The hotel was spotless! I'll definitely be back.”",
+  );
+  assert.equal(
+    run(`{
     currentLang = 'cz';
     const vars = Object.fromEntries(Object.entries(G.reviews[0].textVars).map(([key, value]) => [key, t(value)]));
     t(G.reviews[0].textKey, vars)
-  }`), '„Čistota v hotelu byla perfektní! Určitě se vrátím.“');
-  assert.equal(run(`{
+  }`),
+    "„Čistota v hotelu byla perfektní! Určitě se vrátím.“",
+  );
+  assert.equal(
+    run(`{
     const vars = Object.fromEntries(Object.entries(G.reviews[0].nameVars).map(([key, value]) => [key, t(value)]));
     t(G.reviews[0].nameKey, vars)
-  }`), '📸 Test (Turista)');
+  }`),
+    "📸 Test (Turista)",
+  );
 });
 
-test('all changelog entries stay translated in supported languages', () => {
+test("all changelog entries stay translated in supported languages", () => {
   const run = createGame();
-  for(const lang of ['en', 'cz', 'ru']){
-    assert.equal(run(`{
+  for (const lang of ["en", "cz", "ru"]) {
+    assert.equal(
+      run(`{
       currentLang = '${lang}';
       JSON.stringify(CHANGELOG.filter(item =>
         !Object.prototype.hasOwnProperty.call(TRANSLATIONS[currentLang], item.notes)
       ).map(item => item.ver))
-    }`), '[]');
+    }`),
+      "[]",
+    );
   }
 });
 
-test('player control tooltips and backup placeholder have translations', () => {
+test("player control tooltips and backup placeholder have translations", () => {
   const run = createGame();
   const keys = [
-    'Priblížiť', 'Oddialiť', 'Prepnúť rolu v Co-ope', '🤝 K partnerovi',
-    'Vyprázdniť inventár', 'Šprint', 'Označiť miesto partnerovi', 'Rýchle správy',
-    'Sem sa vygeneruje alebo sem vlož kód zálohy...'
+    "Priblížiť",
+    "Oddialiť",
+    "Prepnúť rolu v Co-ope",
+    "🤝 K partnerovi",
+    "Vyprázdniť inventár",
+    "Šprint",
+    "Označiť miesto partnerovi",
+    "Rýchle správy",
+    "Sem sa vygeneruje alebo sem vlož kód zálohy...",
   ];
-  for(const lang of ['en', 'cz', 'ru']){
-    assert.deepEqual(JSON.parse(run(`{
+  for (const lang of ["en", "cz", "ru"]) {
+    assert.deepEqual(
+      JSON.parse(
+        run(`{
       currentLang = '${lang}';
       const keys = ${JSON.stringify(keys)};
       JSON.stringify(keys.filter(key =>
         !Object.prototype.hasOwnProperty.call(TRANSLATIONS[currentLang], key)
       ))
-    }`)), []);
+    }`),
+      ),
+      [],
+    );
   }
 });
 
-test('debug console dynamic messages translate and retain their values', () => {
+test("debug console dynamic messages translate and retain their values", () => {
   const run = createGame();
   const expected = {
     en: {
-      task: 'Delivering luggage to Room 3',
-      economy: '$12/min | avg. $8/m',
-      fps: '60 FPS | 2 errors',
-      speed: '⚡ 4x',
-      status: 'Status: World=2, Cash=$123, Rating=4.5, Buildings=3/8, Rooms=4'
+      task: "Delivering luggage to Room 3",
+      economy: "$12/min | avg. $8/m",
+      fps: "60 FPS | 2 errors",
+      speed: "⚡ 4x",
+      status: "Status: World=2, Cash=$123, Rating=4.5, Buildings=3/8, Rooms=4",
     },
     cz: {
-      task: 'Nesu kufr do pokoje 3',
-      economy: '$12/min | průměr $8/m',
-      fps: '60 FPS | 2 chyb',
-      speed: '⚡ 4×',
-      status: 'Stav: Svět=2, Peníze=$123, Hodnocení=4.5, Budovy=3/8, Pokoje=4'
+      task: "Nesu kufr do pokoje 3",
+      economy: "$12/min | průměr $8/m",
+      fps: "60 FPS | 2 chyb",
+      speed: "⚡ 4×",
+      status: "Stav: Svět=2, Peníze=$123, Hodnocení=4.5, Budovy=3/8, Pokoje=4",
     },
     ru: {
-      task: 'Несу багаж в номер 3',
-      economy: '$12/мин | ср. $8/мин',
-      fps: '60 FPS | 2 ошибок',
-      speed: '⚡ 4×',
-      status: 'Состояние: Мир=2, Деньги=$123, Рейтинг=4.5, Постройки=3/8, Номера=4'
-    }
+      task: "Несу багаж в номер 3",
+      economy: "$12/мин | ср. $8/мин",
+      fps: "60 FPS | 2 ошибок",
+      speed: "⚡ 4×",
+      status:
+        "Состояние: Мир=2, Деньги=$123, Рейтинг=4.5, Постройки=3/8, Номера=4",
+    },
   };
-  for(const [lang, messages] of Object.entries(expected)){
-    assert.deepEqual(JSON.parse(run(`{
+  for (const [lang, messages] of Object.entries(expected)) {
+    assert.deepEqual(
+      JSON.parse(
+        run(`{
       currentLang = '${lang}';
       JSON.stringify({
         task: t('Nesiem kufor Izba {room}', { room: 3 }),
@@ -465,29 +644,36 @@ test('debug console dynamic messages translate and retain their values', () => {
           world: 2, money: 123, rating: '4.5', built: 3, total: 8, rooms: 4
         })
       })
-    }`)), messages);
+    }`),
+      ),
+      messages,
+    );
   }
 });
 
-test('dynamic event messages translate while preserving their reward amounts', () => {
+test("dynamic event messages translate while preserving their reward amounts", () => {
   const run = createGame();
   const expected = {
-    en: '⚡ POWER RESTORED! +$42',
-    cz: '⚡ ELEKTŘINA OPRAVENA! +$42',
-    ru: '⚡ ЭЛЕКТРИЧЕСТВО ВОССТАНОВЛЕНО! +$42'
+    en: "⚡ POWER RESTORED! +$42",
+    cz: "⚡ ELEKTŘINA OPRAVENA! +$42",
+    ru: "⚡ ЭЛЕКТРИЧЕСТВО ВОССТАНОВЛЕНО! +$42",
   };
-  for(const [lang, message] of Object.entries(expected)){
-    assert.equal(run(`{
+  for (const [lang, message] of Object.entries(expected)) {
+    assert.equal(
+      run(`{
       currentLang = '${lang}';
       fx(0, 0, t('⚡ ELEKTRINA OPRAVENÁ! +\${amount}', { amount: 42 }));
       G.fx[G.fx.length - 1].v
-    }`), message);
+    }`),
+      message,
+    );
   }
 });
 
-test('attraction level-up feedback translates during simulation', () => {
+test("attraction level-up feedback translates during simulation", () => {
   const run = createGame();
-  assert.equal(run(`{
+  assert.equal(
+    run(`{
     currentLang = 'en';
     G.S.money = 1000000;
     G.S.worlds[0].built = WORLD_BUILDS[0].length;
@@ -497,5 +683,49 @@ test('attraction level-up feedback translates during simulation', () => {
     G.S.worlds[0].ap.cinema = attrCost('cinema') - 0.001;
     sim(0.1);
     G.fx.find(item => String(item.v).includes('Level'))?.v
-  }`), '⭐ Level 2!');
+  }`),
+    "⭐ Level 2!",
+  );
+});
+
+test("co-op action validation rejects malformed values", () => {
+  const run = createGame();
+  assert.equal(
+    run(`[
+    validCoopString('valid-action', 32),
+    validCoopString('', 32),
+    validCoopString('x'.repeat(33), 32),
+    validCoopNumber(3, 0, 5),
+    validCoopNumber(-1, 0, 5),
+    validCoopNumber(Infinity, 0, 5)
+  ].join('|')`),
+    "true|false|false|true|false|false",
+  );
+});
+
+test("co-op guest state requires an object state and two players", () => {
+  const run = createGame();
+  assert.equal(
+    run(`[
+    sanitizeGuestCoopState(null) === null,
+    sanitizeGuestCoopState({ S: {}, p: [{}, {}] }) !== null,
+    sanitizeGuestCoopState({ S: {}, p: [{}] }) === null
+  ].join('|')`),
+    "true|true|true",
+  );
+});
+
+test("saving reports success and storage failures", () => {
+  const run = createGame();
+  assert.equal(run(`role = 'solo'; G.S.money = 42; save()`), true);
+  assert.equal(
+    run(`(() => {
+    const original = localStorage.setItem;
+    localStorage.setItem = () => { throw new Error('quota'); };
+    const result = save();
+    localStorage.setItem = original;
+    return result;
+  })()`),
+    false,
+  );
 });
