@@ -547,7 +547,7 @@ $('bkExportBtn').onclick = () => {
   try{
     if(G && role === 'solo') save();
     const sVer = typeof SAVE_VERSION !== 'undefined' ? SAVE_VERSION : 5;
-    const aVer = typeof APP_VERSION !== 'undefined' ? APP_VERSION : 'v3.9.5';
+    const aVer = typeof APP_VERSION !== 'undefined' ? APP_VERSION : 'v3.9.6';
     const data = (G && role === 'solo')
       ? { saveVersion: sVer, appVersion: aVer, S: G.S, quests: G.quests, qi: G.qi, reviews: G.reviews }
       : readSaved(false);

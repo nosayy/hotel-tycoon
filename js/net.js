@@ -3,11 +3,16 @@ let netRttMs = null, lastNetProbe = 0;
 const COOP_STATE_INTERVAL = 75;
 const COOP_MAX_BUFFERED_BYTES = 64 * 1024;
 const COOP_PROBE_INTERVAL = 2000;
+const COOP_RETRY_INTERVAL = 4500;
 
 function shouldSendCoopState(now, lastSent){
   if(now - lastSent < COOP_STATE_INTERVAL) return false;
   const bufferedAmount = conn && conn.dataChannel && conn.dataChannel.bufferedAmount;
   return !Number.isFinite(bufferedAmount) || bufferedAmount <= COOP_MAX_BUFFERED_BYTES;
+}
+
+function shouldRetryCoop(now){
+  return role === 'guest' && autoRetry && !connected() && now - lastTry >= COOP_RETRY_INTERVAL;
 }
 
 function validCoopString(value, maxLength = 64){
@@ -289,7 +294,7 @@ function mkPeer(id){
     if(sfx.error) sfx.error();
     if(e.type === 'peer-unavailable'){
       setMsg('Miestnosť ' + code + ' sa nenašla (skontroluj kód)');
-      if(inMenu()) autoRetry = false;
+      autoRetry = false;
     }else if(e.type === 'unavailable-id'){
       setMsg('Kód je obsadený, skús znova');
     }else{
@@ -301,6 +306,10 @@ function mkPeer(id){
 function gConnect(){
   if(role !== 'guest' || !code) return;
   lastTry = nowt(); connecting = true;
+  if(conn){
+    try{ conn.close(); }catch(_){}
+    conn = null;
+  }
   mkPeer();
   if(inMenu()) setMsg('Pripájam sa…');
   peer.on('open', () => {

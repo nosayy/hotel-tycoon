@@ -119,3 +119,29 @@ test("major management panels open and invalid backups are rejected", async ({
     "Chybný alebo poškodený kód zálohy",
   );
 });
+
+test("mobile viewport keeps touch controls and management HUD usable", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  await page.locator("#bn").click();
+  await expect(page.locator("body")).toHaveClass(/game-active/);
+  await expect(page.locator("#c")).toBeVisible();
+  await expect(page.locator("#zoomInBtn")).toBeVisible();
+  await expect(page.locator("#zoomOutBtn")).toBeVisible();
+  await expect(page.locator("#staffBtn")).toBeVisible();
+  await expect(page.locator("#actionStack")).toBeVisible();
+
+  const canvas = await page.locator("#c").boundingBox();
+  expect(canvas).not.toBeNull();
+  await page.mouse.move(canvas.width / 2, canvas.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(canvas.width / 2 + 35, canvas.height / 2 + 20);
+  await page.mouse.up();
+
+  await page.locator("#staffBtn").click();
+  await expect(page.locator("#staffModal")).toBeVisible();
+  await page.locator("#staffClose").click();
+  await expect(page.locator("#staffModal")).toBeHidden();
+});

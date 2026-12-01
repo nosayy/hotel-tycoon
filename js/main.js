@@ -49,11 +49,11 @@ function loop(now){
         lastNetSend = now;
         try{ conn.send({ j: jv }); }catch(_){}
       }
-      if(!connected() && autoRetry && now - lastTry > 4500) gConnect();
+      if(shouldRetryCoop(now)) gConnect();
     }
   }else{
     if(window.__debugStep) window.__debugStep(dt);
-    if(role === 'guest' && autoRetry && !connected() && now - lastTry > 4500) gConnect();
+    if(shouldRetryCoop(now)) gConnect();
   }
 
   if(net && !inMenu()) tickNetworkProbe(now);

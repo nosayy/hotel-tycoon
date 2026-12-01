@@ -715,6 +715,24 @@ test("co-op guest state requires an object state and two players", () => {
   );
 });
 
+test("co-op guest retry waits for the retry interval and only runs while enabled", () => {
+  const run = createGame();
+  assert.equal(
+    run(`(() => {
+      role = 'guest';
+      autoRetry = true;
+      conn = null;
+      lastTry = 1000;
+      return [
+        shouldRetryCoop(5499),
+        shouldRetryCoop(5500),
+        shouldRetryCoop(5501)
+      ].join('|');
+    })()`),
+    "false|true|true",
+  );
+});
+
 test("saving reports success and storage failures", () => {
   const run = createGame();
   assert.equal(run(`role = 'solo'; G.S.money = 42; save()`), true);

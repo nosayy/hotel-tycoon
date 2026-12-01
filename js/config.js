@@ -1,7 +1,8 @@
 'use strict';
-const APP_VERSION = 'v3.9.5';
+const APP_VERSION = 'v3.9.6';
 const SAVE_VERSION = 5;
 const CHANGELOG = [
+  { ver: 'v3.9.6', date: '01.12.2026', notes: 'Spresnený Co-op reconnect, rozšírené mobilné ovládanie a Playwright testy mobilného HUD, plus stabilnejšie spracovanie opakovaných spojení.' },
   { ver: 'v3.9.5', date: '30.11.2026 21:44', notes: 'Plynulejší Co-op so zobrazením pingu, prehľad úloh AI personálu, denné výzvy s odmenami, prehľadnejšie financie s pomerovými ukazovateľmi a automatické zálohy s obnovou.' },
   { ver: 'v3.9.4', date: '30.11.2026 21:29', notes: 'Skontrolované AI všetkých 13 typov personálu, opravené upratovanie stolov čašníkom a zber odpadu mimo zvolenej zóny, doplnené testy správania personálu a znížené zahltenie synchronizácie v Co-ope.' },
   { ver: 'v3.9.3', date: '30.11.2026 20:58', notes: 'Opravy udalostí, Prestige schopností, ratingu a ekonomiky cien služieb. Doplnená lokalizácia hlášok, recenzií, typov hostí a budov do EN/CZ/RU. Herný svet rozšírený na šírku 2440 px.' },
