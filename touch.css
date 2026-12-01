@@ -70,6 +70,120 @@ button {
 .item-act { padding: 9px 12px; font-size: 13px; }
 
 @media (max-width: 520px) {
+  #mobileHudMenuBtn {
+    display: flex;
+    pointer-events: auto;
+    width: 44px;
+    height: 44px;
+    flex: 0 0 44px;
+    align-items: center;
+    justify-content: center;
+    margin-left: auto;
+    border: 2.5px solid var(--ink);
+    border-radius: 15px;
+    background: linear-gradient(180deg, #facc15 0%, #f59e0b 100%);
+    color: #5a2a00;
+    box-shadow: 0 4px 0 #b45309, inset 0 2px 0 rgba(255,255,255,.55);
+    font-size: 22px;
+  }
+
+  #hudTop {
+    position: relative;
+  }
+
+  #hudTop .hud-actions {
+    display: none;
+  }
+
+  #mobileHudMenu {
+    position: fixed;
+    pointer-events: auto;
+    z-index: 80;
+    top: max(8px, env(safe-area-inset-top));
+    right: max(8px, env(safe-area-inset-right));
+    width: min(310px, calc(100vw - 16px));
+    max-height: calc(100dvh - max(16px, env(safe-area-inset-top)) - max(16px, env(safe-area-inset-bottom)));
+    overflow-y: auto;
+    display: none;
+    flex-direction: column;
+    gap: 10px;
+    padding: 14px;
+    border: 3px solid var(--ink);
+    border-radius: 24px;
+    background: linear-gradient(180deg, #3f78db 0%, #1f3a82 100%);
+    box-shadow: 0 8px 0 var(--ink-deep), 0 20px 40px rgba(0,0,0,.48), inset 0 3px 0 rgba(255,255,255,.3);
+  }
+
+  body.mobile-hud-open #mobileHudMenu {
+    display: flex;
+  }
+
+  .mobile-hud-menu-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .mobile-hud-menu-head button {
+    width: 44px;
+    height: 44px;
+    border: 2px solid var(--ink);
+    border-radius: 50%;
+    background: #334155;
+    color: #fff;
+  }
+
+  .mobile-hud-kicker {
+    font-size: 10px;
+    color: #bfdbfe;
+    letter-spacing: 1.2px;
+    font-weight: 900;
+  }
+
+  .mobile-hud-title {
+    margin-top: 2px;
+    color: #ffe14d;
+    font-size: 20px;
+    font-weight: 900;
+  }
+
+  .mobile-hud-section {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 7px;
+  }
+
+  .mobile-hud-section-title {
+    grid-column: 1 / -1;
+    color: #e0e7ff;
+    font-size: 12px;
+    font-weight: 900;
+    text-transform: uppercase;
+    letter-spacing: .7px;
+  }
+
+  .mobile-hud-section button {
+    min-height: 56px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    padding: 7px;
+    border: 2px solid var(--ink);
+    border-radius: 14px;
+    background: linear-gradient(180deg, #60a5fa 0%, #2563eb 100%);
+    color: #fff;
+    box-shadow: 0 3px 0 #1e3a8a;
+    font-size: 16px;
+  }
+
+  .mobile-hud-section button span {
+    font-size: 10.5px;
+    line-height: 1.1;
+  }
+
   #hudOverlay {
     left: max(8px, env(safe-area-inset-left));
     right: max(8px, env(safe-area-inset-right));

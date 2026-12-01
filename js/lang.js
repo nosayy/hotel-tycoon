@@ -70,7 +70,7 @@ const TRANSLATIONS = {
     "🚀 Spustiť hru": "🚀 Start Game",
     "🚪 Odpojiť Co-op": "🚪 Disconnect Co-op",
     "💾 Záloha / Prenos": "💾 Backup / Transfer",
-    "📜 Novinky v3.9.9": "📜 News v3.9.9",
+    "📜 Novinky v3.10.0": "📜 News v3.10.0",
     "Jazyk": "Language",
     "🏢 Kancelária vylepšení": "🏢 Upgrade Office",
     "Manažment personálu": "Staff Management",
@@ -134,7 +134,7 @@ const TRANSLATIONS = {
     "🚀 Spustiť hru": "🚀 Spustit hru",
     "🚪 Odpojiť Co-op": "🚪 Odpojit Co-op",
     "💾 Záloha / Prenos": "💾 Záloha / Přenos",
-    "📜 Novinky v3.9.9": "📜 Novinky v3.9.9",
+    "📜 Novinky v3.10.0": "📜 Novinky v3.10.0",
     "Jazyk": "Jazyk",
     "🏢 Kancelária vylepšení": "🏢 Kancelář vylepšení",
     "Manažment personálu": "Management personálu",
@@ -198,7 +198,7 @@ const TRANSLATIONS = {
     "🚀 Spustiť hru": "🚀 Начать игру",
     "🚪 Odpojiť Co-op": "🚪 Отключить Co-op",
     "💾 Záloha / Prenos": "💾 Резервная копия",
-    "📜 Novinky v3.9.9": "📜 Новости v3.9.9",
+    "📜 Novinky v3.10.0": "📜 Новости v3.10.0",
     "Jazyk": "Язык",
     "🏢 Kancelária vylepšení": "🏢 Офис улучшений",
     "Manažment personálu": "Персонал",
@@ -491,6 +491,12 @@ const UI_TRANSLATION_ROWS = {
   "🧳 Správna trieda: izba {room}": ["🧳 Correct sorting: Room {room}", "🧳 Správné třídění: pokoj {room}", "🧳 Правильная сортировка: номер {room}"],
   "🧳 Batožina triedená!": ["🧳 Luggage sorted!", "🧳 Zavazadlo tříděno!", "🧳 Багаж отсортирован!"],
   "🧳 Nesprávna izba": ["🧳 Wrong room", "🧳 Nesprávný pokoj", "🧳 Неправильный номер"],
+  "HOTEL TYCOON": ["HOTEL TYCOON", "HOTEL TYCOON", "HOTEL TYCOON"],
+  "Ponuka hotela": ["Hotel Menu", "Ponuka hotelu", "Меню отеля"],
+  "Základné": ["Basics", "Základní", "Основное"],
+  "Manažment": ["Management", "Manažment", "Управление"],
+  "Všeobecné": ["General", "Obecné", "Общее"],
+  "Hlavné menu": ["Main Menu", "Hlavní menu", "Главное меню"],
   "🔥 RUSH · {seconds}s · {guests}/4 hostia · {clean}/3 uprat · {bags}/2 kufre": [
     "🔥 RUSH · {seconds}s · {guests}/4 guests · {clean}/3 cleaned · {bags}/2 bags",
     "🔥 RUSH · {seconds}s · {guests}/4 hosté · {clean}/3 uklizeno · {bags}/2 kufry",
@@ -498,7 +504,7 @@ const UI_TRANSLATION_ROWS = {
   ],
   "🔥 RUSH SPLNENÝ! +${amount}": ["🔥 RUSH COMPLETED! +${amount}", "🔥 RUSH SPLNĚN! +${amount}", "🔥 ЧАС ПИК ПРОЙДЕН! +${amount}"],
   "🔥 RUSH NEÚPLNÝ · skús to znova": ["🔥 RUSH INCOMPLETE · try again", "🔥 RUSH NEÚPLNÝ · zkuste to znovu", "🔥 ЧАС ПИК НЕ ПРОЙДЕН · попробуйте снова"],
-  "📜 Novinky v3.9.9": ["📜 News v3.9.9", "📜 Novinky v3.9.9", "📜 Новости v3.9.9"],
+  "📜 Novinky v3.10.0": ["📜 News v3.10.0", "📜 Novinky v3.10.0", "📜 Новости v3.10.0"],
   "Nová Check-in minihra pri recepcii, výber správnej izby podľa profilu hosťa, streak odmeny, štatistika úspechov a Co-op synchronizácia voľby.": [
     "New reception Check-in minigame, room selection based on guest profile, streak rewards, success statistics, and Co-op choice synchronization.",
     "Nová Check-in minihra u recepce, výběr správné izby podle profilu hosta, streak odměny, statistika úspěchů a Co-op synchronizace volby.",
@@ -513,6 +519,11 @@ const UI_TRANSLATION_ROWS = {
     "Expanded Evening Hotel Rush to 60 seconds with measurable guest, cleaning, and luggage goals, streak rewards, completion bonuses, and clear HUD progress.",
     "Rozšířený Evening Hotel Rush na 60 sekund, tři měřitelné cíle pro hosty, úklid a kufry, streak odměny, bonus za splnění a jasný průběh v HUD.",
     "Расширенный Evening Hotel Rush до 60 секунд с измеримыми целями по гостям, уборке и багажу, наградами за серию, бонусом за выполнение и понятным HUD-прогрессом."
+  ],
+  "Na mobilných displejoch nový hamburger HUD panel s nadpismi Základné, Manažment a Všeobecné. Hlavné ovládanie je zbalené do jedného ponukového tlačidla bez zásahu do desktopného HUD.": [
+    "New mobile hamburger HUD panel with Basics, Management, and General sections. The main controls are condensed into one menu button without changing the desktop HUD.",
+    "Nový mobilní hamburger HUD panel s nadpisy Základní, Manažment a Obecné. Hlavní ovládání je zabalené do jednoho nabídkového tlačítka bez zásahu do desktopového HUD.",
+    "Новый мобильный hamburger HUD-панель с разделами Основное, Управление и Общее. Основные элементы управления свёрнуты в одну кнопку меню без изменений настольного HUD."
   ],
   "Spresnený Co-op reconnect, rozšírené mobilné ovládanie a Playwright testy mobilného HUD, plus stabilnejšie spracovanie opakovaných spojení a ohraničený počet obnovenia.": [
     "Refined Co-op reconnect behavior, expanded mobile controls and Playwright mobile HUD tests, more stable repeated connections, and a bounded retry limit.",

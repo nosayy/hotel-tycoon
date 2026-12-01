@@ -343,7 +343,7 @@ function save(){
   if(!G || (role !== 'solo' && role !== 'host')) return false;
   try{
     const sVer = typeof SAVE_VERSION !== 'undefined' ? SAVE_VERSION : 5;
-    const aVer = typeof APP_VERSION !== 'undefined' ? APP_VERSION : 'v3.9.9';
+    const aVer = typeof APP_VERSION !== 'undefined' ? APP_VERSION : 'v3.10.0';
     G.S.saveVer = sVer;
     const key = role === 'host' ? 'mph_ult_1160_coop' : 'mph_ult_1160';
     const data = {

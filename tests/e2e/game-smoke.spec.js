@@ -130,7 +130,8 @@ test("mobile viewport keeps touch controls and management HUD usable", async ({
   await expect(page.locator("#c")).toBeVisible();
   await expect(page.locator("#zoomInBtn")).toBeVisible();
   await expect(page.locator("#zoomOutBtn")).toBeVisible();
-  await expect(page.locator("#staffBtn")).toBeVisible();
+  await expect(page.locator("#staffBtn")).toBeHidden();
+  await expect(page.locator("#mobileHudMenuBtn")).toBeVisible();
   await expect(page.locator("#actionStack")).toBeVisible();
 
   const canvas = await page.locator("#c").boundingBox();
@@ -140,10 +141,13 @@ test("mobile viewport keeps touch controls and management HUD usable", async ({
   await page.mouse.move(canvas.width / 2 + 35, canvas.height / 2 + 20);
   await page.mouse.up();
 
-  await page.locator("#staffBtn").click();
+  await page.locator("#mobileHudMenuBtn").click();
+  await expect(page.locator("#mobileHudMenu")).toBeVisible();
+  await expect(page.locator(".mobile-hud-title")).toHaveText("Ponuka hotela");
+  await expect(page.locator(".mobile-hud-section-title")).toHaveCount(3);
+  await page.locator("[data-mobile-action='staffBtn']").click();
+  await expect(page.locator("#mobileHudMenu")).toBeHidden();
   await expect(page.locator("#staffModal")).toBeVisible();
-  await page.locator("#staffClose").click();
-  await expect(page.locator("#staffModal")).toBeHidden();
 });
 
 test("check-in minigame opens, shows choices, and closes after a choice", async ({

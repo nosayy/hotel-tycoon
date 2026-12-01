@@ -191,6 +191,11 @@ button:disabled { opacity: 0.5; filter: grayscale(0.4); cursor: not-allowed; }
 }
 body.game-active #hudOverlay { display: flex; }
 
+.mobile-hud-menu-btn,
+.mobile-hud-menu {
+  display: none;
+}
+
 #hudTop {
   width: 100%;
   display: flex; align-items: center; justify-content: space-between;

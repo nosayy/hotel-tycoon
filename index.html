@@ -4,11 +4,11 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
   <meta name="theme-color" content="#3f78db">
-  <title>My Perfect Hotel Co-op v3.9.9</title>
+  <title>My Perfect Hotel Co-op v3.10.0</title>
   <link rel="manifest" href="manifest.json">
   <link rel="icon" type="image/png" href="icon-192.png">
-  <link rel="stylesheet" href="style.css?v=3.9.9">
-  <link rel="stylesheet" href="touch.css?v=3.9.9">
+  <link rel="stylesheet" href="style.css?v=3.10.0">
+  <link rel="stylesheet" href="touch.css?v=3.10.0">
 </head>
 <body>
   <canvas id="c"></canvas>
@@ -21,7 +21,7 @@
         <div class="menu-icon">🏨</div>
         <h1>Hotel Tycoon</h1>
       </div>
-      <div class="menu-sub">Grand Hotel Edition v3.9.9 · Solo &amp; Co-op</div>
+      <div class="menu-sub">Grand Hotel Edition v3.10.0 · Solo &amp; Co-op</div>
 
       <div class="menu-primary">
         <button id="bc" class="btn-green btn-hero" style="display:none" data-i18n="▶ Pokračovať v hre">▶ Pokračovať v hre</button>
@@ -43,7 +43,7 @@
 
       <div class="menu-footer-row">
         <button id="bbk" class="btn-ghost" type="button" data-i18n="💾 Záloha / Prenos">💾 Záloha / Prenos</button>
-        <button id="bcl" class="btn-ghost" type="button" data-i18n="📜 Novinky v3.9.9">📜 Novinky v3.9.9</button>
+        <button id="bcl" class="btn-ghost" type="button" data-i18n="📜 Novinky v3.10.0">📜 Novinky v3.10.0</button>
         <button id="lang-toggle-btn" class="btn-ghost" type="button" style="flex:0.6" title="Jazyk" data-i18n-title="Jazyk">🇸🇰 SK</button>
       </div>
     </div>
@@ -57,6 +57,7 @@
         <div id="hudRate" class="pill pill-rate" style="cursor:pointer" title="Klikni pre recenzie hostí" data-i18n-title="Recenzie">⭐ 3.0</div>
         <div id="hudWorld" class="pill pill-world">🏙️</div>
       </div>
+      <button id="mobileHudMenuBtn" class="mobile-hud-menu-btn" type="button" title="Otvorený hud ponuky" data-i18n-title="Hud ponuka" aria-expanded="false" aria-controls="mobileHudMenu">☰</button>
       <div class="hud-group hud-actions">
         <button id="upHudBtn" class="icon-btn icon-btn-accent" type="button" title="Kancelária vylepšení" data-i18n-title="🏢 Kancelária vylepšení">🏢</button>
         <button id="staffBtn" class="icon-btn" type="button" title="Manažment personálu" data-i18n-title="Manažment personálu">👥</button>
@@ -92,6 +93,35 @@
         <button id="zoomInBtn" class="zoom-btn" type="button" title="Priblížiť" data-i18n-title="Priblížiť">➕</button>
         <button id="zoomOutBtn" class="zoom-btn" type="button" title="Oddialiť" data-i18n-title="Oddialiť">➖</button>
       </div>
+    </div>
+  </div>
+
+  <div id="mobileHudMenu" class="mobile-hud-menu" aria-label="Mobilné menu hotela">
+    <div class="mobile-hud-menu-head">
+      <div>
+        <div class="mobile-hud-kicker" data-i18n="HOTEL TYCOON">HOTEL TYCOON</div>
+        <div class="mobile-hud-title" data-i18n="Ponuka hotela">Ponuka hotela</div>
+      </div>
+      <button id="mobileHudMenuClose" type="button" aria-label="Zavrieť menu">✕</button>
+    </div>
+    <div class="mobile-hud-section">
+      <div class="mobile-hud-section-title" data-i18n="Základné">Základné</div>
+      <button type="button" data-mobile-action="upHudBtn">🏢 <span data-i18n="Kancelária vylepšení">Kancelária vylepšení</span></button>
+      <button type="button" data-mobile-action="staffBtn">👥 <span data-i18n="Manažment personálu">Manažment personálu</span></button>
+      <button type="button" data-mobile-action="finBtn">💰 <span data-i18n="Financie & Ceny">Financie & Ceny</span></button>
+    </div>
+    <div class="mobile-hud-section">
+      <div class="mobile-hud-section-title" data-i18n="Manažment">Manažment</div>
+      <button type="button" data-mobile-action="achBtn">🏆 <span data-i18n="Úspechy & Farby">Úspechy & Farby</span></button>
+      <button type="button" data-mobile-action="statsBtn">📊 <span data-i18n="Štatistiky">Štatistiky</span></button>
+      <button type="button" data-mobile-action="reviewsBtn">📝 <span data-i18n="Recenzie">Recenzie</span></button>
+      <button type="button" data-mobile-action="worldBtn">🌍 <span data-i18n="Výber hotela">Výber hotela</span></button>
+      <button type="button" data-mobile-action="wardrobeBtn">👔 <span data-i18n="Šatník">Šatník</span></button>
+    </div>
+    <div class="mobile-hud-section">
+      <div class="mobile-hud-section-title" data-i18n="Všeobecné">Všeobecné</div>
+      <button type="button" data-mobile-action="mute">🔊 <span data-i18n="Zvuk">Zvuk</span></button>
+      <button type="button" data-mobile-action="menuBtn">⚙️ <span data-i18n="Hlavné menu">Hlavné menu</span></button>
     </div>
   </div>
 
@@ -303,18 +333,18 @@
   </div>
 
   <script src="vendor/peerjs.min.js?v=1.5.4" defer></script>
-  <script src="js/config.js?v=3.9.9"></script>
-  <script src="js/audio.js?v=3.9.9"></script>
-  <script src="js/state.js?v=3.9.9"></script>
-  <script src="js/guests.js?v=3.9.9"></script>
-  <script src="js/economy.js?v=3.9.9"></script>
-  <script src="js/events.js?v=3.9.9"></script>
-  <script src="js/nav.js?v=3.9.9"></script>
-  <script src="js/sim.js?v=3.9.9"></script>
-  <script src="js/net.js?v=3.9.9"></script>
-  <script src="js/draw.js?v=3.9.9"></script>
-  <script src="js/lang.js?v=3.9.9"></script>
-  <script src="js/ui.js?v=3.9.9"></script>
-  <script src="js/main.js?v=3.9.9"></script>
+  <script src="js/config.js?v=3.10.0"></script>
+  <script src="js/audio.js?v=3.10.0"></script>
+  <script src="js/state.js?v=3.10.0"></script>
+  <script src="js/guests.js?v=3.10.0"></script>
+  <script src="js/economy.js?v=3.10.0"></script>
+  <script src="js/events.js?v=3.10.0"></script>
+  <script src="js/nav.js?v=3.10.0"></script>
+  <script src="js/sim.js?v=3.10.0"></script>
+  <script src="js/net.js?v=3.10.0"></script>
+  <script src="js/draw.js?v=3.10.0"></script>
+  <script src="js/lang.js?v=3.10.0"></script>
+  <script src="js/ui.js?v=3.10.0"></script>
+  <script src="js/main.js?v=3.10.0"></script>
 </body>
 </html>

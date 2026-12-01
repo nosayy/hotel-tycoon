@@ -669,7 +669,7 @@ $('bkExportBtn').onclick = () => {
   try{
     if(G && role === 'solo') save();
     const sVer = typeof SAVE_VERSION !== 'undefined' ? SAVE_VERSION : 5;
-    const aVer = typeof APP_VERSION !== 'undefined' ? APP_VERSION : 'v3.9.9';
+    const aVer = typeof APP_VERSION !== 'undefined' ? APP_VERSION : 'v3.10.0';
     const data = (G && role === 'solo')
       ? { saveVersion: sVer, appVersion: aVer, S: G.S, quests: G.quests, qi: G.qi, reviews: G.reviews }
       : readSaved(false);
@@ -771,6 +771,33 @@ $('menuBtn').onclick = () => {
   jEnd(); save(); manualUpOpen = false; userPausedInMenu = true;
   $('menu').style.display = 'flex'; updateTopBarsVisibility();
 };
+
+function closeMobileHudMenu(){
+  document.body.classList.remove('mobile-hud-open');
+  const button = $('mobileHudMenuBtn');
+  if(button) button.setAttribute('aria-expanded', 'false');
+}
+
+function openMobileHudMenu(){
+  jEnd();
+  document.body.classList.add('mobile-hud-open');
+  const button = $('mobileHudMenuBtn');
+  if(button) button.setAttribute('aria-expanded', 'true');
+}
+
+if($('mobileHudMenuBtn')) $('mobileHudMenuBtn').onclick = () => {
+  if(document.body.classList.contains('mobile-hud-open')) closeMobileHudMenu();
+  else openMobileHudMenu();
+};
+if($('mobileHudMenuClose')) $('mobileHudMenuClose').onclick = closeMobileHudMenu;
+document.querySelectorAll('[data-mobile-action]').forEach(button => {
+  button.onclick = () => {
+    const targetId = button.dataset.mobileAction;
+    closeMobileHudMenu();
+    const target = $(targetId);
+    if(target) target.click();
+  };
+});
 
 function upUI(){
   if(!G) return;
