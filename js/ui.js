@@ -543,11 +543,75 @@ $('bbk').onclick = () => {
   document.body.classList.add('modal-backup');
 };
 $('bkClose').onclick = () => document.body.classList.remove('modal-backup');
+let checkinDeadline = 0;
+let checkinTimerHandle = null;
+
+function closeCheckinMinigame(){
+  if(checkinTimerHandle) clearInterval(checkinTimerHandle);
+  checkinTimerHandle = null;
+  checkinDeadline = 0;
+  document.body.classList.remove('modal-checkin');
+}
+
+function openCheckinMinigame(){
+  if(!G || inMenu()) return;
+  const challenge = getCheckinChallenge();
+  if(!challenge) return;
+  jEnd();
+  $('checkinGuest').textContent = t('{guest}, {type}', {
+    guest: challenge.guestName,
+    type: t(GUEST_TYPES[challenge.guestType]?.name || 'Turista')
+  });
+  const choices = [];
+  for(let room = 0; room < nrooms(); room++){
+    if(G.rooms[room].st === 0) choices.push(room);
+  }
+  if(!choices.length) return;
+  choices.sort((a, b) => a - b);
+  if(!choices.includes(challenge.room)) choices.push(challenge.room);
+  const displayedChoices = choices.includes(challenge.room)
+    ? [challenge.room, ...choices.filter(room => room !== challenge.room)].slice(0, 4)
+    : choices.slice(0, 4);
+  $('checkinChoices').innerHTML = '';
+  displayedChoices.forEach(room => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'checkin-choice';
+    button.textContent = t('Izba {room}', { room: room + 1 });
+    button.onclick = () => {
+      if(role === 'guest'){ answerCheckin(room); closeCheckinMinigame(); return; }
+      const success = doCheckinAnswer(room, 'ck_' + sessionTag + '_' + myId + '_' + (++gseq));
+      closeCheckinMinigame();
+      if(success){
+        fx(580, 830, t('🛎️ Výborný Check-in!'));
+      }else{
+        G.S.stats.checkinStreak = 0;
+        fx(580, 830, t('🎯 Check-in dopadol menej presne'));
+        save();
+      }
+    };
+    $('checkinChoices').appendChild(button);
+  });
+  checkinDeadline = nowt() + 12000;
+  $('checkinTimer').textContent = t('Čas: {seconds}s', { seconds: 12 });
+  document.body.classList.add('modal-checkin');
+  if(checkinTimerHandle) clearInterval(checkinTimerHandle);
+  checkinTimerHandle = setInterval(() => {
+    const remaining = Math.max(0, Math.ceil((checkinDeadline - nowt()) / 1000));
+    $('checkinTimer').textContent = t('Čas: {seconds}s', { seconds: remaining });
+    if(remaining <= 0){
+      G.S.stats.checkinStreak = 0;
+      closeCheckinMinigame();
+      save();
+    }
+  }, 250);
+}
+$('checkinClose').onclick = closeCheckinMinigame;
 $('bkExportBtn').onclick = () => {
   try{
     if(G && role === 'solo') save();
     const sVer = typeof SAVE_VERSION !== 'undefined' ? SAVE_VERSION : 5;
-    const aVer = typeof APP_VERSION !== 'undefined' ? APP_VERSION : 'v3.9.6';
+    const aVer = typeof APP_VERSION !== 'undefined' ? APP_VERSION : 'v3.9.7';
     const data = (G && role === 'solo')
       ? { saveVersion: sVer, appVersion: aVer, S: G.S, quests: G.quests, qi: G.qi, reviews: G.reviews }
       : readSaved(false);

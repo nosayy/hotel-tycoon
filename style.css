@@ -374,6 +374,7 @@ body.modal-prestige #prestigeModal,
 body.modal-wardrobe #wardrobeModal,
 body.modal-reviews #reviewsModal,
 body.modal-stats #statsModal,
+body.modal-checkin #checkinModal,
 body.modal-changelog #changelogModal,
 body.modal-backup #backupModal { display: flex; }
 
@@ -490,6 +491,36 @@ body.up-open #up { display: flex; }
 .stat-card { padding: 10px; text-align: center; }
 .stat-val { font-family: var(--font-display); font-size: 20px; font-weight: 800; color: #ffe14d; text-shadow: 0 2px 0 rgba(0, 0, 0, 0.35); }
 .stat-lbl { font-size: 12px; color: var(--text-soft); margin-top: 2px; font-weight: 700; }
+
+.checkin-guest {
+  padding: 10px 12px;
+  border-radius: 14px;
+  border: 2px solid rgba(255, 255, 255, 0.22);
+  background: rgba(8, 20, 58, 0.42);
+  font-size: 15px;
+  font-weight: 800;
+  text-align: center;
+}
+.checkin-timer {
+  color: #fde047;
+  font-size: 13px;
+  font-weight: 800;
+  text-align: center;
+}
+.checkin-choices {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.checkin-choice {
+  min-height: 48px;
+  border: 2.5px solid var(--ink);
+  border-radius: 14px;
+  background: linear-gradient(180deg, #62ccff, #1f93e6);
+  box-shadow: 0 3px 0 #0f5fa8;
+  color: #fff;
+  font: 800 13px var(--font-ui);
+}
 
 /* ==================== DEBUG OVERLAY (?debug=1) ==================== */
 #dbgFab {

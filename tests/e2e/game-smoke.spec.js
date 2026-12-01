@@ -145,3 +145,32 @@ test("mobile viewport keeps touch controls and management HUD usable", async ({
   await page.locator("#staffClose").click();
   await expect(page.locator("#staffModal")).toBeHidden();
 });
+
+test("check-in minigame opens, shows choices, and closes after a choice", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await page.locator("#bn").click();
+  await page.evaluate(() => {
+    G.S.worlds[0].built = 8;
+    G.rooms.forEach((room) => {
+      room.st = 0;
+    });
+    spawnGuestAtEntrance(false, false, 0, true);
+    const guest = G.gs[G.gs.length - 1];
+    guest.mode = "q";
+    guest.y = 900;
+    G.q = [guest.id];
+  });
+  await page.evaluate(() => openCheckinMinigame());
+  await expect(page.locator("#checkinModal")).toBeVisible();
+  await expect(page.locator(".checkin-choice")).toHaveCount(4);
+  await page.evaluate(() => {
+    const challenge = getCheckinChallenge();
+    const button = Array.from(
+      document.querySelectorAll(".checkin-choice"),
+    ).find((item) => item.textContent === `Izba ${challenge.room + 1}`);
+    button.click();
+  });
+  await expect(page.locator("#checkinModal")).toBeHidden();
+});

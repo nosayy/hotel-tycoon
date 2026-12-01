@@ -4,11 +4,11 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
   <meta name="theme-color" content="#3f78db">
-  <title>My Perfect Hotel Co-op v3.9.6</title>
+  <title>My Perfect Hotel Co-op v3.9.7</title>
   <link rel="manifest" href="manifest.json">
   <link rel="icon" type="image/png" href="icon-192.png">
-  <link rel="stylesheet" href="style.css?v=3.9.6">
-  <link rel="stylesheet" href="touch.css?v=3.9.6">
+  <link rel="stylesheet" href="style.css?v=3.9.7">
+  <link rel="stylesheet" href="touch.css?v=3.9.7">
 </head>
 <body>
   <canvas id="c"></canvas>
@@ -21,7 +21,7 @@
         <div class="menu-icon">🏨</div>
         <h1>Hotel Tycoon</h1>
       </div>
-      <div class="menu-sub">Grand Hotel Edition v3.9.6 · Solo &amp; Co-op</div>
+      <div class="menu-sub">Grand Hotel Edition v3.9.7 · Solo &amp; Co-op</div>
 
       <div class="menu-primary">
         <button id="bc" class="btn-green btn-hero" style="display:none" data-i18n="▶ Pokračovať v hre">▶ Pokračovať v hre</button>
@@ -43,7 +43,7 @@
 
       <div class="menu-footer-row">
         <button id="bbk" class="btn-ghost" type="button" data-i18n="💾 Záloha / Prenos">💾 Záloha / Prenos</button>
-        <button id="bcl" class="btn-ghost" type="button" data-i18n="📜 Novinky v3.9.6">📜 Novinky v3.9.6</button>
+        <button id="bcl" class="btn-ghost" type="button" data-i18n="📜 Novinky v3.9.7">📜 Novinky v3.9.7</button>
         <button id="lang-toggle-btn" class="btn-ghost" type="button" style="flex:0.6" title="Jazyk" data-i18n-title="Jazyk">🇸🇰 SK</button>
       </div>
     </div>
@@ -255,6 +255,17 @@
     </div>
   </div>
 
+  <!-- Check-in minihra -->
+  <div id="checkinModal" class="modal-bg">
+    <div class="modal-box">
+      <div class="modal-title" data-i18n="🛎️ Rýchly Check-in">🛎️ Rýchly Check-in</div>
+      <div id="checkinGuest" class="checkin-guest"></div>
+      <div id="checkinTimer" class="checkin-timer"></div>
+      <div id="checkinChoices" class="checkin-choices"></div>
+      <button id="checkinClose" class="btn-slate" type="button" data-i18n="Zrušiť">Zrušiť</button>
+    </div>
+  </div>
+
   <!-- História zmien (Changelog) -->
   <div id="changelogModal" class="modal-bg">
     <div class="modal-box">
@@ -281,18 +292,18 @@
   </div>
 
   <script src="vendor/peerjs.min.js?v=1.5.4" defer></script>
-  <script src="js/config.js?v=3.9.6"></script>
-  <script src="js/audio.js?v=3.9.6"></script>
-  <script src="js/state.js?v=3.9.6"></script>
-  <script src="js/guests.js?v=3.9.6"></script>
-  <script src="js/economy.js?v=3.9.6"></script>
-  <script src="js/events.js?v=3.9.6"></script>
-  <script src="js/nav.js?v=3.9.6"></script>
-  <script src="js/sim.js?v=3.9.6"></script>
-  <script src="js/net.js?v=3.9.6"></script>
-  <script src="js/draw.js?v=3.9.6"></script>
-  <script src="js/lang.js?v=3.9.6"></script>
-  <script src="js/ui.js?v=3.9.6"></script>
-  <script src="js/main.js?v=3.9.6"></script>
+  <script src="js/config.js?v=3.9.7"></script>
+  <script src="js/audio.js?v=3.9.7"></script>
+  <script src="js/state.js?v=3.9.7"></script>
+  <script src="js/guests.js?v=3.9.7"></script>
+  <script src="js/economy.js?v=3.9.7"></script>
+  <script src="js/events.js?v=3.9.7"></script>
+  <script src="js/nav.js?v=3.9.7"></script>
+  <script src="js/sim.js?v=3.9.7"></script>
+  <script src="js/net.js?v=3.9.7"></script>
+  <script src="js/draw.js?v=3.9.7"></script>
+  <script src="js/lang.js?v=3.9.7"></script>
+  <script src="js/ui.js?v=3.9.7"></script>
+  <script src="js/main.js?v=3.9.7"></script>
 </body>
 </html>

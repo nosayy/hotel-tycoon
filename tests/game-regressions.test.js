@@ -765,3 +765,39 @@ test("saving reports success and storage failures", () => {
     false,
   );
 });
+
+test("check-in challenge rewards only the best room choice", () => {
+  const run = createGame();
+  const result = JSON.parse(
+    run(`(() => {
+      role = 'solo';
+      G.S.worlds[0].built = 8;
+      G.S.money = 100;
+      G.rooms.forEach(room => { room.st = 0; });
+      for(let i = 0; i < G.rooms.length; i++) G.rooms[i].st = i === 0 ? 1 : 0;
+      spawnGuestAtEntrance(false, false, 0, true);
+      const guest = G.gs[G.gs.length - 1];
+      guest.mode = 'q';
+      guest.y = 900;
+      G.q = [guest.id];
+      const challenge = getCheckinChallenge();
+      const wrong = challenge.room === 1 ? 2 : 1;
+      doCheckinAnswer(wrong, 'checkin-wrong');
+      const wrongStreak = G.S.stats.checkinStreak;
+      G.rooms.forEach(room => { room.st = 0; });
+      spawnGuestAtEntrance(false, false, 0, true);
+      const guest2 = G.gs[G.gs.length - 1];
+      guest2.mode = 'q';
+      guest2.y = 900;
+      G.q = [guest2.id];
+      const challenge2 = getCheckinChallenge();
+      doCheckinAnswer(challenge2.room, 'checkin-right');
+      return JSON.stringify({
+        wrongStreak,
+        streak: G.S.stats.checkinStreak,
+        wins: G.S.stats.checkinWins
+      });
+    })()`),
+  );
+  assert.deepEqual(result, { wrongStreak: 0, streak: 1, wins: 1 });
+});

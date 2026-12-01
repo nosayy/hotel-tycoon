@@ -25,10 +25,12 @@ function pickBestFreeRoomForGuest(g){
   return bestIdx;
 }
 
-function serve(byPlayer = false){
+function serve(byPlayer = false, chosenRoom = -1){
   const S = G.S, g = getFrontReadyGuest();
   if(!g) return false;
-  const ri = pickBestFreeRoomForGuest(g);
+  const ri = (Number.isInteger(chosenRoom) && chosenRoom >= 0 && chosenRoom < nrooms() && G.rooms[chosenRoom].st === 0)
+    ? chosenRoom
+    : pickBestFreeRoomForGuest(g);
   if(ri < 0) return false;
   G.rooms[ri].st = 1; G.rooms[ri].t = -1;
   g.room = ri; g.mode = 'go'; g.navKey = ''; g.wps = []; g.wantIcon = '🛏️';
@@ -1170,7 +1172,10 @@ function sim(dt){
             fx(RECYCLER_BINS[0], RECYCLER_BINS[1] - 42, bonus > 0 ? '♻️ EKO BONUS +⭐!' : '♻️ +⭐');
             vibe(25); snd('recycle', RECYCLER_BINS[0], RECYCLER_BINS[1] - 6);
           }else if(z === 'off'){ if(i === myId && !manualUpOpen && !upDismissed && !p.botMove){ manualUpOpen = true; renderUpgradesList(); } }
-          else if(z === 'desk') serve(true);
+          else if(z === 'desk'){
+            if(typeof openCheckinMinigame === 'function') openCheckinMinigame();
+            else serve(true);
+          }
           else if(z === 'wc' && (p.st || 0) > 0 && S.wp < 15){ p.st--; S.wp = Math.min(15, S.wp + 5); progQuest('wc', 1); item(p, WC_PAPER_RACK[0], WC_PAPER_RACK[1]); snd('clean', WC_PAPER_RACK[0], WC_PAPER_RACK[1]); }
           else if(z[0] === 'r'){
             const k = +z.slice(1), r = G.rooms[k];
