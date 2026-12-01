@@ -1,7 +1,8 @@
 'use strict';
-const APP_VERSION = 'v3.9.7';
+const APP_VERSION = 'v3.9.8';
 const SAVE_VERSION = 5;
 const CHANGELOG = [
+  { ver: 'v3.9.8', date: '01.12.2026', notes: 'Nová minihra triedenia batožín pri recepcii, správne priradenie kufra k izbe, časový limit, streak odmeny a štatistiky úspešnosti.' },
   { ver: 'v3.9.7', date: '01.12.2026', notes: 'Nová Check-in minihra pri recepcii, výber správnej izby podľa profilu hosťa, streak odmeny, štatistika úspechov a Co-op synchronizácia voľby.' },
   { ver: 'v3.9.6', date: '01.12.2026', notes: 'Spresnený Co-op reconnect, rozšírené mobilné ovládanie a Playwright testy mobilného HUD, plus stabilnejšie spracovanie opakovaných spojení a ohraničený počet obnovenia.' },
   { ver: 'v3.9.5', date: '30.11.2026 21:44', notes: 'Plynulejší Co-op so zobrazením pingu, prehľad úloh AI personálu, denné výzvy s odmenami, prehľadnejšie financie s pomerovými ukazovateľmi a automatické zálohy s obnovou.' },
@@ -467,7 +468,7 @@ const done = () => bl().slice(0, curBuilt());
 const has = n => done().some(b => b[0] === n);
 const hasT = t => t === 'w' ? true : done().some(b => b[2] === t);
 const inMenu = () => $('menu').style.display !== 'none';
-const isModalOpen = () => document.body.classList.contains('modal-audio') || document.body.classList.contains('modal-confirm') || document.body.classList.contains('modal-staff') || document.body.classList.contains('modal-finance') || document.body.classList.contains('modal-ach') || document.body.classList.contains('modal-world') || document.body.classList.contains('modal-prestige') || document.body.classList.contains('modal-wardrobe') || document.body.classList.contains('modal-reviews') || document.body.classList.contains('modal-stats') || document.body.classList.contains('modal-checkin') || document.body.classList.contains('modal-changelog') || document.body.classList.contains('modal-backup');
+const isModalOpen = () => document.body.classList.contains('modal-audio') || document.body.classList.contains('modal-confirm') || document.body.classList.contains('modal-staff') || document.body.classList.contains('modal-finance') || document.body.classList.contains('modal-ach') || document.body.classList.contains('modal-world') || document.body.classList.contains('modal-prestige') || document.body.classList.contains('modal-wardrobe') || document.body.classList.contains('modal-reviews') || document.body.classList.contains('modal-stats') || document.body.classList.contains('modal-checkin') || document.body.classList.contains('modal-luggage') || document.body.classList.contains('modal-changelog') || document.body.classList.contains('modal-backup');
 const buildSpot = () => { const b = bl()[Math.min(curBuilt(), bl().length - 1)]; return [b[3], b[4], b[5], b[6]]; };
 
 function clearVisualCache(){ for(const k in VM) delete VM[k]; markBgDirty(); }

@@ -978,10 +978,15 @@ function sim(dt){
     if(p.bagRoom < 0 && Array.isArray(G.luggage)){
       const lIdx = G.luggage.findIndex(lg => dist(p.x, p.y, lg.x, lg.y) < 34);
       if(lIdx >= 0){
-        const lg = G.luggage.splice(lIdx, 1)[0];
-        p.bagRoom = lg.room;
-        p.bagReward = lg.reward;
-        fx(p.x, p.y - 34, t('🧳 Zanes do izby {room}!', { room: lg.room + 1 }));
+        if(typeof openLuggageMinigame === 'function'){
+          openLuggageMinigame();
+        }else{
+          const lg = G.luggage[lIdx];
+          p.bagRoom = lg.room;
+          p.bagReward = lg.reward;
+          G.luggage.splice(lIdx, 1);
+          fx(p.x, p.y - 34, t('🧳 Zanes do izby {room}!', { room: lg.room + 1 }));
+        }
         snd('pick');
       }
     }

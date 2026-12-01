@@ -223,6 +223,7 @@ function hookConn(c){
       if(Array.isArray(d.spc) && d.spc.length === 2 && validCoopString(d.spc[0], 32) && validCoopString(d.spc[1], 32) && typeof doSetPrice === 'function') doSetPrice(d.spc[0], d.spc[1], d.aid);
       if(Array.isArray(d.sz) && d.sz.length === 2 && validCoopString(d.sz[0], 32) && validCoopString(d.sz[1], 32) && typeof doSetStaffZone === 'function') doSetStaffZone(d.sz[0], d.sz[1], d.aid);
       if(validCoopNumber(d.ck, 0, nrooms() - 1)) doCheckinAnswer(Math.floor(d.ck), d.aid);
+      if(validCoopNumber(d.lg, 0, nrooms() - 1)) doLuggageAnswer(Math.floor(d.lg), d.aid);
       if(d.ab && typeof doToggleAutoBreak === 'function') doToggleAutoBreak(d.aid);
       if(validCoopString(d.shf, 32) && typeof doSetShift === 'function') doSetShift(d.shf, d.aid);
       if(validCoopString(d.ac, 32) && typeof doClaimAchievement === 'function') doClaimAchievement(d.ac, d.aid);

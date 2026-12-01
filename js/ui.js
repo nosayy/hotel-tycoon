@@ -607,11 +607,69 @@ function openCheckinMinigame(){
   }, 250);
 }
 $('checkinClose').onclick = closeCheckinMinigame;
+let luggageDeadline = 0;
+let luggageTimerHandle = null;
+
+function closeLuggageMinigame(){
+  if(luggageTimerHandle) clearInterval(luggageTimerHandle);
+  luggageTimerHandle = null;
+  luggageDeadline = 0;
+  document.body.classList.remove('modal-luggage');
+}
+
+function openLuggageMinigame(){
+  if(!G || inMenu()) return;
+  const challenge = getLuggageChallenge();
+  if(!challenge) return;
+  jEnd();
+  $('luggageGuest').textContent = t('Kufor od hosťa: {guest}', { guest: challenge.guestName });
+  const choices = [];
+  for(let room = 0; room < nrooms(); room++){
+    if(G.rooms[room] && G.rooms[room].st !== 0) choices.push(room);
+  }
+  if(!choices.includes(challenge.room)) choices.push(challenge.room);
+  choices.sort((a, b) => a - b);
+  const displayed = [challenge.room, ...choices.filter(room => room !== challenge.room)].slice(0, 4);
+  $('luggageChoices').innerHTML = '';
+  displayed.forEach(room => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'checkin-choice';
+    button.textContent = t('Izba {room}', { room: room + 1 });
+    button.onclick = () => {
+      if(role === 'guest'){ answerLuggage(room); closeLuggageMinigame(); return; }
+      const success = doLuggageAnswer(room, 'lg_' + sessionTag + '_' + myId + '_' + (++gseq));
+      closeLuggageMinigame();
+      if(success){
+        fx(LUGGAGE_PAD[0], LUGGAGE_PAD[1] - 64, t('🧳 Batožina triedená!'));
+      }else{
+        G.S.stats.luggageStreak = 0;
+        fx(LUGGAGE_PAD[0], LUGGAGE_PAD[1] - 64, t('🧳 Nesprávna izba'));
+        save();
+      }
+    };
+    $('luggageChoices').appendChild(button);
+  });
+  luggageDeadline = nowt() + 10000;
+  $('luggageTimer').textContent = t('Čas: {seconds}s', { seconds: 10 });
+  document.body.classList.add('modal-luggage');
+  if(luggageTimerHandle) clearInterval(luggageTimerHandle);
+  luggageTimerHandle = setInterval(() => {
+    const remaining = Math.max(0, Math.ceil((luggageDeadline - nowt()) / 1000));
+    $('luggageTimer').textContent = t('Čas: {seconds}s', { seconds: remaining });
+    if(remaining <= 0){
+      G.S.stats.luggageStreak = 0;
+      closeLuggageMinigame();
+      save();
+    }
+  }, 250);
+}
+$('luggageClose').onclick = closeLuggageMinigame;
 $('bkExportBtn').onclick = () => {
   try{
     if(G && role === 'solo') save();
     const sVer = typeof SAVE_VERSION !== 'undefined' ? SAVE_VERSION : 5;
-    const aVer = typeof APP_VERSION !== 'undefined' ? APP_VERSION : 'v3.9.7';
+    const aVer = typeof APP_VERSION !== 'undefined' ? APP_VERSION : 'v3.9.8';
     const data = (G && role === 'solo')
       ? { saveVersion: sVer, appVersion: aVer, S: G.S, quests: G.quests, qi: G.qi, reviews: G.reviews }
       : readSaved(false);

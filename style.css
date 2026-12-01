@@ -375,6 +375,7 @@ body.modal-wardrobe #wardrobeModal,
 body.modal-reviews #reviewsModal,
 body.modal-stats #statsModal,
 body.modal-checkin #checkinModal,
+body.modal-luggage #luggageModal,
 body.modal-changelog #changelogModal,
 body.modal-backup #backupModal { display: flex; }
 

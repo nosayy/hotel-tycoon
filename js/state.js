@@ -27,7 +27,7 @@ function makeParkingSpots(){ return [0,1,2].map(i => ({ id: i, x: 1540 + i * 95,
 function makeWcStalls(){ return WC_STALLS.map(s => ({ ...s })); }
 function mk(a, b){ return { x: a, y: b, st: 0, towels: 0, food: 0, trash: 0, bagRoom: -1, bagReward: 0, z: '', pr: 0, ph: 0, mv: 0, j: [0, 0], warn: '', warnT: 0, sprint: 0 }; }
 function makeQuests(){ return QUEST_DEFS.map(q => ({ id: q.id, firstLabel: q.firstLabel, label: q.label, cur: 0, target: q.firstTarget, reward: q.reward, inc: q.inc, step: q.step, doneCount: 0 })); }
-function makeDefaultStats(){ return { guests: 0, earned: 0, cleaned: 0, recycled: 0, thieves: 0, bags: 0, coopTasks: 0, checkinWins: 0, checkinStreak: 0 }; }
+function makeDefaultStats(){ return { guests: 0, earned: 0, cleaned: 0, recycled: 0, thieves: 0, bags: 0, coopTasks: 0, checkinWins: 0, checkinStreak: 0, luggageWins: 0, luggageStreak: 0 }; }
 
 function makeDefaultPrices(){ return { roomStd: 'normal', roomVip: 'normal', rest: 'normal', wellness: 'basic', cinema: 'normal' }; }
 function makeDefaultEco(){
@@ -153,6 +153,8 @@ function migrateSave(raw){
   if(!S.stats || typeof S.stats !== 'object') S.stats = makeDefaultStats();
   if(!isFinite(S.stats.checkinWins)) S.stats.checkinWins = 0;
   if(!isFinite(S.stats.checkinStreak)) S.stats.checkinStreak = 0;
+  if(!isFinite(S.stats.luggageWins)) S.stats.luggageWins = 0;
+  if(!isFinite(S.stats.luggageStreak)) S.stats.luggageStreak = 0;
   if(!S.dailyChallenge || typeof S.dailyChallenge !== 'object') S.dailyChallenge = null;
   if(!S.pr || typeof S.pr !== 'object') S.pr = makeDefaultPr();
   if(typeof S.questStreak !== 'number') S.questStreak = 0;
@@ -216,6 +218,8 @@ function verifyStateIntegrity(g = G){
   if(!S.stats || typeof S.stats !== 'object'){ S.stats = makeDefaultStats(); fixes++; }
   if(!isFinite(S.stats.checkinWins)){ S.stats.checkinWins = 0; fixes++; }
   if(!isFinite(S.stats.checkinStreak)){ S.stats.checkinStreak = 0; fixes++; }
+  if(!isFinite(S.stats.luggageWins)){ S.stats.luggageWins = 0; fixes++; }
+  if(!isFinite(S.stats.luggageStreak)){ S.stats.luggageStreak = 0; fixes++; }
   if(!S.staff || typeof S.staff !== 'object'){ S.staff = makeDefaultStaff(); fixes++; }
   STAFF_KINDS.forEach(k => {
     const m = STAFF[k].max + 1;
@@ -335,7 +339,7 @@ function save(){
   if(!G || (role !== 'solo' && role !== 'host')) return false;
   try{
     const sVer = typeof SAVE_VERSION !== 'undefined' ? SAVE_VERSION : 5;
-    const aVer = typeof APP_VERSION !== 'undefined' ? APP_VERSION : 'v3.9.7';
+    const aVer = typeof APP_VERSION !== 'undefined' ? APP_VERSION : 'v3.9.8';
     G.S.saveVer = sVer;
     const key = role === 'host' ? 'mph_ult_1160_coop' : 'mph_ult_1160';
     const data = {
@@ -513,6 +517,51 @@ function answerCheckin(room){
     if(conn && conn.open) conn.send({ ck: room, aid });
   }else{
     doCheckinAnswer(room, aid);
+  }
+}
+
+function getLuggageChallenge(){
+  if(!G || !Array.isArray(G.luggage) || G.luggage.length === 0) return null;
+  const bag = G.luggage[0];
+  if(!Number.isInteger(bag.room) || bag.room < 0 || bag.room >= nrooms()) return null;
+  const guest = G.gs.find(item => item.room === bag.room);
+  const prof = guest ? ensureGuestProfile(guest) : null;
+  return {
+    bagId: bag.id,
+    room: bag.room,
+    guestName: prof ? prof.nm : t('Hosť'),
+    reward: bag.reward || 35
+  };
+}
+
+function doLuggageAnswer(chosenRoom, aid){
+  if(!claimId(aid) || !G) return false;
+  const challenge = getLuggageChallenge();
+  if(!challenge) return false;
+  const success = chosenRoom === challenge.room;
+  G.S.stats.luggageStreak = success ? (G.S.stats.luggageStreak || 0) + 1 : 0;
+  if(success){
+    G.S.stats.luggageWins = (G.S.stats.luggageWins || 0) + 1;
+    const bagIndex = G.luggage.findIndex(bag => bag.id === challenge.bagId);
+    if(bagIndex >= 0){
+      const bag = G.luggage.splice(bagIndex, 1)[0];
+      const streak = G.S.stats.luggageStreak;
+      const bonus = Math.round((Math.min(10, streak) * 8) * getWorld().payMult);
+      G.p[myId].bagRoom = bag.room;
+      G.p[myId].bagReward = bag.reward + bonus;
+      fx(LUGGAGE_PAD[0], LUGGAGE_PAD[1] - 30, t('🧳 Správna trieda: izba {room}', { room: bag.room + 1 }));
+    }
+  }
+  save();
+  return success;
+}
+
+function answerLuggage(room){
+  const aid = 'lg_' + sessionTag + '_' + myId + '_' + (++gseq);
+  if(role === 'guest'){
+    if(conn && conn.open) conn.send({ lg: room, aid });
+  }else{
+    doLuggageAnswer(room, aid);
   }
 }
 

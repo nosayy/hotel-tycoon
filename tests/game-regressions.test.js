@@ -801,3 +801,39 @@ test("check-in challenge rewards only the best room choice", () => {
   );
   assert.deepEqual(result, { wrongStreak: 0, streak: 1, wins: 1 });
 });
+
+test("luggage sorting keeps wrong choices in place and assigns sorted bags", () => {
+  const run = createGame();
+  const result = JSON.parse(
+    run(`(() => {
+    role = 'solo';
+    G.S.worlds[0].built = 8;
+    G.luggage = [{ id: 77, room: 3, reward: 90, ttl: 60 }];
+    G.rooms.forEach(room => { room.st = 0; });
+    G.rooms[3].st = 1;
+    G.p[0].bagRoom = -1;
+    G.p[0].bagReward = 0;
+    const wrongRoom = 2;
+    doLuggageAnswer(wrongRoom, 'luggage-wrong');
+    const wrongStreak = G.S.stats.luggageStreak;
+    const remainingAfterWrong = G.luggage.length;
+    doLuggageAnswer(3, 'luggage-right');
+    return JSON.stringify({
+      wrongStreak,
+      remainingAfterWrong,
+      remainingAfterRight: G.luggage.length,
+      streak: G.S.stats.luggageStreak,
+      wins: G.S.stats.luggageWins,
+      bagRoom: G.p[0].bagRoom
+    });
+  })()`),
+  );
+  assert.deepEqual(result, {
+    wrongStreak: 0,
+    remainingAfterWrong: 1,
+    remainingAfterRight: 0,
+    streak: 1,
+    wins: 1,
+    bagRoom: 3,
+  });
+});

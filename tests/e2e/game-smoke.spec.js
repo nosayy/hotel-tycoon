@@ -174,3 +174,35 @@ test("check-in minigame opens, shows choices, and closes after a choice", async 
   });
   await expect(page.locator("#checkinModal")).toBeHidden();
 });
+
+test("luggage minigame opens and assigns the sorted bag", async ({ page }) => {
+  await page.goto("/");
+  await page.locator("#bn").click();
+  await page.evaluate(() => {
+    G.S.worlds[0].built = 8;
+    G.rooms.forEach((room) => {
+      room.st = 0;
+    });
+    [0, 1, 2, 3].forEach((room) => {
+      G.rooms[room].st = 1;
+    });
+    G.luggage = [{ id: 77, room: 3, reward: 90, ttl: 60 }];
+  });
+  await page.evaluate(() => openLuggageMinigame());
+  await expect(page.locator("#luggageModal")).toBeVisible();
+  await expect(page.locator("#luggageChoices .checkin-choice")).toHaveCount(4);
+  await page.evaluate(() => {
+    const challenge = getLuggageChallenge();
+    const button = Array.from(
+      document.querySelectorAll("#luggageChoices .checkin-choice"),
+    ).find((item) => item.textContent === `Izba ${challenge.room + 1}`);
+    button.click();
+  });
+  await expect(page.locator("#luggageModal")).toBeHidden();
+  expect(
+    await page.evaluate(() => ({
+      bagRoom: G.p[0].bagRoom,
+      luggageCount: G.luggage.length,
+    })),
+  ).toEqual({ bagRoom: 3, luggageCount: 0 });
+});
