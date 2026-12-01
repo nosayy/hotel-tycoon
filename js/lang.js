@@ -70,7 +70,7 @@ const TRANSLATIONS = {
     "🚀 Spustiť hru": "🚀 Start Game",
     "🚪 Odpojiť Co-op": "🚪 Disconnect Co-op",
     "💾 Záloha / Prenos": "💾 Backup / Transfer",
-    "📜 Novinky v3.9.8": "📜 News v3.9.8",
+    "📜 Novinky v3.9.9": "📜 News v3.9.9",
     "Jazyk": "Language",
     "🏢 Kancelária vylepšení": "🏢 Upgrade Office",
     "Manažment personálu": "Staff Management",
@@ -134,7 +134,7 @@ const TRANSLATIONS = {
     "🚀 Spustiť hru": "🚀 Spustit hru",
     "🚪 Odpojiť Co-op": "🚪 Odpojit Co-op",
     "💾 Záloha / Prenos": "💾 Záloha / Přenos",
-    "📜 Novinky v3.9.8": "📜 Novinky v3.9.8",
+    "📜 Novinky v3.9.9": "📜 Novinky v3.9.9",
     "Jazyk": "Jazyk",
     "🏢 Kancelária vylepšení": "🏢 Kancelář vylepšení",
     "Manažment personálu": "Management personálu",
@@ -198,7 +198,7 @@ const TRANSLATIONS = {
     "🚀 Spustiť hru": "🚀 Начать игру",
     "🚪 Odpojiť Co-op": "🚪 Отключить Co-op",
     "💾 Záloha / Prenos": "💾 Резервная копия",
-    "📜 Novinky v3.9.8": "📜 Новости v3.9.8",
+    "📜 Novinky v3.9.9": "📜 Новости v3.9.9",
     "Jazyk": "Язык",
     "🏢 Kancelária vylepšení": "🏢 Офис улучшений",
     "Manažment personálu": "Персонал",
@@ -491,7 +491,14 @@ const UI_TRANSLATION_ROWS = {
   "🧳 Správna trieda: izba {room}": ["🧳 Correct sorting: Room {room}", "🧳 Správné třídění: pokoj {room}", "🧳 Правильная сортировка: номер {room}"],
   "🧳 Batožina triedená!": ["🧳 Luggage sorted!", "🧳 Zavazadlo tříděno!", "🧳 Багаж отсортирован!"],
   "🧳 Nesprávna izba": ["🧳 Wrong room", "🧳 Nesprávný pokoj", "🧳 Неправильный номер"],
-  "📜 Novinky v3.9.8": ["📜 News v3.9.8", "📜 Novinky v3.9.8", "📜 Новости v3.9.8"],
+  "🔥 RUSH · {seconds}s · {guests}/4 hostia · {clean}/3 uprat · {bags}/2 kufre": [
+    "🔥 RUSH · {seconds}s · {guests}/4 guests · {clean}/3 cleaned · {bags}/2 bags",
+    "🔥 RUSH · {seconds}s · {guests}/4 hosté · {clean}/3 uklizeno · {bags}/2 kufry",
+    "🔥 ЧАС ПИК · {seconds}с · {guests}/4 гостей · {clean}/3 убрано · {bags}/2 багажа"
+  ],
+  "🔥 RUSH SPLNENÝ! +${amount}": ["🔥 RUSH COMPLETED! +${amount}", "🔥 RUSH SPLNĚN! +${amount}", "🔥 ЧАС ПИК ПРОЙДЕН! +${amount}"],
+  "🔥 RUSH NEÚPLNÝ · skús to znova": ["🔥 RUSH INCOMPLETE · try again", "🔥 RUSH NEÚPLNÝ · zkuste to znovu", "🔥 ЧАС ПИК НЕ ПРОЙДЕН · попробуйте снова"],
+  "📜 Novinky v3.9.9": ["📜 News v3.9.9", "📜 Novinky v3.9.9", "📜 Новости v3.9.9"],
   "Nová Check-in minihra pri recepcii, výber správnej izby podľa profilu hosťa, streak odmeny, štatistika úspechov a Co-op synchronizácia voľby.": [
     "New reception Check-in minigame, room selection based on guest profile, streak rewards, success statistics, and Co-op choice synchronization.",
     "Nová Check-in minihra u recepce, výběr správné izby podle profilu hosta, streak odměny, statistika úspěchů a Co-op synchronizace volby.",
@@ -501,6 +508,11 @@ const UI_TRANSLATION_ROWS = {
     "New luggage sorting minigame at reception, correct bag-to-room assignment, time limit, streak rewards, and success statistics.",
     "Nová minihra třídění zavazadel u recepce, správné přiřazení kufru k pokoji, časový limit, streak odměny a statistiky úspěšnosti.",
     "Новая мини-игра сортировки багажа на стойке регистрации, правильное назначение чемодана в номер, лимит времени, награды за серию и статистика успехов."
+  ],
+  "Rozšírený Evening Hotel Rush na 60 sekúnd, tri merateľné ciele pre hostí, upratovanie a kufre, streak odmeny, bonus za splnenie a jasný priebeh v HUD.": [
+    "Expanded Evening Hotel Rush to 60 seconds with measurable guest, cleaning, and luggage goals, streak rewards, completion bonuses, and clear HUD progress.",
+    "Rozšířený Evening Hotel Rush na 60 sekund, tři měřitelné cíle pro hosty, úklid a kufry, streak odměny, bonus za splnění a jasný průběh v HUD.",
+    "Расширенный Evening Hotel Rush до 60 секунд с измеримыми целями по гостям, уборке и багажу, наградами за серию, бонусом за выполнение и понятным HUD-прогрессом."
   ],
   "Spresnený Co-op reconnect, rozšírené mobilné ovládanie a Playwright testy mobilného HUD, plus stabilnejšie spracovanie opakovaných spojení a ohraničený počet obnovenia.": [
     "Refined Co-op reconnect behavior, expanded mobile controls and Playwright mobile HUD tests, more stable repeated connections, and a bounded retry limit.",

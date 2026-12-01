@@ -206,3 +206,24 @@ test("luggage minigame opens and assigns the sorted bag", async ({ page }) => {
     })),
   ).toEqual({ bagRoom: 3, luggageCount: 0 });
 });
+
+test("evening rush banner shows countdown and three goals", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await page.locator("#bn").click();
+  await page.evaluate(() => {
+    G.S.worlds[0].built = 8;
+    G.rush.active = true;
+    G.rush.rem = 60;
+    G.rush.goals = {
+      guests: { base: G.S.stats.guests || 0, target: 4 },
+      cleaned: { base: G.S.stats.cleaned || 0, target: 3 },
+      bags: { base: G.S.stats.bags || 0, target: 2 },
+    };
+  });
+  await expect(page.locator("#rushBanner")).toContainText("RUSH");
+  await expect(page.locator("#rushBanner")).toContainText("4");
+  await expect(page.locator("#rushBanner")).toContainText("3");
+  await expect(page.locator("#rushBanner")).toContainText("2");
+});

@@ -837,3 +837,51 @@ test("luggage sorting keeps wrong choices in place and assigns sorted bags", () 
     bagRoom: 3,
   });
 });
+
+test("evening rush completes with at least two goals and resets on failure", () => {
+  const run = createGame();
+  const result = JSON.parse(
+    run(`(() => {
+      G.S.worlds[0].built = 8;
+      G.S.stats.guests = 10;
+      G.S.stats.cleaned = 8;
+      G.S.stats.bags = 5;
+      G.rush = {
+        active: true,
+        timer: 0,
+        rem: 0.01,
+        goals: {
+          guests: { base: 6, target: 4 },
+          cleaned: { base: 5, target: 3 },
+          bags: { base: 5, target: 2 }
+        }
+      };
+      sim(0.02);
+      const successStreak = G.S.stats.rushStreak;
+      const successWins = G.S.stats.rushWins;
+
+      G.S.stats.guests = 1;
+      G.S.stats.cleaned = 1;
+      G.S.stats.bags = 1;
+      G.rush = {
+        active: true,
+        timer: 0,
+        rem: 0.01,
+        goals: {
+          guests: { base: 1, target: 4 },
+          cleaned: { base: 1, target: 3 },
+          bags: { base: 1, target: 2 }
+        }
+      };
+      sim(0.02);
+      return JSON.stringify({
+        successStreak,
+        successWins,
+        failureStreak: G.S.stats.rushStreak
+      });
+    })()`),
+  );
+  assert.equal(result.successStreak, 1);
+  assert.equal(result.successWins, 1);
+  assert.equal(result.failureStreak, 0);
+});

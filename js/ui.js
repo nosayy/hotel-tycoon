@@ -669,7 +669,7 @@ $('bkExportBtn').onclick = () => {
   try{
     if(G && role === 'solo') save();
     const sVer = typeof SAVE_VERSION !== 'undefined' ? SAVE_VERSION : 5;
-    const aVer = typeof APP_VERSION !== 'undefined' ? APP_VERSION : 'v3.9.8';
+    const aVer = typeof APP_VERSION !== 'undefined' ? APP_VERSION : 'v3.9.9';
     const data = (G && role === 'solo')
       ? { saveVersion: sVer, appVersion: aVer, S: G.S, quests: G.quests, qi: G.qi, reviews: G.reviews }
       : readSaved(false);
@@ -843,7 +843,23 @@ function upUI(){
 
   const hasRush = activeGame && G.rush && G.rush.active;
   document.body.classList.toggle('has-rush', !!hasRush);
-  if(hasRush) $('rushBanner').textContent = t('🔥 RUSH HOUR · {seconds}s', { seconds: Math.max(0, Math.ceil(G.rush.rem)) });
+  if(hasRush){
+    const goals = G.rush.goals;
+    if(goals){
+      const stat = G.S.stats || makeDefaultStats();
+      const guest = Math.min(goals.guests.target, Math.max(0, (stat.guests || 0) - goals.guests.base));
+      const clean = Math.min(goals.cleaned.target, Math.max(0, (stat.cleaned || 0) - goals.cleaned.base));
+      const bags = Math.min(goals.bags.target, Math.max(0, (stat.bags || 0) - goals.bags.base));
+      $('rushBanner').textContent = t('🔥 RUSH · {seconds}s · {guests}/4 hostia · {clean}/3 uprat · {bags}/2 kufre', {
+        seconds: Math.max(0, Math.ceil(G.rush.rem)),
+        guests: guest,
+        clean,
+        bags
+      });
+    }else{
+      $('rushBanner').textContent = t('🔥 RUSH HOUR · {seconds}s', { seconds: Math.max(0, Math.ceil(G.rush.rem)) });
+    }
+  }
 
   const hasFever = activeGame && G.fever && G.fever.rem > 0;
   document.body.classList.toggle('has-fever', !!hasFever);

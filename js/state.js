@@ -27,7 +27,7 @@ function makeParkingSpots(){ return [0,1,2].map(i => ({ id: i, x: 1540 + i * 95,
 function makeWcStalls(){ return WC_STALLS.map(s => ({ ...s })); }
 function mk(a, b){ return { x: a, y: b, st: 0, towels: 0, food: 0, trash: 0, bagRoom: -1, bagReward: 0, z: '', pr: 0, ph: 0, mv: 0, j: [0, 0], warn: '', warnT: 0, sprint: 0 }; }
 function makeQuests(){ return QUEST_DEFS.map(q => ({ id: q.id, firstLabel: q.firstLabel, label: q.label, cur: 0, target: q.firstTarget, reward: q.reward, inc: q.inc, step: q.step, doneCount: 0 })); }
-function makeDefaultStats(){ return { guests: 0, earned: 0, cleaned: 0, recycled: 0, thieves: 0, bags: 0, coopTasks: 0, checkinWins: 0, checkinStreak: 0, luggageWins: 0, luggageStreak: 0 }; }
+function makeDefaultStats(){ return { guests: 0, earned: 0, cleaned: 0, recycled: 0, thieves: 0, bags: 0, coopTasks: 0, checkinWins: 0, checkinStreak: 0, luggageWins: 0, luggageStreak: 0, rushWins: 0, rushStreak: 0 }; }
 
 function makeDefaultPrices(){ return { roomStd: 'normal', roomVip: 'normal', rest: 'normal', wellness: 'basic', cinema: 'normal' }; }
 function makeDefaultEco(){
@@ -86,7 +86,7 @@ function fresh(){
     cars: [{ id: 1, x: -120, y: 1320, targetX: 580, state: 'arrive', color: '#facc15', isTaxi: true, guestPending: true, waitT: 0 }],
     bus: { active: false, x: -180, y: 1320, state: 'idle', timer: 195, waitT: 0, batchId: 0, total: 0, served: 0, rewardGiven: false },
     vip: { active: false, timer: 150, rem: 0, max: 42 },
-    rush: { active: false, timer: 120, rem: 0 },
+    rush: { active: false, timer: 120, rem: 0, goals: null },
     party: { active: false, timer: 165, rem: 0 },
     hygiene: { active: false, timer: 140, rem: 0 },
     dynEv: { timer: 55, active: null, weather: 0, history: 0 },
@@ -155,6 +155,8 @@ function migrateSave(raw){
   if(!isFinite(S.stats.checkinStreak)) S.stats.checkinStreak = 0;
   if(!isFinite(S.stats.luggageWins)) S.stats.luggageWins = 0;
   if(!isFinite(S.stats.luggageStreak)) S.stats.luggageStreak = 0;
+  if(!isFinite(S.stats.rushWins)) S.stats.rushWins = 0;
+  if(!isFinite(S.stats.rushStreak)) S.stats.rushStreak = 0;
   if(!S.dailyChallenge || typeof S.dailyChallenge !== 'object') S.dailyChallenge = null;
   if(!S.pr || typeof S.pr !== 'object') S.pr = makeDefaultPr();
   if(typeof S.questStreak !== 'number') S.questStreak = 0;
@@ -220,6 +222,8 @@ function verifyStateIntegrity(g = G){
   if(!isFinite(S.stats.checkinStreak)){ S.stats.checkinStreak = 0; fixes++; }
   if(!isFinite(S.stats.luggageWins)){ S.stats.luggageWins = 0; fixes++; }
   if(!isFinite(S.stats.luggageStreak)){ S.stats.luggageStreak = 0; fixes++; }
+  if(!isFinite(S.stats.rushWins)){ S.stats.rushWins = 0; fixes++; }
+  if(!isFinite(S.stats.rushStreak)){ S.stats.rushStreak = 0; fixes++; }
   if(!S.staff || typeof S.staff !== 'object'){ S.staff = makeDefaultStaff(); fixes++; }
   STAFF_KINDS.forEach(k => {
     const m = STAFF[k].max + 1;
@@ -339,7 +343,7 @@ function save(){
   if(!G || (role !== 'solo' && role !== 'host')) return false;
   try{
     const sVer = typeof SAVE_VERSION !== 'undefined' ? SAVE_VERSION : 5;
-    const aVer = typeof APP_VERSION !== 'undefined' ? APP_VERSION : 'v3.9.8';
+    const aVer = typeof APP_VERSION !== 'undefined' ? APP_VERSION : 'v3.9.9';
     G.S.saveVer = sVer;
     const key = role === 'host' ? 'mph_ult_1160_coop' : 'mph_ult_1160';
     const data = {
@@ -1008,7 +1012,7 @@ function resetWorldEntities(){
   G.gs = []; G.q = []; G.wq = []; G.sq = []; G.th = null; G.desk = 0; G.tipsJar = 0;
   G.bus = { active: false, x: -180, y: 1320, state: 'idle', timer: 195, waitT: 0, batchId: 0, total: 0, served: 0, rewardGiven: false };
   G.vip = { active: false, timer: 150, rem: 0, max: 42 };
-  G.rush = { active: false, timer: 120, rem: 0 };
+  G.rush = { active: false, timer: 120, rem: 0, goals: null };
   G.party = { active: false, timer: 165, rem: 0 };
   G.hygiene = { active: false, timer: 140, rem: 0 };
   G.dynEv = { timer: 55, active: null, weather: 0, history: 0 };

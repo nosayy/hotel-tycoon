@@ -1,7 +1,8 @@
 'use strict';
-const APP_VERSION = 'v3.9.8';
+const APP_VERSION = 'v3.9.9';
 const SAVE_VERSION = 5;
 const CHANGELOG = [
+  { ver: 'v3.9.9', date: '01.12.2026', notes: 'Rozšírený Evening Hotel Rush na 60 sekúnd, tri merateľné ciele pre hostí, upratovanie a kufre, streak odmeny, bonus za splnenie a jasný priebeh v HUD.' },
   { ver: 'v3.9.8', date: '01.12.2026', notes: 'Nová minihra triedenia batožín pri recepcii, správne priradenie kufra k izbe, časový limit, streak odmeny a štatistiky úspešnosti.' },
   { ver: 'v3.9.7', date: '01.12.2026', notes: 'Nová Check-in minihra pri recepcii, výber správnej izby podľa profilu hosťa, streak odmeny, štatistika úspechov a Co-op synchronizácia voľby.' },
   { ver: 'v3.9.6', date: '01.12.2026', notes: 'Spresnený Co-op reconnect, rozšírené mobilné ovládanie a Playwright testy mobilného HUD, plus stabilnejšie spracovanie opakovaných spojení a ohraničený počet obnovenia.' },

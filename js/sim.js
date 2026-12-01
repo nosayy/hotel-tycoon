@@ -283,16 +283,44 @@ function sim(dt){
     if(G.fever.streakT === 0) G.fever.streak = 0;
   }
 
-  if(!G.rush) G.rush = { active: false, timer: 120, rem: 0 };
+  if(!G.rush) G.rush = { active: false, timer: 120, rem: 0, goals: null };
   if(!G.rush.active){
     G.rush.timer -= dt;
     if(G.rush.timer <= 0 && curBuilt() >= 1 && (!G.bus || !G.bus.active) && (!G.party || !G.party.active)){
-      G.rush.timer = 135; G.rush.active = true; G.rush.rem = 28;
+      const stat = S.stats || makeDefaultStats();
+      G.rush.timer = 135; G.rush.active = true; G.rush.rem = 60;
+      G.rush.goals = {
+        guests: { base: stat.guests || 0, target: 4 },
+        cleaned: { base: stat.cleaned || 0, target: 3 },
+        bags: { base: stat.bags || 0, target: 2 }
+      };
       snd('alarm'); fx(580, 1110, '🔥 RUSH HOUR! Rýchly príliv hostí!');
     }
   }else{
     G.rush.rem -= dt;
-    if(G.rush.rem <= 0) G.rush.active = false;
+    if(G.rush.rem <= 0){
+      const goals = G.rush.goals;
+      if(goals && S.stats){
+        const guestDone = (S.stats.guests || 0) - goals.guests.base >= goals.guests.target;
+        const cleanDone = (S.stats.cleaned || 0) - goals.cleaned.base >= goals.cleaned.target;
+        const bagDone = (S.stats.bags || 0) - goals.bags.base >= goals.bags.target;
+        const completed = [guestDone, cleanDone, bagDone].filter(Boolean).length;
+        if(completed >= 2){
+          S.stats.rushStreak = (S.stats.rushStreak || 0) + 1;
+          S.stats.rushWins = (S.stats.rushWins || 0) + 1;
+          const reward = Math.round((300 + Math.min(5, S.stats.rushStreak) * 70) * getWorld().payMult);
+          moneyCat(reward, 580, 930, 'events');
+          S.rate = cl(S.rate + 0.12, 1, 5);
+          fx(580, 895, t('🔥 RUSH SPLNENÝ! +${amount}', { amount: reward }));
+          burst(580, 930); snd('boost', 580, 930);
+        }else{
+          S.stats.rushStreak = 0;
+          fx(580, 895, t('🔥 RUSH NEÚPLNÝ · skús to znova'));
+        }
+      }
+      G.rush.active = false;
+      G.rush.goals = null;
+    }
   }
 
   if(!G.party) G.party = { active: false, timer: 165, rem: 0 };
