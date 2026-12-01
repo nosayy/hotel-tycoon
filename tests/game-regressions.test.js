@@ -721,6 +721,8 @@ test("co-op guest retry waits for the retry interval and only runs while enabled
     run(`(() => {
       role = 'guest';
       autoRetry = true;
+      connecting = false;
+      coopRetryCount = 0;
       conn = null;
       lastTry = 1000;
       return [
@@ -730,6 +732,22 @@ test("co-op guest retry waits for the retry interval and only runs while enabled
       ].join('|');
     })()`),
     "false|true|true",
+  );
+});
+
+test("co-op guest retry stops after the bounded retry count", () => {
+  const run = createGame();
+  assert.equal(
+    run(`(() => {
+      role = 'guest';
+      autoRetry = true;
+      connecting = false;
+      coopRetryCount = COOP_MAX_RETRIES;
+      conn = null;
+      lastTry = 1000;
+      return shouldRetryCoop(10000);
+    })()`),
+    false,
   );
 });
 

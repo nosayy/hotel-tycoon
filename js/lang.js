@@ -481,10 +481,10 @@ const UI_TRANSLATION_ROWS = {
   "Záloha obnovená.": ["Backup restored.", "Záloha obnovena.", "Резервная копия восстановлена."],
   "Záloha sa nedá obnoviť.": ["The backup could not be restored.", "Zálohu nelze obnovit.", "Не удалось восстановить резервную копию."],
   "📜 Novinky v3.9.6": ["📜 News v3.9.6", "📜 Novinky v3.9.6", "📜 Новости v3.9.6"],
-  "Spresnený Co-op reconnect, rozšírené mobilné ovládanie a Playwright testy mobilného HUD, plus stabilnejšie spracovanie opakovaných spojení.": [
-    "Refined Co-op reconnect behavior, expanded mobile controls and Playwright mobile HUD tests, with more stable handling of repeated connections.",
-    "Upřesněné obnovování Co-op spojení, rozšířené mobilní ovládání a Playwright testy mobilního HUD, plus stabilnější zpracování opakovaných spojení.",
-    "Уточнено переподключение кооператива, расширено мобильное управление и Playwright-тесты мобильного HUD, а обработка повторных соединений стала стабильнее."
+  "Spresnený Co-op reconnect, rozšírené mobilné ovládanie a Playwright testy mobilného HUD, plus stabilnejšie spracovanie opakovaných spojení a ohraničený počet obnovenia.": [
+    "Refined Co-op reconnect behavior, expanded mobile controls and Playwright mobile HUD tests, more stable repeated connections, and a bounded retry limit.",
+    "Upřesněné obnovování Co-op spojení, rozšířené mobilní ovládání a Playwright testy mobilního HUD, stabilnější opakovaná spojení a omezený počet pokusů.",
+    "Уточнено переподключение кооператива, расширено мобильное управление и Playwright-тесты мобильного HUD, стабилизированы повторные соединения и ограничено число попыток."
   ],
   "Plynulejší Co-op so zobrazením pingu, prehľad úloh AI personálu, denné výzvy s odmenami, prehľadnejšie financie s pomerovými ukazovateľmi a automatické zálohy s obnovou.": [
     "Smoother co-op with ping display, an AI staff task overview, daily challenges with rewards, clearer finances with proportional indicators, and automatic backups with restore.",

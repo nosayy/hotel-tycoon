@@ -4,6 +4,8 @@ const COOP_STATE_INTERVAL = 75;
 const COOP_MAX_BUFFERED_BYTES = 64 * 1024;
 const COOP_PROBE_INTERVAL = 2000;
 const COOP_RETRY_INTERVAL = 4500;
+const COOP_MAX_RETRIES = 12;
+let coopRetryCount = 0;
 
 function shouldSendCoopState(now, lastSent){
   if(now - lastSent < COOP_STATE_INTERVAL) return false;
@@ -12,7 +14,9 @@ function shouldSendCoopState(now, lastSent){
 }
 
 function shouldRetryCoop(now){
-  return role === 'guest' && autoRetry && !connected() && now - lastTry >= COOP_RETRY_INTERVAL;
+  return role === 'guest' && autoRetry && !connecting && !connected()
+    && coopRetryCount < COOP_MAX_RETRIES
+    && now - lastTry >= COOP_RETRY_INTERVAL;
 }
 
 function validCoopString(value, maxLength = 64){
@@ -136,6 +140,7 @@ const connected = () => !!(conn && conn.open && nowt() - lastRx < 6000);
 
 function closeNet(){
   connecting = false; autoRetry = false; gotFirstState = false; netMetaTick = 0;
+  coopRetryCount = 0;
   netRttMs = null; lastNetProbe = 0;
   if(conn){ try{ conn.close(); }catch(_){} conn = null; }
   if(peer){ try{ peer.destroy(); }catch(_){} peer = null; }
@@ -164,7 +169,7 @@ function hookConn(c){
   if(conn && conn !== c) try{ conn.close(); }catch(_){}
   conn = c; lastRx = nowt(); netMetaTick = 0;
   const onOpen = () => {
-    lastRx = nowt(); connecting = false; netMetaTick = 0; clearVisualCache();
+    lastRx = nowt(); connecting = false; coopRetryCount = 0; netMetaTick = 0; clearVisualCache();
     netRttMs = null; lastNetProbe = 0;
     if(!userPausedInMenu){ $('menu').style.display = 'none'; updateTopBarsVisibility(); }
     if(role === 'host'){
@@ -304,8 +309,9 @@ function mkPeer(id){
 }
 
 function gConnect(){
-  if(role !== 'guest' || !code) return;
+  if(role !== 'guest' || !code || connecting) return;
   lastTry = nowt(); connecting = true;
+  if(coopRetryCount < COOP_MAX_RETRIES) coopRetryCount++;
   if(conn){
     try{ conn.close(); }catch(_){}
     conn = null;
@@ -343,6 +349,7 @@ function startNet(isHost){
     $('bs').onclick = () => { userPausedInMenu = false; $('menu').style.display = 'none'; updateTopBarsVisibility(); };
   }else{
     autoRetry = true;
+    coopRetryCount = 0;
     $('cp').style.display = 'none'; $('bs').style.display = 'none';
     gConnect();
   }

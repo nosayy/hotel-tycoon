@@ -865,7 +865,7 @@ document.addEventListener('touchmove', e => { if(e.target === cv) e.preventDefau
 
 $('bh').onclick = () => startNet(true);
 $('bj').onclick = () => startNet(false);
-$('rc').onclick = () => { if(role === 'guest'){ autoRetry = true; gConnect(); } };
+$('rc').onclick = () => { if(role === 'guest'){ autoRetry = true; coopRetryCount = 0; gConnect(); } };
 $('bd').onclick = () => {
   save(); closeNet(); role = 'solo'; net = null; myId = 0; code = '';
   setMsg('Co-op bol ukončený'); $('cp').style.display = 'none'; $('bs').style.display = 'none';
