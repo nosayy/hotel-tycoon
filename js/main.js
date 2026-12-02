@@ -548,13 +548,17 @@ window.addEventListener('load', () => {
   rs();
   draw();
   if('serviceWorker' in navigator){
-    navigator.serviceWorker.register('./sw.js').then(registration => {
+    navigator.serviceWorker.register('./sw.js?v=3.11.0').then(registration => {
+      registration.update().catch(() => {});
       registration.addEventListener('updatefound', () => {
         const worker = registration.installing;
         if(!worker) return;
         worker.addEventListener('statechange', () => {
           if(worker.state === 'activated' && navigator.serviceWorker.controller){
-            window.location.reload();
+            if(sessionStorage.getItem('hotel-tycoon-reloaded-v3.11') !== '1'){
+              sessionStorage.setItem('hotel-tycoon-reloaded-v3.11', '1');
+              window.location.reload();
+            }
           }
         });
 
