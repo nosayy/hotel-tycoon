@@ -344,8 +344,9 @@ function loop(now){
         }
         const rl = curRl();
         for(let r = 0; r < nrooms(); r++){
-          if((rl[r] || 1) < 3 && S.money >= ucost(r) * 1.4){
+          if((typeof canContinueUpgrade !== 'function' || canContinueUpgrade(p)) && (rl[r] || 1) < 3 && S.money >= ucost(r) * 1.4){
             S.money -= ucost(r); ws.rp[r] = 0; ws.rl[r] = (ws.rl[r] || 1) + 1;
+            if(typeof recordExpense === 'function') recordExpense('maint', ucost(r));
             progQuest('upgrade', 1); markBgDirty();
             break;
           }

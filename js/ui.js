@@ -423,6 +423,8 @@ function renderWardrobeModal(){
 function renderReviewsModal(){
   if(!G) return;
   const r = G.S.rate;
+  const trend = typeof getRatingTrend === 'function' ? getRatingTrend() : { label: 'stabilné', change: 0 };
+  const trendIcon = trend.label === 'rastúce' ? '📈' : trend.label === 'klesajúce' ? '📉' : '➡️';
   const perks = [];
   if(r >= 4.2) perks.push('🦸 Odomknutý oblek Superhrdina');
   if(r >= 4.5) perks.push('💎 +25 % VIP príjem & Sprepitné v pohári');
@@ -440,6 +442,10 @@ function renderReviewsModal(){
   });
 
   const list = $('reviewsList'); list.innerHTML = '';
+  const trendCard = document.createElement('div'); trendCard.className = 'review-card';
+  trendCard.style.borderColor = trend.label === 'klesajúce' ? '#fb7185' : trend.label === 'rastúce' ? '#4ade80' : '#38bdf8';
+  trendCard.innerHTML = `<div style="font-weight:900;color:#7dd3fc">${trendIcon} ${t('Trend hodnotenia')}</div><div style="color:#e2e8f0">${t(trend.label)} · ${Math.abs(trend.change)} ${t('bodov spokojnosti')}</div>`;
+  list.appendChild(trendCard);
   if(retList.length > 0){
     const retCard = document.createElement('div'); retCard.className = 'review-card';
     retCard.style.borderColor = '#38bdf8';
@@ -669,7 +675,7 @@ $('bkExportBtn').onclick = () => {
   try{
     if(G && role === 'solo') save();
     const sVer = typeof SAVE_VERSION !== 'undefined' ? SAVE_VERSION : 5;
-    const aVer = typeof APP_VERSION !== 'undefined' ? APP_VERSION : 'v3.10.0';
+    const aVer = typeof APP_VERSION !== 'undefined' ? APP_VERSION : 'v3.11.0';
     const data = (G && role === 'solo')
       ? { saveVersion: sVer, appVersion: aVer, S: G.S, quests: G.quests, qi: G.qi, reviews: G.reviews }
       : readSaved(false);
@@ -719,8 +725,8 @@ $('changelogClose').onclick = () => document.body.classList.remove('modal-change
 function renderUpgradesList(){
   const list = $('upList'); if(!list) return;
   list.innerHTML = '';
-  const sec = txt => { const d = document.createElement('div'); d.textContent = txt; d.style.cssText = 'font-weight:900;font-size:13px;opacity:.85;margin:6px 2px 0;text-align:left'; list.appendChild(d); };
-  const mkBtn = (id, fn) => { const b = document.createElement('button'); b.id = id; b.style.padding = '10px 14px'; b.style.fontSize = '15px'; b.onclick = fn; list.appendChild(b); return b; };
+  const sec = txt => { const d = document.createElement('div'); d.textContent = txt; d.className = 'upgrade-section'; list.appendChild(d); };
+  const mkBtn = (id, fn) => { const b = document.createElement('button'); b.id = id; b.className = 'upgrade-btn'; b.onclick = fn; list.appendChild(b); return b; };
   if(activeUpTab === 'hire'){
     for(const k in STAFF) mkBtn('h' + k, () => hire(k));
   }else if(activeUpTab === 'bots'){
@@ -842,7 +848,8 @@ function upUI(){
     const ct = G.S.coopTask;
     const banner = $('coopTaskBanner');
     if(banner) banner.textContent = t('🤝 {task}: {current}/{target} (+${reward})', {
-      task: t(ct.label), current: ct.cur, target: ct.target, reward: ct.reward
+     task: t(ct.label), current: ct.cur, target: ct.target,
+     reward: typeof getScaledTaskReward === 'function' ? getScaledTaskReward(ct.reward, 15) : ct.reward
     });
   }
 
@@ -898,7 +905,13 @@ function upUI(){
 
   const hasHyg = activeGame && G.hygiene && G.hygiene.active;
   document.body.classList.toggle('has-hygiene', !!hasHyg);
-  if(hasHyg) $('hygieneBanner').textContent = t('🧼 HYGIENICKÁ KONTROLA ZA {seconds}s!', { seconds: Math.max(0, Math.ceil(G.hygiene.rem)) });
+  if(hasHyg){
+    const streak = G.hygiene.streak || 0;
+    $('hygieneBanner').textContent = t('🧼 HYGIENICKÁ KONTROLA ZA {seconds}s!{streak}', {
+      seconds: Math.max(0, Math.ceil(G.hygiene.rem)),
+      streak: streak > 0 ? t(' · Séria: {count}×', { count: streak }) : ''
+    });
+  }
 
   const evTxt = (activeGame && typeof getEventBannerText === 'function') ? getEventBannerText() : '';
   document.body.classList.toggle('has-event', !!evTxt);
@@ -945,7 +958,7 @@ function upUI(){
   document.body.classList.toggle('up-open', !!o);
   if(!o) return;
   if(!$('upList').children.length) renderUpgradesList();
-  const REQ_TXT = { rest: 'Reštauráciu', cinema: 'Kino', skybar: 'Sky Lounge Bar', heli: 'Heliport' };
+  const REQ_TXT = { rest: 'Reštauráciu', cinema: 'Kino', skybar: 'Sky Lounge Bar', heli: 'Heliport', aquapark: 'Aquapark' };
   if(activeUpTab === 'bots' && lastBotSig !== botSig()) renderUpgradesList();
   if(activeUpTab === 'hire') for(const k in STAFF){
     const b = $('h' + k); if(!b) continue;

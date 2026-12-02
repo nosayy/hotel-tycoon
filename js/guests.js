@@ -65,10 +65,17 @@ function createGuestProfile(opts = {}){
   const priceMod = (typeof getPriceSatMod === 'function') ? getPriceSatMod('roomStd') : 0;
   const charmBonus = (typeof sk === 'function' ? sk('pl_charm') : 0) * 4;
   const baseBudget = rich ? Math.max(1.75, def.budget) : def.budget;
+  const appearance = {
+    palette: ['#0ea5e9','#10b981','#f59e0b','#ef4444','#a855f7','#ec4899','#14b8a6','#64748b'][Math.floor(Math.random() * 8)],
+    hair: ['#1e293b','#78350f','#fef3c7','#475569','#7c2d12','#111827'][Math.floor(Math.random() * 6)],
+    skin: ['#fed7aa','#f1b98a','#d58b65','#b96f43','#87533a','#603827'][Math.floor(Math.random() * 6)],
+    style: Math.floor(Math.random() * 4)
+  };
 
   return {
     t: typeKey,
     nm: name,
+    appearance,
     b: +(baseBudget * (isRet ? 1.18 : 1)).toFixed(2),
     pat: def.patience + (isRet ? 6 : 0),
     stay: def.stay,
@@ -93,6 +100,9 @@ function ensureGuestProfile(g){
   }
   const def = GUEST_TYPES[g.prof.t];
   if(!g.prof.nm) g.prof.nm = GUEST_NAMES[0];
+  if(!g.prof.appearance || typeof g.prof.appearance !== 'object'){
+    g.prof.appearance = { palette: '#64748b', hair: '#1e293b', skin: '#fed7aa', style: 0 };
+  }
   if(!isFinite(g.prof.b) || g.prof.b <= 0) g.prof.b = def.budget;
   if(!isFinite(g.prof.pat) || g.prof.pat <= 0) g.prof.pat = def.patience;
   if(!isFinite(g.prof.stay) || g.prof.stay <= 0) g.prof.stay = def.stay;
@@ -307,6 +317,19 @@ function registerReturningGuest(g, avg){
   }
 }
 
+function getRatingTrend(){
+  const samples = G && G.S && Array.isArray(G.S.ratingSamples) ? G.S.ratingSamples : [];
+  if(samples.length < 2) return { label: 'stabilné', score: G && G.S ? G.S.rate : 3, change: 0 };
+  const recent = samples.slice(-3).reduce((sum, value) => sum + value, 0) / Math.min(3, samples.length);
+  const prior = samples.slice(0, -3).reduce((sum, value) => sum + value, 0) / Math.max(1, samples.length - Math.min(3, samples.length));
+  const change = recent - prior;
+  return {
+    label: change >= 6 ? 'rastúce' : change <= -6 ? 'klesajúce' : 'stabilné',
+    score: G.S.rate,
+    change: Math.round(change)
+  };
+}
+
 function finishGuestSatisfaction(g, reason = ''){
   if(!g || g.ratedDone) return;
   g.ratedDone = true;
@@ -314,21 +337,31 @@ function finishGuestSatisfaction(g, reason = ''){
   const prof = ensureGuestProfile(g);
   const avg = getGuestSatAvg(g);
 
+  if(!Array.isArray(G.S.ratingSamples)) G.S.ratingSamples = [];
+  G.S.ratingSamples.push(Math.round(avg));
+  if(G.S.ratingSamples.length > 12) G.S.ratingSamples.shift();
+  const hasEnoughSamples = G.S.ratingSamples.length >= 4;
+  const recentAvg = G.S.ratingSamples.reduce((sum, value) => sum + value, 0) / G.S.ratingSamples.length;
+  const targetRating = cl(1 + recentAvg / 20, 1.2, 5);
+
   if(avg >= 82){
-    G.S.rate = cl(G.S.rate + 0.06, 1, 5);
+    G.S.rate = cl(G.S.rate + (hasEnoughSamples ? (targetRating - G.S.rate) * 0.12 : 0.06), 1, 5);
     fx(g.x, g.y - 36, prof.ret ? '😍 🔄 +⭐' : '😍 +⭐');
   }else if(avg >= 66){
-    G.S.rate = cl(G.S.rate + 0.03, 1, 5);
+    G.S.rate = cl(G.S.rate + (hasEnoughSamples ? (targetRating - G.S.rate) * 0.10 : 0.03), 1, 5);
     fx(g.x, g.y - 36, '😊 +⭐');
   }else if(avg >= 48){
+    if(hasEnoughSamples) G.S.rate = cl(G.S.rate + (targetRating - G.S.rate) * 0.08, 1, 5);
     fx(g.x, g.y - 36, '😐');
   }else{
-    G.S.rate = cl(G.S.rate - 0.12, 1, 5);
+    G.S.rate = cl(G.S.rate + (hasEnoughSamples ? (targetRating - G.S.rate) * 0.12 : -0.12), 1, 5);
     fx(g.x, g.y - 36, '😡 -⭐');
   }
 
   if(g.celeb && avg >= 68){
-    const celebBon = Math.round(320 * getWorld().payMult);
+    const celebBon = typeof getScaledTaskReward === 'function'
+      ? getScaledTaskReward(320, 18)
+      : Math.round(320 * getWorld().payMult);
     if(typeof moneyCat === 'function') moneyCat(celebBon, g.x, g.y - 54, 'events');
     else money(celebBon, g.x, g.y - 54);
     G.S.rate = cl(G.S.rate + 0.18, 1, 5);

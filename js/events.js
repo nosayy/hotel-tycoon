@@ -46,11 +46,33 @@ function getEventBannerText(){
   return '';
 }
 
+function getRepairCostForEvent(ev){
+  if(!ev || !G) return 0;
+  const repairCosts = { blackout: 240, water: 210, fire: 420, medical: 180 };
+  const repairBase = repairCosts[ev.type] || 220;
+  return typeof getScaledFine === 'function'
+    ? Math.min(Math.floor(G.S.money), getScaledFine(repairBase))
+    : Math.round(repairBase * getWorld().payMult);
+}
+
 function completeDynamicEventSuccess(ev, px, py){
   if(!ev || !G) return;
   const d = ensureDynEvents();
   const wMult = getWorld().payMult;
-  let rew = Math.round((ev.reward || 120) * wMult);
+  const repairCost = getRepairCostForEvent(ev);
+  const repairCategory = ev.type === 'blackout'
+    ? 'power'
+    : ev.type === 'water'
+      ? 'water'
+      : ev.type === 'fire' ? 'repairs' : 'maint';
+  const actualRepairCost = Math.min(Math.floor(G.S.money), repairCost);
+  if(actualRepairCost > 0){
+    G.S.money -= actualRepairCost;
+    if(typeof recordExpense === 'function') recordExpense(repairCategory, actualRepairCost);
+  }
+  let rew = typeof getScaledTaskReward === 'function'
+    ? getScaledTaskReward(ev.reward || 120, 18)
+    : Math.round((ev.reward || 120) * wMult);
   if(typeof sk === 'function' && sk('eco_profit') > 0) rew = Math.round(rew * (1 + 0.08 * sk('eco_profit')));
 
   const sx = px !== undefined ? px : (ev.x || 580);
@@ -86,10 +108,19 @@ function completeDynamicEventSuccess(ev, px, py){
 function failDynamicEvent(ev){
   if(!ev || !G) return;
   const d = ensureDynEvents();
-  const fine = Math.min(Math.floor(G.S.money), Math.round((ev.fine || 70) * getWorld().payMult));
+  const fine = typeof getScaledFine === 'function'
+    ? Math.min(Math.floor(G.S.money), getScaledFine(ev.fine || 70))
+    : Math.min(Math.floor(G.S.money), Math.round((ev.fine || 70) * getWorld().payMult));
   if(fine > 0){
     G.S.money -= fine;
-    if(typeof recordExpense === 'function') recordExpense('repairs', fine);
+    if(typeof recordExpense === 'function'){
+      const fineCategory = ev.type === 'blackout'
+        ? 'power'
+        : ev.type === 'water'
+          ? 'water'
+          : ev.type === 'fire' ? 'repairs' : 'maint';
+      recordExpense(fineCategory, fine);
+    }
   }
   G.S.rate = cl(G.S.rate - (ev.repLoss || 0.14), 1, 5);
   snd('alarm');

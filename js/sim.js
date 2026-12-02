@@ -61,7 +61,9 @@ function serve(byPlayer = false, chosenRoom = -1){
 
   if(Array.isArray(G.luggage) && G.luggage.length < 4 && (g.rich || g.vip || Math.random() < 0.72)){
     const slotIdx = G.luggage.length;
-    G.luggage.push({ id: nid++, room: ri, x: LUGGAGE_PAD[0] - 12 + (slotIdx * 16), y: LUGGAGE_PAD[1], reward: Math.round(g.pay * 0.55 + 25), ttl: 60 });
+    const luggageBase = Math.round(g.pay * 0.55 + 25);
+    G.luggage.push({ id: nid++, room: ri, x: LUGGAGE_PAD[0] - 12 + (slotIdx * 16), y: LUGGAGE_PAD[1],
+      reward: typeof getScaledTaskReward === 'function' ? getScaledTaskReward(luggageBase, 8) : luggageBase, ttl: 60 });
     fx(LUGGAGE_PAD[0], LUGGAGE_PAD[1] - 25, t('🧳 Kufor → izba {room}', { room: ri + 1 }));
   }
 
@@ -74,7 +76,7 @@ function recordBusGuestCompleted(g){
   G.bus.served = (G.bus.served || 0) + 1;
   if(G.bus.served >= G.bus.total && !G.bus.rewardGiven){
     G.bus.rewardGiven = true; G.bus.active = false;
-    const teamBonus = Math.round(300 * getWorld().payMult);
+    const teamBonus = typeof getScaledTaskReward === 'function' ? getScaledTaskReward(300, 15) : Math.round(300 * getWorld().payMult);
     G.S.rate = cl(G.S.rate + .3, 1, 5);
     moneyCat(teamBonus, 580, 960, 'events');
     fx(580, 920, t('🚌 TÍMOVÝ BONUS +${amount} & +0.3 ⭐!', { amount: teamBonus }));
@@ -85,7 +87,7 @@ function recordBusGuestCompleted(g){
 function recordVipGuestCompleted(g){
   if(!g || !g.vip || !G.vip || !G.vip.active) return;
   G.vip.active = false;
-  const vipBonus = Math.round(380 * getWorld().payMult);
+  const vipBonus = typeof getScaledTaskReward === 'function' ? getScaledTaskReward(380, 15) : Math.round(380 * getWorld().payMult);
   G.S.rate = cl(G.S.rate + .25, 1, 5);
   moneyCat(vipBonus, g.x, g.y - 30, 'events');
   fx(g.x, g.y - 62, t('👑 VIP INŠPEKCIA SPLNENÁ! +${amount} & +0.25 ⭐', { amount: vipBonus }));
@@ -112,11 +114,18 @@ function spawnGuestAtEntrance(rich = false, isBus = false, busBatch = 0, isVip =
   const prof = createGuestProfile({ rich, isBus, isVip });
   const isRich = rich || prof.t === 'millionaire';
   const want = isVip ? '👑' : (prof.t === 'business' || prof.t === 'millionaire') ? '🛏️★' : '🛎️';
+  let spawnX = startX !== null ? startX : 580 + (Math.random() - .5) * 20;
+  let spawnY = startY !== null ? startY : 1205;
+  if(startX === null && startY === null && hasT('parking') && (isVip || rich || Math.random() < 0.18)){
+    spawnX = 1850 + (Math.random() - .5) * 40;
+    spawnY = 1205;
+  }
   G.gs.push({
     id: gid,
-    x: startX !== null ? startX : (580 + (Math.random() - .5) * 20),
-    y: startY !== null ? startY : 1205,
+    x: spawnX,
+    y: spawnY,
     mode: 'q', rich: isRich, bus: isBus, busBatch, vip: isVip,
+    entrance: spawnX > 1500 ? 'east' : 'front',
     pt: isBus ? 55 : 0, wt: 0, inZone: '', wps: [], navKey: '',
     prof, wantIcon: want
   });
@@ -124,6 +133,13 @@ function spawnGuestAtEntrance(rich = false, isBus = false, busBatch = 0, isVip =
   else G.q.push(gid);
   return true;
 }
+
+function getGuestExitDestination(g){
+  return g && g.entrance === 'east'
+    ? { entry: [1850, 1095], target: [1850, 1225] }
+    : { entry: [580, 1095], target: [580, 1225] };
+}
+
 function spawnTrash(){
   if(!Array.isArray(G.trash)) G.trash = [];
   if(G.trash.length >= 10) return;
@@ -145,7 +161,9 @@ function catchThiefReward(cx, cy){
       G.S.eco.expense.thief = Math.max(0, G.S.eco.expense.thief - rec);
     }
   }
-  const rew = Math.round(55 * pr() / 14 * 10);
+  const rew = typeof getScaledTaskReward === 'function'
+    ? getScaledTaskReward(55, 12)
+    : Math.round(55 * pr() / 14 * 10);
   moneyCat(rew, cx, cy, 'events');
   if(G.S.stats) G.S.stats.thieves = (G.S.stats.thieves || 0) + 1;
   spawnSparks(cx, cy, 18, 'star');
@@ -255,6 +273,16 @@ function updateHotSpot(dt){
   snd('cash', OFF_ZONE[0], OFF_ZONE[1]);
 }
 
+function getHygieneInspectionReward(){
+  const streak = G && G.hygiene && isFinite(G.hygiene.streak) ? G.hygiene.streak : 0;
+  const base = 350 + Math.min(5, streak) * 75;
+  return typeof getScaledTaskReward === 'function' ? getScaledTaskReward(base, 18) : Math.round(base * getWorld().payMult);
+}
+
+function canContinueUpgrade(p){
+  return !!p && p.upLock !== true;
+}
+
 function sim(dt){
   const S = G.S, OB = obs(), ws = getWorldState();
   const stfAll = S.staff || {};
@@ -308,7 +336,8 @@ function sim(dt){
         if(completed >= 2){
           S.stats.rushStreak = (S.stats.rushStreak || 0) + 1;
           S.stats.rushWins = (S.stats.rushWins || 0) + 1;
-          const reward = Math.round((300 + Math.min(5, S.stats.rushStreak) * 70) * getWorld().payMult);
+          const rewardBase = 300 + Math.min(5, S.stats.rushStreak) * 70;
+          const reward = typeof getScaledTaskReward === 'function' ? getScaledTaskReward(rewardBase, 18) : Math.round(rewardBase * getWorld().payMult);
           moneyCat(reward, 580, 930, 'events');
           S.rate = cl(S.rate + 0.12, 1, 5);
           fx(580, 895, t('🔥 RUSH SPLNENÝ! +${amount}', { amount: reward }));
@@ -337,7 +366,8 @@ function sim(dt){
     if(G.party.rem <= 0) G.party.active = false;
   }
 
-  if(!G.hygiene) G.hygiene = { active: false, timer: 140, rem: 0 };
+  if(!G.hygiene) G.hygiene = { active: false, timer: 140, rem: 0, streak: 0 };
+  if(!isFinite(G.hygiene.streak)) G.hygiene.streak = 0;
   if(!G.hygiene.active){
     G.hygiene.timer -= dt;
     if(G.hygiene.timer <= 0 && curBuilt() >= 2){
@@ -353,14 +383,18 @@ function sim(dt){
       const dirtyRm = G.rooms.filter((r, i) => i < nrooms() && r.st === 2).length;
       const trashCnt = (G.trash || []).length;
       if(dirtyWc === 0 && dirtyShw === 0 && S.wp > 0 && trashCnt <= 2 && dirtyRm <= 1){
-        const bonus = Math.round(350 * getWorld().payMult);
+        G.hygiene.streak = Math.min(5, (G.hygiene.streak || 0) + 1);
+        const bonus = getHygieneInspectionReward();
         S.rate = cl(S.rate + .20, 1, 5);
         moneyCat(bonus, 580, 930, 'events');
         addGuestReview(true);
         burst(580, 930); snd('boost', 580, 930);
         fx(580, 895, t('🧼 KONTROLA OK! +${amount} & +0.2 ⭐', { amount: bonus }));
       }else{
-        const fine = Math.min(Math.floor(S.money), Math.round(110 * getWorld().payMult));
+        G.hygiene.streak = 0;
+        const fine = typeof getScaledFine === 'function'
+          ? getScaledFine(110)
+          : Math.min(Math.floor(S.money), Math.round(110 * getWorld().payMult));
         S.money -= fine;
         if(typeof recordExpense === 'function') recordExpense('cleaning', fine);
         S.rate = cl(S.rate - .18, 1, 5);
@@ -906,7 +940,8 @@ function sim(dt){
     }
     if(g.room !== undefined && G.rooms[g.room] && G.rooms[g.room].st === 1 && G.rooms[g.room].t === -1){ G.rooms[g.room].st = 0; G.rooms[g.room].t = 0; }
     if(!g.ratedDone) finishGuestSatisfaction(g);
-    setNavTarget(g, 'leave', { zone: '', entry: [580, 1095], target: [580, 1225] });
+    const exit = getGuestExitDestination(g);
+    setNavTarget(g, 'leave_' + g.entrance, { zone: '', entry: exit.entry, target: exit.target });
     if(followWaypoints(g, 144, dt)) g.w = (g.w || 0) + dt * 11;
     else if(g.y >= 1210) g.dead = 1;
   });
@@ -969,6 +1004,10 @@ function sim(dt){
         let stolen = 0;
         if(G.desk > 0){ stolen = G.desk; G.desk = 0; }
         else{ const rrRm = G.rooms.find(r => r.cash > 0); if(rrRm){ stolen = Math.floor(rrRm.cash * .5); rrRm.cash -= stolen; } }
+        if(stolen <= 0){
+          stolen = typeof getScaledTheftAmount === 'function' ? getScaledTheftAmount() : 100;
+          G.S.money = Math.max(0, G.S.money - stolen);
+        }
         if(stolen > 0){
           th.stole = (th.stole || 0) + stolen;
           if(!S.eco.expense.thief) S.eco.expense.thief = 0;
@@ -1106,7 +1145,7 @@ function sim(dt){
       if(!z) for(let r = 0; r < nrooms(); r++) if((rl[r] || 1) < 3 && dist(p.x, p.y, PAD(r)[0], PAD(r)[1]) < 34){ z = 'u' + r; break; }
       if(!z) for(let r = 0; r < nrooms(); r++) if(Math.abs(p.x - ROOMX[r][0]) < ROOM_W / 2 - 8 && Math.abs(p.y - ROOMX[r][1]) < ROOM_H / 2 - 8){ z = 'r' + r; break; }
     }
-    if(z !== p.z){ p.z = z; if(!handlingEvent) p.pr = 0; }
+    if(z !== p.z){ p.z = z; p.upLock = false; if(!handlingEvent) p.pr = 0; }
 
     if(p.bagRoom >= 0 && p.bagRoom < nrooms() && (z === ('r' + p.bagRoom) || dist(p.x, p.y, ROOM_DOOR(p.bagRoom)[0], ROOM_DOOR(p.bagRoom)[1]) < 38)){
       const rIdx = p.bagRoom, rew = p.bagReward || 35;
@@ -1128,7 +1167,7 @@ function sim(dt){
     else if(z.startsWith('at:')){
       p.pr = 0;
       const typeKey = z.slice(3), c = attrCost(typeKey), cp = (ws.ap && ws.ap[typeKey]) || 0, pay = Math.min(c / 1.4 * dt, S.money, c - cp);
-      if(pay > 0){
+      if(canContinueUpgrade(p) && pay > 0){
         S.money -= pay; ws.ap[typeKey] = cp + pay;
         p.buildFxT = (p.buildFxT || 0) - dt;
         if(p.buildFxT <= 0){ const pd = attrPad(typeKey); G.it.push({ x: p.x, y: p.y - 12, tx: pd[0], ty: pd[1], t: 0 }); p.buildFxT = .12; }
@@ -1136,6 +1175,8 @@ function sim(dt){
       }
       if((ws.ap[typeKey] || 0) >= c - .01){
         const pd = attrPad(typeKey); ws.ap[typeKey] = 0; ws.al[typeKey] = attrLvl(typeKey) + 1;
+        p.upLock = true;
+        if(typeof recordExpense === 'function') recordExpense('maint', Math.round(c));
         snd('build', pd[0], pd[1]); burst(pd[0], pd[1]); progQuest('upgrade', 1); markBgDirty();
         fx(pd[0], pd[1] - 30, t('⭐ Úroveň {level}!', { level: ws.al[typeKey] }));
       }
@@ -1144,7 +1185,7 @@ function sim(dt){
       p.pr = 0;
       const isb = z === 'bld', r = +z.slice(1), c = isb ? bcost(bl()[ws.built]) : ucost(r);
       const curPaid = isb ? (ws.paid || 0) : (ws.rp[r] || 0), pay = Math.min(c / 1.4 * dt, S.money, c - curPaid);
-      if(pay > 0){
+      if(canContinueUpgrade(p) && pay > 0){
         S.money -= pay;
         if(isb) ws.paid = curPaid + pay; else ws.rp[r] = curPaid + pay;
         p.buildFxT = (p.buildFxT || 0) - dt;
@@ -1152,8 +1193,9 @@ function sim(dt){
         if(Math.random() < .35) fx(p.x, p.y, '-');
       }
       if((isb ? (ws.paid || 0) : (ws.rp[r] || 0)) >= c - .01){
-        if(isb){ ws.paid = 0; const b = bl()[ws.built]; snd('build', b[3], b[4]); burst(b[3], b[4]); ws.built++; markBgDirty(); }
-        else{ ws.rp[r] = 0; const pad = PAD(r); snd('build', pad[0], pad[1]); burst(pad[0], pad[1]); ws.rl[r] = (ws.rl[r] || 1) + 1; progQuest('upgrade', 1); markBgDirty(); }
+        p.upLock = true;
+        if(isb){ ws.paid = 0; const b = bl()[ws.built]; snd('build', b[3], b[4]); burst(b[3], b[4]); ws.built++; markBgDirty(); if(typeof recordExpense === 'function') recordExpense('maint', Math.round(c)); }
+        else{ ws.rp[r] = 0; const pad = PAD(r); snd('build', pad[0], pad[1]); burst(pad[0], pad[1]); ws.rl[r] = (ws.rl[r] || 1) + 1; progQuest('upgrade', 1); markBgDirty(); if(typeof recordExpense === 'function') recordExpense('maint', Math.round(c)); }
       }
     }else{
       let canAct = false;
@@ -1585,6 +1627,42 @@ function sim(dt){
         setNavTarget(n, A.key + 'idle', { zone: A.type, entry: A.entry, door: A.door, target: A.idle });
         if(followWaypoints(n, npcSpeed, dt)) n.w = (n.w || 0) + dt * 11;
         else{ n.w = 0; wantToMove = false; atTarget = true; n.actIcon = ''; }
+      }
+    }else if(n.k === 'atr'){
+      n.actIcon = '🎟️';
+      const eastAreas = [
+        ['aquapark', G.aquapark, AQUA_ROOM, [1445,165]],
+        ['massage', G.massage, MASSAGE_ROOM, [1445,360]],
+        ['kids', G.kids, KIDS_ROOM, [1445,575]],
+        ['bowling', G.bowling, BOWL_ROOM, [1445,790]],
+        ['congress', G.congress, CONG_ROOM, [1445,1015]],
+        ['boutique', G.boutique, BOUTIQUE_ROOM, [1850,140]],
+        ['nightclub', G.nightclub, CLUB_ROOM, [1850,360]],
+        ['rooftop', G.rooftop, ROOF_ROOM, [1850,575]],
+        ['vipwing', G.vipwing, VIPW_ROOM, [1850,910]]
+      ];
+      let found = null;
+      for(const [zone, spots, room, entry] of eastAreas){
+        if(!Array.isArray(spots)) continue;
+        const spot = spots.find(s => (s.cash || 0) > 0);
+        if(spot){ found = { zone, spot, room, entry }; break; }
+      }
+      if(found){
+        setNavTarget(n, 'atr_' + found.zone + '_' + found.spot.id, {
+          zone: found.zone,
+          entry: found.entry,
+          door: [found.room.doorX, found.room.doorY],
+          target: [found.spot.x, found.spot.y]
+        });
+        if(followWaypoints(n, npcSpeed, dt)) n.w = (n.w || 0) + dt * 12;
+        else{
+          n.w = 0; wantToMove = false;
+          if(n.t <= 0){ n.t = 0.8 / u; money(found.spot.cash, n.x, n.y, 'east'); found.spot.cash = 0; snd('cash', n.x, n.y); addStaffXp('atr', ni, 5, n.x, n.y); n.navKey = ''; }
+        }
+      }else{
+        setNavTarget(n, 'atr_idle_' + ni, { zone: '', entry: [1445,1122], target: [1660 + ni * 28, 1122] });
+        if(followWaypoints(n, npcSpeed, dt)) n.w = (n.w || 0) + dt * 10;
+        else{ n.w = 0; wantToMove = false; atTarget = true; n.actIcon = ''; if(n.t <= 0){ n.t = 8; addStaffXp('atr', ni, 2); } }
       }
     }else if(n.k === 'tec'){
       n.actIcon = '🔧';

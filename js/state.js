@@ -25,7 +25,7 @@ function makeGardenSpots(){ return makeEastSpots('garden', [1170, 1290], [125, 1
 function makeParkingSpots(){ return [0,1,2].map(i => ({ id: i, x: 1540 + i * 95, y: 1245, st: 0, cash: 0, color: '#a855f7' })); }
 
 function makeWcStalls(){ return WC_STALLS.map(s => ({ ...s })); }
-function mk(a, b){ return { x: a, y: b, st: 0, towels: 0, food: 0, trash: 0, bagRoom: -1, bagReward: 0, z: '', pr: 0, ph: 0, mv: 0, j: [0, 0], warn: '', warnT: 0, sprint: 0 }; }
+function mk(a, b){ return { x: a, y: b, st: 0, towels: 0, food: 0, trash: 0, bagRoom: -1, bagReward: 0, z: '', pr: 0, ph: 0, mv: 0, j: [0, 0], warn: '', warnT: 0, sprint: 0, upLock: false }; }
 function makeQuests(){ return QUEST_DEFS.map(q => ({ id: q.id, firstLabel: q.firstLabel, label: q.label, cur: 0, target: q.firstTarget, reward: q.reward, inc: q.inc, step: q.step, doneCount: 0 })); }
 function makeDefaultStats(){ return { guests: 0, earned: 0, cleaned: 0, recycled: 0, thieves: 0, bags: 0, coopTasks: 0, checkinWins: 0, checkinStreak: 0, luggageWins: 0, luggageStreak: 0, rushWins: 0, rushStreak: 0 }; }
 
@@ -53,7 +53,7 @@ function fresh(){
       dailyChallenge: null,
       coopRoles: ['all', 'all'],
       coopTask: makeDefaultCoopTask(),
-      up: { spd: 0, cap: 0, prof: 0, mag: 0, rec: 0, mai: 0, bel: 0, lif: 0, wai: 0, sec: 0, cin: 0, lou: 0, hel: 0, tec: 0, chf: 0, mgr: 0, med: 0 },
+      up: { spd: 0, cap: 0, prof: 0, mag: 0, rec: 0, mai: 0, bel: 0, lif: 0, wai: 0, sec: 0, cin: 0, lou: 0, hel: 0, tec: 0, chf: 0, atr: 0, mgr: 0, med: 0 },
       staff: makeDefaultStaff(), bu: makeDefaultBu(), pr: makeDefaultPr(),
       staffMeta: {},
       staffCfg: makeDefaultStaffCfg(),
@@ -61,7 +61,8 @@ function fresh(){
       eco: makeDefaultEco(),
       achievements: makeDefaultAchievements(),
       stats: makeDefaultStats(),
-      returning: []
+      returning: [],
+      ratingSamples: []
     },
     p: [mk(520, 1020), mk(640, 1020)],
     rooms: ROOMX.map(() => ({ st: 0, t: 0, m: 15, cash: 0, dirtyLinen: false })),
@@ -88,7 +89,7 @@ function fresh(){
     vip: { active: false, timer: 150, rem: 0, max: 42 },
     rush: { active: false, timer: 120, rem: 0, goals: null },
     party: { active: false, timer: 165, rem: 0 },
-    hygiene: { active: false, timer: 140, rem: 0 },
+    hygiene: { active: false, timer: 140, rem: 0, streak: 0 },
     dynEv: { timer: 55, active: null, weather: 0, history: 0 },
     gs: [], q: [], wq: [], sq: [], desk: 0, tipsJar: 0, th: null, npc: [],
     tt: { t: 65, car: 9, trash: 8 }, fx: [], bl: [], it: [], ev: [], bubbles: [], pins: [],
@@ -150,6 +151,7 @@ function migrateSave(raw){
   if(S.eco.expense && typeof S.eco.expense.thief !== 'number') S.eco.expense.thief = 0;
   if(!S.achievements || typeof S.achievements !== 'object') S.achievements = makeDefaultAchievements();
   if(!Array.isArray(S.returning)) S.returning = [];
+  if(!Array.isArray(S.ratingSamples)) S.ratingSamples = [];
   if(!S.stats || typeof S.stats !== 'object') S.stats = makeDefaultStats();
   if(!isFinite(S.stats.checkinWins)) S.stats.checkinWins = 0;
   if(!isFinite(S.stats.checkinStreak)) S.stats.checkinStreak = 0;
@@ -281,6 +283,7 @@ function verifyStateIntegrity(g = G){
     const cx = cl(p.x, 30, WORLD_W - 30), cy = cl(p.y, 35, WORLD_H - 20);
     if(cx !== p.x || cy !== p.y){ p.x = cx; p.y = cy; fixes++; }
     ['st','towels','food','trash'].forEach(k => { if(!isFinite(p[k]) || p[k] < 0){ p[k] = 0; fixes++; } });
+    if(typeof p.upLock !== 'boolean') p.upLock = false;
     if(p.bagRoom === undefined || !isFinite(p.bagRoom) || p.bagRoom >= nrooms()){ p.bagRoom = -1; }
   });
 
@@ -343,7 +346,7 @@ function save(){
   if(!G || (role !== 'solo' && role !== 'host')) return false;
   try{
     const sVer = typeof SAVE_VERSION !== 'undefined' ? SAVE_VERSION : 5;
-    const aVer = typeof APP_VERSION !== 'undefined' ? APP_VERSION : 'v3.10.0';
+    const aVer = typeof APP_VERSION !== 'undefined' ? APP_VERSION : 'v3.11.0';
     G.S.saveVer = sVer;
     const key = role === 'host' ? 'mph_ult_1160_coop' : 'mph_ult_1160';
     const data = {
@@ -462,7 +465,7 @@ function doClaimDailyChallenge(aid){
   const challenge = getDailyChallenge();
   if(!challenge || challenge.claimed || challenge.progress < challenge.target) return false;
   G.S.dailyChallenge.claimed = true;
-  const reward = Math.round(challenge.reward * getWorld().payMult);
+  const reward = getScaledTaskReward(challenge.reward, 18);
   moneyCat(reward, 580, 930, 'events');
   snd('quest', 580, 930);
   fx(580, 895, t('🎯 Denná výzva splnená! +${amount}', { amount: reward }));
@@ -506,7 +509,7 @@ function doCheckinAnswer(chosenRoom, aid){
   if(success){
     G.S.stats.checkinWins = (G.S.stats.checkinWins || 0) + 1;
     const streak = G.S.stats.checkinStreak;
-    const reward = Math.round((45 + Math.min(8, streak) * 12) * getWorld().payMult);
+    const reward = getScaledTaskReward(45 + Math.min(8, streak) * 12, 10);
     if(serve(false, chosenRoom)) moneyCat(reward, 580, 860, 'rooms');
   }else{
     serve(false);
@@ -552,7 +555,7 @@ function doLuggageAnswer(chosenRoom, aid){
       const streak = G.S.stats.luggageStreak;
       const bonus = Math.round((Math.min(10, streak) * 8) * getWorld().payMult);
       G.p[myId].bagRoom = bag.room;
-      G.p[myId].bagReward = bag.reward + bonus;
+      G.p[myId].bagReward = getScaledTaskReward(bag.reward + bonus, 8);
       fx(LUGGAGE_PAD[0], LUGGAGE_PAD[1] - 30, t('🧳 Správna trieda: izba {room}', { room: bag.room + 1 }));
     }
   }
@@ -746,8 +749,11 @@ function doClaimAchievement(id, aid){
   ach.claimed[id] = true;
   if(def.pts){ G.S.pr.pts += def.pts; G.S.pr.total += def.pts; }
   if(def.cash){
-    if(typeof moneyCat === 'function') moneyCat(def.cash, 580, 930, 'events');
-    else money(def.cash, 580, 930);
+    const reward = typeof getScaledTaskReward === 'function'
+      ? getScaledTaskReward(def.cash, 18)
+      : def.cash;
+    if(typeof moneyCat === 'function') moneyCat(reward, 580, 930, 'events');
+    else money(reward, 580, 930);
   }
   burst(580, 930);
   snd('boost', 580, 930);
@@ -811,7 +817,7 @@ function progCoopTask(taskKind, delta = 1){
   if(!ct || ct.id !== taskKind) return;
   ct.cur += delta;
   if(ct.cur >= ct.target){
-    const rew = Math.round(ct.reward * getWorld().payMult);
+    const rew = getScaledTaskReward(ct.reward, 15);
     if(typeof moneyCat === 'function') moneyCat(rew, 580, 930, 'events');
     else money(rew, 580, 930);
     G.S.rate = cl(G.S.rate + 0.12, 1, 5);
@@ -850,6 +856,24 @@ const pr = () => {
   const ratingMult = s.rate >= 4.5 ? 1.25 : 1.0;
   const luxCount = done().filter(b => ['pool','sauna','shw','gym','cinema','casino','skybar','heli','aquapark','massage','kids','bowling','congress','boutique','nightclub','rooftop','vipwing'].includes(b[2])).length;
   return (15 + curBuilt() * 4.5) * (1 + .16 * (s.up.prof || 0) + .07 * luxCount) * getWorld().payMult * boostMult * feverMult * partyMult * ratingMult * prProfitMult();
+};
+const getScaledTaskReward = (base, seconds = 12) => {
+  if(!G || !G.S) return Math.max(1, Math.round(base));
+  const baseValue = Math.max(1, Math.round(base));
+  const incomePressure = pr();
+  const pressurePart = incomePressure * seconds * (baseValue / 300);
+  const reward = baseValue * 0.35 + pressurePart;
+  return Math.max(baseValue, Math.round(reward * getWorld().payMult));
+};
+const getScaledFine = (base) => {
+  if(!G || !G.S) return Math.max(1, Math.round(base));
+  const baseValue = Math.max(1, Math.round(base));
+  return Math.max(baseValue, Math.round(Math.min(G.S.money, getScaledTaskReward(baseValue, 4))));
+};
+const getScaledTheftAmount = () => {
+  if(!G || !G.S) return 100;
+  const cashPart = Math.round(G.S.money * 0.012);
+  return Math.max(250, Math.min(5000, cashPart || getScaledTaskReward(100, 3)));
 };
 const spd = (pid = myId) => {
   const spMult = ((G.p[pid] && G.p[pid].sprint > 0) || (pid === myId && sprintLocal.active > 0)) ? 1.65 : 1;
@@ -954,7 +978,7 @@ function progQuest(qId, delta = 1){
   if(!q || q.id !== qId) return;
   q.cur += delta;
   if(q.cur >= q.target){
-    const rew = q.reward;
+    const rew = getScaledTaskReward(q.reward, 12);
     if(typeof moneyCat === 'function') moneyCat(rew, G.p[0].x, G.p[0].y - 44, 'events');
     else money(rew, G.p[0].x, G.p[0].y - 44);
     fx(G.p[0].x, G.p[0].y - 64, '🎯 +' + rew);
@@ -965,7 +989,7 @@ function progQuest(qId, delta = 1){
 
     G.S.questStreak = (G.S.questStreak || 0) + 1;
     if(G.S.questStreak % 5 === 0){
-      const chestCash = Math.round(250 * getWorld().payMult);
+      const chestCash = getScaledTaskReward(250, 18);
       if(typeof moneyCat === 'function') moneyCat(chestCash, G.p[0].x, G.p[0].y - 82, 'events');
       else money(chestCash, G.p[0].x, G.p[0].y - 82);
       G.S.pr.pts += 1; G.S.pr.total += 1;
@@ -982,7 +1006,7 @@ function updateQuestUI(){
   const streak = (G.S && G.S.questStreak) ? (G.S.questStreak % 5) : 0;
   const str = t('🎯 {quest}: {current}/{target} (+${reward}) · 🔥{streak}/5', {
     quest: t(isFirst ? q.firstLabel : q.label), current: Math.min(q.cur, q.target),
-    target: q.target, reward: q.reward, streak
+    target: q.target, reward: typeof getScaledTaskReward === 'function' ? getScaledTaskReward(q.reward, 12) : q.reward, streak
   });
   if(str !== lastQuestStr){ lastQuestStr = str; $('quest').textContent = str; }
 }
@@ -1124,7 +1148,7 @@ function npcHome(k, i){
   const base = {
     wai: [785, 855], rec: [690, 845], bel: [485, 955], lif: [355, 955],
     mai: [580, 995], sec: [580, 995], cin: [1125, 320], lou: [1125, 775], hel: [1125, 1015],
-    tec: [465, 845], chf: [960, 765], mgr: [645, 905], med: [535, 955]
+    tec: [465, 845], chf: [960, 765], atr: [1660, 1122], mgr: [645, 905], med: [535, 955]
   }[k] || [580, 995];
   return [base[0] + (i || 0) * 24, base[1] + ((i || 0) % 2) * 12];
 }
@@ -1138,7 +1162,14 @@ function npcSync(){
       let n = have[i];
       if(!n){
         const [sx, sy] = npcHome(k, i);
-        n = { k, i, x: sx, y: sy, t: 0, carry: 0, towels: 0, trash: 0, bagRoom: -1, bagReward: 0, inZone: '', wps: [], navKey: '', actIcon: '', chkX: sx, chkY: sy, chkT: 0 };
+        n = {
+          k, i, x: sx, y: sy, t: 0, carry: 0, towels: 0, trash: 0, bagRoom: -1, bagReward: 0,
+          appearance: {
+            palette: ['#0284c7','#ec4899','#10b981','#f59e0b','#7c3aed','#14b8a6'][Math.floor(Math.random() * 6)],
+            style: Math.floor(Math.random() * 4)
+          },
+          inZone: '', wps: [], navKey: '', actIcon: '', chkX: sx, chkY: sy, chkT: 0
+        };
       }
       n.i = i;
       getStaffMeta(k, i);

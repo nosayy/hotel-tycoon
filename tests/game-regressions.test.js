@@ -117,6 +117,145 @@ test("bill discount reduces actual operating costs", () => {
   assert.ok(discountedCost < noSkillCost);
 });
 
+test("guests receive varied appearance profiles and rating trend is readable", () => {
+  const run = createGame();
+  assert.deepEqual(
+    JSON.parse(run(`(() => {
+      G.S.ratingSamples = [60, 65, 70, 80];
+      G.S.rate = 4.2;
+      const guest = createGuestProfile({ rich: false });
+      const trend = getRatingTrend();
+      return JSON.stringify({
+        appearanceComplete: !!(guest.appearance && guest.appearance.palette && guest.appearance.hair && guest.appearance.skin),
+        trend: trend.label,
+        change: trend.change
+      });
+    })()`)),
+    { appearanceComplete: true, trend: "rastúce", change: 12 },
+  );
+});
+
+test("hygiene streak increases inspection rewards without exceeding the cap", () => {
+  const run = createGame();
+  assert.deepEqual(
+    JSON.parse(run(`(() => {
+      G.hygiene = { active: true, timer: 140, rem: 18, streak: 0 };
+      const first = getHygieneInspectionReward();
+      G.hygiene.streak = 3;
+      const third = getHygieneInspectionReward();
+      G.hygiene.streak = 20;
+      const capped = getHygieneInspectionReward();
+      return JSON.stringify({ first, third, capped });
+    })()`)),
+    { first: 438, third: 719, capped: 906 },
+  );
+});
+
+test("upgrade pauses after one star until the player re-enters the pad", () => {
+  const run = createGame();
+  assert.deepEqual(
+    JSON.parse(run(`(() => {
+      const player = mk(100, 100);
+      player.z = 'u0';
+      player.upLock = false;
+      const before = canContinueUpgrade(player);
+      player.upLock = true;
+      const locked = canContinueUpgrade(player);
+      player.upLock = false;
+      player.z = '';
+      const resetReady = canContinueUpgrade(player);
+      return JSON.stringify({ before, locked, resetReady });
+    })()`)),
+    { before: true, locked: false, resetReady: true },
+  );
+});
+
+test("upgrade re-entry lock resets safely after save reload and survives co-op transfer", () => {
+  const run = createGame();
+  assert.deepEqual(
+    JSON.parse(run(`(() => {
+      G.p[0].z = 'u2';
+      G.p[0].upLock = true;
+      save();
+      const saved = readSaved();
+      G = fresh();
+      loadSavedDataIntoG(saved);
+      const restoredLock = G.p[0].upLock;
+      G.p[0].z = 'at:pool';
+      G.p[0].upLock = true;
+      const transfer = JSON.parse(JSON.stringify(packState(G)));
+      return JSON.stringify({ restoredLock, transferLock: transfer.p[0].upLock });
+    })()`)),
+    { restoredLock: false, transferLock: true },
+  );
+});
+
+test("celebrity and achievement rewards scale beyond fixed early-game values", () => {
+  const run = createGame();
+  const result = JSON.parse(run(`(() => {
+    G.S.worlds[0].built = 20;
+    G.S.money = 30000;
+    G.S.rate = 4.2;
+    const guest = { x: 580, y: 900, celeb: true, prof: { t: 'millionaire', nm: 'Celeb', b: 2.4, pat: 30, stay: 1, pick: 1, ret: false,
+      sat: { c: 100, k: 100, s: 100, f: 100, p: 100 } } };
+    finishGuestSatisfaction(guest);
+    const achievementReward = getScaledTaskReward(500, 18);
+    return JSON.stringify({ ratingStayedHigh: G.S.rate >= 4, achievementReward });
+  })()`));
+  assert.equal(result.ratingStayedHigh, true);
+  assert.ok(result.achievementReward > 500);
+});
+
+test("successful hotel repairs subtract and record real expenses", () => {
+  const run = createGame();
+  const result = JSON.parse(run(`(() => {
+    G.S.money = 10000;
+    G.S.worlds[0].built = 8;
+    G.dynEv.active = { type: 'water', rem: 20, max: 42, x: WATER_VALVE[0], y: WATER_VALVE[1], reward: 130, fine: 70, repGain: 0.08, repLoss: 0.12 };
+    const repairCost = getRepairCostForEvent(G.dynEv.active);
+    completeDynamicEventSuccess(G.dynEv.active, WATER_VALVE[0], WATER_VALVE[1]);
+    return JSON.stringify({
+      waterExpense: G.S.eco.expense.water,
+      repairCost,
+      eventCleared: G.dynEv.active === null
+    });
+  })()`));
+  assert.ok(result.waterExpense > 0);
+  assert.equal(result.repairCost, result.waterExpense);
+  assert.equal(result.eventCleared, true);
+});
+
+test("late-game task rewards scale with hotel production and theft stays meaningful", () => {
+  const run = createGame();
+  const result = JSON.parse(run(`(() => {
+    G.S.worlds[0].built = 30;
+    G.S.money = 100000;
+    G.S.up.prof = 5;
+    const early = getScaledTaskReward(55, 12);
+    G.S.worlds[0].built = 8;
+    G.S.money = 30000;
+    const base = getScaledTaskReward(55, 12);
+    G.S.money = 30000;
+    const theft = getScaledTheftAmount();
+    return JSON.stringify({ early, base, theft });
+  })()`));
+  assert.ok(result.early > result.base);
+  assert.ok(result.theft >= 250);
+  assert.ok(result.theft <= 5000);
+});
+
+test("east entrance guests leave through the parking exit", () => {
+  const run = createGame();
+  assert.deepEqual(
+    JSON.parse(run(`JSON.stringify(getGuestExitDestination({ entrance: 'east' }))`)),
+    { entry: [1850, 1095], target: [1850, 1225] },
+  );
+  assert.deepEqual(
+    JSON.parse(run(`JSON.stringify(getGuestExitDestination({ entrance: 'front' }))`)),
+    { entry: [580, 1095], target: [580, 1225] },
+  );
+});
+
 test("one guest satisfaction update changes hotel rating only once", () => {
   const run = createGame();
   assert.equal(
@@ -404,6 +543,7 @@ test("all staff AI roles remain active in simulation", () => {
     ),
     {
       hired: [
+        'atr',
         "bel",
         "chf",
         "cin",

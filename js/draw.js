@@ -524,6 +524,12 @@ function rebuildStaticBg(){
     const { x: px, y: py, w: pw, h: ph } = PARK_ZONE;
     rrC(c, px, py, pw, ph, '#1e293b', 8);
     rrStrokeC(c, px, py, pw, ph, '#fde047', 2, 8);
+    rrC(c, px + 16, py + ph - 24, pw - 32, 10, '#64748b', 5);
+    c.setLineDash([18, 12]); c.strokeStyle = '#fde047'; c.lineWidth = 3;
+    c.beginPath(); c.moveTo(px + 24, py + ph - 19); c.lineTo(px + pw - 24, py + ph - 19); c.stroke();
+    c.setLineDash([]);
+    c.fillStyle = '#fde047'; c.font = '900 9px "Nunito",sans-serif'; c.textAlign = 'right';
+    c.fillText('← VÝCHOD', px + pw - 18, py + ph - 34);
     c.fillStyle = 'rgba(255,255,255,0.7)';
     for(let i = 0; i < 3; i++){
       c.fillRect(px + 30 + i * 110, py + 15, 6, ph - 30);
@@ -708,7 +714,7 @@ function drawRoomBadge(bx, by, text, bg = 'rgba(15,23,42,0.94)', fg = '#fde047',
   x.fillText(text, bx, by + 3.5);
 }
 
-function drawPerson(px, py, shirtColor, walkPhase, moving, label, skinColor = '#fcd34d', pantsColor = '#1e293b', hatType = '', carry = {}, actIcon = ''){
+function drawPerson(px, py, shirtColor, walkPhase, moving, label, skinColor = '#fcd34d', pantsColor = '#1e293b', hatType = '', carry = {}, actIcon = '', outfitStyle = 0){
   const OL = '#1e293b';
   const bob = moving ? Math.abs(Math.sin(walkPhase)) * 3.5 : 0;
   const swing = moving ? Math.sin(walkPhase) * 4.5 : 0;
@@ -735,6 +741,13 @@ function drawPerson(px, py, shirtColor, walkPhase, moving, label, skinColor = '#
 
   rr(px - 10, by - 13, 20, 16, shirtColor, 7);
   x.fillStyle = 'rgba(255,255,255,0.28)'; rrPath(px - 8, by - 12, 8, 13, 4); x.fill();
+  if(outfitStyle === 1){
+    x.fillStyle = '#facc15'; x.fillRect(px - 9, by - 11, 18, 2);
+  }else if(outfitStyle === 2){
+    x.fillStyle = '#f8fafc'; x.fillRect(px - 7, by - 12, 14, 3);
+  }else if(outfitStyle === 3){
+    x.fillStyle = '#fb7185'; x.fillRect(px - 11, by - 7, 22, 2);
+  }
   x.fillStyle = 'rgba(0,0,0,0.12)'; rrPath(px - 9, by - 1.5, 18, 4, 3); x.fill();
   rrStroke(px - 10, by - 13, 20, 16, OL, 2.2, 7);
 
@@ -1131,7 +1144,8 @@ function draw(dt = 0.016){
       rr(px - 28, py - 14, 56, 28, 'rgba(168,85,247,0.25)', 8);
       rrStroke(px - 28, py - 14, 56, 28, '#a855f7', 2, 8);
       x.fillStyle = '#581c87'; x.font = '900 8.5px "Nunito",sans-serif'; x.textAlign = 'center';
-      x.fillText('⬆️ $' + Math.max(0, Math.ceil(uc - paid)), px, py + 3);
+      const waitingForReentry = G.p && G.p.some(p => p.upLock && p.z === ('u' + r));
+      x.fillText(waitingForReentry ? t('⏸️ VSTÚP ZNOVU') : '⬆️ $' + Math.max(0, Math.ceil(uc - paid)), px, py + 3);
     }
   }
 
@@ -1150,7 +1164,8 @@ function draw(dt = 0.016){
     rr(pd[0] - 34, pd[1] - 14, 68, 28, 'rgba(168,85,247,0.28)', 8);
     rrStroke(pd[0] - 34, pd[1] - 14, 68, 28, '#a855f7', 2, 8);
     x.fillStyle = '#f5d0fe'; x.font = '900 8.5px "Nunito",sans-serif'; x.textAlign = 'center';
-    x.fillText('⬆️ ' + '⭐'.repeat(lv) + ' $' + Math.max(0, Math.ceil(uc - paid)), pd[0], pd[1] + 3);
+    const waitingForReentry = G.p && G.p.some(p => p.upLock && p.z === ('at:' + typeKey));
+    x.fillText(waitingForReentry ? t('⏸️ VSTÚP ZNOVU') : '⬆️ ' + '⭐'.repeat(lv) + ' $' + Math.max(0, Math.ceil(uc - paid)), pd[0], pd[1] + 3);
   });
   if(G.season){ x.fillStyle = '#fde68a'; x.font = '900 11px "Nunito",sans-serif'; x.textAlign = 'center'; x.fillText(G.season.icon + ' ' + t(G.season.name) + ' ×1,5 ' + Math.ceil(G.season.t) + 's', OFF_ZONE[0], OFF_ZONE[1] - 70); }
 
@@ -1200,10 +1215,13 @@ function draw(dt = 0.016){
     const vg = V('g' + g.id, g);
     const activeSit = !['sleep','eat','wc','cinema','skybar','heli','massage','kids','bowling','congress','boutique','nightclub','rooftop','vipwing'].includes(g.mode) && !g.medLock;
     const def = (typeof GUEST_TYPES !== 'undefined' && g.prof && GUEST_TYPES[g.prof.t]) ? GUEST_TYPES[g.prof.t] : null;
-    const gCol = g.celeb ? '#facc15' : g.vip ? '#9333ea' : g.bus ? '#0284c7' : def ? def.color : (g.rich ? '#eab308' : '#64748b');
+    const appearance = g.prof && g.prof.appearance ? g.prof.appearance : null;
+    const gCol = g.celeb ? '#facc15' : g.vip ? '#9333ea' : g.bus ? '#0284c7' : appearance ? appearance.palette : def ? def.color : (g.rich ? '#eab308' : '#64748b');
     const gHat = (g.celeb || g.vip) ? 'vip' : (def ? def.hat : '');
+    const gHair = appearance ? appearance.hair : '#1e293b';
+    const gSkin = appearance ? appearance.skin : '#fed7aa';
     const gLbl = g.medLock ? '🩺' : g.celeb ? '🌟 CELEB' : g.vip ? '👑 VIP' : (def ? (def.icon + (g.prof && g.prof.ret ? '🔄' : '')) : '');
-    drawPerson(vg.x, vg.y, gCol, vg.w || 0, activeSit, gLbl, '#fed7aa', '#1e293b', gHat);
+    drawPerson(vg.x, vg.y, gCol, vg.w || 0, activeSit, gLbl, gSkin, gHair, gHat, {}, '', appearance ? appearance.style : 0);
 
     let urgentLevel = 0;
     let wishIcon = g.wantIcon;
@@ -1235,7 +1253,8 @@ function draw(dt = 0.016){
     chf: { col: '#f8fafc', hat: 'chef', lbl: 'Šéfkuchár' },
     mgr: { col: '#334155', hat: 'tie', lbl: 'Vedúci' },
     med: { col: '#e11d48', hat: 'cap', lbl: 'Zdravotník' },
-    sec: { col: '#1e293b', hat: 'sec', lbl: 'SBS' }
+    sec: { col: '#1e293b', hat: 'sec', lbl: 'SBS' },
+    atr: { col: '#f97316', hat: 'tie', lbl: 'Východné krídlo' }
   };
 
   G.npc.forEach(n => ents.push({ y: n.y, fn: () => {
@@ -1243,7 +1262,7 @@ function draw(dt = 0.016){
     const nm = NPC_META[n.k] || NPC_META.sec;
     const meta = (typeof getStaffMeta === 'function') ? getStaffMeta(n.k, n.i || 0) : null;
     const lbl = meta && meta.rest ? '💤 Oddych' : (nm.lbl + (meta && meta.lvl > 1 ? ` ★${meta.lvl}` : ''));
-    drawPerson(vn.x, vn.y, nm.col, vn.w || 0, !(meta && meta.rest), lbl, '#fcd34d', '#0f172a', nm.hat, { st: n.carry, towels: n.towels, trash: n.trash, bagRoom: n.bagRoom }, n.actIcon || '');
+    drawPerson(vn.x, vn.y, nm.col, vn.w || 0, !(meta && meta.rest), lbl, '#fcd34d', '#0f172a', nm.hat, { st: n.carry, towels: n.towels, trash: n.trash, bagRoom: n.bagRoom }, n.actIcon || '', n.appearance ? n.appearance.style : 0);
   }}));
   if(G.th) ents.push({ y: G.th.y, fn: () => {
     const vt = V('th', G.th);

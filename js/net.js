@@ -236,8 +236,20 @@ function hookConn(c){
       const prevReviews = G && Array.isArray(G.reviews) ? G.reviews : [];
       const prevEco = G && G.S && G.S.eco ? G.S.eco : makeDefaultEco();
       const prevRet = G && G.S && Array.isArray(G.S.returning) ? G.S.returning : [];
+      const prevGs = G && Array.isArray(G.gs) ? G.gs : [];
       G = d.s;
       if(typeof verifyStateIntegrity === 'function') verifyStateIntegrity(G);
+      if(Array.isArray(prevGs)){
+        G.gs.forEach(g => {
+          const old = prevGs.find(p => p.id === g.id);
+          if(!old) return;
+          g.x = old.x;
+          g.y = old.y;
+          g.inZone = old.inZone || g.inZone || '';
+          g.wps = Array.isArray(old.wps) ? old.wps : [];
+          g.navKey = old.navKey || g.navKey || '';
+        });
+      }
       if(!Array.isArray(G.reviews)) G.reviews = prevReviews;
       if(!G.S.eco) G.S.eco = prevEco;
       if(!Array.isArray(G.S.returning)) G.S.returning = prevRet;

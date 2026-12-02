@@ -1,7 +1,8 @@
 'use strict';
-const APP_VERSION = 'v3.10.0';
+const APP_VERSION = 'v3.11.0';
 const SAVE_VERSION = 5;
 const CHANGELOG = [
+  { ver: 'v3.11.0', date: '02.12.2026', notes: 'Veľký ekonomický a Hrateľný update: škálované odmeny úloh, Co-opu, VIP, RUSH a udalostí; opravy elektriny, vody a požiaru sa zapisujú do finančných výdavkov; režim vylepšenia zastaví po jednej hviezde až do opätovného vstupu; hygienický streak, alternatívny východ z parkoviska, trend hodnotenia, rozmanitejšie vzhľady hostí a nový AI personál Východného krídla.' },
   { ver: 'v3.10.0', date: '01.12.2026', notes: 'Na mobilných displejoch nový hamburger HUD panel s nadpismi Základné, Manažment a Všeobecné. Hlavné ovládanie je zbalené do jedného ponukového tlačidla bez zásahu do desktopného HUD.' },
   { ver: 'v3.9.9', date: '01.12.2026', notes: 'Rozšírený Evening Hotel Rush na 60 sekúnd, tri merateľné ciele pre hostí, upratovanie a kufre, streak odmeny, bonus za splnenie a jasný priebeh v HUD.' },
   { ver: 'v3.9.8', date: '01.12.2026', notes: 'Nová minihra triedenia batožín pri recepcii, správne priradenie kufra k izbe, časový limit, streak odmeny a štatistiky úspešnosti.' },
@@ -84,7 +85,11 @@ const GUEST_NAMES = [
   'Marek K.', 'Zuzana H.', 'Tomáš B.', 'Petra N.', 'Pán Horváth',
   'Elena V.', 'Jakub S.', 'Sofia M.', 'Lukáš R.', 'Nina D.',
   'Martin P.', 'Laura T.', 'Andrej L.', 'Viktória K.', 'Dávid C.',
-  'Simona G.', 'Róbert F.', 'Katarína Z.', 'Adam Š.', 'Monika J.'
+  'Simona G.', 'Róbert F.', 'Katarína Z.', 'Adam Š.', 'Monika J.',
+  'Oliver B.', 'Natália P.', 'Samuel K.', 'Lea M.', 'Filip T.',
+  'Emma V.', 'Michal Č.', 'Tereza L.', 'Patrik H.', 'Vanda S.',
+  'Kristián O.', 'Bianka D.', 'Matúš R.', 'Sabína N.', 'Noah A.',
+  'Ema W.', 'Daniel I.', 'Miriam C.', 'Alexej Q.', 'Jana X.'
 ];
 
 const ROOMX = [
@@ -252,6 +257,7 @@ const STAFF = {
   hel: { name: 'Obsluha Heliportu', icon: '🚁', max: 1, base: 1600, wage: 16, reqT: 'heli', capName: 'Bonus tržby', capIcon: '💰' },
   tec: { name: 'Technik', icon: '👨‍🔧', max: 2, base: 1150, wage: 13, capName: 'Rýchlosť opráv', capIcon: '🔧' },
   chf: { name: 'Šéfkuchár', icon: '👨‍🍳', max: 1, base: 1250, wage: 14, reqT: 'rest', capName: 'Kvalita jedla', capIcon: '🍽️' },
+  atr: { name: 'Hostiteľ Východného krídla', icon: '🎟️', max: 2, base: 1450, wage: 15, reqT: 'aquapark', capName: 'Servis atrakcií', capIcon: '🎡' },
   mgr: { name: 'Vedúci prevádzky', icon: '👔', max: 1, base: 1700, wage: 20, capName: 'Koordinácia tímu', capIcon: '📋' },
   med: { name: 'Zdravotník', icon: '🩺', max: 1, base: 1350, wage: 15, capName: 'Rýchlosť pomoci', capIcon: '💊' }
 };
