@@ -1,11 +1,89 @@
 let netMetaTick = 0;
 let netRttMs = null, lastNetProbe = 0;
+const MOCKNET_MODE = typeof URLSearchParams !== 'undefined' && new URLSearchParams(window.location.search).get('mocknet') === '1';
 const COOP_STATE_INTERVAL = 75;
 const COOP_MAX_BUFFERED_BYTES = 64 * 1024;
 const COOP_PROBE_INTERVAL = 2000;
 const COOP_RETRY_INTERVAL = 4500;
 const COOP_MAX_RETRIES = 12;
 let coopRetryCount = 0;
+
+function createMockConnection(room){
+  const listeners = {};
+  const seen = new Set();
+  const localId = `${role}_${Math.random().toString(36).slice(2)}`;
+  const endpoint = `/__mocknet/${encodeURIComponent(room)}`;
+  let sequence = 0, lastMessageId = 0, pollTimer = 0;
+  let closed = false;
+  const channel = typeof BroadcastChannel === 'function'
+    ? new BroadcastChannel(`hotel-tycoon-mocknet-${room}`)
+    : null;
+  const emit = (event, value) => (listeners[event] || []).forEach(callback => callback(value));
+  const receive = message => {
+    if(!message || message.from === localId || !message.id || seen.has(message.id)) return;
+    seen.add(message.id);
+    if(seen.size > 1000) seen.delete(seen.values().next().value);
+    if(message.data && message.data.__mockHello === 1 && role === 'host'){
+      connection.activate();
+      return;
+    }
+    if(!connection.open) return;
+    emit('data', message.data);
+  };
+  const connection = {
+    open: role !== 'host',
+    dataChannel: { bufferedAmount: 0 },
+    activate(){
+      if(this.open) return;
+      this.open = true;
+      emit('open');
+    },
+    on(event, callback){
+      (listeners[event] || (listeners[event] = [])).push(callback);
+      if(event === 'open' && this.open) callback();
+    },
+    send(data){
+      const message = { id: `${localId}_${++sequence}`, from: localId, data };
+      if(channel) channel.postMessage(message);
+      fetch(endpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(message)
+      }).catch(error => emit('error', error));
+    },
+    close(){
+      if(closed) return;
+      closed = true;
+      this.open = false;
+      clearTimeout(pollTimer);
+      if(channel) channel.close();
+      emit('close');
+    }
+  };
+
+  if(channel) channel.addEventListener('message', event => receive(event.data));
+  const poll = () => {
+    if(closed) return;
+    fetch(`${endpoint}?client=${encodeURIComponent(localId)}&since=${lastMessageId}`, { cache: 'no-store' })
+      .then(response => {
+        if(!response.ok) throw new Error(`Mock network poll failed (${response.status})`);
+        return response.json();
+      })
+      .then(result => {
+        (result.messages || []).forEach(message => {
+          lastMessageId = Math.max(lastMessageId, message.sequence || 0);
+          receive(message);
+        });
+      })
+      .catch(error => emit('error', error))
+      .finally(() => {
+        if(!closed) pollTimer = setTimeout(poll, 80);
+      });
+  };
+  poll();
+  if(role === 'guest') connection.send({ __mockHello: 1 });
+  return connection;
+}
 
 function shouldSendCoopState(now, lastSent){
   if(now - lastSent < COOP_STATE_INTERVAL) return false;
@@ -330,6 +408,10 @@ function gConnect(){
     try{ conn.close(); }catch(_){}
     conn = null;
   }
+  if(MOCKNET_MODE){
+    hookConn(createMockConnection(code));
+    return;
+  }
   mkPeer();
   if(inMenu()) setMsg('Pripájam sa…');
   peer.on('open', () => {
@@ -342,7 +424,7 @@ function gConnect(){
 function startNet(isHost){
   code = isHost ? String(1000 + Math.floor(Math.random() * 9000)) : $('code').value.trim();
   if(!/^\d{4}$/.test(code)){ if(sfx.error) sfx.error(); setMsg('Zadaj 4-miestny kód'); return; }
-  if(typeof Peer === 'undefined'){ if(sfx.error) sfx.error(); setMsg('PeerJS sa nenačítal (potrebný internet)'); return; }
+  if(!MOCKNET_MODE && typeof Peer === 'undefined'){ if(sfx.error) sfx.error(); setMsg('PeerJS sa nenačítal (potrebný internet)'); return; }
   closeNet();
   role = isHost ? 'host' : 'guest'; myId = isHost ? 0 : 1; net = 1;
   lastRx = 0; lastTry = 0; userPausedInMenu = false; gotFirstState = false;
@@ -356,7 +438,8 @@ function startNet(isHost){
   camX = G.p[myId].x; camY = G.p[myId].y; camZoom = 1.05; targetZoom = 1.05; requestWakeLock();
   $('bd').style.display = '';
   if(isHost){
-    mkPeer('mphotel' + code); peer.on('connection', hookConn);
+    if(MOCKNET_MODE) hookConn(createMockConnection(code));
+    else{ mkPeer('mphotel' + code); peer.on('connection', hookConn); }
     setMsg('Kód miestnosti: ' + code + ' – čakám na hráča 2…');
     $('cp').style.display = ''; $('cp').onclick = () => { if(navigator.clipboard) navigator.clipboard.writeText(code).catch(() => {}); setMsg('Skopírované: ' + code); };
     $('bs').style.display = ''; $('bs').textContent = '🚀 Spustiť hru';

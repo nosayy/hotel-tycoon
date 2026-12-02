@@ -11,6 +11,64 @@ const contentTypes = {
   ".json": "application/json; charset=utf-8",
   ".png": "image/png",
 };
+const mockRooms = new Map();
+let nextMockMessageId = 1;
+
+function handleMockNetwork(request, response, room, url) {
+  if (request.method === "POST") {
+    let body = "";
+    request.on("data", (chunk) => {
+      body += chunk;
+      if (body.length > 2_000_000) request.destroy();
+    });
+    request.on("end", () => {
+      let message;
+      try {
+        message = JSON.parse(body);
+      } catch {
+        response.writeHead(400).end("Invalid message");
+        return;
+      }
+      if (
+        !message ||
+        typeof message.id !== "string" ||
+        typeof message.from !== "string" ||
+        !message.data ||
+        typeof message.data !== "object"
+      ) {
+        response.writeHead(400).end("Invalid message");
+        return;
+      }
+      const messages = mockRooms.get(room) || [];
+      messages.push({ ...message, sequence: nextMockMessageId++ });
+      if (messages.length > 1000) messages.splice(0, messages.length - 1000);
+      mockRooms.set(room, messages);
+      response.writeHead(204).end();
+    });
+    return;
+  }
+
+  if (request.method === "GET") {
+    const client = url.searchParams.get("client");
+    const since = Number(url.searchParams.get("since"));
+    if (!client || !Number.isSafeInteger(since) || since < 0) {
+      response.writeHead(400).end("Invalid poll");
+      return;
+    }
+    const messages = (mockRooms.get(room) || []).filter(
+      (message) => message.sequence > since && message.from !== client,
+    );
+    response.writeHead(200, {
+      "Cache-Control": "no-store",
+      "Content-Type": "application/json; charset=utf-8",
+    });
+    response.end(JSON.stringify({ messages }));
+    return;
+  }
+
+  response.writeHead(405).end("Method not allowed");
+}
+
 const server = http.createServer((request, response) => {
   let pathname;
   try {
@@ -19,6 +77,17 @@ const server = http.createServer((request, response) => {
     );
   } catch {
     response.writeHead(400).end("Bad request");
+    return;
+  }
+
+  const mockNetwork = pathname.match(/^\/__mocknet\/(\d{4})$/);
+  if (mockNetwork) {
+    handleMockNetwork(
+      request,
+      response,
+      mockNetwork[1],
+      new URL(request.url, "http://localhost"),
+    );
     return;
   }
 

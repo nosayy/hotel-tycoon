@@ -1,4 +1,5 @@
-let lastFrame = nowt(), lastNetSend = 0, lastUiTick = 0, loopRunning = false;
+const TURBO_MODE = typeof URLSearchParams !== 'undefined' && new URLSearchParams(window.location.search).get('turbo') === '1';
+let lastFrame = nowt(), lastNetSend = 0, lastUiTick = 0, lastTurboDraw = 0, loopRunning = false;
 
 function loop0(){
   lastFrame = nowt();
@@ -27,7 +28,7 @@ function loop(now){
 
   if(G && !inMenu()){
     if(role === 'solo'){
-      const steps = debugSimSpeed || 1;
+      const steps = TURBO_MODE ? Math.max(32, debugSimSpeed || 1) : (debugSimSpeed || 1);
       for(let s = 0; s < steps; s++){
         if(window.__debugStep) window.__debugStep(dt);
         if(!G.p[0].botMove) G.p[0].j = jv;
@@ -57,7 +58,10 @@ function loop(now){
   }
 
   if(net && !inMenu()) tickNetworkProbe(now);
-  draw(dt);
+  if(!TURBO_MODE || now - lastTurboDraw >= 100){
+    lastTurboDraw = now;
+    draw(dt);
+  }
 
   if(now - lastUiTick >= 150){
     lastUiTick = now;
@@ -81,7 +85,7 @@ function loop(now){
   if(params.get('dbgopen') === '1') panel.classList.add('open');
 
   const speedParam = parseInt(params.get('speed') || (BOT_AUTO ? '2' : '1'), 10);
-  const speeds = [1, 2, 4, 8];
+  const speeds = [1, 2, 4, 8, 16, 32];
   let speedIdx = speeds.includes(speedParam) ? speeds.indexOf(speedParam) : 0;
   debugSimSpeed = speeds[speedIdx];
 
@@ -535,6 +539,7 @@ function loop(now){
       $('dbgRes').textContent = `🧻${G.S.wp} | 🧺${lClean} | 🗑️${G.trash ? G.trash.length : 0}`;
     }
   };
+  window.__debugGetSnapshot = () => ({ simSec: dbg.simSec, errors: dbg.errors.slice() });
 })();
 
 /* ---------- ŠTART HRY & OFFLINE PWA ---------- */
