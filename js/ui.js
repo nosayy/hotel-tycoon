@@ -777,6 +777,7 @@ $('menuBtn').onclick = () => {
   jEnd(); save(); manualUpOpen = false; userPausedInMenu = true;
   $('menu').style.display = 'flex'; updateTopBarsVisibility();
 };
+$('hqBtn').onclick = openHQPanel;
 
 function closeMobileHudMenu(){
   document.body.classList.remove('mobile-hud-open');

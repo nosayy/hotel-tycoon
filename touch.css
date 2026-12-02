@@ -70,6 +70,24 @@ button {
 .item-act { padding: 9px 12px; font-size: 13px; }
 
 @media (max-width: 520px) {
+  .hq-overlay {
+    padding: max(8px, env(safe-area-inset-top)) max(8px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left));
+  }
+
+  .hq-panel {
+    width: 100%;
+    max-height: calc(100dvh - max(16px, env(safe-area-inset-top)) - max(16px, env(safe-area-inset-bottom)));
+    padding: 12px;
+    gap: 9px;
+    border-radius: 20px;
+  }
+
+  .hq-section { padding: 9px; gap: 7px; }
+  .hq-section-title { font-size: 15px; }
+  .hq-example-row, .hq-rival-row { align-items: flex-start; }
+  .hq-action { min-height: 40px; }
+  .hq-transfer-row { align-items: stretch; }
+
   #mobileHudMenuBtn {
     display: flex;
     pointer-events: auto;

@@ -292,6 +292,25 @@ function hookConn(c){
       }
       if(validCoopNumber(d.worldId, 0, WORLDS.length - 1) && G) doSelectWorld(Math.floor(d.worldId), d.aid);
       if(validCoopString(d.outfit, 32) && G) doEquipOrBuyOutfit(d.outfit, validCoopNumber(d.pid, 0, 1) ? d.pid : 1, d.aid);
+      if(validCoopNumber(d.hqHire, 0, WORLDS.length - 1)) doHQHireManager(Math.floor(d.hqHire), d.aid);
+      if(Array.isArray(d.hqLink) && d.hqLink.length === 3 && validCoopNumber(d.hqLink[0], 0, WORLDS.length - 1)
+        && validCoopNumber(d.hqLink[1], 0, WORLDS.length - 1) && validCoopString(d.hqLink[2], 32)){
+        doHQSetSynergy(Math.floor(d.hqLink[0]), Math.floor(d.hqLink[1]), d.hqLink[2], d.aid);
+      }
+      if(Array.isArray(d.hqNominate) && d.hqNominate.length === 2 && validCoopNumber(d.hqNominate[0], 0, WORLDS.length - 1)
+        && validCoopString(d.hqNominate[1], 32)){
+        doHQNominate(Math.floor(d.hqNominate[0]), d.hqNominate[1], d.aid);
+      }
+      if(validCoopString(d.hqAcquire, 32)) doHQAcquireRival(d.hqAcquire, d.aid);
+      if(Array.isArray(d.hqTransfer) && d.hqTransfer.length === 3 && validCoopNumber(d.hqTransfer[0], 0, WORLDS.length - 1)
+        && validCoopNumber(d.hqTransfer[1], 0, WORLDS.length - 1) && validCoopNumber(d.hqTransfer[2], 1, 1000)
+        && Math.floor(d.hqTransfer[0]) === G.S.hq.coopBranches[1]){
+        doHQTransferResource(Math.floor(d.hqTransfer[0]), Math.floor(d.hqTransfer[1]), d.hqTransfer[2], d.aid);
+      }
+      if(Array.isArray(d.hqAssign) && d.hqAssign.length === 2 && validCoopNumber(d.hqAssign[0], 0, 1)
+        && validCoopNumber(d.hqAssign[1], 0, WORLDS.length - 1) && Math.floor(d.hqAssign[0]) === 1){
+        doHQAssignBranch(1, Math.floor(d.hqAssign[1]), d.aid);
+      }
       if(validCoopString(d.b, 32)) doBuy(d.b, d.aid);
       if(validCoopString(d.h, 32)) doHire(d.h, d.aid);
       if(d.pg) doPrestige(d.aid);
@@ -434,6 +453,8 @@ function startNet(isHost){
     const coopSave = readSaved(true);
     if(coopSave) loadSavedDataIntoG(coopSave);
   }
+  G.S.hq.coopBranches[0] = G.S.worldId;
+  if(!G.S.unlockedWorlds[G.S.hq.coopBranches[1]]) G.S.hq.coopBranches[1] = G.S.worldId;
   G.p[0] = mk(520, 1020); G.p[1] = mk(640, 1020);
   camX = G.p[myId].x; camY = G.p[myId].y; camZoom = 1.05; targetZoom = 1.05; requestWakeLock();
   $('bd').style.display = '';

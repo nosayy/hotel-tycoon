@@ -320,7 +320,7 @@ test("save and load preserve player progress", () => {
     return JSON.stringify({ money: G.S.money, worldId: G.S.worldId, saveVer: G.S.saveVer });
   })()`),
     ),
-    { money: 12345, worldId: 2, saveVer: 6 },
+    { money: 12345, worldId: 2, saveVer: 7 },
   );
 });
 
@@ -397,7 +397,7 @@ test("legacy saves migrate world progression to the current schema", () => {
   })()`),
     ),
     {
-      saveVersion: 6,
+      saveVersion: 7,
       unlockedWorlds: [1, 1, 0, 0, 0, 0],
       worldCount: 6,
       money: 2500,
@@ -415,6 +415,103 @@ test("world definitions provide the unified world and resource schema", () => {
       Array.isArray(world.chapters) && typeof world.rules === 'object' &&
       typeof world.resource.id === 'string')`),
     true,
+  );
+});
+
+test("managed branches accrue capped offline income and resources", () => {
+  const run = createGame();
+  const result = JSON.parse(
+    run(`(() => {
+    const now = 1000000000;
+    G.S.worldId = 0;
+    G.S.unlockedWorlds = [1, 1, 0, 0, 0, 0];
+    const branch = G.S.worlds[1];
+    branch.built = 4;
+    branch.manager = true;
+    branch.lastManagedAt = now;
+    const rate = getManagedBranchIncomePerHour(1);
+    const credited = applyHQOfflineEarnings(now + 9 * 60 * 60 * 1000);
+    return JSON.stringify({ rate, credited, bank: branch.bank, resource: branch.resource, lastManagedAt: branch.lastManagedAt });
+  })()`),
+  );
+  assert.equal(result.credited, Math.floor(result.rate * 8));
+  assert.equal(result.bank, result.rate * 8);
+  assert.equal(result.resource, 0.02 * 8 * 60 * 60);
+  assert.equal(result.lastManagedAt, 1000000000 + 9 * 60 * 60 * 1000);
+});
+
+test("HQ logistics transfers resources and activates compatible synergies", () => {
+  const run = createGame();
+  assert.deepEqual(
+    JSON.parse(
+      run(`(() => {
+    G.S.unlockedWorlds = [1, 1, 1, 1, 1, 1];
+    G.S.worlds[0].resource = 500;
+    G.S.worlds[0].manager = false;
+    const linked = doHQSetSynergy(0, 4, 'contacts-manager', 'hq-link');
+    const discount = getWorldSynergyBonus(4, 'contacts-manager');
+    const managerCost = getHQManagerCost(4);
+    G.S.worlds[0].resource = 20;
+    const transferred = doHQTransferResource(0, 1, 7, 'hq-transfer');
+    const assigned = doHQAssignBranch(1, 1, 'hq-assign');
+    const snapshot = packState(G);
+    return JSON.stringify({
+      linked, discount, managerCost, transferred, assigned,
+      source: G.S.worlds[0].resource,
+      imported: G.S.worlds[1].imports.contacts,
+      guestBranch: snapshot.S.hq.coopBranches[1],
+      snapshotImport: snapshot.S.worlds[1].imports.contacts
+    });
+  })()`),
+    ),
+    {
+      linked: true,
+      discount: 0.15,
+      managerCost: 1870,
+      transferred: true,
+      assigned: true,
+      source: 13,
+      imported: 7,
+      guestBranch: 1,
+      snapshotImport: 7,
+    },
+  );
+  assert.equal(
+    run(`doHQSetSynergy(3, 4, 'contacts-manager', 'bad-hq-link')`),
+    false,
+  );
+});
+
+test("World Expo rewards nominations and hotel news changes branch demand", () => {
+  const run = createGame();
+  assert.deepEqual(
+    JSON.parse(
+      run(`(() => {
+    G.S.unlockedWorlds = [1, 1, 1, 0, 0, 0];
+    G.S.worlds[1].built = 3;
+    G.S.hq.expo.timer = 0.01;
+    G.S.hq.news.timer = 0.01;
+    updateHQ(0.02);
+    const expoStarted = G.S.hq.expo.active;
+    const trend = G.S.hq.news.trend;
+    const trendMultiplier = getHQTrendMultiplier(trend);
+    const nominated = hqNominate(1, G.S.hq.expo.discipline);
+    updateHQ(90);
+    return JSON.stringify({
+      expoStarted, nominated, lastWinner: G.S.hq.expo.lastWinner,
+      trendValid: trend >= 0 && trend < WORLDS.length,
+      trendMultiplier, expoClosed: !G.S.hq.expo.active
+    });
+  })()`),
+    ),
+    {
+      expoStarted: true,
+      nominated: true,
+      lastWinner: 1,
+      trendValid: true,
+      trendMultiplier: 1.15,
+      expoClosed: true,
+    },
   );
 });
 
@@ -443,16 +540,18 @@ test("version 5 saves are backed up before migration and preserve progress", () 
       money: migrated.S.money,
       unlockedWorlds: migrated.S.unlockedWorlds,
       prestigePoints: migrated.S.pr.pts,
+      networkSkill: migrated.S.pr.skills.eco_network,
       achievementClaimed: migrated.S.achievements.claimed.first_10k
     });
   })()`),
     ),
     {
       backupPreserved: true,
-      saveVersion: 6,
+      saveVersion: 7,
       money: 98765,
       unlockedWorlds: [1, 1, 1, 0, 1, 0],
       prestigePoints: 37,
+      networkSkill: 3,
       achievementClaimed: true,
     },
   );
@@ -533,6 +632,40 @@ test("Prestige progression unlocks each world in order", () => {
   })()`),
     ),
     [1, 2, 3, 4, 5, 5],
+  );
+});
+
+test("Prestige preserves the completed branch and awards a network skill", () => {
+  const run = createGame();
+  const maxBuilt = run("WORLD_DEFS[0].builds.length");
+  assert.deepEqual(
+    JSON.parse(
+      run(`(() => {
+    renderWorldModal = () => {};
+    renderUpgradesList = () => {};
+    G.S.worldId = 0;
+    G.S.worlds[0].built = WORLD_BUILDS[0].length;
+    G.S.worlds[0].manager = true;
+    G.S.worlds[0].resource = 42;
+    doPrestige('keep-world-progress');
+    return JSON.stringify({
+      world: G.S.worldId,
+      built: G.S.worlds[0].built,
+      manager: G.S.worlds[0].manager,
+      resource: G.S.worlds[0].resource,
+      chaptersClosed: G.S.worlds[0].chaptersClosed,
+      networkSkill: G.S.pr.skills.eco_network
+    });
+  })()`),
+    ),
+    {
+      world: 1,
+      built: maxBuilt,
+      manager: true,
+      resource: 42,
+      chaptersClosed: 1,
+      networkSkill: 1,
+    },
   );
 });
 
@@ -714,13 +847,41 @@ test("worlds, themes, achievements, prestige skills and roles have translations"
       JSON.parse(
         run(`currentLang = '${lang}';
       JSON.stringify([
-        ...WORLDS.flatMap(item => [item.name, item.desc]),
+        ...WORLDS.flatMap(item => [item.name, item.desc, item.resource.name]),
         ...HOTEL_THEMES.flatMap(item => [item.name, item.desc]),
         ...ACHIEVEMENTS.flatMap(item => [item.name, item.desc]),
         ...PRESTIGE_SKILLS.flatMap(item => [item.name, item.desc]),
         ...Object.values(STAFF).flatMap(item => [item.name, item.label, item.desc].filter(Boolean)),
         ...Object.values(COOP_ROLES).flatMap(item => [item.label, item.desc].filter(Boolean))
       ].filter(key => !Object.prototype.hasOwnProperty.call(TRANSLATIONS[currentLang], key)))`),
+      ),
+      [],
+    );
+  }
+});
+
+test("headquarters interface strings are translated in all supported languages", () => {
+  const run = createGame();
+  const hqStrings = [
+    "🏛️ Centrála hotelov",
+    "Hotelová sieť",
+    "Hotelové pobočky",
+    "Odomknuté svety: {count}",
+    "🔒 Zamknuté",
+    "Príjem / hodinu",
+    "Synergie medzi svetmi",
+    "Hotelová výstava",
+    "Hotelové noviny",
+    "🏆 Expo reward +${amount}",
+    "Co-op pobočky",
+    "Presunúť zásobu",
+  ];
+  for (const lang of ["en", "cz", "ru"]) {
+    assert.deepEqual(
+      JSON.parse(
+        run(`currentLang = '${lang}';
+      JSON.stringify(${JSON.stringify(hqStrings)}.filter(key =>
+        !Object.prototype.hasOwnProperty.call(TRANSLATIONS[currentLang], key)))`),
       ),
       [],
     );

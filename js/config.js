@@ -1,6 +1,6 @@
 'use strict';
 const APP_VERSION = 'v3.11.0';
-const SAVE_VERSION = 6;
+const SAVE_VERSION = 7;
 const CHANGELOG = [
   { ver: 'v3.11.0', date: '02.12.2026', notes: 'Veľký ekonomický a Hrateľný update: škálované odmeny úloh, Co-opu, VIP, RUSH a udalostí; opravy elektriny, vody a požiaru sa zapisujú do finančných výdavkov; režim vylepšenia zastaví po jednej hviezde až do opätovného vstupu; hygienický streak, alternatívny východ z parkoviska, trend hodnotenia, rozmanitejšie vzhľady hostí a nový AI personál Východného krídla.' },
   { ver: 'v3.10.0', date: '01.12.2026', notes: 'Na mobilných displejoch nový hamburger HUD panel s nadpismi Základné, Manažment a Všeobecné. Hlavné ovládanie je zbalené do jedného ponukového tlačidla bez zásahu do desktopného HUD.' },
@@ -382,7 +382,8 @@ const PRESTIGE_SKILLS = [
   { id: 'pl_mag', branch: 'pl', name: 'Silný magnet', icon: '🧲', desc: '+12 dosah magnetu za úroveň', max: 5, cost: [1, 1, 2, 3, 4], req: { id: 'pl_spd', lvl: 1 } },
   { id: 'pl_fast', branch: 'pl', name: 'Zručný manažér', icon: '🛠️', desc: '+12 % rýchlosť upratovania a opráv za úroveň', max: 4, cost: [1, 2, 2, 3] },
   { id: 'pl_charm', branch: 'pl', name: 'Šarm & Pohostinnosť', icon: '😊', desc: '+4 počiatočná spokojnosť hostí za úroveň', max: 4, cost: [1, 2, 3, 4] },
-  { id: 'pl_legend', branch: 'pl', name: 'Legenda hotela', icon: '🌟', desc: '+10 % rýchlosť a +3 nosnosť', max: 1, cost: [8], capstone: true }
+  { id: 'pl_legend', branch: 'pl', name: 'Legenda hotela', icon: '🌟', desc: '+10 % rýchlosť a +3 nosnosť', max: 1, cost: [8], capstone: true },
+  { id: 'eco_network', branch: 'eco', name: 'Hotelová sieť', icon: '🌐', desc: '+5 % výnos z riadených pobočiek za úroveň', max: 6, cost: [2, 3, 4, 5, 6, 7] }
 ];
 const PRESTIGE_SKILL_MAP = {}; PRESTIGE_SKILLS.forEach(k => { PRESTIGE_SKILL_MAP[k.id] = k; });
 const makeDefaultPr = () => ({ pts: 0, total: 0, count: 0, skills: {}, runStart: 0 });

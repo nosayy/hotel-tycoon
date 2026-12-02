@@ -4,21 +4,15 @@ function sim(dt){
   const stfAll = S.staff || {};
 
   if(typeof updateEconomy === 'function') updateEconomy(dt);
+  if(typeof updateHQ === 'function') updateHQ(dt);
   if(typeof updateDynamicEvents === 'function') updateDynamicEvents(dt);
   updateHotSpot(dt);
   S.rate = cl(S.rate - RATE_DECAY * worldRule().decay * Math.min(1, Math.max(0, (curBuilt() - 6) / 12)) * (S.rate - 1) * dt, 1, 5);
+  ws.stars = S.rate;
 
   const pwrOut = typeof isPowerOut === 'function' && isPowerOut();
   const wtrOut = typeof isWaterOut === 'function' && isWaterOut();
   const inMult = typeof getWeatherIndoorMult === 'function' ? getWeatherIndoorMult() : 1;
-
-  WORLDS.forEach(w => {
-    if(w.id !== curWorldId() && S.unlockedWorlds[w.id]){
-      const ows = getWorldState(w.id);
-      const bankMax = Math.round(35000 * w.payMult);
-      if((ows.built || 0) > 0) ows.bank = Math.min(bankMax, (ows.bank || 0) + (2.0 + ows.built * 1.8) * w.payMult * dt);
-    }
-  });
 
   if(!G.fever) G.fever = { rem: 0, streak: 0, streakT: 0 };
   if(G.fever.rem > 0) G.fever.rem = Math.max(0, G.fever.rem - dt);

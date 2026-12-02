@@ -71,3 +71,42 @@ test("manual construction and management panels fit a mobile viewport", async ({
   await expect(page.locator("#financeBody")).toContainText("Wellness");
   expect(runtimeErrors).toEqual([]);
 });
+
+test("hotel HQ fits mobile and switches to an unlocked branch", async ({
+  page,
+}) => {
+  const runtimeErrors = [];
+  page.setDefaultTimeout(5000);
+  page.on("pageerror", (error) => runtimeErrors.push(error.message));
+  page.on("console", (message) => {
+    if (message.type() === "error") runtimeErrors.push(message.text());
+  });
+
+  await page.goto("/");
+  await page.locator("#bn").click();
+  await expect(page.locator("body")).toHaveClass(/game-active/);
+  await page.evaluate(() => {
+    G.S.unlockedWorlds[1] = 1;
+    G.S.money = 10000;
+    verifyStateIntegrity();
+  });
+
+  await page.locator("#mobileHudMenuBtn").click();
+  await page.locator('[data-mobile-action="hqBtn"]').click();
+  await expect(page.locator("#hqPanel")).toBeVisible();
+  await expect(page.locator("#hqContent .hq-branch-card")).toHaveCount(6);
+
+  const box = await page.locator("#hqPanelBox").boundingBox();
+  expect(box).not.toBeNull();
+  expect(box.x).toBeGreaterThanOrEqual(0);
+  expect(box.y).toBeGreaterThanOrEqual(0);
+  expect(box.x + box.width).toBeLessThanOrEqual(390);
+  expect(box.y + box.height).toBeLessThanOrEqual(844);
+
+  await page
+    .locator("#hqContent .hq-action")
+    .filter({ hasText: "Prepnúť na pobočku" })
+    .click();
+  await expect.poll(() => page.evaluate(() => G.S.worldId)).toBe(1);
+  expect(runtimeErrors).toEqual([]);
+});

@@ -7,8 +7,8 @@
   <title>My Perfect Hotel Co-op v3.11.0</title>
   <link rel="manifest" href="manifest.json">
   <link rel="icon" type="image/png" href="icon-192.png">
-  <link rel="stylesheet" href="style.css?v=3.11.0">
-  <link rel="stylesheet" href="touch.css?v=3.11.0">
+  <link rel="stylesheet" href="style.css?v=3.11.1">
+  <link rel="stylesheet" href="touch.css?v=3.11.1">
 </head>
 <body>
   <canvas id="c"></canvas>
@@ -60,6 +60,7 @@
       <button id="mobileHudMenuBtn" class="mobile-hud-menu-btn" type="button" title="Otvorený hud ponuky" data-i18n-title="Hud ponuka" aria-expanded="false" aria-controls="mobileHudMenu">☰</button>
       <div class="hud-group hud-actions">
         <button id="upHudBtn" class="icon-btn icon-btn-accent" type="button" title="Kancelária vylepšení" data-i18n-title="🏢 Kancelária vylepšení">🏢</button>
+        <button id="hqBtn" class="icon-btn" type="button" title="Centrála hotelov" data-i18n-title="🏛️ Centrála hotelov">🏛️</button>
         <button id="staffBtn" class="icon-btn" type="button" title="Manažment personálu" data-i18n-title="Manažment personálu">👥</button>
         <button id="finBtn" class="icon-btn" type="button" title="Financie & Ceny" data-i18n-title="Financie & Ceny">💰</button>
         <button id="achBtn" class="icon-btn" type="button" title="Úspechy & Farby hotela" data-i18n-title="Úspechy & Farby">🏆</button>
@@ -107,6 +108,7 @@
     <div class="mobile-hud-section">
       <div class="mobile-hud-section-title" data-i18n="Základné">Základné</div>
       <button type="button" data-mobile-action="upHudBtn">🏢 <span data-i18n="Kancelária vylepšení">Kancelária vylepšení</span></button>
+      <button type="button" data-mobile-action="hqBtn">🏛️ <span data-i18n="Centrála hotelov">Centrála hotelov</span></button>
       <button type="button" data-mobile-action="staffBtn">👥 <span data-i18n="Manažment personálu">Manažment personálu</span></button>
       <button type="button" data-mobile-action="finBtn">💰 <span data-i18n="Financie & Ceny">Financie & Ceny</span></button>
     </div>
@@ -122,6 +124,19 @@
       <div class="mobile-hud-section-title" data-i18n="Všeobecné">Všeobecné</div>
       <button type="button" data-mobile-action="mute">🔊 <span data-i18n="Zvuk">Zvuk</span></button>
       <button type="button" data-mobile-action="menuBtn">⚙️ <span data-i18n="Hlavné menu">Hlavné menu</span></button>
+    </div>
+  </div>
+
+  <div id="hqPanel" class="hq-overlay" role="dialog" aria-modal="true" aria-labelledby="hqTitle">
+    <div id="hqPanelBox" class="hq-panel">
+      <div class="hq-header">
+        <div>
+          <div class="hq-kicker" data-i18n="GLOBÁLNE RIADENIE">GLOBÁLNE RIADENIE</div>
+          <div id="hqTitle" class="modal-title" data-i18n="🏛️ Centrála hotelov">🏛️ Centrála hotelov</div>
+        </div>
+        <button id="hqClose" type="button" class="hq-close" aria-label="Zavrieť" title="Zavrieť" data-i18n-title="Zavrieť" data-i18n-aria-label="Zavrieť">✕</button>
+      </div>
+      <div id="hqContent" class="hq-content"></div>
     </div>
   </div>
 
@@ -333,22 +348,23 @@
   </div>
 
   <script src="vendor/peerjs.min.js?v=1.5.4" defer></script>
-  <script src="js/config.js?v=3.11.0"></script>
-  <script src="js/audio.js?v=3.11.0"></script>
-  <script src="js/state.js?v=3.11.0"></script>
-  <script src="js/guests.js?v=3.11.0"></script>
-  <script src="js/economy.js?v=3.11.0"></script>
-  <script src="js/events.js?v=3.11.0"></script>
-  <script src="js/nav.js?v=3.11.0"></script>
-  <script src="js/sim-guests.js?v=3.11.0"></script>
-  <script src="js/sim-services.js?v=3.11.0"></script>
-  <script src="js/sim-events.js?v=3.11.0"></script>
-  <script src="js/sim-staff.js?v=3.11.0"></script>
-  <script src="js/sim-core.js?v=3.11.0"></script>
-  <script src="js/net.js?v=3.11.0"></script>
-  <script src="js/draw.js?v=3.11.0"></script>
-  <script src="js/lang.js?v=3.11.0"></script>
-  <script src="js/ui.js?v=3.11.0"></script>
-  <script src="js/main.js?v=3.11.0"></script>
+  <script src="js/config.js?v=3.11.1"></script>
+  <script src="js/audio.js?v=3.11.1"></script>
+  <script src="js/state.js?v=3.11.1"></script>
+  <script src="js/guests.js?v=3.11.1"></script>
+  <script src="js/economy.js?v=3.11.1"></script>
+  <script src="js/events.js?v=3.11.1"></script>
+  <script src="js/nav.js?v=3.11.1"></script>
+  <script src="js/sim-guests.js?v=3.11.1"></script>
+  <script src="js/sim-services.js?v=3.11.1"></script>
+  <script src="js/sim-events.js?v=3.11.1"></script>
+  <script src="js/sim-staff.js?v=3.11.1"></script>
+  <script src="js/sim-core.js?v=3.11.1"></script>
+  <script src="js/net.js?v=3.11.1"></script>
+  <script src="js/draw.js?v=3.11.1"></script>
+  <script src="js/lang.js?v=3.11.1"></script>
+  <script src="js/hq.js?v=3.11.1"></script>
+  <script src="js/ui.js?v=3.11.1"></script>
+  <script src="js/main.js?v=3.11.1"></script>
 </body>
 </html>

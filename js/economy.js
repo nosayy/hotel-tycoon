@@ -36,13 +36,295 @@ function getPricePayMult(key){ return getPriceOpt(key).pay || 1; }
 function getPriceSatMod(key){ return getPriceOpt(key).sat || 0; }
 
 function getPriceDemandMult(key){
+  let demand;
   if(key){
     const priceKey = ['shower', 'pool', 'sauna'].includes(key) ? 'wellness' : key;
-    return getPriceOpt(priceKey).demand || 1;
+    demand = getPriceOpt(priceKey).demand || 1;
+  }else{
+    const s = getPriceOpt('roomStd').demand || 1;
+    const v = getPriceOpt('roomVip').demand || 1;
+    demand = s * 0.7 + v * 0.3;
   }
-  const s = getPriceOpt('roomStd').demand || 1;
-  const v = getPriceOpt('roomVip').demand || 1;
-  return (s * 0.7 + v * 0.3);
+  return demand
+    * (1 + getWorldSynergyBonus(curWorldId(), 'sun-occupancy') + getWorldSynergyBonus(curWorldId(), 'trophies-demand'))
+    * getHQTrendMultiplier(curWorldId());
+}
+
+const HQ_OFFLINE_LIMIT_MS = 8 * 60 * 60 * 1000;
+const HQ_SYNERGY_TYPES = {
+  'contacts-manager': { source: 0 },
+  'sun-occupancy': { source: 1 },
+  'energy-cost': { source: 2 },
+  'reputation-income': { source: 3 },
+  'technology-build': { source: 4 },
+  'trophies-demand': { source: 5 }
+};
+
+function getManagedBranchIncomePerHour(worldId){
+  if(!G || !G.S || !G.S.unlockedWorlds[worldId]) return 0;
+  const ws = getWorldState(worldId);
+  if(!ws.manager || !(ws.built > 0)) return 0;
+  const base = 12 + ws.built * 9;
+  const networkBonus = 1 + 0.05 * Math.min(6, sk('eco_network'));
+  const repBonus = getWorldSynergyBonus(worldId, 'reputation-income');
+  return Math.min(360, Math.round(base * Math.pow(WORLDS[worldId].payMult || 1, 0.25)
+    * networkBonus * (1 + repBonus) * getHQTrendMultiplier(worldId)));
+}
+
+function getHQTrendMultiplier(worldId){
+  return G && G.S && G.S.hq && G.S.hq.news && G.S.hq.news.trend >= 0 && G.S.hq.news.trend === worldId ? 1.15 : 1;
+}
+
+function getWorldSynergyBonus(targetWorldId, type){
+  if(!G || !G.S || !G.S.hq || !Array.isArray(G.S.hq.links)) return 0;
+  const rule = HQ_SYNERGY_TYPES[type];
+  if(!rule) return 0;
+  return G.S.hq.links.reduce((bonus, link) => {
+    if(link.target !== targetWorldId || link.type !== type || link.source !== rule.source) return bonus;
+    const amount = Number(getWorldState(link.source).resource) || 0;
+    return bonus + Math.min(0.15, amount / 500);
+  }, 0);
+}
+
+function getHQBranchSummary(worldId){
+  if(!G || !G.S || !WORLDS[worldId]) return null;
+  const ws = getWorldState(worldId);
+  const crisis = worldId === curWorldId() && G.dynEv && G.dynEv.active
+    ? (G.dynEv.active.type || G.dynEv.active.name || 'active')
+    : (ws.crisis || '');
+  return {
+    unlocked: !!G.S.unlockedWorlds[worldId],
+    manager: !!ws.manager,
+    incomePerHour: getManagedBranchIncomePerHour(worldId),
+    stars: worldId === curWorldId() ? G.S.rate : (Number(ws.stars) || 3),
+    crisis,
+    resourceAmount: Math.floor(Number(ws.resource) || 0)
+  };
+}
+
+function getHQManagerCost(worldId){
+  const base = 1200 + worldId * 250;
+  const contacts = getWorldSynergyBonus(worldId, 'contacts-manager');
+  return Math.max(400, Math.round(base * (1 - contacts)));
+}
+
+function makeHQActionId(prefix){
+  return `${prefix}_${sessionTag}_${myId}_${++gseq}`;
+}
+
+function doHQHireManager(worldId, aid){
+  if(!claimId(aid) || !G || !Number.isInteger(worldId) || !G.S.unlockedWorlds[worldId]) return false;
+  const ws = getWorldState(worldId), cost = getHQManagerCost(worldId);
+  if(ws.manager || G.S.money < cost) return false;
+  G.S.money -= cost;
+  ws.manager = true;
+  ws.lastManagedAt = Date.now();
+  save();
+  return true;
+}
+
+function hqHireManager(worldId){
+  if(!G || !Number.isInteger(worldId)) return false;
+  const aid = makeHQActionId('hqmgr');
+  if(role === 'guest'){
+    if(conn && conn.open) conn.send({ hqHire: worldId, aid });
+    return false;
+  }
+  return doHQHireManager(worldId, aid);
+}
+
+function doHQSetSynergy(sourceId, targetId, type, aid){
+  if(!claimId(aid) || !G || !Number.isInteger(sourceId) || !Number.isInteger(targetId)
+    || sourceId === targetId || !WORLDS[sourceId] || !WORLDS[targetId]
+    || !G.S.unlockedWorlds[sourceId] || !G.S.unlockedWorlds[targetId]) return false;
+  const rule = HQ_SYNERGY_TYPES[type];
+  if(!rule || sourceId !== rule.source) return false;
+  const links = G.S.hq.links;
+  const index = links.findIndex(link => link.source === sourceId && link.target === targetId && link.type === type);
+  if(index >= 0) links.splice(index, 1);
+  else links.push({ source: sourceId, target: targetId, type });
+  save();
+  return true;
+}
+
+function hqSetSynergy(sourceId, targetId, type){
+  if(!G) return false;
+  const aid = makeHQActionId('hqlink');
+  if(role === 'guest'){
+    if(conn && conn.open) conn.send({ hqLink: [sourceId, targetId, type], aid });
+    return false;
+  }
+  return doHQSetSynergy(sourceId, targetId, type, aid);
+}
+
+function hqSwitchBranch(worldId){
+  if(!G || !Number.isInteger(worldId) || !G.S.unlockedWorlds[worldId]) return false;
+  if(net) return hqAssignBranch(myId, worldId);
+  const aid = makeHQActionId('hqworld');
+  if(role === 'guest'){
+    if(conn && conn.open) conn.send({ worldId, aid });
+    return true;
+  }
+  doSelectWorld(worldId, aid);
+  return true;
+}
+
+function doHQNominate(worldId, discipline, aid){
+  if(!claimId(aid) || !G || !G.S.hq.expo.active || !G.S.unlockedWorlds[worldId]
+    || !['luxury', 'ecology', 'technology', 'fun'].includes(discipline)) return false;
+  G.S.hq.expo.nominee = { worldId, discipline };
+  save();
+  return true;
+}
+
+function hqNominate(worldId, discipline){
+  if(!G) return false;
+  const aid = makeHQActionId('hqexpo');
+  if(role === 'guest'){
+    if(conn && conn.open) conn.send({ hqNominate: [worldId, discipline], aid });
+    return false;
+  }
+  return doHQNominate(worldId, discipline, aid);
+}
+
+function doHQAcquireRival(rivalId, aid){
+  if(!claimId(aid) || !G || G.S.unlockedWorlds.filter(Boolean).length < WORLDS.length) return false;
+  const rival = G.S.hq.rivals.find(item => item.id === rivalId && !item.owned);
+  if(!rival || G.S.money < 25000) return false;
+  const required = [[0, 30], [2, 25], [4, 20]];
+  if(required.some(([id, amount]) => getWorldState(id).resource < amount)) return false;
+  G.S.money -= 25000;
+  required.forEach(([id, amount]) => { getWorldState(id).resource -= amount; });
+  rival.owned = true;
+  G.S.hq.playerShare = Math.min(100, G.S.hq.playerShare + rival.share);
+  save();
+  return true;
+}
+
+function hqAcquireRival(rivalId){
+  if(!G) return false;
+  const aid = makeHQActionId('hqrival');
+  if(role === 'guest'){
+    if(conn && conn.open) conn.send({ hqAcquire: rivalId, aid });
+    return false;
+  }
+  return doHQAcquireRival(rivalId, aid);
+}
+
+function doHQTransferResource(fromId, targetId, amount, aid){
+  if(!claimId(aid) || !G || !G.S.hq || !Number.isInteger(fromId) || !Number.isInteger(targetId)
+    || !G.S.unlockedWorlds[fromId] || !G.S.unlockedWorlds[targetId] || fromId === targetId
+    || !Number.isFinite(amount) || amount <= 0 || amount > 1000) return false;
+  const from = getWorldState(fromId), to = getWorldState(targetId);
+  const transfer = Math.min(Math.floor(amount), Math.floor(from.resource));
+  if(transfer <= 0) return false;
+  const resourceId = WORLD_DEFS[fromId].resource.id;
+  from.resource -= transfer;
+  to.imports[resourceId] = (Number(to.imports[resourceId]) || 0) + transfer;
+  save();
+  return true;
+}
+
+function hqTransferResource(targetWorldId, amount){
+  if(!G || !Number.isInteger(targetWorldId)) return false;
+  const fromId = net ? G.S.hq.coopBranches[myId] : curWorldId();
+  const aid = makeHQActionId('hqtransfer');
+  if(role === 'guest'){
+    if(conn && conn.open) conn.send({ hqTransfer: [fromId, targetWorldId, amount], aid });
+    return false;
+  }
+  return doHQTransferResource(fromId, targetWorldId, amount, aid);
+}
+
+function doHQAssignBranch(playerId, worldId, aid){
+  if(!claimId(aid) || !G || !Number.isInteger(playerId) || playerId < 0 || playerId > 1
+    || !Number.isInteger(worldId) || !G.S.unlockedWorlds[worldId]) return false;
+  G.S.hq.coopBranches[playerId] = worldId;
+  save();
+  return true;
+}
+
+function hqAssignBranch(playerId, worldId){
+  if(!G || !Number.isInteger(playerId) || !Number.isInteger(worldId)) return false;
+  if(role === 'guest' && playerId !== myId) return false;
+  const aid = makeHQActionId('hqassign');
+  if(role === 'guest'){
+    if(conn && conn.open) conn.send({ hqAssign: [playerId, worldId], aid });
+    return false;
+  }
+  return doHQAssignBranch(playerId, worldId, aid);
+}
+
+function updateHQ(dt){
+  if(!G || !G.S || !G.S.hq) return;
+  const hq = G.S.hq;
+  const unlockedCount = G.S.unlockedWorlds.filter(Boolean).length;
+  if(unlockedCount >= 3){
+    if(hq.expo.active){
+      hq.expo.activeFor = Math.max(0, hq.expo.activeFor - dt);
+      if(hq.expo.activeFor === 0){
+        if(hq.expo.nominee){
+          const nominee = hq.expo.nominee, ws = getWorldState(nominee.worldId);
+          const reward = 1500 + ws.built * 250;
+          G.S.money += reward;
+          ws.resource += 20;
+          hq.expo.lastWinner = nominee.worldId;
+          if(typeof fx === 'function') fx(580, 895, t('🏆 Expo reward +${amount}', { amount: reward }));
+        }
+        hq.expo.active = false;
+        hq.expo.nominee = null;
+        hq.expo.timer = 240;
+      }
+    }else{
+      hq.expo.timer = Math.max(0, hq.expo.timer - dt);
+      if(hq.expo.timer === 0){
+        hq.expo.active = true;
+        hq.expo.activeFor = 90;
+        const disciplines = ['luxury', 'ecology', 'technology', 'fun'];
+        hq.expo.discipline = disciplines[Math.floor((hq.expo.lastWinner || 0) + G.S.pr.count) % disciplines.length];
+      }
+    }
+  }
+  hq.news.timer = Math.max(0, hq.news.timer - dt);
+  if(hq.news.timer === 0){
+    hq.news.timer = 300;
+    hq.news.trend = (hq.news.trend + 1 + Math.floor(Math.random() * (WORLDS.length - 1))) % WORLDS.length;
+  }
+
+  WORLDS.forEach(world => {
+    const ws = getWorldState(world.id);
+    if(!G.S.unlockedWorlds[world.id]) return;
+    const resourceRate = 0.008 + (ws.built || 0) * 0.003;
+    ws.resource = Math.min(1e6, (Number(ws.resource) || 0) + resourceRate * dt);
+    if(world.id !== curWorldId() && ws.manager){
+      const bankMax = Math.round(35000 * world.payMult);
+      ws.bank = Math.min(bankMax, (Number(ws.bank) || 0) + getManagedBranchIncomePerHour(world.id) * dt / 3600);
+    }
+    ws.lastManagedAt = Date.now();
+    if(world.id === curWorldId()){
+      ws.stars = G.S.rate;
+      ws.crisis = G.dynEv && G.dynEv.active ? (G.dynEv.active.type || G.dynEv.active.name || '') : '';
+    }
+  });
+  const owned = hq.rivals.filter(rival => rival.owned).reduce((sum, rival) => sum + rival.share, 0);
+  hq.playerShare = Math.min(100, Math.max(hq.playerShare, 8 + owned));
+}
+
+function applyHQOfflineEarnings(now = Date.now()){
+  if(!G || !G.S || !Array.isArray(G.S.worlds)) return 0;
+  let total = 0;
+  G.S.worlds.forEach((ws, worldId) => {
+    if(!ws || !ws.manager || !G.S.unlockedWorlds[worldId] || worldId === curWorldId()) return;
+    const last = Number(ws.lastManagedAt) || now;
+    const elapsed = Math.min(HQ_OFFLINE_LIMIT_MS, Math.max(0, now - last));
+    const earned = getManagedBranchIncomePerHour(worldId) * elapsed / 3600000;
+    const cap = Math.round(35000 * (WORLDS[worldId].payMult || 1));
+    ws.bank = Math.min(cap, (Number(ws.bank) || 0) + earned);
+    ws.resource = Math.min(1e6, (Number(ws.resource) || 0) + (0.008 + ws.built * 0.003) * elapsed / 1000);
+    ws.lastManagedAt = now;
+    total += earned;
+  });
+  return Math.floor(total);
 }
 
 function recordIncome(cat, amt){
@@ -142,7 +424,8 @@ function updateEconomy(dt){
     ['cleaning', cleaning],
     ['maint', maint]
   ];
-  const billMult = Math.max(0, 1 - 0.08 * (typeof sk === 'function' ? sk('eco_bills') : 0));
+  const billMult = Math.max(0, 1 - 0.08 * (typeof sk === 'function' ? sk('eco_bills') : 0))
+    * Math.max(0, 1 - getWorldSynergyBonus(curWorldId(), 'energy-cost'));
   parts.forEach(part => { part[1] = Math.round(part[1] * billMult); });
   const rawTotal = parts.reduce((a, p) => a + p[1], 0);
   if(rawTotal <= 0) return;

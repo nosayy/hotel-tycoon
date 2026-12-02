@@ -29,6 +29,7 @@ function setLanguage(lang){
   localStorage.setItem('hotel_tycoon_lang', lang);
   applyStaticTranslations();
   if(typeof upUI === 'function') upUI();
+  if(document.body.classList.contains('hq-open') && typeof renderHQPanel === 'function') renderHQPanel();
 }
 
 function cycleLanguage(){
@@ -50,6 +51,10 @@ function applyStaticTranslations(){
   document.querySelectorAll('[data-i18n-title]').forEach(el => {
     const key = el.getAttribute('data-i18n-title');
     if(key) el.title = t(key);
+  });
+  document.querySelectorAll('[data-i18n-aria-label]').forEach(el => {
+    const key = el.getAttribute('data-i18n-aria-label');
+    if(key) el.setAttribute('aria-label', t(key));
   });
   const langBtn = document.getElementById('lang-toggle-btn');
   if(langBtn){
@@ -1104,7 +1109,78 @@ const UI_TRANSLATION_ROWS = {
   "Milionár": ["Millionaire", "Milionář", "Миллионер"],
   "Má veľký rozpočet, ale vysoké nároky na kvalitu a servis.": ["Has a generous budget but expects high quality and service.", "Má velký rozpočet, ale vysoké nároky na kvalitu a servis.", "У него большой бюджет, но высокие требования к качеству и обслуживанию."],
   "Nespokojný hosť": ["Grumpy Guest", "Nespokojený host", "Недовольный гость"],
-  "Má menšiu trpezlivosť a pri problémoch môže odísť.": ["Has little patience and may leave if problems arise.", "Má málo trpělivosti a při problémech může odejít.", "У него мало терпения, и при проблемах он может уйти."]
+  "Má menšiu trpezlivosť a pri problémoch môže odísť.": ["Has little patience and may leave if problems arise.", "Má málo trpělivosti a při problémech může odejít.", "У него мало терпения, и при проблемах он может уйти."],
+  "Centrála hotelov": ["Hotel HQ", "Centrála hotelů", "Штаб-квартира отеля"],
+  "🏛️ Centrála hotelov": ["🏛️ Hotel HQ", "🏛️ Centrála hotelů", "🏛️ Штаб-квартира отеля"],
+  "Hotelová sieť": ["Hotel Network", "Hotelová síť", "Сеть отелей"],
+  "+5 % výnos z riadených pobočiek za úroveň": ["+5% income from managed branches per level", "+5 % výnos z řízených poboček za úroveň", "+5 % дохода от управляемых филиалов за уровень"],
+  "🏆 Expo reward +${amount}": ["🏆 Expo reward +${amount}", "🏆 Odměna za výstavu +${amount}", "🏆 Награда выставки +${amount}"],
+  "GLOBÁLNE RIADENIE": ["GLOBAL MANAGEMENT", "GLOBÁLNÍ ŘÍZENÍ", "ГЛОБАЛЬНОЕ УПРАВЛЕНИЕ"],
+  "Hotelové pobočky": ["Hotel Branches", "Hotelové pobočky", "Филиалы отеля"],
+  "Prehľad odomknutých hotelových svetov a ich stavu.": ["Overview of unlocked hotel worlds and their status.", "Přehled odemčených hotelových světů a jejich stavu.", "Обзор открытых миров отеля и их состояния."],
+  "Prehľad všetkých hotelových svetov a ich stavu.": ["Overview of all hotel worlds and their status.", "Přehled všech hotelových světů a jejich stavu.", "Обзор всех миров отеля и их состояния."],
+  "Odomknuté svety: {count}": ["Worlds unlocked: {count}", "Odemčené světy: {count}", "Открыто миров: {count}"],
+  "🔓 Odomknuté": ["🔓 Unlocked", "🔓 Odemčeno", "🔓 Открыто"],
+  "🔒 Zamknuté": ["🔒 Locked", "🔒 Zamčeno", "🔒 Закрыто"],
+  "Aktívny svet": ["Current world", "Aktuální svět", "Текущий мир"],
+  "Príjem / hodinu": ["Income / hour", "Příjem / hodinu", "Доход / час"],
+  "Hodnotenie": ["Rating", "Hodnocení", "Рейтинг"],
+  "Zásoby": ["Resources", "Zásoby", "Запасы"],
+  "Kontakty": ["Contacts", "Kontakty", "Контакты"],
+  "Slnečné body": ["Sun Points", "Sluneční body", "Солнечные баллы"],
+  "Energia": ["Energy", "Energie", "Энергия"],
+  "Reputácia": ["Reputation", "Reputace", "Репутация"],
+  "Trofeje": ["Trophies", "Trofeje", "Трофеи"],
+  "Pridelený": ["Assigned", "Přidělen", "Назначен"],
+  "Nepridelený": ["Unassigned", "Nepřidělen", "Не назначен"],
+  "Kríza": ["Crisis", "Krize", "Кризис"],
+  "Aktívna": ["Active", "Aktivní", "Активна"],
+  "Žiadna": ["None", "Žádná", "Нет"],
+  "👔 Prijať manažéra": ["👔 Hire manager", "👔 Přijmout manažera", "👔 Нанять менеджера"],
+  "Prepnúť na pobočku": ["Switch branch", "Přepnout na pobočku", "Перейти в филиал"],
+  "Synergie medzi svetmi": ["Cross-world synergies", "Synergie mezi světy", "Синергия между мирами"],
+  "Prepojte pobočky pomocou dostupných centrálnych výhod.": ["Connect branches using available HQ benefits.", "Propojte pobočky pomocí dostupných výhod centrály.", "Свяжите филиалы с помощью доступных преимуществ штаб-квартиры."],
+  "Mestské kontakty → zľava na manažéra": ["City contacts → manager discount", "Městské kontakty → sleva na manažera", "Городские связи → скидка на менеджера"],
+  "Plážové slnko → obsadenosť v meste": ["Beach sunshine → city occupancy", "Plážové slunce → заполняемость в городе", "Пляжное солнце → заполняемость в городе"],
+  "Horská energia → náklady na ostrove": ["Mountain energy → island costs", "Horská energie → náklady na ostrově", "Горная энергия → расходы на острове"],
+  "Prepojiť": ["Connect", "Propojit", "Связать"],
+  "Odpojiť": ["Disconnect", "Odpojit", "Разорвать связь"],
+  "Hotelová výstava": ["Hotel Expo", "Hotelová výstava", "Выставка отелей"],
+  "Vyberte pobočku a odbor na nomináciu.": ["Choose a branch and discipline to nominate.", "Vyberte pobočku a obor k nominaci.", "Выберите филиал и направление для номинации."],
+  "Pobočka": ["Branch", "Pobočka", "Филиал"],
+  "Odbor": ["Discipline", "Obor", "Направление"],
+  "Luxus": ["Luxury", "Luxus", "Роскошь"],
+  "Ekológia": ["Ecology", "Ekologie", "Экология"],
+  "Technológie": ["Technology", "Technologie", "Технологии"],
+  "Zábava": ["Entertainment", "Zábava", "Развлечения"],
+  "Stav výstavy": ["Expo status", "Stav výstavy", "Статус выставки"],
+  "Prebieha": ["In progress", "Probíhá", "Идёт"],
+  "Časovač": ["Timer", "Časovač", "Таймер"],
+  "Časovač: {timer}": ["Timer: {timer}", "Časovač: {timer}", "Таймер: {timer}"],
+  "Posledný víťaz": ["Last winner", "Poslední vítěz", "Последний победитель"],
+  "Nominovať pobočku": ["Nominate branch", "Nominovat pobočku", "Номинировать филиал"],
+  "Hotelové noviny": ["Hotel Newspaper", "Hotelové noviny", "Газета отеля"],
+  "Aktuálny trend skupiny podľa stavu centrály.": ["Current group trend from HQ status.", "Aktuální trend skupiny podle stavu centrály.", "Текущий тренд группы по данным штаб-квартиры."],
+  "Trend": ["Trend", "Trend", "Тренд"],
+  "Trendový svet": ["Trending world", "Trendový svět", "Мир с трендом"],
+  "Rastúci": ["Rising", "Rostoucí", "Растёт"],
+  "Klesajúci": ["Falling", "Klesající", "Падает"],
+  "Stabilný": ["Stable", "Stabilní", "Стабильный"],
+  "Neznámy": ["Unknown", "Neznámý", "Неизвестен"],
+  "Konkurenti": ["Competitors", "Konkurenti", "Конкуренты"],
+  "Podiely a dostupné možnosti akvizície.": ["Shares and available acquisition options.", "Podíly a dostupné možnosti akvizice.", "Доли и доступные варианты приобретения."],
+  "Sunrise Hotels": ["Sunrise Hotels", "Sunrise Hotels", "Отели «Санрайз»"],
+  "Northstar Resorts": ["Northstar Resorts", "Northstar Resorts", "Курорты «Нортстар»"],
+  "Bluewave Group": ["Bluewave Group", "Bluewave Group", "Группа «Блювейв»"],
+  "Podiel: {share}%": ["Share: {share}%", "Podíl: {share}%", "Доля: {share}%"],
+  "Získaný": ["Acquired", "Získán", "Приобретён"],
+  "Získať": ["Acquire", "Získat", "Приобрести"],
+  "Co-op pobočky": ["Co-op Branches", "Co-op pobočky", "Филиалы Co-op"],
+  "Priraďte svet hráčom a presuňte zásobu do inej pobočky.": ["Assign worlds to players and transfer resources between branches.", "Přiřaďte světy hráčům a přesuňte zásoby do jiné pobočky.", "Назначьте игрокам миры и перемещайте запасы между филиалами."],
+  "Hráč {player}": ["Player {player}", "Hráč {player}", "Игрок {player}"],
+  "Zásoba v tejto pobočke: {amount}": ["Resources in this branch: {amount}", "Zásoba v této pobočce: {amount}", "Запасы в этом филиале: {amount}"],
+  "Presunúť zásobu": ["Transfer resources", "Přesunout zásoby", "Переместить запасы"],
+  "Údaje centrály zatiaľ nie sú dostupné.": ["HQ data is not available yet.", "Údaje centrály zatím nejsou dostupné.", "Данные штаб-квартиры пока недоступны."]
 };
 Object.entries(UI_TRANSLATION_ROWS).forEach(([key, values]) => {
   TRANSLATIONS.en[key] = values[0];

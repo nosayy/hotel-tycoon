@@ -1,6 +1,20 @@
 const ATTR_TYPES = ['cinema','casino','skybar','heli','garden','aquapark','massage','kids','bowling','congress','boutique','nightclub','rooftop','vipwing'];
-function makeDefaultWorldsState(){ return WORLD_DEFS.map(() => ({ built: 0, paid: 0, rl: [1,1,1,1,1,1,1,1], rp: [0,0,0,0,0,0,0,0], bank: 0, resource: 0,
+function makeDefaultWorldsState(){ return WORLD_DEFS.map(() => ({ built: 0, paid: 0, rl: [1,1,1,1,1,1,1,1], rp: [0,0,0,0,0,0,0,0], bank: 0, resource: 0, manager: false, lastManagedAt: Date.now(), imports: {}, chaptersClosed: 0, stars: 3, crisis: '',
   al: Object.fromEntries(ATTR_TYPES.map(t => [t, 1])), ap: Object.fromEntries(ATTR_TYPES.map(t => [t, 0])) })); }
+function makeDefaultHQState(){
+  return {
+    links: [],
+    expo: { timer: 300, active: false, discipline: '', nominee: null, activeFor: 0, lastWinner: null },
+    news: { timer: 240, trend: -1 },
+    rivals: [
+      { id: 'sunrise', name: 'Sunrise Hotels', share: 28, owned: false },
+      { id: 'northstar', name: 'Northstar Resorts', share: 24, owned: false },
+      { id: 'bluewave', name: 'Bluewave Group', share: 19, owned: false }
+    ],
+    playerShare: 8,
+    coopBranches: [0, 0]
+  };
+}
 function makeShowers(){ return [0,1,2].map(i => ({ id: i, x: 295 + i * 60, y: 745, st: 0, t: 0, cash: 0, guestId: null })); }
 function makeGymMachines(){ return [{ id: 0, type: 'treadmill', x: 305, y: 1045, st: 0, t: 0, cash: 0, guestId: null }, { id: 1, type: 'weights', x: 405, y: 1045, st: 0, t: 0, cash: 0, guestId: null }]; }
 function makePoolSpots(){ return [0,1].map(i => ({ id: i, x: 260 + i * 130, y: 185, st: 0, t: 0, cash: 0, guestId: null })); }
@@ -42,7 +56,7 @@ function makeDefaultAchievements(){ return { unlocked: {}, claimed: {} }; }
 function makeDefaultCoopTask(){ return { id: 'checkin', label: 'Spoločne ubytujte hostí', cur: 0, target: 5, reward: 220, count: 0 }; }
 
 function fresh(){
-  const sVer = typeof SAVE_VERSION !== 'undefined' ? SAVE_VERSION : 6;
+  const sVer = typeof SAVE_VERSION !== 'undefined' ? SAVE_VERSION : 7;
   return {
     S: {
       saveVer: sVer,
@@ -50,6 +64,7 @@ function fresh(){
       worlds: makeDefaultWorldsState(), outfit: ['manager','manager'], ownedOutfits: ['manager'],
       theme: 'default',
       questStreak: 0,
+      hq: makeDefaultHQState(),
       dailyChallenge: null,
       coopRoles: ['all', 'all'],
       coopTask: makeDefaultCoopTask(),
@@ -121,7 +136,7 @@ function migrateSave(raw){
   let data;
   try{ data = JSON.parse(JSON.stringify(raw)); }catch(_){ return null; }
   const S = data.S;
-  const sVer = typeof SAVE_VERSION !== 'undefined' ? SAVE_VERSION : 6;
+  const sVer = typeof SAVE_VERSION !== 'undefined' ? SAVE_VERSION : 7;
   const ver = Math.max(1, Math.floor(Number(data.saveVersion || S.saveVer || 1) || 1));
 
   if(ver < 4){
@@ -138,9 +153,30 @@ function migrateSave(raw){
     const savedWorld = savedWorlds[idx];
     if(!savedWorld || typeof savedWorld !== 'object') return defaultWorlds[idx];
     const worldState = Object.assign(defaultWorlds[idx], savedWorld);
+    if(!Number.isFinite(savedWorld.stars)) worldState.stars = idx === S.worldId ? (Number(S.rate) || 3) : 3;
     if(typeof worldState.resource !== 'number' || !isFinite(worldState.resource) || worldState.resource < 0) worldState.resource = 0;
+    if(typeof worldState.manager !== 'boolean') worldState.manager = false;
+    if(!Number.isFinite(worldState.lastManagedAt) || worldState.lastManagedAt < 0) worldState.lastManagedAt = Date.now();
+    if(!worldState.imports || typeof worldState.imports !== 'object' || Array.isArray(worldState.imports)) worldState.imports = {};
+    if(!Number.isFinite(worldState.chaptersClosed) || worldState.chaptersClosed < 0) worldState.chaptersClosed = 0;
+    if(!Number.isFinite(worldState.stars)) worldState.stars = idx === S.worldId ? (Number(S.rate) || 3) : 3;
+    worldState.stars = cl(worldState.stars, 1, 5);
+    if(typeof worldState.crisis !== 'string') worldState.crisis = '';
     return worldState;
   });
+  if(!S.hq || typeof S.hq !== 'object') S.hq = makeDefaultHQState();
+  else S.hq = Object.assign(makeDefaultHQState(), S.hq);
+  if(!Array.isArray(S.hq.links)) S.hq.links = [];
+  S.hq.links = S.hq.links.filter(link => link && Number.isInteger(link.source) && Number.isInteger(link.target)
+    && link.source >= 0 && link.source < WORLD_DEFS.length && link.target >= 0 && link.target < WORLD_DEFS.length
+    && link.source !== link.target && ['contacts-manager', 'sun-occupancy', 'energy-cost', 'reputation-income', 'technology-build', 'trophies-demand'].includes(link.type));
+  if(!Array.isArray(S.hq.coopBranches)) S.hq.coopBranches = [0, 0];
+  if(!S.hq.expo || typeof S.hq.expo !== 'object') S.hq.expo = makeDefaultHQState().expo;
+  else S.hq.expo = Object.assign(makeDefaultHQState().expo, S.hq.expo);
+  if(!S.hq.news || typeof S.hq.news !== 'object') S.hq.news = makeDefaultHQState().news;
+  else S.hq.news = Object.assign(makeDefaultHQState().news, S.hq.news);
+  if(!Array.isArray(S.hq.rivals)) S.hq.rivals = makeDefaultHQState().rivals;
+  if(!Number.isFinite(S.hq.playerShare)) S.hq.playerShare = 8;
 
   if(!S.staff || typeof S.staff !== 'object') S.staff = makeDefaultStaff();
   STAFF_KINDS.forEach(k => { if(typeof S.staff[k] !== 'number') S.staff[k] = 0; });
@@ -164,6 +200,13 @@ function migrateSave(raw){
   if(!isFinite(S.stats.rushStreak)) S.stats.rushStreak = 0;
   if(!S.dailyChallenge || typeof S.dailyChallenge !== 'object') S.dailyChallenge = null;
   if(!S.pr || typeof S.pr !== 'object') S.pr = makeDefaultPr();
+  if(ver < 7){
+    if(!S.pr.skills || typeof S.pr.skills !== 'object') S.pr.skills = {};
+    S.pr.skills.eco_network = Math.max(
+      Math.round(Number(S.pr.skills.eco_network) || 0),
+      Math.min(6, Math.max(0, Math.floor(Number(S.pr.count) || 0)))
+    );
+  }
   if(typeof S.questStreak !== 'number') S.questStreak = 0;
 
   S.saveVer = sVer;
@@ -175,7 +218,7 @@ function verifyStateIntegrity(g = G){
   if(!g || !g.S) return 0;
   let fixes = 0;
   const S = g.S;
-  const sVer = typeof SAVE_VERSION !== 'undefined' ? SAVE_VERSION : 6;
+  const sVer = typeof SAVE_VERSION !== 'undefined' ? SAVE_VERSION : 7;
   const fixNum = (obj, k, def, min = 0, max = Infinity) => {
     const v = Number(obj[k]);
     if(!isFinite(v) || v < min || v > max){
@@ -207,6 +250,14 @@ function verifyStateIntegrity(g = G){
     if(!ws || typeof ws !== 'object'){ fixes++; return defaultWorlds[idx]; }
     const normalized = Object.assign(defaultWorlds[idx], ws);
     if(typeof normalized.resource !== 'number' || !isFinite(normalized.resource) || normalized.resource < 0){ normalized.resource = 0; fixes++; }
+    if(typeof normalized.manager !== 'boolean'){ normalized.manager = false; fixes++; }
+    if(!Number.isFinite(normalized.lastManagedAt) || normalized.lastManagedAt < 0){ normalized.lastManagedAt = Date.now(); fixes++; }
+    if(!normalized.imports || typeof normalized.imports !== 'object' || Array.isArray(normalized.imports)){ normalized.imports = {}; fixes++; }
+    if(!Number.isFinite(normalized.chaptersClosed) || normalized.chaptersClosed < 0){ normalized.chaptersClosed = 0; fixes++; }
+    if(!Number.isFinite(normalized.stars)){ normalized.stars = idx === S.worldId ? S.rate : 3; fixes++; }
+    const worldStars = cl(normalized.stars, 1, 5);
+    if(worldStars !== normalized.stars){ normalized.stars = worldStars; fixes++; }
+    if(typeof normalized.crisis !== 'string'){ normalized.crisis = ''; fixes++; }
     return normalized;
   });
   S.worlds.forEach((ws, idx) => {
@@ -217,11 +268,44 @@ function verifyStateIntegrity(g = G){
     fixNum(ws, 'paid', 0, 0, 1e12);
     const bankMax = Math.round(35000 * ((WORLD_DEFS[idx] && WORLD_DEFS[idx].payMult) || 1));
     fixNum(ws, 'bank', 0, 0, bankMax);
+    fixNum(ws, 'resource', 0, 0, 1e6);
+    const savedImports = ws.imports;
+    ws.imports = Object.fromEntries(Object.entries(savedImports).filter(([key, amount]) =>
+      WORLD_DEFS.some(world => world.resource.id === key) && Number.isFinite(amount) && amount >= 0
+    ).map(([key, amount]) => [key, Math.min(1e6, amount)]));
+    if(Object.keys(savedImports).length !== Object.keys(ws.imports).length) fixes++;
     if(!Array.isArray(ws.rl) || ws.rl.length !== 8){ ws.rl = [1,1,1,1,1,1,1,1]; fixes++; }
     ws.rl = ws.rl.map(v => cl(Math.round(Number(v) || 1), 1, 3));
     if(!Array.isArray(ws.rp) || ws.rp.length !== 8){ ws.rp = [0,0,0,0,0,0,0,0]; fixes++; }
     ws.rp = ws.rp.map(v => (isFinite(v) && v >= 0) ? v : 0);
   });
+  if(!S.hq || typeof S.hq !== 'object'){ S.hq = makeDefaultHQState(); fixes++; }
+  else{
+    const defaults = makeDefaultHQState();
+    S.hq = Object.assign(defaults, S.hq);
+    if(!Array.isArray(S.hq.links)){ S.hq.links = []; fixes++; }
+    const savedLinks = S.hq.links;
+    S.hq.links = savedLinks.filter(link => link && Number.isInteger(link.source) && Number.isInteger(link.target)
+      && link.source >= 0 && link.source < WORLD_DEFS.length && link.target >= 0 && link.target < WORLD_DEFS.length
+      && link.source !== link.target && ['contacts-manager', 'sun-occupancy', 'energy-cost', 'reputation-income', 'technology-build', 'trophies-demand'].includes(link.type));
+    if(savedLinks.length !== S.hq.links.length) fixes++;
+    if(!S.hq.expo || typeof S.hq.expo !== 'object'){ S.hq.expo = defaults.expo; fixes++; }
+    else S.hq.expo = Object.assign(defaults.expo, S.hq.expo);
+    if(!S.hq.news || typeof S.hq.news !== 'object'){ S.hq.news = defaults.news; fixes++; }
+    else S.hq.news = Object.assign(defaults.news, S.hq.news);
+    if(!Array.isArray(S.hq.rivals)){ S.hq.rivals = defaults.rivals; fixes++; }
+    if(!Array.isArray(S.hq.coopBranches) || S.hq.coopBranches.length !== 2){ S.hq.coopBranches = [S.worldId, S.worldId]; fixes++; }
+    S.hq.coopBranches = S.hq.coopBranches.map(id => Number.isInteger(id) && id >= 0 && id < WORLD_DEFS.length ? id : 0);
+    fixNum(S.hq, 'playerShare', 8, 0, 100);
+    fixNum(S.hq.expo, 'timer', 300, 0, 1e9);
+    fixNum(S.hq.expo, 'activeFor', 0, 0, 1e9);
+    if(typeof S.hq.expo.active !== 'boolean'){ S.hq.expo.active = false; fixes++; }
+    fixNum(S.hq.news, 'timer', 240, 0, 1e9);
+    fixNum(S.hq.news, 'trend', -1, -1, WORLD_DEFS.length - 1);
+    S.hq.news.trend = Math.round(S.hq.news.trend);
+    S.hq.rivals = S.hq.rivals.filter(rival => rival && typeof rival.id === 'string')
+      .map(rival => ({ id: rival.id, name: String(rival.name || rival.id), share: cl(Number(rival.share) || 0, 0, 100), owned: !!rival.owned }));
+  }
 
   if(!Array.isArray(S.outfit) || S.outfit.length < 2){ S.outfit = ['manager','manager']; fixes++; }
   if(!Array.isArray(S.ownedOutfits) || !S.ownedOutfits.length){ S.ownedOutfits = ['manager']; fixes++; }
@@ -380,7 +464,7 @@ function createAutoBackup(saveKey, data, now = Date.now()){
 function save(){
   if(!G || (role !== 'solo' && role !== 'host')) return false;
   try{
-    const sVer = typeof SAVE_VERSION !== 'undefined' ? SAVE_VERSION : 6;
+    const sVer = typeof SAVE_VERSION !== 'undefined' ? SAVE_VERSION : 7;
     const aVer = typeof APP_VERSION !== 'undefined' ? APP_VERSION : 'v3.11.0';
     G.S.saveVer = sVer;
     const key = role === 'host' ? 'mph_ult_1160_coop' : 'mph_ult_1160';
@@ -470,6 +554,7 @@ function loadSavedDataIntoG(savedObj){
   STAFF_KINDS.forEach(k => { S.up[k] = 0; });
 
   verifyStateIntegrity(G);
+  if(typeof applyHQOfflineEarnings === 'function') applyHQOfflineEarnings(Date.now());
 }
 
 function getDailyChallenge(now = Date.now()){
@@ -875,7 +960,7 @@ const nrooms = () => Math.min(8, 1 + done().filter(b => b[2] === 'r').length);
 const sk = id => (G && G.S && G.S.pr && G.S.pr.skills && G.S.pr.skills[id]) || 0;
 const prProfitMult = () => 1 + .08 * sk('eco_profit') + (sk('eco_cap') > 0 ? .25 : 0);
 const playerWorkMult = () => 1 + .12 * sk('pl_fast');
-const buildDiscount = () => Math.max(.4, 1 - .04 * sk('eco_build'));
+const buildDiscount = () => Math.max(.4, 1 - .04 * sk('eco_build') - (typeof getWorldSynergyBonus === 'function' ? getWorldSynergyBonus(curWorldId(), 'technology-build') : 0));
 const roomDiscount = () => Math.max(.4, 1 - .05 * sk('eco_rooms'));
 const botSpeedMult = () => 1 + .06 * sk('bot_spd') + (sk('bot_cap') > 0 ? .15 : 0);
 const botWorkMult = () => 1 + .08 * sk('bot_wrk') + (sk('bot_cap') > 0 ? .15 : 0);
@@ -1085,8 +1170,11 @@ function doSelectWorld(wId, aid){
   if(!G || !WORLDS[wId]) return;
   if(!G.S.unlockedWorlds[wId]) return;
   if(G.S.worldId === wId) return;
+  getWorldState(G.S.worldId).stars = G.S.rate;
   G.S.worldId = wId; clearVisualCache();
   const ws = getWorldState(wId), passiveEarnings = Math.floor(ws.bank || 0);
+  G.S.rate = cl(Number(ws.stars) || 3, 1, 5);
+  ws.lastManagedAt = Date.now();
   ws.bank = 0;
   resetWorldEntities();
   snd('build', 580, 900); burst(580, 900);
@@ -1109,10 +1197,12 @@ function doPrestige(aid){
   const S = G.S, wId = curWorldId(), gain = prestigeGain();
   const next = Math.min(wId + 1, WORLDS.length - 1);
   S.pr.pts += gain; S.pr.total += gain; S.pr.count++;
-  S.worlds[wId] = makeDefaultWorldsState()[wId];
+  const completedWorld = getWorldState(wId);
+  completedWorld.chaptersClosed = (completedWorld.chaptersClosed || 0) + 1;
+  S.pr.skills.eco_network = Math.min(6, (S.pr.skills.eco_network || 0) + 1);
   S.unlockedWorlds[next] = 1; S.worldId = next;
-  const nw = getWorldState(next); nw.bank = 0;
-  if(next === wId) S.worlds[next] = makeDefaultWorldsState()[next];
+  const nw = getWorldState(next);
+  nw.lastManagedAt = Date.now();
   S.money = 400 + 1500 * sk('eco_start');
   S.wp = 10; S.towels = 10;
   S.staff = makeDefaultStaff(); S.bu = makeDefaultBu();
