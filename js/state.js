@@ -1,5 +1,5 @@
 const ATTR_TYPES = ['cinema','casino','skybar','heli','garden','aquapark','massage','kids','bowling','congress','boutique','nightclub','rooftop','vipwing'];
-function makeDefaultWorldsState(){ return [0,1,2,3,4,5].map(() => ({ built: 0, paid: 0, rl: [1,1,1,1,1,1,1,1], rp: [0,0,0,0,0,0,0,0], bank: 0,
+function makeDefaultWorldsState(){ return WORLD_DEFS.map(() => ({ built: 0, paid: 0, rl: [1,1,1,1,1,1,1,1], rp: [0,0,0,0,0,0,0,0], bank: 0, resource: 0,
   al: Object.fromEntries(ATTR_TYPES.map(t => [t, 1])), ap: Object.fromEntries(ATTR_TYPES.map(t => [t, 0])) })); }
 function makeShowers(){ return [0,1,2].map(i => ({ id: i, x: 295 + i * 60, y: 745, st: 0, t: 0, cash: 0, guestId: null })); }
 function makeGymMachines(){ return [{ id: 0, type: 'treadmill', x: 305, y: 1045, st: 0, t: 0, cash: 0, guestId: null }, { id: 1, type: 'weights', x: 405, y: 1045, st: 0, t: 0, cash: 0, guestId: null }]; }
@@ -42,7 +42,7 @@ function makeDefaultAchievements(){ return { unlocked: {}, claimed: {} }; }
 function makeDefaultCoopTask(){ return { id: 'checkin', label: 'Spoločne ubytujte hostí', cur: 0, target: 5, reward: 220, count: 0 }; }
 
 function fresh(){
-  const sVer = typeof SAVE_VERSION !== 'undefined' ? SAVE_VERSION : 5;
+  const sVer = typeof SAVE_VERSION !== 'undefined' ? SAVE_VERSION : 6;
   return {
     S: {
       saveVer: sVer,
@@ -121,23 +121,26 @@ function migrateSave(raw){
   let data;
   try{ data = JSON.parse(JSON.stringify(raw)); }catch(_){ return null; }
   const S = data.S;
-  const sVer = typeof SAVE_VERSION !== 'undefined' ? SAVE_VERSION : 5;
+  const sVer = typeof SAVE_VERSION !== 'undefined' ? SAVE_VERSION : 6;
   const ver = Math.max(1, Math.floor(Number(data.saveVersion || S.saveVer || 1) || 1));
 
   if(ver < 4){
-    if(!Array.isArray(S.unlockedWorlds) || S.unlockedWorlds.length < 6){
-      const prev = Array.isArray(S.unlockedWorlds) ? S.unlockedWorlds : [1,0,0,0];
-      S.unlockedWorlds = [prev[0] ? 1 : 1, prev[1] ? 1 : 0, prev[2] ? 1 : 0, prev[3] ? 1 : 0, 0, 0];
-    }
-    if(!Array.isArray(S.worlds) || S.worlds.length < 6){
-      const defW = makeDefaultWorldsState();
-      if(Array.isArray(S.worlds)) S.worlds.forEach((w, idx) => { if(defW[idx]) defW[idx] = w; });
-      S.worlds = defW;
-    }
     if(!S.theme) S.theme = 'default';
     if(!Array.isArray(S.coopRoles) || S.coopRoles.length < 2) S.coopRoles = ['all', 'all'];
     if(!S.coopTask || typeof S.coopTask !== 'object') S.coopTask = makeDefaultCoopTask();
   }
+
+  const savedUnlocks = Array.isArray(S.unlockedWorlds) ? S.unlockedWorlds : [];
+  S.unlockedWorlds = WORLD_DEFS.map((_, idx) => idx === 0 || !!savedUnlocks[idx] ? 1 : 0);
+  const savedWorlds = Array.isArray(S.worlds) ? S.worlds : [];
+  const defaultWorlds = makeDefaultWorldsState();
+  S.worlds = WORLD_DEFS.map((_, idx) => {
+    const savedWorld = savedWorlds[idx];
+    if(!savedWorld || typeof savedWorld !== 'object') return defaultWorlds[idx];
+    const worldState = Object.assign(defaultWorlds[idx], savedWorld);
+    if(typeof worldState.resource !== 'number' || !isFinite(worldState.resource) || worldState.resource < 0) worldState.resource = 0;
+    return worldState;
+  });
 
   if(!S.staff || typeof S.staff !== 'object') S.staff = makeDefaultStaff();
   STAFF_KINDS.forEach(k => { if(typeof S.staff[k] !== 'number') S.staff[k] = 0; });
@@ -172,7 +175,7 @@ function verifyStateIntegrity(g = G){
   if(!g || !g.S) return 0;
   let fixes = 0;
   const S = g.S;
-  const sVer = typeof SAVE_VERSION !== 'undefined' ? SAVE_VERSION : 5;
+  const sVer = typeof SAVE_VERSION !== 'undefined' ? SAVE_VERSION : 6;
   const fixNum = (obj, k, def, min = 0, max = Infinity) => {
     const v = Number(obj[k]);
     if(!isFinite(v) || v < min || v > max){
@@ -191,21 +194,28 @@ function verifyStateIntegrity(g = G){
   S.worldId = Math.round(S.worldId);
   S.questStreak = Math.round(S.questStreak);
 
-  if(!Array.isArray(S.unlockedWorlds) || S.unlockedWorlds.length !== WORLDS.length){
-    S.unlockedWorlds = [1,0,0,0,0,0]; fixes++;
-  }
-  S.unlockedWorlds[0] = 1;
+  const savedUnlocks = Array.isArray(S.unlockedWorlds) ? S.unlockedWorlds : [];
+  const normalizedUnlocks = WORLD_DEFS.map((_, idx) => idx === 0 || !!savedUnlocks[idx] ? 1 : 0);
+  if(!Array.isArray(S.unlockedWorlds) || normalizedUnlocks.some((value, idx) => value !== S.unlockedWorlds[idx]) || S.unlockedWorlds.length !== WORLD_DEFS.length) fixes++;
+  S.unlockedWorlds = normalizedUnlocks;
 
-  if(!Array.isArray(S.worlds) || S.worlds.length !== WORLDS.length){
-    S.worlds = makeDefaultWorldsState(); fixes++;
-  }
+  const savedWorlds = Array.isArray(S.worlds) ? S.worlds : [];
+  const defaultWorlds = makeDefaultWorldsState();
+  if(!Array.isArray(S.worlds) || S.worlds.length !== WORLD_DEFS.length) fixes++;
+  S.worlds = WORLD_DEFS.map((_, idx) => {
+    const ws = savedWorlds[idx];
+    if(!ws || typeof ws !== 'object'){ fixes++; return defaultWorlds[idx]; }
+    const normalized = Object.assign(defaultWorlds[idx], ws);
+    if(typeof normalized.resource !== 'number' || !isFinite(normalized.resource) || normalized.resource < 0){ normalized.resource = 0; fixes++; }
+    return normalized;
+  });
   S.worlds.forEach((ws, idx) => {
     if(!ws || typeof ws !== 'object'){ S.worlds[idx] = makeDefaultWorldsState()[idx]; fixes++; return; }
-    const maxB = (WORLD_BUILDS[idx] || []).length;
+    const maxB = (WORLD_DEFS[idx] && WORLD_DEFS[idx].builds || []).length;
     const b = Math.round(Number(ws.built) || 0);
     if(b !== ws.built || b < 0 || b > maxB){ ws.built = cl(b, 0, maxB); fixes++; }
     fixNum(ws, 'paid', 0, 0, 1e12);
-    const bankMax = Math.round(35000 * ((WORLDS[idx] && WORLDS[idx].payMult) || 1));
+    const bankMax = Math.round(35000 * ((WORLD_DEFS[idx] && WORLD_DEFS[idx].payMult) || 1));
     fixNum(ws, 'bank', 0, 0, bankMax);
     if(!Array.isArray(ws.rl) || ws.rl.length !== 8){ ws.rl = [1,1,1,1,1,1,1,1]; fixes++; }
     ws.rl = ws.rl.map(v => cl(Math.round(Number(v) || 1), 1, 3));
@@ -307,11 +317,36 @@ function verifyStateIntegrity(g = G){
   return fixes;
 }
 
+const SAVE_BACKUP_KEY = 'mph_ult_1160_backup_v3';
+function storedSaveVersion(raw){
+  try{
+    const data = JSON.parse(raw);
+    return Math.max(1, Math.floor(Number(data.saveVersion || (data.S && data.S.saveVer) || 1) || 1));
+  }catch(_){
+    return SAVE_VERSION;
+  }
+}
+function persistSaveData(key, data, originalRaw = null){
+  if(originalRaw !== null && storedSaveVersion(originalRaw) < SAVE_VERSION){
+    localStorage.setItem(SAVE_BACKUP_KEY, originalRaw);
+  }
+  localStorage.setItem(key, JSON.stringify(data));
+}
+
 function readSaved(isCoop = false){
   try{
     const key = isCoop ? 'mph_ult_1160_coop' : 'mph_ult_1160';
-    const raw = JSON.parse(localStorage.getItem(key));
-    return migrateSave(raw);
+    const rawString = localStorage.getItem(key);
+    if(!rawString) return null;
+    const migrated = migrateSave(JSON.parse(rawString));
+    if(migrated && storedSaveVersion(rawString) < SAVE_VERSION){
+      try{
+        persistSaveData(key, migrated, rawString);
+      }catch(error){
+        console.warn('Migrated save could not be persisted; the original save remains unchanged.', error);
+      }
+    }
+    return migrated;
   }catch(_){ return null; }
 }
 function refreshSaveButton(){ sv = readSaved(false); $('bc').style.display = sv ? 'block' : 'none'; }
@@ -345,7 +380,7 @@ function createAutoBackup(saveKey, data, now = Date.now()){
 function save(){
   if(!G || (role !== 'solo' && role !== 'host')) return false;
   try{
-    const sVer = typeof SAVE_VERSION !== 'undefined' ? SAVE_VERSION : 5;
+    const sVer = typeof SAVE_VERSION !== 'undefined' ? SAVE_VERSION : 6;
     const aVer = typeof APP_VERSION !== 'undefined' ? APP_VERSION : 'v3.11.0';
     G.S.saveVer = sVer;
     const key = role === 'host' ? 'mph_ult_1160_coop' : 'mph_ult_1160';
@@ -357,7 +392,7 @@ function save(){
       qi: G.qi,
       reviews: G.reviews
     };
-    localStorage.setItem(key, JSON.stringify(data));
+    persistSaveData(key, data, localStorage.getItem(key));
     createAutoBackup(key, data);
     if(role === 'solo') refreshSaveButton();
     return true;
@@ -883,15 +918,7 @@ const spd = (pid = myId) => {
 const cap = (pid = myId) => 5 + (G.S.up.cap || 0) * 2 + (has('Sklad 2 (Rozšírenie)') ? 3 : 0) + (getOutfit(pid).capBonus || 0) + sk('pl_cap') + (sk('pl_legend') > 0 ? 3 : 0);
 const magnetRadius = () => 64 + (G.S.up.mag || 0) * 20 + sk('pl_mag') * 12;
 
-const WORLD_RULES = [
-  { name: 'Obchodné centrum', desc: 'Heliport, kongresy a butik platia viac.', attr: { heli: 1.2, congress: 1.2, boutique: 1.1 }, season: 'congress', decay: 1.0, bill: 1.0 },
-  { name: 'Prímorská pohoda', desc: 'Aquapark, detský klub a záhrada platia viac, hostia sú zhovievavejší.', attr: { aquapark: 1.3, kids: 1.2, garden: 1.2, skybar: 1.1 }, season: 'summer', decay: 0.85, bill: 0.9 },
-  { name: 'Alpská zima', desc: 'Masáže, sky bar a strecha platia viac, vykurovanie zvyšuje náklady.', attr: { massage: 1.3, skybar: 1.25, rooftop: 1.2, cinema: 1.15 }, season: 'xmas', decay: 1.1, bill: 1.15 },
-  { name: 'Kráľovské nároky', desc: 'Kasíno, VIP a butik platia viac, no hostia sú náročnejší.', attr: { vipwing: 1.4, casino: 1.3, boutique: 1.3, nightclub: 1.1 }, season: 'festival', decay: 1.25, bill: 1.0 },
-  { name: 'Automatizácia', desc: 'Nočný klub, kino a bowling platia viac, automatizácia znižuje náklady.', attr: { nightclub: 1.35, cinema: 1.3, bowling: 1.25, heli: 1.25 }, season: 'festival', decay: 1.0, bill: 0.8 },
-  { name: 'Divoká savana', desc: 'Záhrada, detský klub a Aquapark platia viac, hodnotenie klesá najrýchlejšie.', attr: { garden: 1.4, kids: 1.3, aquapark: 1.2, massage: 1.2 }, season: 'summer', decay: 1.4, bill: 1.2 }
-];
-const worldRule = () => WORLD_RULES[curWorldId()] || WORLD_RULES[0];
+const worldRule = () => WORLD_DEFS[curWorldId()]?.rules || WORLD_DEFS[0].rules;
 const attrLvl = t => { const a = getWorldState().al; return Math.min(3, Math.max(1, (a && a[t]) || 1)); };
 const attrMult = t => [1, 1.6, 2.4][attrLvl(t) - 1] * ((G && G.hot && G.hot.type === t) ? 2 : 1) * ((G && G.season && G.season.types.includes(t)) ? 1.5 : 1) * ((worldRule().attr || {})[t] || 1);
 const attrBuild = t => bl().find(b => b[2] === t);

@@ -1,6 +1,6 @@
 'use strict';
 const APP_VERSION = 'v3.11.0';
-const SAVE_VERSION = 5;
+const SAVE_VERSION = 6;
 const CHANGELOG = [
   { ver: 'v3.11.0', date: '02.12.2026', notes: 'Veľký ekonomický a Hrateľný update: škálované odmeny úloh, Co-opu, VIP, RUSH a udalostí; opravy elektriny, vody a požiaru sa zapisujú do finančných výdavkov; režim vylepšenia zastaví po jednej hviezde až do opätovného vstupu; hygienický streak, alternatívny východ z parkoviska, trend hodnotenia, rozmanitejšie vzhľady hostí a nový AI personál Východného krídla.' },
   { ver: 'v3.10.0', date: '01.12.2026', notes: 'Na mobilných displejoch nový hamburger HUD panel s nadpismi Základné, Manažment a Všeobecné. Hlavné ovládanie je zbalené do jedného ponukového tlačidla bez zásahu do desktopného HUD.' },
@@ -45,7 +45,7 @@ function markBgDirty(){ bgDirty = true; }
 let floorPatterns = ['#f8fafc', '#fef08a', '#e0f2fe', '#3b0764', '#082f49', '#fef3c7'];
 const woodPattern = '#d49a60', bathPattern = '#e0f2fe', gymPattern = '#cbd5e1', techPattern = '#e2e8f0';
 
-const WORLDS = [
+const WORLD_META = [
   { id: 0, name: 'Mestský Grand Hotel', icon: '🏙️', payMult: 1.0, desc: 'Rozšírený hotel s 28 stavbami: izby, wellness, zábava aj kompletné Východné krídlo s parkoviskom.' },
   { id: 1, name: 'Plážový Rezort', icon: '🏝️', payMult: 1.55, desc: '🔒 Odomkne sa Prestige-om na Mestskom hoteli. Palmy, lagúna, aquapark a prímorské atrakcie.' },
   { id: 2, name: 'Horský Ski Rezort', icon: '🏔️', payMult: 2.25, desc: '🔒 Odomkne sa Prestige-om na Plážovom rezorte. Sneh, chaty, termálny aquapark a alpské krídlo.' },
@@ -115,7 +115,7 @@ function makeEastWingBuilds(mult){
   ];
 }
 
-const WORLD_BUILDS = [
+const WORLD_BUILD_DEFS = [
   [
     ['Verejné Sprchy', 220, 'shw', 355, 755, 190, 145, 0],
     ['Reštaurácia & Kaviareň', 420, 'rest', 960, 815, 290, 260, 0],
@@ -237,6 +237,55 @@ const WORLD_BUILDS = [
     ...makeEastWingBuilds(5.5)
   ]
 ];
+
+const WORLD_RULE_DEFS = [
+  { name: 'Obchodné centrum', desc: 'Heliport, kongresy a butik platia viac.', attr: { heli: 1.2, congress: 1.2, boutique: 1.1 }, season: 'congress', decay: 1.0, bill: 1.0 },
+  { name: 'Prímorská pohoda', desc: 'Aquapark, detský klub a záhrada platia viac, hostia sú zhovievavejší.', attr: { aquapark: 1.3, kids: 1.2, garden: 1.2, skybar: 1.1 }, season: 'summer', decay: 0.85, bill: 0.9 },
+  { name: 'Alpská zima', desc: 'Masáže, sky bar a strecha platia viac, vykurovanie zvyšuje náklady.', attr: { massage: 1.3, skybar: 1.25, rooftop: 1.2, cinema: 1.15 }, season: 'xmas', decay: 1.1, bill: 1.15 },
+  { name: 'Kráľovské nároky', desc: 'Kasíno, VIP a butik platia viac, no hostia sú náročnejší.', attr: { vipwing: 1.4, casino: 1.3, boutique: 1.3, nightclub: 1.1 }, season: 'festival', decay: 1.25, bill: 1.0 },
+  { name: 'Automatizácia', desc: 'Nočný klub, kino a bowling platia viac, automatizácia znižuje náklady.', attr: { nightclub: 1.35, cinema: 1.3, bowling: 1.25, heli: 1.25 }, season: 'festival', decay: 1.0, bill: 0.8 },
+  { name: 'Divoká savana', desc: 'Záhrada, detský klub a Aquapark platia viac, hodnotenie klesá najrýchlejšie.', attr: { garden: 1.4, kids: 1.3, aquapark: 1.2, massage: 1.2 }, season: 'summer', decay: 1.4, bill: 1.2 }
+];
+const WORLD_PALETTES = [
+  { floor: '#f8fafc', carpet: '#2e86de', wallTop: '#e2e8f0', wallFront: '#94a3b8' },
+  { floor: '#fef08a', carpet: '#0e7490', wallTop: '#bae6fd', wallFront: '#0369a1' },
+  { floor: '#e0f2fe', carpet: '#1d4ed8', wallTop: '#f1f5f9', wallFront: '#64748b' },
+  { floor: '#3b0764', carpet: '#b45309', wallTop: '#fef3c7', wallFront: '#92400e' },
+  { floor: '#082f49', carpet: '#0284c7', wallTop: '#cffafe', wallFront: '#155e75' },
+  { floor: '#fef3c7', carpet: '#15803d', wallTop: '#d9f99d', wallFront: '#713f12' }
+];
+const WORLD_GUEST_POOLS = [
+  [{ type: 'tourist', weight: 34 }, { type: 'family', weight: 20 }, { type: 'athlete', weight: 18 }, { type: 'business', weight: 14 }, { type: 'millionaire', weight: 2 }, { type: 'grumpy', weight: 9 }],
+  [{ type: 'tourist', weight: 38 }, { type: 'family', weight: 24 }, { type: 'athlete', weight: 20 }, { type: 'business', weight: 10 }, { type: 'millionaire', weight: 2 }, { type: 'grumpy', weight: 6 }],
+  [{ type: 'tourist', weight: 28 }, { type: 'family', weight: 18 }, { type: 'athlete', weight: 26 }, { type: 'business', weight: 16 }, { type: 'millionaire', weight: 4 }, { type: 'grumpy', weight: 8 }],
+  [{ type: 'tourist', weight: 20 }, { type: 'family', weight: 14 }, { type: 'athlete', weight: 10 }, { type: 'business', weight: 22 }, { type: 'millionaire', weight: 26 }, { type: 'grumpy', weight: 8 }],
+  [{ type: 'tourist', weight: 24 }, { type: 'family', weight: 12 }, { type: 'athlete', weight: 12 }, { type: 'business', weight: 20 }, { type: 'millionaire', weight: 28 }, { type: 'grumpy', weight: 4 }],
+  [{ type: 'tourist', weight: 30 }, { type: 'family', weight: 18 }, { type: 'athlete', weight: 20 }, { type: 'business', weight: 12 }, { type: 'millionaire', weight: 12 }, { type: 'grumpy', weight: 8 }]
+];
+const WORLD_RESOURCES = [
+  { id: 'contacts', name: 'Kontakty', icon: '🤝' },
+  { id: 'sunPoints', name: 'Slnečné body', icon: '☀️' },
+  { id: 'energy', name: 'Energia', icon: '⚡' },
+  { id: 'reputation', name: 'Reputácia', icon: '⭐' },
+  { id: 'technology', name: 'Technológie', icon: '💠' },
+  { id: 'trophies', name: 'Trofeje', icon: '🏆' }
+];
+const WORLD_DEFS = WORLD_META.map((world, index) => ({
+  ...world,
+  palette: WORLD_PALETTES[index],
+  builds: WORLD_BUILD_DEFS[index],
+  rules: WORLD_RULE_DEFS[index],
+  guestPool: WORLD_GUEST_POOLS[index],
+  resource: WORLD_RESOURCES[index],
+  chapters: [
+    { id: 'opening', name: 'Začiatok', objective: { type: 'build-count', target: 3 } },
+    { id: 'final-exam', name: 'Záverečná skúška', objective: { type: 'complete-world' }, final: true }
+  ],
+  unlock: index === 0 ? { type: 'start' } : { type: 'prestige', worldId: index - 1 },
+  botTick: null
+}));
+const WORLDS = WORLD_DEFS;
+const WORLD_BUILDS = WORLD_DEFS.map(world => world.builds);
 
 const UPS = {
   spd: { name: 'Rýchlosť behu', base: 160, max: 15, tab: 'player', icon: '⚡' },

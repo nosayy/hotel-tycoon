@@ -70,7 +70,11 @@ function createGame() {
     "economy.js",
     "events.js",
     "nav.js",
-    "sim.js",
+    "sim-guests.js",
+    "sim-services.js",
+    "sim-events.js",
+    "sim-staff.js",
+    "sim-core.js",
     "net.js",
   ]) {
     const source = fs.readFileSync(
@@ -316,7 +320,7 @@ test("save and load preserve player progress", () => {
     return JSON.stringify({ money: G.S.money, worldId: G.S.worldId, saveVer: G.S.saveVer });
   })()`),
     ),
-    { money: 12345, worldId: 2, saveVer: 5 },
+    { money: 12345, worldId: 2, saveVer: 6 },
   );
 });
 
@@ -393,10 +397,63 @@ test("legacy saves migrate world progression to the current schema", () => {
   })()`),
     ),
     {
-      saveVersion: 5,
+      saveVersion: 6,
       unlockedWorlds: [1, 1, 0, 0, 0, 0],
       worldCount: 6,
       money: 2500,
+    },
+  );
+});
+
+test("world definitions provide the unified world and resource schema", () => {
+  const run = createGame();
+  assert.equal(
+    run(`WORLD_DEFS.length === 6 && WORLD_DEFS.every(world =>
+      ['id', 'name', 'icon', 'desc', 'palette', 'builds', 'rules', 'guestPool',
+        'resource', 'chapters', 'unlock'].every(key => world[key] !== undefined) &&
+      Array.isArray(world.builds) && Array.isArray(world.guestPool) &&
+      Array.isArray(world.chapters) && typeof world.rules === 'object' &&
+      typeof world.resource.id === 'string')`),
+    true,
+  );
+});
+
+test("version 5 saves are backed up before migration and preserve progress", () => {
+  const run = createGame();
+  assert.deepEqual(
+    JSON.parse(
+      run(`(() => {
+    const original = JSON.stringify({
+      saveVersion: 5,
+      S: {
+        money: 98765,
+        worldId: 4,
+        unlockedWorlds: [1, 1, 1, 0, 1, 0],
+        worlds: [{ built: 3 }, { built: 2 }, { built: 1 }, { built: 0 }, { built: 4 }, { built: 0 }],
+        pr: { pts: 37, total: 52, count: 3, skills: {} },
+        achievements: { unlocked: { first_10k: true }, claimed: { first_10k: true } }
+      }
+    });
+    localStorage.setItem('mph_ult_1160', original);
+    const migrated = readSaved();
+    const persisted = JSON.parse(localStorage.getItem('mph_ult_1160'));
+    return JSON.stringify({
+      backupPreserved: localStorage.getItem('mph_ult_1160_backup_v3') === original,
+      saveVersion: persisted.saveVersion,
+      money: migrated.S.money,
+      unlockedWorlds: migrated.S.unlockedWorlds,
+      prestigePoints: migrated.S.pr.pts,
+      achievementClaimed: migrated.S.achievements.claimed.first_10k
+    });
+  })()`),
+    ),
+    {
+      backupPreserved: true,
+      saveVersion: 6,
+      money: 98765,
+      unlockedWorlds: [1, 1, 1, 0, 1, 0],
+      prestigePoints: 37,
+      achievementClaimed: true,
     },
   );
 });

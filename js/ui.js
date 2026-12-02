@@ -674,7 +674,7 @@ $('luggageClose').onclick = closeLuggageMinigame;
 $('bkExportBtn').onclick = () => {
   try{
     if(G && role === 'solo') save();
-    const sVer = typeof SAVE_VERSION !== 'undefined' ? SAVE_VERSION : 5;
+    const sVer = typeof SAVE_VERSION !== 'undefined' ? SAVE_VERSION : 6;
     const aVer = typeof APP_VERSION !== 'undefined' ? APP_VERSION : 'v3.11.0';
     const data = (G && role === 'solo')
       ? { saveVersion: sVer, appVersion: aVer, S: G.S, quests: G.quests, qi: G.qi, reviews: G.reviews }
@@ -696,7 +696,7 @@ $('bkImportBtn').onclick = () => {
     if(!migrated || !migrated.S || !Array.isArray(migrated.S.worlds)){
       setBkStatus('❌ Neplatný formát kódu zálohy.', false); return;
     }
-    localStorage.setItem('mph_ult_1160', JSON.stringify(migrated));
+    persistSaveData('mph_ult_1160', migrated, jsonStr);
     refreshSaveButton();
     if(G && role === 'solo'){ loadSavedDataIntoG(migrated); clearVisualCache(); }
     setBkStatus('✅ Hotel úspešne načítaný! Klikni na ▶ Pokračovať.');
