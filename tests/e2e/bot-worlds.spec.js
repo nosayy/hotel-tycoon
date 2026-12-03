@@ -14,6 +14,9 @@ test.describe("turbo bot world integrity", () => {
         if (message.type() === "error") runtimeErrors.push(message.text());
       });
       await page.addInitScript(() => {
+        // Advance the production bot and simulation explicitly below. Rendering
+        // speed on the test machine must not decide whether 60 seconds pass.
+        window.requestAnimationFrame = () => 1;
         Object.defineProperty(navigator, "vibrate", {
           configurable: true,
           value: () => true,
@@ -21,21 +24,27 @@ test.describe("turbo bot world integrity", () => {
       });
 
       await page.goto("/?bot=1&speed=32&turbo=1");
+      await page.evaluate(() => window.__debugStep(0));
       await expect(page.locator("body")).toHaveClass(/game-active/);
       await page.evaluate((id) => {
         if (!WORLD_DEFS[id]) throw new Error(`Missing world definition: ${id}`);
         G.S.unlockedWorlds = WORLD_DEFS.map(() => 1);
         G.S.worldId = id;
+        resetWorldEntities(id);
+        clearVisualCache();
         G.S.money = 1_000_000_000;
       }, worldId);
 
-      const deadline = Date.now() + 25_000;
       let simulatedSeconds = 0;
-      while (simulatedSeconds < 60 && Date.now() < deadline) {
-        await page.waitForTimeout(100);
+      for (let batch = 0; batch < 61; batch++) {
         expect(runtimeErrors, `runtime errors in world ${worldId}`).toEqual([]);
         simulatedSeconds = await page.evaluate(() => {
           if (!G || !G.S) throw new Error("Game state was not initialized");
+          for (let step = 0; step < 20; step++) {
+            window.__debugStep(0.05);
+            sim(0.05);
+          }
+          draw(0.05);
           const seen = new WeakSet();
           const findNaN = (value, path) => {
             if (typeof value === "number" && Number.isNaN(value)) return path;
@@ -53,6 +62,8 @@ test.describe("turbo bot world integrity", () => {
           const fixes = verifyStateIntegrity(G);
           if (fixes !== 0)
             throw new Error(`State integrity required ${fixes} fixes`);
+          const debugErrors = window.__debugGetSnapshot().errors;
+          if (debugErrors.length) throw new Error(JSON.stringify(debugErrors));
           return window.__debugGetSnapshot().simSec;
         });
       }
