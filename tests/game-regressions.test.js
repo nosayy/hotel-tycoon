@@ -66,6 +66,8 @@ function createGame() {
   for (const file of [
     "config.js",
     "state.js",
+    "daily-challenges.js",
+    "tutorial.js",
     "guests.js",
     "economy.js",
     "events.js",
@@ -113,7 +115,7 @@ test("event prestige skill increases event-category rewards", () => {
 
 test("bill discount reduces actual operating costs", () => {
   const run = createGame();
-  const noSkillCost = run(`(() => { G.S.money = 10000; G.S.worlds[0].built = 1;
+  const noSkillCost = run(`(() => { G.S.clock.elapsed = 60; G.S.money = 10000; G.S.worlds[0].built = 1;
     const before = G.S.money; updateEconomy(25); return before - G.S.money; })()`);
   const discountedCost =
     run(`(() => { G.S.money = 10000; G.S.eco.billTimer = 25; G.S.pr.skills.eco_bills = 5;
@@ -274,15 +276,15 @@ test("one guest satisfaction update changes hotel rating only once", () => {
 test("service prices affect demand and guest price satisfaction", () => {
   const run = createGame();
   assert.equal(
-    run(`G.S.prices.rest = 'prem'; getPriceDemandMult('rest')`),
+    run(`G.S.prices.rest = 'prem'; getPriceDemandMult('rest') * getMarketFactors('rest').total`),
     0.86,
   );
   assert.equal(
-    run(`G.S.prices.wellness = 'lux'; getPriceDemandMult('shower')`),
+    run(`G.S.prices.wellness = 'lux'; getPriceDemandMult('shower') * getMarketFactors('wellness').total`),
     0.88,
   );
   assert.equal(
-    run(`G.S.prices.cinema = 'vip'; getPriceDemandMult('cinema')`),
+    run(`G.S.prices.cinema = 'vip'; getPriceDemandMult('cinema') * getMarketFactors('cinema').total`),
     0.85,
   );
   assert.equal(
@@ -320,7 +322,7 @@ test("save and load preserve player progress", () => {
     return JSON.stringify({ money: G.S.money, worldId: G.S.worldId, saveVer: G.S.saveVer });
   })()`),
     ),
-    { money: 12345, worldId: 2, saveVer: 7 },
+    { money: 12345, worldId: 2, saveVer: 8 },
   );
 });
 
@@ -397,7 +399,7 @@ test("legacy saves migrate world progression to the current schema", () => {
   })()`),
     ),
     {
-      saveVersion: 7,
+      saveVersion: 8,
       unlockedWorlds: [1, 1, 0, 0, 0, 0],
       worldCount: 6,
       money: 2500,
@@ -547,7 +549,7 @@ test("version 5 saves are backed up before migration and preserve progress", () 
     ),
     {
       backupPreserved: true,
-      saveVersion: 7,
+      saveVersion: 8,
       money: 98765,
       unlockedWorlds: [1, 1, 1, 0, 1, 0],
       prestigePoints: 37,

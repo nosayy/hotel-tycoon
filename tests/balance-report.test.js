@@ -1,0 +1,28 @@
+const assert = require('node:assert/strict');
+const test = require('node:test');
+const { runScenario, balanceReport } = require('../scripts/balance-report.cjs');
+
+test('balance report validates its horizon instead of inventing unavailable 5-minute data', () => {
+  assert.throws(()=>balanceReport({seconds:10}), /seconds/);
+  assert.throws(()=>balanceReport({seconds:NaN}), /seconds/);
+});
+
+test('balance report: all six fresh worlds stay nonnegative through the first 300 seconds', {timeout:120000}, () => {
+  for(let worldId=0;worldId<6;worldId++){
+    const row = runScenario(worldId, 42, 300);
+    assert.equal(row.initialCash, 0);
+    assert.equal(row.debugGrants, 0);
+    assert.ok(row.firstProfitSeconds > 0 && row.firstProfitSeconds <= 300);
+    assert.ok(row.minOperatingProfitFirst300 >= 0, `world ${worldId}`);
+    assert.ok(row.at300.operatingProfit > 0, `world ${worldId}`);
+    assert.ok(Math.abs(row.at300.cashFlow-row.at300.cash) <= 1, `world ${worldId}: cash accounting`);
+    assert.ok(row.completedSeconds === null || row.completedSeconds <= 300);
+  }
+});
+
+test('balance report is reproducible for the same seed and reports unfinished chapters as null', {timeout:120000}, () => {
+  const first = runScenario(0, 7, 300);
+  const repeat = runScenario(0, 7, 300);
+  assert.deepEqual(first, repeat);
+  assert.equal(first.completedSeconds, null);
+});

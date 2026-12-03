@@ -61,6 +61,8 @@ function setupTestEnvironment(){
 
   runFile('js/config.js');
   runFile('js/state.js');
+  runFile('js/daily-challenges.js');
+  runFile('js/tutorial.js');
   runFile('js/economy.js');
   runFile('js/nav.js');
   runFile('js/sim-events.js');
