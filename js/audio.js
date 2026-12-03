@@ -15,6 +15,15 @@ function releaseWakeLock(){
 function vibe(pattern){ try{ if(navigator.vibrate) navigator.vibrate(pattern); }catch(_){} }
 
 let AC = null, mute = false, activeNodes = 0;
+let ambientBus = null, ambientOscillators = [], ambientFilter = null, ambientWorld = -1;
+const AMBIENT_PRESETS = [
+  { tone: 110, fifth: 164.81, filter: 480 },
+  { tone: 146.83, fifth: 220, filter: 720 },
+  { tone: 82.41, fifth: 123.47, filter: 360 },
+  { tone: 130.81, fifth: 196, filter: 560 },
+  { tone: 174.61, fifth: 261.63, filter: 1200 },
+  { tone: 98, fifth: 146.83, filter: 800 }
+];
 
 /* Nastavenia hlasitosti a režimu zvuku ukladané do localStorage */
 let audioCfg = { mode: 'all', sfxVol: 1.0, musVol: 0.65 };
@@ -53,6 +62,32 @@ function initAudio() {
     try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch(e){}
   }
   if(AC && AC.state === 'suspended') AC.resume().catch(()=>{});
+  ensureAmbient();
+}
+
+function ensureAmbient(){
+  if(!AC||ambientBus)return;
+  ambientBus=AC.createGain();ambientBus.gain.value=0;
+  ambientFilter=AC.createBiquadFilter();ambientFilter.type='lowpass';ambientFilter.frequency.value=500;
+  const soft=AC.createOscillator(),high=AC.createOscillator(),bus=AC.createGain();
+  soft.type='sine';high.type='triangle';soft.frequency.value=110;high.frequency.value=164.81;
+  bus.gain.value=.22;soft.connect(bus);high.connect(bus);bus.connect(ambientFilter);ambientFilter.connect(ambientBus);ambientBus.connect(AC.destination);
+  soft.start();high.start();ambientOscillators=[soft,high];syncAmbient(true);
+}
+
+function syncAmbient(force=false){
+  if(!AC||!ambientBus)return;
+  const world=typeof curWorldId==='function'?curWorldId():0;
+  const preset=AMBIENT_PRESETS[world]||AMBIENT_PRESETS[0];
+  if(force||world!==ambientWorld){
+    ambientWorld=world;
+    ambientOscillators[0].frequency.setTargetAtTime(preset.tone,AC.currentTime,.8);
+    ambientOscillators[1].frequency.setTargetAtTime(preset.fifth,AC.currentTime,.8);
+    ambientFilter.frequency.setTargetAtTime(preset.filter,AC.currentTime,1.2);
+  }
+  const enabled=audioCfg.mode==='all'&&!mute&&audioCfg.musVol>.01&&!document.hidden&&
+    typeof inMenu==='function'&&!inMenu()&&typeof G!=='undefined'&&!!G;
+  ambientBus.gain.setTargetAtTime(enabled ? .09 * audioCfg.musVol : 0,AC.currentTime,.7);
 }
 
 function tone(f, d, t = 'sine', v = .14, s = 0){
@@ -71,6 +106,7 @@ function tone(f, d, t = 'sine', v = .14, s = 0){
   }catch(_){}
 }
 const sfx = {
+  click: () => tone(880, .045, 'sine', .055),
   cash: () => { tone(1200, .1, 'triangle'); tone(1600, .12, 'triangle', .12, .06); },
   clean: () => tone(300, .12, 'sawtooth', .07),
   build: () => { [523, 659, 784, 1046].forEach((f, i) => tone(f, .28, 'square', .09, i * .11)); },
@@ -125,6 +161,8 @@ function musicScheduleStep(st, step, t, sd){
 function musicTick(){
   try{
     if(!AC || AC.state !== 'running') return;
+    ensureAmbient();
+    syncAmbient();
     const play = !mute && audioCfg.mode === 'all' && audioCfg.musVol > 0.01 && !document.hidden && typeof inMenu === 'function' && !inMenu() && typeof G !== 'undefined' && !!G;
     if(!musicGain){
       musicGain = AC.createGain(); musicGain.gain.value = 0;

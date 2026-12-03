@@ -494,6 +494,30 @@ CHANGELOG.forEach(item => {
 });
 
 const PR6_TRANSLATIONS = [
+  ['Klávesové skratky','Keyboard shortcuts','Klávesové zkratky','Горячие клавиши'],
+  ['Vyber pole a stlač kláves. Pohyb a Escape sú rezervované.','Select a field and press a key. Movement and Escape are reserved.','Vyber pole a stiskni klávesu. Pohyb a Escape jsou rezervované.','Выберите поле и нажмите клавишу. Движение и Escape зарезервированы.'],
+  ['📜 Novinky v4.0.0', '📜 What’s new v4.0.0', '📜 Novinky v4.0.0', '📜 Что нового v4.0.0'],
+  ['Živá mapa hotela. Pohyb: WASD alebo šípky. Klávesové skratky: H heatmapa, P pohľadnica, C vysoký kontrast, M ponuka.', 'Live hotel map. Move with WASD or arrow keys. Shortcuts: H heatmap, P postcard, C high contrast, M menu.', 'Živá mapa hotelu. Pohyb: WASD nebo šipky. Zkratky: H tepelná mapa, P pohlednice, C vysoký kontrast, M nabídka.', 'Живая карта отеля. Движение: WASD или стрелки. Клавиши: H тепловая карта, P открытка, C контраст, M меню.'],
+  ['Vizuálne oživený 2.5D canvas, ambientné zvuky svetov, tri sloty uloženia, ovládanie gamepadom a klávesnicou, heatmapa, pohľadnica a vylepšená prístupnosť.', 'Juiced-up 2.5D canvas, world ambience, three save slots, gamepad and keyboard controls, heatmap, postcard export and improved accessibility.', 'Oživený 2.5D canvas, ambientní zvuky světů, tři sloty uložení, ovládání gamepadem a klávesnicí, heatmapa, pohlednice a lepší přístupnost.', 'Обновлённый 2.5D canvas, атмосферные звуки миров, три слота сохранений, управление геймпадом и клавиатурой, тепловая карта, открытка и улучшенная доступность.'],
+  ['Slot uloženia', 'Save slot', 'Slot uložení', 'Слот сохранения'],
+  ['Slot uloženia 1', 'Save slot 1', 'Slot uložení 1', 'Слот сохранения 1'],
+  ['Slot uloženia 2', 'Save slot 2', 'Slot uložení 2', 'Слот сохранения 2'],
+  ['Slot uloženia 3', 'Save slot 3', 'Slot uložení 3', 'Слот сохранения 3'],
+  ['Slot {slot}: uložený hotel · {world}', 'Slot {slot}: saved hotel · {world}', 'Slot {slot}: uložený hotel · {world}', 'Слот {slot}: отель сохранён · {world}'],
+  ['Slot {slot}: prázdny · nová hra', 'Slot {slot}: empty · new game', 'Slot {slot}: prázdný · nová hra', 'Слот {slot}: пусто · новая игра'],
+  ['Heatmapa', 'Heatmap', 'Tepelná mapa', 'Тепловая карта'],
+  ['Stiahnuť pohľadnicu', 'Download postcard', 'Stáhnout pohlednici', 'Скачать открытку'],
+  ['Vysoký kontrast', 'High contrast', 'Vysoký kontrast', 'Высокая контрастность'],
+  ['Pohľadnicu sa nepodarilo uložiť', 'Could not save postcard', 'Pohlednici se nepodařilo uložit', 'Не удалось сохранить открытку'],
+  ['Obsadené', 'Occupied', 'Obsazeno', 'Занято'],
+  ['Voľné', 'Available', 'Volné', 'Свободно'],
+  ['Mesto', 'City', 'Město', 'Город'],
+  ['Pláž', 'Beach', 'Pláž', 'Пляж'],
+  ['Hory', 'Mountains', 'Hory', 'Горы'],
+  ['Palác', 'Palace', 'Palác', 'Дворец'],
+  ['Ostrov', 'Island', 'Ostrov', 'Остров'],
+  ['Safari', 'Safari', 'Safari', 'Сафари'],
+  ['Hotelový reťazec 4.0', 'Hotel Chain 4.0', 'Hotelový řetězec 4.0', 'Сеть отелей 4.0'],
   ['📜 Novinky v3.14.0', '📜 What’s new v3.14.0', '📜 Novinky v3.14.0', '📜 Что нового v3.14.0'],
   ['Ekonomika 4.0, dynamické ceny, tutoriál mesta, denné výzvy, rozšírený debug a reprodukovateľný balančný report.', 'Economy 4.0, dynamic prices, city tutorial, daily challenges, extended debug and reproducible balance report.', 'Ekonomika 4.0, dynamické ceny, tutoriál města, denní výzvy, rozšířený debug a reprodukovatelný balanční report.', 'Экономика 4.0, динамические цены, обучение в городе, ежедневные испытания, расширенная отладка и воспроизводимый отчёт о балансе.'],
   ['Rušný deň', 'Busy day', 'Rušný den', 'Оживлённый день'],
@@ -561,6 +585,7 @@ function setLanguage(lang){
   if(typeof renderFinanceModal === 'function' && document.body.classList.contains('modal-finance')) renderFinanceModal();
   if(typeof renderAchModal === 'function' && document.body.classList.contains('modal-ach')) renderAchModal();
   if(typeof renderUpgradesList === 'function') renderUpgradesList();
+  if(typeof refreshSaveButton === 'function')refreshSaveButton();
 }
 
 function cycleLanguage(){
@@ -582,6 +607,17 @@ function updateStaticHtmlTranslations(){
   document.querySelectorAll('[data-i18n-title]').forEach(el => {
     const k = el.getAttribute('data-i18n-title');
     el.title = t(k);
+  });
+  document.querySelectorAll('[data-i18n-aria-label]').forEach(el=>{
+    el.setAttribute('aria-label',t(el.getAttribute('data-i18n-aria-label')));
+  });
+  document.querySelectorAll('button[aria-label]').forEach(button=>{
+    const key=button.getAttribute('data-i18n-aria-label')||button.getAttribute('data-i18n-title')||button.getAttribute('data-i18n')||button.querySelector('[data-i18n]')?.getAttribute('data-i18n');
+    if(key)button.setAttribute('aria-label',t(key));
+    else if(button.dataset.generatedAriaLabel==='true'){
+      const title=button.getAttribute('data-i18n-title')?t(button.getAttribute('data-i18n-title')):button.getAttribute('title');
+      if(title)button.setAttribute('aria-label',title);
+    }
   });
   document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
     const k = el.getAttribute('data-i18n-placeholder');

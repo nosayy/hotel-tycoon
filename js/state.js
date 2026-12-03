@@ -108,6 +108,7 @@ function fresh(){
       dailyChallenge: null,
       clock: { elapsed: 0, dayOffset: 0 },
       tutorial: { step: 0, skipped: false, hqOpened: false },
+      settings: { heatmap: false, highContrast: false },
       coopRoles: ['all', 'all'],
       coopTask: makeDefaultCoopTask(),
       up: { spd: 0, cap: 0, prof: 0, mag: 0, rec: 0, mai: 0, bel: 0, lif: 0, wai: 0, sec: 0, cin: 0, lou: 0, hel: 0, tec: 0, chf: 0, atr: 0, mgr: 0, med: 0 },
@@ -183,12 +184,19 @@ function normalizePR6State(S){
   S.tutorial.hqOpened = S.tutorial.hqOpened === true;
 }
 
+function normalizePR7State(S){
+  if(!S.settings || typeof S.settings !== 'object' || Array.isArray(S.settings)) S.settings = {};
+  S.settings.heatmap = S.settings.heatmap === true;
+  S.settings.highContrast = S.settings.highContrast === true;
+}
+
 function migrateSave(raw){
   if(!raw || typeof raw !== 'object' || !raw.S || typeof raw.S !== 'object') return null;
   let data;
   try{ data = JSON.parse(JSON.stringify(raw)); }catch(_){ return null; }
   const S = data.S;
   normalizePR6State(S);
+  normalizePR7State(S);
   const sVer = typeof SAVE_VERSION !== 'undefined' ? SAVE_VERSION : 7;
   const ver = Math.max(1, Math.floor(Number(data.saveVersion || S.saveVer || 1) || 1));
 
@@ -275,6 +283,7 @@ function verifyStateIntegrity(g = G){
   let fixes = 0;
   const S = g.S;
   normalizePR6State(S);
+  normalizePR7State(S);
   const sVer = typeof SAVE_VERSION !== 'undefined' ? SAVE_VERSION : 7;
   const fixNum = (obj, k, def, min = 0, max = Infinity) => {
     const v = Number(obj[k]);
@@ -555,6 +564,39 @@ function claimChapter(wId = curWorldId()){
 
 /* ===== UKLADANIE, NAČÍTANIE A AUTOMATICKÉ ZÁLOHY ===== */
 const SAVE_BACKUP_KEY = 'mph_ult_1160_backup_v3';
+const SAVE_SLOT_COUNT = 3;
+const SAVE_SLOT_POINTER_KEY = 'hotel_tycoon_active_slot_v1';
+let activeSaveSlot = 0;
+try{
+  const savedSlot = Number(localStorage.getItem(SAVE_SLOT_POINTER_KEY));
+  if(Number.isInteger(savedSlot) && savedSlot >= 0 && savedSlot < SAVE_SLOT_COUNT) activeSaveSlot = savedSlot;
+}catch(_){}
+function saveSlotKey(slot = activeSaveSlot){
+  const safe = Number.isInteger(Number(slot)) ? cl(Number(slot), 0, SAVE_SLOT_COUNT - 1) : 0;
+  return `mph_ult_1160_slot_${safe + 1}`;
+}
+function getActiveSaveSlot(){ return activeSaveSlot; }
+function selectSaveSlot(slot){
+  const parsed = Number(slot);
+  if(!Number.isInteger(parsed) || parsed < 0 || parsed >= SAVE_SLOT_COUNT || role === 'host' || role === 'guest') return false;
+  if(G && role === 'solo' && !save()) return false;
+  const previous=activeSaveSlot;
+  activeSaveSlot = parsed;
+  try{ localStorage.setItem(SAVE_SLOT_POINTER_KEY, String(parsed)); }catch(_){ activeSaveSlot=previous;return false; }
+  if(parsed!==previous)G=null;
+  if(typeof refreshSaveButton === 'function') refreshSaveButton();
+  return true;
+}
+function getSaveSlotSummaries(){
+  return Array.from({length:SAVE_SLOT_COUNT},(_,slot)=>{
+    let raw=null;
+    try{raw=localStorage.getItem(saveSlotKey(slot));}catch(_){}
+    const data=raw?(()=>{try{return migrateSave(JSON.parse(raw));}catch(_){return null;}})():null;
+    return { slot, active:slot===activeSaveSlot, occupied:!!(data&&data.S),
+      world:data&&data.S?Math.max(0,Math.min(WORLDS.length-1,Number(data.S.worldId)||0)):0,
+      money:data&&data.S?Math.max(0,Math.floor(Number(data.S.money)||0)):0 };
+  });
+}
 function storedSaveVersion(raw){
   try{
     const data = JSON.parse(raw);
@@ -570,10 +612,15 @@ function persistSaveData(key, data, originalRaw = null){
   localStorage.setItem(key, JSON.stringify(data));
 }
 
-function readSaved(isCoop = false){
+function readSaved(isCoop = false, slot = activeSaveSlot){
   try{
-    const key = isCoop ? 'mph_ult_1160_coop' : 'mph_ult_1160';
-    const rawString = localStorage.getItem(key);
+    const key = isCoop ? 'mph_ult_1160_coop' : saveSlotKey(slot);
+    let rawString = localStorage.getItem(key);
+    // Migrate the original single-player save once into slot 1, without deleting it.
+    if(!isCoop && !rawString && Number(slot) === 0){
+      const legacy=localStorage.getItem('mph_ult_1160');
+      if(legacy){localStorage.setItem(key,legacy);rawString=legacy;}
+    }
     if(!rawString) return null;
     const migrated = migrateSave(JSON.parse(rawString));
     if(migrated && storedSaveVersion(rawString) < SAVE_VERSION){
@@ -588,14 +635,25 @@ function readSaved(isCoop = false){
 }
 
 function refreshSaveButton(){
-  sv = readSaved(false);
+  sv = readSaved(false, activeSaveSlot);
   if($('bc')) $('bc').style.display = sv ? 'block' : 'none';
+  const selected=activeSaveSlot;
+  document.querySelectorAll('[data-save-slot]').forEach(button=>{
+    const slot=Number(button.dataset.saveSlot), row=getSaveSlotSummaries()[slot];
+    button.classList.toggle('active',slot===selected);
+    button.setAttribute('aria-pressed',String(slot===selected));
+    button.textContent=`${slot+1}${row.occupied?' · '+row.money.toLocaleString()+' $':''}`;
+  });
+  const status=$('saveSlotStatus');
+  if(status)status.textContent=sv
+    ? t('Slot {slot}: uložený hotel · {world}',{slot:selected+1,world:t(WORLDS[cl(Number(sv.S.worldId)||0,0,WORLDS.length-1)].name)})
+    : t('Slot {slot}: prázdny · nová hra',{slot:selected+1});
 }
 
 const AUTO_BACKUP_INTERVAL_MS = 2 * 60 * 1000;
 const AUTO_BACKUP_LIMIT = 5;
 
-function readAutoBackups(saveKey = role === 'host' ? 'mph_ult_1160_coop' : 'mph_ult_1160'){
+function readAutoBackups(saveKey = role === 'host' ? 'mph_ult_1160_coop' : saveSlotKey()){
   try{
     const backups = JSON.parse(localStorage.getItem(saveKey + '_auto') || '[]');
     return Array.isArray(backups) ? backups.filter(b => b && Number.isFinite(b.savedAt) && b.data && b.data.S) : [];
@@ -624,7 +682,7 @@ function save(){
     const sVer = typeof SAVE_VERSION !== 'undefined' ? SAVE_VERSION : 7;
     const aVer = typeof APP_VERSION !== 'undefined' ? APP_VERSION : 'v3.12.0';
     G.S.saveVer = sVer;
-    const key = role === 'host' ? 'mph_ult_1160_coop' : 'mph_ult_1160';
+    const key = role === 'host' ? 'mph_ult_1160_coop' : saveSlotKey();
     const data = {
       saveVersion: sVer,
       appVersion: aVer,
@@ -635,7 +693,7 @@ function save(){
     };
     persistSaveData(key, data, localStorage.getItem(key));
     createAutoBackup(key, data);
-    if(role === 'solo') refreshSaveButton();
+    if(role === 'solo' && typeof refreshSaveButton === 'function') refreshSaveButton();
     return true;
   }catch(error){
     console.warn('Game save could not be written.', error);
@@ -655,6 +713,7 @@ function loadSavedDataIntoG(savedObj){
   // Restore these normalized PR6 values explicitly, including final claims.
   G.S.clock = { ...migrated.S.clock };
   G.S.tutorial = { ...migrated.S.tutorial };
+  G.S.settings = { ...migrated.S.settings };
   G.S.debugUsed = migrated.S.debugUsed === true;
   G.S.worlds = migrated.S.worlds;
   if(migrated.S.prices) Object.assign(G.S.prices, migrated.S.prices);
@@ -866,7 +925,7 @@ function answerLuggage(room){
 
 function restoreAutoBackup(index){
   if((role !== 'solo' && role !== 'host') || !Number.isInteger(index) || index < 0) return false;
-  const key = role === 'host' ? 'mph_ult_1160_coop' : 'mph_ult_1160';
+  const key = role === 'host' ? 'mph_ult_1160_coop' : saveSlotKey();
   const entry = readAutoBackups(key)[index];
   if(!entry) return false;
   const migrated = migrateSave(entry.data);

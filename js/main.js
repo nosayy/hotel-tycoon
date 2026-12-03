@@ -1,5 +1,28 @@
 const TURBO_MODE = typeof URLSearchParams !== 'undefined' && new URLSearchParams(window.location.search).get('turbo') === '1';
 let lastFrame = nowt(), lastNetSend = 0, lastUiTick = 0, lastTurboDraw = 0, loopRunning = false;
+let gamepadButtons = [];
+
+function pollGamepad(){
+  if(!navigator.getGamepads||joy||!G||inMenu()||isModalOpen())return;
+  const pad=Array.from(navigator.getGamepads()||[]).find(item=>item&&item.connected);
+  if(!pad){if(gamepadButtons.length)applyKeysToJv();gamepadButtons=[];return;}
+  if(keysDown.size)return;
+  const axis=value=>Math.abs(value)<.18?0:value;
+  let dx=axis(pad.axes[0]||0),dy=axis(pad.axes[1]||0);
+  if(pad.buttons[14]?.pressed)dx=-1;
+  if(pad.buttons[15]?.pressed)dx=1;
+  if(pad.buttons[12]?.pressed)dy=-1;
+  if(pad.buttons[13]?.pressed)dy=1;
+  const length=Math.hypot(dx,dy);jv=length>1?[dx/length,dy/length]:[dx,dy];
+  const pressed=pad.buttons.map(button=>!!button.pressed);
+  const justPressed=index=>pressed[index]&&!gamepadButtons[index];
+  if(justPressed(0)&&typeof triggerSprint==='function')triggerSprint();
+  if(justPressed(1)&&typeof teleportHome==='function')teleportHome();
+  if(justPressed(2)&&$('mobileHudMenuBtn'))$('mobileHudMenuBtn').click();
+  if(justPressed(3)&&$('upHudBtn'))$('upHudBtn').click();
+  if(justPressed(9)&&$('mute'))$('mute').click();
+  gamepadButtons=pressed;
+}
 
 function loop0(){
   lastFrame = nowt();
@@ -10,6 +33,7 @@ function loop(now){
   requestAnimationFrame(loop);
   const dt = Math.min(0.05, Math.max(0.001, (now - lastFrame) / 1000));
   lastFrame = now; frameDt = dt;
+  pollGamepad();
 
   if(sprintLocal.active > 0) sprintLocal.active = Math.max(0, sprintLocal.active - dt);
   if(sprintLocal.cd > 0){
@@ -584,15 +608,15 @@ window.addEventListener('load', () => {
   rs();
   draw();
   if('serviceWorker' in navigator){
-    navigator.serviceWorker.register('./sw.js?v=3.14.0').then(registration => {
+    navigator.serviceWorker.register('./sw.js?v=4.0.0').then(registration => {
       registration.update().catch(() => {});
       registration.addEventListener('updatefound', () => {
         const worker = registration.installing;
         if(!worker) return;
         worker.addEventListener('statechange', () => {
           if(worker.state === 'activated' && navigator.serviceWorker.controller){
-            if(sessionStorage.getItem('hotel-tycoon-reloaded-v3.14') !== '1'){
-              sessionStorage.setItem('hotel-tycoon-reloaded-v3.14', '1');
+            if(sessionStorage.getItem('hotel-tycoon-reloaded-v4.0') !== '1'){
+              sessionStorage.setItem('hotel-tycoon-reloaded-v4.0', '1');
               window.location.reload();
             }
           }

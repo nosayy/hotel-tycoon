@@ -1,7 +1,8 @@
 'use strict';
-const APP_VERSION = 'v3.14.0';
-const SAVE_VERSION = 8;
+const APP_VERSION = 'v4.0.0';
+const SAVE_VERSION = 9;
 const CHANGELOG = [
+  { ver: 'v4.0.0', date: '03.12.2026', notes: 'Vizuálne oživený 2.5D canvas, ambientné zvuky svetov, tri sloty uloženia, ovládanie gamepadom a klávesnicou, heatmapa, pohľadnica a vylepšená prístupnosť.' },
   { ver: 'v3.14.0', date: '03.12.2026', notes: 'Ekonomika 4.0, dynamické ceny, tutoriál mesta, denné výzvy, rozšírený debug a reprodukovateľný balančný report.' },
   { ver: 'v3.12.0', date: '03.12.2026', notes: 'PR 4: Svety 1–3 (Mesto, Pláž, Hory) – Unikátne rozloženia hotelov (18–22 stavieb), dynamické súradnice izieb a služieb, 4 kapitoly s míľnikmi a skúškou pre každý svet, špecifické mechaniky (špičky v Meste, príliv/odliv a Beach Party na Pláži, tepelný okruh a mráz v Horách) a unikátne suroviny (Kontakty, Slnečné body, Energia).' },
   { ver: 'v3.11.0', date: '02.12.2026', notes: 'Veľký ekonomický a Hrateľný update: škálované odmeny úloh, Co-opu, VIP, RUSH a udalostí; opravy elektriny, vody a požiaru sa zapisujú do finančných výdavkov; režim vylepšenia zastaví po jednej hviezde až do opätovného vstupu; hygienický streak, alternatívny východ z parkoviska, trend hodnotenia, rozmanitejšie vzhľady hostí a nový AI personál Východného krídla.' },

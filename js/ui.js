@@ -564,7 +564,7 @@ function renderAutoBackupList(){
     list.textContent = t('Automatické zálohy dostupné iba v sólovej hre alebo u hostiteľa.');
     return;
   }
-  const key = role === 'host' ? 'mph_ult_1160_coop' : 'mph_ult_1160';
+  const key = role === 'host' ? 'mph_ult_1160_coop' : saveSlotKey();
   const backups = readAutoBackups(key);
   if(!backups.length){
     list.textContent = t('Automatické zálohy sa zobrazia po prvom uložení.');
@@ -734,7 +734,7 @@ $('bkExportBtn').onclick = () => {
     const aVer = typeof APP_VERSION !== 'undefined' ? APP_VERSION : 'v3.12.0';
     const data = (G && role === 'solo')
       ? { saveVersion: sVer, appVersion: aVer, S: G.S, quests: G.quests, qi: G.qi, reviews: G.reviews }
-      : readSaved(false);
+      : readSaved(false, getActiveSaveSlot());
     if(!data || !data.S){ setBkStatus('Zatiaľ nemáš žiadny uložený hotel!', false); return; }
     const b64 = btoa(unescape(encodeURIComponent(JSON.stringify(data))));
     $('backupText').value = b64;
@@ -753,12 +753,42 @@ $('bkImportBtn').onclick = () => {
     if(!migrated || !migrated.S || !Array.isArray(migrated.S.worlds)){
       setBkStatus('❌ Neplatný formát kódu zálohy.', false); return;
     }
-    persistSaveData('mph_ult_1160', migrated, jsonStr);
+    persistSaveData(saveSlotKey(), migrated, jsonStr);
     refreshSaveButton();
     if(G && role === 'solo'){ loadSavedDataIntoG(migrated); clearVisualCache(); }
     setBkStatus('✅ Hotel úspešne načítaný! Klikni na ▶ Pokračovať.');
   }catch(_){ setBkStatus('❌ Chybný alebo poškodený kód zálohy.', false); }
 };
+
+document.querySelectorAll('[data-save-slot]').forEach(button=>{
+  button.onclick=()=>{
+    const slot=Number(button.dataset.saveSlot);
+    if(!selectSaveSlot(slot))return;
+    refreshSaveButton();
+  };
+});
+if($('heatmapBtn'))$('heatmapBtn').onclick=()=>{
+  heatmapEnabled=!heatmapEnabled;
+  if(G&&G.S&&G.S.settings)G.S.settings.heatmap=heatmapEnabled;
+  $('heatmapBtn').setAttribute('aria-pressed',String(heatmapEnabled));
+  document.body.classList.toggle('heatmap-enabled',heatmapEnabled);
+  save();
+  if(typeof draw==='function')draw(0);
+};
+if($('postcardBtn'))$('postcardBtn').onclick=downloadPostcard;
+if($('contrastBtn'))$('contrastBtn').onclick=()=>{
+  const active=document.body.classList.toggle('high-contrast');
+  if(G&&G.S&&G.S.settings)G.S.settings.highContrast=active;
+  $('contrastBtn').setAttribute('aria-pressed',String(active));
+  try{localStorage.setItem('hotel_tycoon_high_contrast',active?'1':'0');}catch(_){}
+  save();
+};
+try{
+  if(localStorage.getItem('hotel_tycoon_high_contrast')==='1'){
+    document.body.classList.add('high-contrast');
+    if($('contrastBtn'))$('contrastBtn').setAttribute('aria-pressed','true');
+  }
+}catch(_){}
 
 $('staffBtn').onclick = () => { if(!G || inMenu()) return; jEnd(); manualUpOpen = false; lastStaffSig = ''; renderStaffModal(); document.body.classList.add('modal-staff'); };
 $('staffClose').onclick = () => document.body.classList.remove('modal-staff');
@@ -1121,16 +1151,112 @@ function upUI(){
 }
 
 window.addEventListener('keydown', e => {
+  if(e.defaultPrevented)return;
+  if(e.code==='Escape'){
+    if(document.body.classList.contains('photo-mode'))document.body.classList.remove('photo-mode');
+    else if(document.body.classList.contains('mobile-hud-open'))closeMobileHudMenu();
+    else if(document.body.classList.contains('up-open'))$('upClose').click();
+    return;
+  }
   if(inMenu() || isModalOpen() || (document.activeElement && (document.activeElement.tagName === 'INPUT' || document.activeElement.tagName === 'TEXTAREA'))) return;
   if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','KeyA','KeyD','KeyW','KeyS'].includes(e.code)){
     e.preventDefault(); if(keysDown) keysDown.add(e.code); applyKeysToJv();
+    return;
   }
+  if(e.repeat)return;
+  const action=Object.keys(shortcutBindings).find(key=>shortcutBindings[key]===e.code);
+  if(action){e.preventDefault();$(action).click();}
 });
 window.addEventListener('keyup', e => { if(keysDown && keysDown.delete(e.code)) applyKeysToJv(); });
+
+document.addEventListener('keydown',e=>{
+  if(document.querySelectorAll('dialog[open]').length)return;
+  const modal=Array.from(document.querySelectorAll('.modal-bg,#hqPanel,#up')).find(el=>getComputedStyle(el).display!=='none'&&el.getClientRects().length);
+  if(!modal)return;
+  if(e.key==='Escape'){
+    const close=modal.querySelector('button[id$="Close"],button[id$="close"]')||modal.querySelector('#confNo');
+    if(close)close.click();
+    return;
+  }
+  if(e.key==='Tab'){
+    const focusable=Array.from(modal.querySelectorAll('button:not(:disabled),input:not(:disabled),textarea:not(:disabled),select:not(:disabled),a[href]')).filter(el=>el.getClientRects().length);
+    if(!focusable.length)return;
+    const first=focusable[0],last=focusable[focusable.length-1];
+    if(e.shiftKey&&(document.activeElement===first||!modal.contains(document.activeElement))){e.preventDefault();last.focus();}
+    else if(!e.shiftKey&&(document.activeElement===last||!modal.contains(document.activeElement))){e.preventDefault();first.focus();}
+  }
+});
+
+function ensureButtonAccessible(button){
+  if(button.hasAttribute('aria-label'))return;
+  const label=button.getAttribute('title')||button.getAttribute('data-i18n')||button.textContent.trim();
+  if(label){button.setAttribute('aria-label',label.replace(/\s+/g,' ').slice(0,120));button.dataset.generatedAriaLabel='true';}
+}
+document.querySelectorAll('button').forEach(ensureButtonAccessible);
+document.addEventListener('click',event=>{
+  if(event.target.closest&&event.target.closest('button')&&typeof sfx.click==='function')sfx.click();
+});
+if(typeof MutationObserver!=='undefined'){
+  new MutationObserver(records=>records.forEach(record=>record.addedNodes.forEach(node=>{
+    if(node.nodeType!==1)return;
+    if(node.matches&&node.matches('button'))ensureButtonAccessible(node);
+    if(node.querySelectorAll)node.querySelectorAll('button').forEach(ensureButtonAccessible);
+  }))).observe(document.body,{childList:true,subtree:true});
+}
+
+const DEFAULT_SHORTCUTS={heatmapBtn:'KeyH',postcardBtn:'KeyP',contrastBtn:'KeyC',mobileHudMenuBtn:'KeyM'};
+let shortcutBindings={...DEFAULT_SHORTCUTS};
+try{
+  const stored=JSON.parse(localStorage.getItem('hotel_tycoon_shortcuts')||'{}');
+  const used=new Set();
+  for(const action of Object.keys(DEFAULT_SHORTCUTS)){
+    const code=stored[action]||DEFAULT_SHORTCUTS[action];
+    if(/^Key[BCEFGHIJKLMNOPQRTUVXYZ]$|^Digit[0-9]$|^F[2-9]$/.test(code)&&!used.has(code)){
+      shortcutBindings[action]=code;used.add(code);
+    }
+  }
+}catch(_){}
+
+function openShortcutSettings(){
+  closeMobileHudMenu();
+  let dialog=$('shortcutDialog');
+  if(!dialog){
+    dialog=document.createElement('dialog');dialog.id='shortcutDialog';
+    document.body.appendChild(dialog);
+  }
+  dialog.innerHTML='';
+  const heading=document.createElement('h2');heading.textContent=t('Klávesové skratky');dialog.appendChild(heading);
+  const names={heatmapBtn:'Heatmapa',postcardBtn:'Stiahnuť pohľadnicu',contrastBtn:'Vysoký kontrast',mobileHudMenuBtn:'Menu'};
+  Object.entries(shortcutBindings).forEach(([action,code])=>{
+    const label=document.createElement('label');label.textContent=t(names[action])+' ';
+    const input=document.createElement('input');input.value=code;input.readOnly=true;
+    input.setAttribute('aria-label',t(names[action]));input.dataset.shortcutAction=action;
+    input.onkeydown=e=>{
+      if(e.key==='Tab'||e.key==='Escape')return;
+      e.preventDefault();e.stopPropagation();
+      if(!/^Key[BCEFGHIJKLMNOPQRTUVXYZ]$|^Digit[0-9]$|^F[2-9]$/.test(e.code))return;
+      if(Object.entries(shortcutBindings).some(([other,value])=>other!==action&&value===e.code))return;
+      shortcutBindings[action]=e.code;input.value=e.code;
+      try{localStorage.setItem('hotel_tycoon_shortcuts',JSON.stringify(shortcutBindings));}catch(_){}
+    };
+    label.appendChild(input);dialog.appendChild(label);
+  });
+  const help=document.createElement('p');help.textContent=t('Vyber pole a stlač kláves. Pohyb a Escape sú rezervované.');dialog.appendChild(help);
+  const close=document.createElement('button');close.textContent=t('Zavrieť');close.onclick=()=>dialog.close();dialog.appendChild(close);
+  dialog.showModal();
+}
+if($('shortcutsBtn'))$('shortcutsBtn').onclick=openShortcutSettings;
 
 cv.addEventListener('pointerdown', e => {
   if(document.body.classList.contains('emote-open')) closeEmoteBar();
   if(inMenu() || isModalOpen()) return;
+  if(!REDUCED_MOTION&&juiceBursts.length<12){
+    const rect=cv.getBoundingClientRect();
+    const px=camX+(e.clientX-rect.left-W/2)/camZoom,py=camY+(e.clientY-rect.top-H/2)/camZoom;
+    const building=done().find(b=>Math.abs(px-b[3])<=b[5]/2&&Math.abs(py-b[4])<=b[6]/2);
+    juiceBursts.push({x:building?building[3]:px,y:building?building[4]:py,w:building?building[5]:0,h:building?building[6]:0,t:0,life:.35,scale:.35});
+    spawnSparks(px,py,building?7:4,'star');
+  }
   if(joy && !e.isPrimary) return;
 
   if(typeof initAudio === 'function') initAudio();
@@ -1171,13 +1297,25 @@ function begin(old){
   if(typeof clearClaimedIds === 'function') clearClaimedIds(); else claimedActionIds.clear();
   clearVisualCache(); chatBubbles = []; mapPins = [];
   G = fresh();
+  normalizePR7State(G.S);
+  heatmapEnabled=G.S.settings.heatmap;
+  document.body.classList.toggle('heatmap-enabled',heatmapEnabled);
+  document.body.classList.toggle('high-contrast',G.S.settings.highContrast);
+  if($('heatmapBtn'))$('heatmapBtn').setAttribute('aria-pressed',String(heatmapEnabled));
+  if($('contrastBtn'))$('contrastBtn').setAttribute('aria-pressed',String(G.S.settings.highContrast));
   if(old && sv){
     loadSavedDataIntoG(sv);
   }else{
-    try{ localStorage.removeItem('mph_ult_1160'); }catch(_){}
+    try{ localStorage.removeItem(saveSlotKey()); }catch(_){}
+    try{G.S.settings.highContrast=localStorage.getItem('hotel_tycoon_high_contrast')==='1';}catch(_){}
     refreshSaveButton();
   }
   const curW = curWorldId();
+  heatmapEnabled=G.S.settings.heatmap;
+  document.body.classList.toggle('heatmap-enabled',heatmapEnabled);
+  document.body.classList.toggle('high-contrast',G.S.settings.highContrast);
+  $('heatmapBtn').setAttribute('aria-pressed',String(heatmapEnabled));
+  $('contrastBtn').setAttribute('aria-pressed',String(G.S.settings.highContrast));
   syncWorldLayoutGlobals(curW);
   if(typeof clearNavCache === 'function') clearNavCache();
 
