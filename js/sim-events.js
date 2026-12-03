@@ -5,6 +5,7 @@ const FILMS = [
   { id: 'drama', icon: '🎭', name: 'Dráma', likes: ['millionaire', 'business'] }
 ];
 const filmLikes = typ => !!(G && G.film && G.film.likes.includes(typ));
+
 function updateFilm(dt){
   if(!G || !G.S || !hasT('cinema')) return;
   G.filmT = (G.filmT == null ? 0 : G.filmT) - dt;
@@ -22,6 +23,7 @@ const SEASONS = [
   { id: 'festival', icon: '🎉', name: 'Festival', types: ['nightclub', 'bowling', 'casino'] },
   { id: 'congress', icon: '💼', name: 'Veľtrh', types: ['congress', 'heli', 'vipwing'] }
 ];
+
 function updateSeason(dt){
   if(G.season){ G.season.t -= dt; if(G.season.t <= 0) G.season = null; return; }
   G.seasonWait = (G.seasonWait == null ? 90 : G.seasonWait) - dt;
@@ -59,6 +61,156 @@ function specialMult(type, sp, arr){
   return 1;
 }
 
+/* ===== MECHANIKY SVETOV 1–3 (PR 4) ===== */
+
+/* 1. MESTO: Dopravné špičky a Tématické kongresy */
+const CITY_CONGRESSES = [
+  { name: 'IT & AI Summit', boost: 'heli', gain: 15 },
+  { name: 'Módny týždeň (Fashion Week)', boost: 'boutique', gain: 18 },
+  { name: 'Medzinárodné finančné fórum', boost: 'casino', gain: 22 }
+];
+
+function updateCityMechanics(dt, ws){
+  const env = ws.env || (ws.env = makeDefaultWorldEnv(0));
+
+  /* Dopravná špička */
+  if(!env.trafficRush){
+    env.rushTimer -= dt;
+    if(env.rushTimer <= 0 && curBuilt() >= 2){
+      env.trafficRush = true;
+      env.rushDuration = 35;
+      env.rushTimer = 110;
+      fx(580, 1120, t('🏙️ RANNÁ BIZNIS ŠPIČKA! Nával podnikateľov!'));
+      snd('alarm');
+    }
+  }else{
+    env.rushDuration -= dt;
+    if(Math.random() < 0.45 * dt && G.q.length < 7){
+      if(typeof spawnGuestAtEntrance === 'function'){
+        spawnGuestAtEntrance(true, false, 0, false);
+      }
+    }
+    if(env.rushDuration <= 0){
+      env.trafficRush = false;
+      const contactsGained = 4 + Math.floor(Math.random() * 4);
+      ws.resource = (ws.resource || 0) + contactsGained;
+      fx(580, 890, t('🤝 Biznis špička skončila: +{amount} kontaktov', { amount: contactsGained }));
+      snd('cash', 580, 890);
+    }
+  }
+
+  /* Tematický kongres v sále */
+  if(hasT('congress')){
+    env.congressTimer = (env.congressTimer || 180) - dt;
+    if(env.congressTimer <= 0){
+      env.congressTimer = 190;
+      const pick = CITY_CONGRESSES[Math.floor(Math.random() * CITY_CONGRESSES.length)];
+      env.congressName = pick.name;
+      ws.resource = (ws.resource || 0) + pick.gain;
+      fx(CONG_ROOM.x + 140, CONG_ROOM.y + 40, t('🏛️ KONGRES: {name}! +{amount} kontaktov', { name: pick.name, amount: pick.gain }));
+      snd('boost', CONG_ROOM.x + 140, CONG_ROOM.y + 40);
+      burst(CONG_ROOM.x + 140, CONG_ROOM.y + 40);
+    }
+  }
+}
+
+/* 2. PLÁŽ: Príliv/odliv, Beach Party a dážď */
+function updateBeachMechanics(dt, ws){
+  const env = ws.env || (ws.env = makeDefaultWorldEnv(1));
+
+  /* Cyklus prílivu a odlivu (tide: 0 = odliv, 1 = plný príliv) */
+  env.tide = (env.tide || 0) + (env.tideDir || 1) * (env.tideSpeed || 0.05) * dt;
+  if(env.tide >= 1){ env.tide = 1; env.tideDir = -1; }
+  else if(env.tide <= 0){ env.tide = 0; env.tideDir = 1; }
+
+  /* Zber slnečných bodov počas dňa (ak neprší) */
+  if(!env.rain && typeof getNightLevel === 'function' && getNightLevel(nowt() / 1000) < 0.4){
+    ws.resource = (ws.resource || 0) + 0.06 * dt;
+  }
+
+  /* Počasie: dážď / búrka */
+  env.rainTimer = (env.rainTimer || 140) - dt;
+  if(env.rainTimer <= 0){
+    env.rain = !env.rain;
+    env.rainTimer = env.rain ? 40 : 150;
+    if(env.rain){
+      fx(580, 960, t('🌧️ Letná búrka na pláži! Hostia utekajú do baru.'));
+      snd('alarm');
+    }else{
+      fx(580, 960, t('☀️ Slnko vyšlo! Pláž je opäť plná.'));
+      snd('boost', 580, 960);
+    }
+  }
+
+  /* Večerná Beach Party */
+  if(!env.partyActive && typeof getNightLevel === 'function' && getNightLevel(nowt() / 1000) > 0.6 && (ws.resource || 0) >= 15 && curBuilt() >= 3){
+    if(Math.random() < 0.15 * dt){
+      env.partyActive = true;
+      env.partyRem = 30;
+      ws.resource = Math.max(0, (ws.resource || 0) - 15);
+      fx(580, 960, t('🏖️ VEČERNÁ BEACH PARTY! 2x sprepitné!'));
+      burst(580, 960); snd('boost', 580, 960);
+    }
+  }else if(env.partyActive){
+    env.partyRem -= dt;
+    if(env.partyRem <= 0) env.partyActive = false;
+  }
+}
+
+/* 3. HORY: Tepelný okruh, mráz a zásobovací vrtuľník */
+function updateMountainMechanics(dt, ws){
+  const env = ws.env || (ws.env = makeDefaultWorldEnv(2));
+
+  /* Tepelný okruh a spotreba energie na vyhrievanie */
+  const heatDrain = (curBuilt() * 0.4 + 2) * dt;
+  if((ws.resource || 0) > 0){
+    ws.resource = Math.max(0, ws.resource - heatDrain * 0.1);
+    env.heatLevel = Math.min(100, (env.heatLevel || 100) + 5 * dt);
+    env.frozenPipes = false;
+  }else{
+    env.heatLevel = Math.max(0, (env.heatLevel || 100) - 6 * dt);
+    if(env.heatLevel <= 0 && !env.frozenPipes){
+      env.frozenPipes = true;
+      fx(WATER_VALVE[0], WATER_VALVE[1] - 40, t('❄️ MRÁZ! Potrubie vody zamrzlo! Doplň energiu.'));
+      snd('alarm');
+    }
+  }
+
+  /* Produkcia energie z geotermálnej elektrárne a termálnych prameňov */
+  if(hasT('congress')){
+    ws.resource = (ws.resource || 0) + 0.35 * dt;
+  }
+  if(hasT('sauna')){
+    ws.resource = (ws.resource || 0) + 0.15 * dt;
+  }
+
+  /* Snehová búrka (Blizzard) */
+  if(!env.blizzard){
+    env.blizzardTimer = (env.blizzardTimer || 160) - dt;
+    if(env.blizzardTimer <= 0 && curBuilt() >= 2){
+      env.blizzard = true;
+      env.blizzardDuration = 35;
+      env.blizzardTimer = 170;
+      fx(580, 960, t('🏔️ SNEHOVÁ KALAMITA! Cesta k hotelu je odrezaná.'));
+      snd('alarm');
+    }
+  }else{
+    env.blizzardDuration -= dt;
+    if(env.blizzardDuration <= 0){
+      env.blizzard = false;
+      fx(580, 960, t('☀️ Kalamita ustúpila, cesty sú opäť prejazdné.'));
+    }
+  }
+}
+
+function updateWorldMechanics(dt){
+  if(!G || !G.S) return;
+  const wId = curWorldId(), ws = getWorldState();
+  if(wId === 0) updateCityMechanics(dt, ws);
+  else if(wId === 1) updateBeachMechanics(dt, ws);
+  else if(wId === 2) updateMountainMechanics(dt, ws);
+}
+
 function updateHotSpot(dt){
   if(!G || !G.S) return;
   G.simT = (G.simT || 0) + dt;
@@ -68,6 +220,7 @@ function updateHotSpot(dt){
     const wr = worldRule();
     fx(OFF_ZONE[0], OFF_ZONE[1] - 110, t('🌍 {name}: {description}', { name: t(wr.name), description: t(wr.desc) }));
   }
+  updateWorldMechanics(dt);
   updateSeason(dt);
   updateFilm(dt);
   if(G.hot){
@@ -86,4 +239,3 @@ function updateHotSpot(dt){
   fx(OFF_ZONE[0], OFF_ZONE[1] - 60, t('🔥 {name} ×2 tržby (60 s)', { name: t(b ? b[0] : typeKey) }));
   snd('cash', OFF_ZONE[0], OFF_ZONE[1]);
 }
-
