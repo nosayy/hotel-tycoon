@@ -23,6 +23,7 @@ function setupTestEnvironment(){
     window: {},
     document: {
       getElementById: () => ({
+        getContext: () => ({}),
         style: {},
         classList: { add(){}, remove(){}, toggle(){}, contains: () => false },
         textContent: '',
@@ -44,7 +45,10 @@ function setupTestEnvironment(){
       setItem(k, v){ this.store[k] = String(v); },
       removeItem(k){ delete this.store[k]; }
     },
-    navigator: { vibrate(){}, clipboard: { writeText: async () => {} } }
+    navigator: { vibrate(){}, clipboard: { writeText: async () => {} } },
+    sfx: {},
+    vibe(){},
+    setTimeout(){}
   };
   sandbox.window = sandbox;
   sandbox.global = sandbox;
@@ -57,11 +61,24 @@ function setupTestEnvironment(){
 
   runFile('js/config.js');
   runFile('js/state.js');
+  runFile('js/economy.js');
   runFile('js/nav.js');
   runFile('js/sim-events.js');
   runFile('js/lang.js');
 
-  return sandbox;
+  // Top-level let/const bindings in classic scripts are not window properties.
+  const api = { ...sandbox };
+  for(const name of ['G', 'WORLD_DEFS', 'ROOM_W', 'ROOMX', 'getWorldState']){
+    Object.defineProperty(api, name, {
+      get: () => vm.runInNewContext(name, sandbox),
+      set: value => {
+        sandbox.__testValue = value;
+        vm.runInNewContext(name + ' = __testValue', sandbox);
+        delete sandbox.__testValue;
+      }
+    });
+  }
+  return api;
 }
 
 test('Svet 0, 1 a 2 majú 18–22 stavieb a unikátne rozloženie', () => {
@@ -146,6 +163,7 @@ test('Mechaniky prostredia: Príliv na pláži a Mráz v horách', () => {
 test('verifyStateIntegrity zachováva a validuje novú štruktúru kapitol a prostredia', () => {
   const env = setupTestEnvironment();
   const g = env.fresh();
+  env.G = g;
   g.S.worlds[0].chapterIndex = 999;
   g.S.worlds[1].env = null;
 
@@ -153,4 +171,22 @@ test('verifyStateIntegrity zachováva a validuje novú štruktúru kapitol a pro
   assert.ok(fixes > 0);
   assert.ok(g.S.worlds[0].chapterIndex <= env.WORLD_DEFS[0].chapters.length - 1);
   assert.ok(typeof g.S.worlds[1].env === 'object');
+  assert.notEqual(g.S.worlds[1].env, null);
+});
+
+test('Číslo kapitoly sa normalizuje aj pri načítaní uloženej hry', () => {
+  for(const [invalid, expected] of [[999, 3], [-1, 0], [1.5, 1], [NaN, 0]]){
+    const env = setupTestEnvironment();
+    const saved = env.fresh();
+    saved.S.worlds[0].chapterIndex = invalid;
+    const migrated = env.migrateSave(saved);
+    const idx = migrated.S.worlds[0].chapterIndex;
+    assert.equal(idx, expected);
+    assert.ok(Number.isInteger(idx));
+    assert.ok(idx >= 0 && idx < env.WORLD_DEFS[0].chapters.length);
+    env.G = env.fresh();
+    env.G.S.worlds[0].chapterIndex = invalid;
+    assert.ok(env.verifyStateIntegrity(env.G) > 0);
+    assert.equal(env.G.S.worlds[0].chapterIndex, expected);
+  }
 });
