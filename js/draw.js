@@ -1,4 +1,4 @@
-/* ===== Fáza 4: deň/noc, efekty, častice ===== */
+/* ===== Fáza 4: deň/noc, efekty, častice, prostredia svetov 1–3 ===== */
 const LAMP_SPOTS = [[280,415],[580,415],[880,415],[1125,415],[280,640],[580,640],[880,640],[1125,640],[450,955],[710,955],[1445,415],[1445,640],[1850,415],[1850,640]];
 const DAY_CYCLE_SEC = 300;
 const CONFETTI_COLS = ['#ff4d6d', '#ffd23f', '#4ade80', '#38bdf8', '#c084fc', '#ff9f43'];
@@ -61,6 +61,8 @@ function drawParticle(ctx, pt){
     ctx.fillStyle = pt.kind === 'water' ? '#38bdf8' : 'rgba(186,230,253,0.85)'; ctx.strokeStyle = 'rgba(255,255,255,0.8)'; ctx.lineWidth = 1;
     ctx.beginPath(); ctx.arc(pt.x, pt.y, sz * 0.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
     ctx.fillStyle = 'rgba(255,255,255,0.8)'; ctx.beginPath(); ctx.arc(pt.x - sz * 0.15, pt.y - sz * 0.15, sz * 0.14, 0, Math.PI * 2); ctx.fill();
+  }else if(pt.kind === 'snow'){
+    ctx.fillStyle = 'rgba(255,255,255,0.92)'; ctx.beginPath(); ctx.arc(pt.x, pt.y, sz * 0.4, 0, Math.PI * 2); ctx.fill();
   }else{
     ctx.fillStyle = pt.c; ctx.beginPath(); ctx.arc(pt.x, pt.y, sz * 0.5, 0, Math.PI * 2); ctx.fill();
   }
@@ -249,6 +251,9 @@ function drawTreeC(ctx, tx, ty, wId, sc = 1){
     ctx.beginPath(); ctx.arc(16, -24, 19, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
     ctx.fillStyle = light; ctx.beginPath(); ctx.arc(0, -38, 22, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
     ctx.fillStyle = 'rgba(255,255,255,0.4)'; ctx.beginPath(); ctx.ellipse(-7, -46, 8, 5, -0.5, 0, Math.PI * 2); ctx.fill();
+    if(wId === 2){
+      ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.ellipse(0, -56, 12, 6, 0, 0, Math.PI * 2); ctx.fill();
+    }
   }
   ctx.restore();
 }
@@ -285,9 +290,9 @@ function rebuildStaticBg(){
   const c = bgCtx;
   const wId = curWorldId(), rl = curRl();
   const extThemes = [
-    { out: '#58bd4f', turfAlt: '#66cb5c', path: '#6b7a92', mat: '#dc2626', carpet: '#b91c1c', carpetTrim: '#fde047', sign: 'GRAND HOTEL' },
-    { out: '#f9de85', turfAlt: '#f3d676', path: '#0284c7', mat: '#f97316', carpet: '#0ea5e9', carpetTrim: '#fef08a', sign: 'BEACH RESORT' },
-    { out: '#dbeafe', turfAlt: '#cbd5e1', path: '#64748b', mat: '#15803d', carpet: '#1d4ed8', carpetTrim: '#bae6fd', sign: 'ALPINE LODGE' },
+    { out: '#58bd4f', turfAlt: '#66cb5c', path: '#6b7a92', mat: '#dc2626', carpet: '#b91c1c', carpetTrim: '#fde047', sign: 'METROPOLITAN GRAND HOTEL' },
+    { out: '#facc15', turfAlt: '#fde047', path: '#0284c7', mat: '#f97316', carpet: '#0ea5e9', carpetTrim: '#fef08a', sign: 'SUNSET BEACH RESORT' },
+    { out: '#e2e8f0', turfAlt: '#cbd5e1', path: '#475569', mat: '#15803d', carpet: '#1d4ed8', carpetTrim: '#bae6fd', sign: 'ALPINE SKI RESORT' },
     { out: '#2f9a63', turfAlt: '#39ad71', path: '#5b4388', mat: '#eab308', carpet: '#7e22ce', carpetTrim: '#fde047', sign: 'ROYAL PALACE' },
     { out: '#1fa6dc', turfAlt: '#35bdee', path: '#1f4670', mat: '#06b6d4', carpet: '#0891b2', carpetTrim: '#38bdf8', sign: 'CYBER ISLAND' },
     { out: '#dba94a', turfAlt: '#e6b85a', path: '#a9794a', mat: '#eab308', carpet: '#ca8a04', carpetTrim: '#fef08a', sign: 'SAFARI RESORT' }
@@ -332,9 +337,9 @@ function rebuildStaticBg(){
   const floorW = WORLD_W - 44;
   rrC(c, 26, 44, floorW, 1138, 'rgba(15,23,42,0.25)', 20);
 
-  const baseFloor = activeTheme.floor || (wId === 0 ? '#f3ecde' : (wId === 3 ? '#4b2a8e' : wId === 4 ? '#0d5d86' : wId === 5 ? '#fbe7b0' : (floorPatterns[wId] || '#e6ecf2')));
+  const baseFloor = activeTheme.floor || (wId === 0 ? '#f3ecde' : (wId === 1 ? '#fef08a' : wId === 2 ? '#e0f2fe' : wId === 3 ? '#4b2a8e' : wId === 4 ? '#0d5d86' : '#fbe7b0'));
   rrC(c, 20, 35, floorW, 1135, baseFloor, 18);
-  drawFloorTilesC(c, 20, 35, floorW, 1135, wId === 3 ? 'rgba(255,214,64,0.26)' : wId === 4 ? 'rgba(80,235,255,0.26)' : 'rgba(150,110,60,0.13)', 64);
+  drawFloorTilesC(c, 20, 35, floorW, 1135, wId === 1 ? 'rgba(14,116,144,0.18)' : wId === 2 ? 'rgba(29,78,216,0.18)' : wId === 3 ? 'rgba(255,214,64,0.26)' : 'rgba(150,110,60,0.13)', 64);
 
   const carpetCol = activeTheme.carpet || thm.carpet;
   rrC(c, 528, 895, 104, 245, carpetCol, 10);
@@ -348,8 +353,8 @@ function rebuildStaticBg(){
 
   LAMP_SPOTS.forEach(([lx, ly]) => drawWallLampC(c, lx, ly, 36));
 
-  const wallTop = activeTheme.wallTop || (wId === 3 ? '#581c87' : wId === 4 ? '#0369a1' : wId === 5 ? '#78350f' : '#f1dfbd');
-  const wallFront = activeTheme.wallFront || (wId === 3 ? '#3b0764' : wId === 4 ? '#082f49' : wId === 5 ? '#451a03' : '#b5834f');
+  const wallTop = activeTheme.wallTop || (wId === 1 ? '#bae6fd' : wId === 2 ? '#f1f5f9' : wId === 3 ? '#581c87' : '#f1dfbd');
+  const wallFront = activeTheme.wallFront || (wId === 1 ? '#0369a1' : wId === 2 ? '#64748b' : wId === 3 ? '#3b0764' : '#b5834f');
   box25DC(c, 20, 26, floorW, 16, wallTop, wallFront, 9, 6, '#0f172a');
   box25DC(c, 20, 26, 16, 1144, wallTop, wallFront, 8, 6, '#0f172a');
   box25DC(c, WORLD_W - 36, 26, 16, 1144, wallTop, wallFront, 8, 6, '#0f172a');
@@ -369,7 +374,7 @@ function rebuildStaticBg(){
   c.font = '20px serif'; c.fillText('📦', SUP_ROOM.x + 115, SUP_ROOM.y + 56);
   rrC(c, SUP_ROOM.x + 18, SUP_ROOM.y - 8, 132, 16, '#1e293b', 6);
   c.fillStyle = '#fde047'; c.font = '900 9.5px "Nunito",sans-serif';
-  c.fillText(has('Sklad 2 (Rozšírenie)') ? '📦 SKLAD I & II (+3)' : '📦 SKLAD ZÁSOB', SUP_ROOM.x + 84, SUP_ROOM.y + 3);
+  c.fillText(has('Sklad 2 (Rozšírenie)') || has('Sklad 2 (Plážový Sklad)') || has('Zásobovací Sklad 2') ? '📦 SKLAD I & II (+3)' : '📦 SKLAD ZÁSOB', SUP_ROOM.x + 84, SUP_ROOM.y + 3);
 
   rrC(c, WC_ROOM.x, WC_ROOM.y, WC_ROOM.w, WC_ROOM.h, bathPattern, 8);
   drawRoomShellC(c, WC_ROOM.x, WC_ROOM.y, WC_ROOM.w, WC_ROOM.h, wallTop, wallFront, 'right', WC_ROOM.doorY, 54);
@@ -535,7 +540,7 @@ function rebuildStaticBg(){
       c.fillRect(px + 30 + i * 110, py + 15, 6, ph - 30);
     }
     c.fillStyle = '#fde047'; c.font = '900 10px "Nunito",sans-serif'; c.textAlign = 'center';
-    c.fillText('🅿️ VIP PARKOVISKO', px + pw / 2, py + 22);
+    c.fillText(wId === 1 ? '⚓ PRÍSTAV PRE JACHTY' : (wId === 2 ? '🚠 LANOVKA & PARKOVISKO' : '🅿️ VIP PARKOVISKO'), px + pw / 2, py + 22);
   }
   if(hasT('aquapark')){
     const { x: rx, y: ry, w: rw, h: rh } = AQUA_ROOM;
@@ -544,7 +549,7 @@ function rebuildStaticBg(){
     rrC(c, rx + 28, ry + 28, 70, 20, '#facc15', 8); rrStrokeC(c, rx + 28, ry + 28, 70, 20, '#1e293b', 1.8, 8);
     rrC(c, rx + rw - 98, ry + 28, 70, 20, '#f472b6', 8); rrStrokeC(c, rx + rw - 98, ry + 28, 70, 20, '#1e293b', 1.8, 8);
     c.fillStyle = '#fff'; c.font = '900 14px "Nunito",sans-serif'; c.textAlign = 'center';
-    c.fillText('🌊 AQUAPARK & TOBOGANY 🏄', rx + rw / 2, ry + rh / 2 + 12);
+    c.fillText(wId === 1 ? '🛟 ZÁCHRANNÁ VEŽA & SURF 🏄' : (wId === 2 ? '⛷️ LANOVKA & SKI VLEK 🎿' : '🌊 AQUAPARK & TOBOGANY 🏄'), rx + rw / 2, ry + rh / 2 + 12);
   }
   if(hasT('massage')){
     const { x: rx, y: ry, w: rw, h: rh, doorY } = MASSAGE_ROOM;
@@ -593,7 +598,7 @@ function rebuildStaticBg(){
     rrC(c, rx + 85, ry + 68, rw - 170, 60, '#e2e8f0', 6);
     c.font = '18px serif'; c.fillText('🎤', rx + rw / 2, ry + 42); c.fillText('💐', rx + rw / 2, ry + 104);
     rrC(c, rx + 45, ry - 8, 190, 16, '#1e293b', 6);
-    c.fillStyle = '#fde047'; c.font = '900 9.5px "Nunito",sans-serif'; c.fillText('🏛️ KONGRES & SVADBY', rx + 140, ry + 3);
+    c.fillStyle = '#fde047'; c.font = '900 9.5px "Nunito",sans-serif'; c.fillText(wId === 2 ? '⚡ GEOTERMÁLNA ELEKTRÁREŇ' : '🏛️ KONGRES & SVADBY', rx + 140, ry + 3);
   }
   if(hasT('boutique')){
     const { x: rx, y: ry, w: rw, h: rh, doorY } = BOUTIQUE_ROOM;
@@ -650,15 +655,16 @@ function rebuildStaticBg(){
     c.fillStyle = '#fde047'; c.font = '900 9.5px "Nunito",sans-serif'; c.fillText('👑 SÚKROMNÉ VIP KRÍDLO', rx + 140, ry + 3);
   }
 
+  const rw = getRoomW(), rh = getRoomH(), hw = rw / 2, hh = rh / 2;
   for(let r = 0; r < nrooms(); r++){
-    const [rx, ry] = ROOMX[r], lvl = rl[r] || 1, hw = ROOM_W / 2, hh = ROOM_H / 2;
+    const [rx, ry] = getRoomPos(r), lvl = rl[r] || 1;
     const isVipSuite = (r === 3 || r === 7);
 
-    rrC(c, rx - hw, ry - hh, ROOM_W, ROOM_H, isVipSuite ? '#fef3c7' : woodPattern, 8);
+    rrC(c, rx - hw, ry - hh, rw, rh, isVipSuite ? '#fef3c7' : (wId === 2 ? '#d49a60' : woodPattern), 8);
     rrC(c, rx - 36, ry - 26, 86, 62, isVipSuite ? '#a855f7' : (lvl >= 3 ? '#facc15' : lvl === 2 ? '#e11d48' : '#0284c7'), 8);
     rrStrokeC(c, rx - 36, ry - 26, 86, 62, '#fde047', 1.8, 8);
 
-    drawRoomShellC(c, rx - hw, ry - hh, ROOM_W, ROOM_H, isVipSuite ? '#7e22ce' : wallTop, isVipSuite ? '#581c87' : wallFront, 'bottom', rx, 56);
+    drawRoomShellC(c, rx - hw, ry - hh, rw, rh, isVipSuite ? '#7e22ce' : wallTop, isVipSuite ? '#581c87' : wallFront, 'bottom', rx, 56);
 
     rrC(c, rx + 36, ry - hh + 12, hw - 48, 56, bathPattern, 4);
     box25DC(c, rx + 28, ry - hh + 12, 10, 56, wallTop, wallFront, 5, 2, '#1e293b');
@@ -680,7 +686,8 @@ function rebuildStaticBg(){
 
     rrC(c, rx - 48, ry - hh - 8, 96, 16, isVipSuite ? '#7e22ce' : '#1e293b', 6);
     c.fillStyle = '#fde047'; c.font = '900 9.5px "Nunito",sans-serif'; c.textAlign = 'center';
-    c.fillText((isVipSuite ? '👑 VIP ' : 'IZBA ') + (r + 1) + ' ' + '★'.repeat(lvl), rx, ry - hh + 3);
+    const rName = wId === 1 ? 'BUNGALOV ' : (wId === 2 ? 'CHATA ' : 'IZBA ');
+    c.fillText((isVipSuite ? '👑 VIP ' : rName) + (r + 1) + ' ' + '★'.repeat(lvl), rx, ry - hh + 3);
   }
 
   bgDirty = false;
@@ -948,7 +955,6 @@ function drawEdgeArrows(now){
   }
 }
 
-/* Smerová šípka ku Co-op partnerovi */
 function drawCoopPartnerArrow(){
   if(!G || inMenu() || isModalOpen()) return;
   if(net && connected() && G.p[1]){
@@ -1010,6 +1016,29 @@ function draw(dt = 0.016){
     rebuildStaticBg();
   }
   x.drawImage(bgCanvas, 0, 0);
+
+  /* Svet 1: Príliv vody na pláži */
+  const ws = getWorldState();
+  if(wId === 1 && ws.env){
+    const tideH = Math.sin(now * 0.8) * 18 + (ws.env.tide || 0) * 45;
+    x.fillStyle = 'rgba(14,165,233,0.32)';
+    x.beginPath();
+    x.moveTo(0, 1220 - tideH);
+    for(let wx = 0; wx <= WORLD_W; wx += 60){
+      x.lineTo(wx, 1220 - tideH + Math.sin(now * 2.5 + wx * 0.02) * 6);
+    }
+    x.lineTo(WORLD_W, 1245);
+    x.lineTo(0, 1245);
+    x.closePath();
+    x.fill();
+  }
+
+  /* Svet 2: Mráz a para zo zrubov */
+  if(wId === 2 && ws.env && ws.env.frozenPipes){
+    x.strokeStyle = 'rgba(186,230,253,0.55)'; x.lineWidth = 3;
+    x.strokeRect(WATER_VALVE[0] - 18, WATER_VALVE[1] - 18, 36, 36);
+    drawRoomBadge(WATER_VALVE[0], WATER_VALVE[1] - 26, '❄️ ZAMRZNUTÉ POTRUBIE', '#0369a1', '#e0f2fe', '#38bdf8');
+  }
 
   drawRoomBadge(SUP_ROOM.x + 88, SUP_ROOM.y + 84, '🧻 ZÁSOBY: ∞', 'rgba(15,23,42,0.92)', '#fde047', '#f59e0b');
 
@@ -1077,7 +1106,7 @@ function draw(dt = 0.016){
     rr(155, 63, 340, 94, '#38bdf8', 10);
     x.strokeStyle = 'rgba(255,255,255,0.45)'; x.lineWidth = 2;
     for(let wy = 82; wy <= 138; wy += 24){ x.beginPath(); x.moveTo(175 + Math.sin(now * 2 + wy) * 8, wy); x.lineTo(475 + Math.sin(now * 2 + wy) * 8, wy); x.stroke(); }
-    x.font = '20px serif'; x.fillStyle = '#fff'; x.fillText('🏊 BAZÉN & PLÁŽ', 325, 115);
+    x.font = '20px serif'; x.fillStyle = '#fff'; x.fillText(wId === 1 ? '🏖️ LAGÚNA & KORAL' : '🏊 BAZÉN & PLÁŽ', 325, 115);
     G.pool.forEach(pl => { if(pl.cash > 0) drawCashPile(pl.x, pl.y + 15, pl.cash); });
   }
   if(hasT('sauna')){
@@ -1127,9 +1156,9 @@ function draw(dt = 0.016){
   if(hasT('vipwing')) drawAttractionCash(G.vipwing, 45);
   if(hasT('parking')) drawAttractionCash(G.parking, -22);
 
-  const ws = getWorldState(), rl = ws.rl || [1,1,1,1,1,1,1,1];
+  const rl = ws.rl || [1,1,1,1,1,1,1,1];
   for(let r = 0; r < nrooms(); r++){
-    const [rx, ry] = ROOMX[r], lvl = rl[r] || 1, rm = G.rooms[r];
+    const [rx, ry] = getRoomPos(r), lvl = rl[r] || 1, rm = G.rooms[r];
     if(rm.st === 2){
       rr(rx - 30, ry - 12, 62, 34, 'rgba(161,98,7,0.75)', 10);
       x.font = '18px serif'; x.textAlign = 'center'; x.fillText('🧹🧺', rx, ry + 11);
@@ -1337,13 +1366,20 @@ function draw(dt = 0.016){
   if(evAct && evAct.type === 'blackout'){
     x.fillStyle = 'rgba(2,6,23,0.22)';
     x.fillRect(0, 0, W, H);
-  }else if(G.dynEv && G.dynEv.weather > 0){
+  }else if((G.dynEv && G.dynEv.weather > 0) || (wId === 1 && ws.env && ws.env.rain)){
     x.strokeStyle = 'rgba(186,230,253,0.32)';
     x.lineWidth = 1.5;
     for(let r = 0; r < 16; r++){
       const rx = ((r * 97 + now * 280) % (W + 80)) - 40;
       const ry = ((r * 131 + now * 520) % (H + 80)) - 40;
       x.beginPath(); x.moveTo(rx, ry); x.lineTo(rx - 10, ry + 22); x.stroke();
+    }
+  }else if(wId === 2 && ws.env && ws.env.blizzard){
+    x.fillStyle = 'rgba(255,255,255,0.75)';
+    for(let s = 0; s < 24; s++){
+      const sx = ((s * 83 + now * 180) % (W + 60)) - 30;
+      const sy = ((s * 117 + now * 260) % (H + 60)) - 30;
+      x.beginPath(); x.arc(sx, sy, 2 + (s % 3), 0, Math.PI * 2); x.fill();
     }
   }
 
@@ -1367,7 +1403,9 @@ function draw(dt = 0.016){
   if(mStr !== lastHudMoney){ lastHudMoney = mStr; $('hudMoney').textContent = mStr; }
   const rStr = '⭐ ' + S.rate.toFixed(1);
   if(rStr !== lastHudRate){ lastHudRate = rStr; $('hudRate').textContent = rStr; }
-  const wStr = getWorld().icon;
+  const resDef = getWorld().resource || { icon: '📦' };
+  const resAmount = Math.floor(ws.resource || 0);
+  const wStr = `${getWorld().icon} ${resDef.icon}${resAmount}`;
   if(wStr !== lastHudWorld){ lastHudWorld = wStr; $('hudWorld').textContent = wStr; }
   updateQuestUI();
 }
@@ -1405,4 +1443,4 @@ function drawWishBubble(px, py, icon, urgentLevel = 0){
   x.textAlign = 'center';
   x.textBaseline = 'middle';
   x.fillText(icon, bx, by + 2);
-          }
+}
