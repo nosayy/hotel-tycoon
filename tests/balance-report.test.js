@@ -10,12 +10,12 @@ test('balance report validates its horizon instead of inventing unavailable 5-mi
 test('balance report: all six fresh worlds stay nonnegative through the first 300 seconds', {timeout:120000}, () => {
   for(let worldId=0;worldId<6;worldId++){
     const row = runScenario(worldId, 42, 300);
-    assert.equal(row.initialCash, 0);
+    assert.equal(row.initialCash, 1200);
     assert.equal(row.debugGrants, 0);
     assert.ok(row.firstProfitSeconds > 0 && row.firstProfitSeconds <= 300);
     assert.ok(row.minOperatingProfitFirst300 >= 0, `world ${worldId}`);
     assert.ok(row.at300.operatingProfit > 0, `world ${worldId}`);
-    assert.ok(Math.abs(row.at300.cashFlow-row.at300.cash) <= 1, `world ${worldId}: cash accounting`);
+    assert.ok(Math.abs(row.initialCash+row.at300.cashFlow-row.at300.cash) <= 1, `world ${worldId}: cash accounting`);
     assert.ok(row.completedSeconds === null || row.completedSeconds <= 300);
   }
 });

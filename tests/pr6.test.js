@@ -140,13 +140,13 @@ test('PR6: debug grants require explicit flag and are rejected for guests', () =
   game.context.location.search = '?debug=1';
   game.run("role='guest'");
   assert.equal(game.run("runDebugAction('resources',10)"), false);
-  assert.equal(game.run('G.S.money'), 0);
+  assert.equal(game.run('G.S.money'), 1200);
 });
 
 test('PR6: debug money, six resources, branch, date, tide, weather, event and chapter work', () => {
   const game = createGame(); withDebug(game);
   assert.equal(game.run("runDebugAction('money',1000)"), true);
-  assert.equal(game.run('G.S.money'), 1000);
+  assert.equal(game.run('G.S.money'), 2200);
   assert.equal(game.run("runDebugAction('resources',10)"), true);
   assert.equal(game.run('G.S.worlds.every(ws=>ws.resource===10)'), true);
   assert.equal(game.run("runDebugAction('branch',1); curWorldId()"), 1);
