@@ -25,7 +25,10 @@ test('PR6 mobile tutorial follows construction, staff, chapter and HQ', async ({
     return a.left<b.right&&a.right>b.left&&a.top<b.bottom&&a.bottom>b.top;
   })).toBe(false);
   await page.locator('#tutorialAction').click();
-  expect(await page.evaluate(() => [camX,camY])).toEqual(await page.evaluate(() => buildSpot().slice(0,2)));
+  const focus=await page.evaluate(()=>{const spot=buildSpot();return [spot[0]+spot[2]/2,spot[1]+spot[3]/2];});
+  expect(await page.evaluate(() => [camX,camY])).toEqual(focus);
+  await page.evaluate(() => draw(.1));
+  expect(await page.evaluate(() => [camX,camY])).toEqual(focus);
   await page.evaluate(() => { getWorldState().built=1; upUI(); });
   await expect(page.locator('#tutorialPanel')).toContainText('Tutoriál 2/4');
   await page.locator('#tutorialAction').click();
