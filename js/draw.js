@@ -1123,7 +1123,9 @@ function draw(dt = 0.016){
   }
   const S = G.S, now = REDUCED_MOTION ? 0 : nowt() / 1000;
 
-  const targetP = (role === 'guest' && VM['p' + myId]) ? VM['p' + myId] : G.p[myId];
+  const playerTarget = (role === 'guest' && VM['p' + myId]) ? VM['p' + myId] : G.p[myId];
+  const targetP = typeof getTutorialCameraTarget === 'function'
+    ? getTutorialCameraTarget(playerTarget) : playerTarget;
   if(targetP && !inMenu()){
     const smooth = 1 - Math.exp(-9 * dt);
     camX += (targetP.x - camX) * smooth;

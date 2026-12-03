@@ -1197,7 +1197,10 @@ const botSpeedMult = () => 1 + .06 * sk('bot_spd') + (sk('bot_cap') > 0 ? .15 : 
 const botWorkMult = () => 1 + .08 * sk('bot_wrk') + (sk('bot_cap') > 0 ? .15 : 0);
 const hireDiscount = () => Math.max(.3, 1 - .10 * sk('bot_hire'));
 const bcost = b => Math.max(1, Math.round(b[1] * buildDiscount()));
-const staffMax = k => STAFF[k].max + (k === 'mai' && sk('bot_slots') >= 1 ? 1 : 0) + (k === 'bel' && sk('bot_slots') >= 2 ? 1 : 0);
+const staffExpansionSlots = () => Math.min(3, Math.floor(Math.max(0, curBuilt()) / 6));
+const staffMax = k => STAFF[k].max + staffExpansionSlots()
+  + (k === 'mai' && sk('bot_slots') >= 1 ? 1 : 0)
+  + (k === 'bel' && sk('bot_slots') >= 2 ? 1 : 0);
 
 const pr = () => {
   const s = G.S;

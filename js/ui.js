@@ -815,6 +815,9 @@ function renderUpgradesList(){
   const sec = txt => { const d = document.createElement('div'); d.textContent = txt; d.className = 'upgrade-section'; list.appendChild(d); };
   const mkBtn = (id, fn) => { const b = document.createElement('button'); b.id = id; b.className = 'upgrade-btn'; b.onclick = fn; list.appendChild(b); return b; };
   if(activeUpTab === 'hire'){
+    sec(t('Každých 6 budov pridá jeden slot personálu (max. +3). Hotové: {built} · extra sloty: +{slots}', {
+      built: curBuilt(), slots: staffExpansionSlots()
+    }));
     for(const k in STAFF) mkBtn('h' + k, () => hire(k));
   }else if(activeUpTab === 'bots'){
     const stf = (G && G.S && G.S.staff) || {};
@@ -1292,6 +1295,7 @@ $('bd').onclick = () => {
 
 function begin(old){
   closeNet();
+  if(typeof tutorialCameraFocus !== 'undefined') tutorialCameraFocus = null;
   role = 'solo'; net = null; myId = 0; code = ''; userPausedInMenu = false;
   setMsg(''); $('cp').style.display = 'none'; $('bs').style.display = 'none';
   if(typeof clearClaimedIds === 'function') clearClaimedIds(); else claimedActionIds.clear();

@@ -23,6 +23,11 @@ const TRANSLATIONS = {
   'Kancelária vylepšení': { en: 'Upgrade Office', cz: 'Kancelář vylepšení', ru: 'Офис улучшений' },
   'Centrála hotelov': { en: 'Hotel HQ', cz: 'Centrála hotelů', ru: 'Штаб-квартира' },
   'Manažment personálu': { en: 'Staff Management', cz: 'Správa personálu', ru: 'Персонал' },
+  'Každých 6 budov pridá jeden slot personálu (max. +3). Hotové: {built} · extra sloty: +{slots}': {
+    en: 'Every 6 buildings add one staff slot (up to +3). Built: {built} · extra slots: +{slots}',
+    cz: 'Každých 6 budov přidá jeden slot personálu (max. +3). Hotovo: {built} · extra sloty: +{slots}',
+    ru: 'Каждые 6 построек дают дополнительное место персонала (до +3). Построено: {built} · дополнительные места: +{slots}'
+  },
   'Financie & Ceny': { en: 'Finances & Pricing', cz: 'Finance & Ceny', ru: 'Финансы и цены' },
   'Úspechy & Farby': { en: 'Achievements & Themes', cz: 'Úspěchy & Barvy', ru: 'Достижения' },
   'Štatistiky': { en: 'Statistics', cz: 'Statistiky', ru: 'Статистика' },
@@ -496,9 +501,10 @@ CHANGELOG.forEach(item => {
 const PR6_TRANSLATIONS = [
   ['Klávesové skratky','Keyboard shortcuts','Klávesové zkratky','Горячие клавиши'],
   ['Vyber pole a stlač kláves. Pohyb a Escape sú rezervované.','Select a field and press a key. Movement and Escape are reserved.','Vyber pole a stiskni klávesu. Pohyb a Escape jsou rezervované.','Выберите поле и нажмите клавишу. Движение и Escape зарезервированы.'],
-  ['📜 Novinky v4.0.0', '📜 What’s new v4.0.0', '📜 Novinky v4.0.0', '📜 Что нового v4.0.0'],
+  ['📜 Novinky v4.0.1', '📜 What’s new v4.0.1', '📜 Novinky v4.0.1', '📜 Что нового v4.0.1'],
   ['Živá mapa hotela. Pohyb: WASD alebo šípky. Klávesové skratky: H heatmapa, P pohľadnica, C vysoký kontrast, M ponuka.', 'Live hotel map. Move with WASD or arrow keys. Shortcuts: H heatmap, P postcard, C high contrast, M menu.', 'Živá mapa hotelu. Pohyb: WASD nebo šipky. Zkratky: H tepelná mapa, P pohlednice, C vysoký kontrast, M nabídka.', 'Живая карта отеля. Движение: WASD или стрелки. Клавиши: H тепловая карта, P открытка, C контраст, M меню.'],
   ['Vizuálne oživený 2.5D canvas, ambientné zvuky svetov, tri sloty uloženia, ovládanie gamepadom a klávesnicou, heatmapa, pohľadnica a vylepšená prístupnosť.', 'Juiced-up 2.5D canvas, world ambience, three save slots, gamepad and keyboard controls, heatmap, postcard export and improved accessibility.', 'Oživený 2.5D canvas, ambientní zvuky světů, tři sloty uložení, ovládání gamepadem a klávesnicí, heatmapa, pohlednice a lepší přístupnost.', 'Обновлённый 2.5D canvas, атмосферные звуки миров, три слота сохранений, управление геймпадом и клавиатурой, тепловая карта, открытка и улучшенная доступность.'],
+  ['Opravené zameranie kamery v mestskom tutoriáli a rozšíriteľná kapacita personálu podľa dokončených budov.', 'Fixed city tutorial camera focus and added staff capacity as the hotel grows.', 'Opravené zaměření kamery v městském tutoriálu a rozšiřitelná kapacita personálu podle dokončených budov.', 'Исправлен фокус камеры в городском обучении и увеличена вместимость персонала по мере роста отеля.'],
   ['Slot uloženia', 'Save slot', 'Slot uložení', 'Слот сохранения'],
   ['Slot uloženia 1', 'Save slot 1', 'Slot uložení 1', 'Слот сохранения 1'],
   ['Slot uloženia 2', 'Save slot 2', 'Slot uložení 2', 'Слот сохранения 2'],

@@ -4,6 +4,7 @@ const TUTORIAL_STEPS = [
   { text: 'Splň a prevezmi prvú kapitolu mesta.', action: 'Ukázať kapitolu' },
   { text: 'Otvor Centrálu hotelov a pozri si pobočky.', action: 'Otvoriť Centrálu' }
 ];
+let tutorialCameraFocus = null;
 
 function ensureTutorial(){
   if(!G || !G.S) return null;
@@ -16,7 +17,11 @@ function ensureTutorial(){
 
 function updateTutorial(){
   const state = ensureTutorial();
-  if(!state || state.skipped || curWorldId() !== 0 || role === 'guest') return state;
+  if(!state) return state;
+  if(state.skipped || curWorldId() !== 0 || role === 'guest'){
+    tutorialCameraFocus = null;
+    return state;
+  }
   const done = [
     getWorldState(0).built >= 1,
     Object.values(G.S.staff).some(count => count > 0),
@@ -24,7 +29,18 @@ function updateTutorial(){
     !!state.hqOpened
   ];
   while(state.step < done.length && done[state.step]) state.step++;
+  if(state.step > 0) tutorialCameraFocus = null;
   return state;
+}
+
+function getTutorialCameraTarget(fallback){
+  if(!tutorialCameraFocus) return fallback;
+  const moving = Math.abs(jv[0] || 0) > 0.1 || Math.abs(jv[1] || 0) > 0.1;
+  if(!G || role === 'guest' || curWorldId() !== 0 || G.S.tutorial?.skipped || G.S.tutorial?.step !== 0 || moving){
+    tutorialCameraFocus = null;
+    return fallback;
+  }
+  return tutorialCameraFocus;
 }
 
 function tutorialAction(){
@@ -32,7 +48,8 @@ function tutorialAction(){
   if(!state) return;
   if(state.step === 0){
     const spot = buildSpot();
-    camX = spot[0]; camY = spot[1];
+    tutorialCameraFocus = { x: spot[0] + spot[2] / 2, y: spot[1] + spot[3] / 2 };
+    camX = tutorialCameraFocus.x; camY = tutorialCameraFocus.y;
   }else if(state.step === 1){
     $('staffBtn').click();
   }else if(state.step === 2){
@@ -43,6 +60,7 @@ function tutorialAction(){
 
 function skipTutorial(){
   if(role === 'guest' || !G) return false;
+  tutorialCameraFocus = null;
   ensureTutorial().skipped = true;
   save();
   return true;
