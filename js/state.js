@@ -106,6 +106,8 @@ function fresh(){
       questStreak: 0,
       hq: makeDefaultHQState(),
       dailyChallenge: null,
+      clock: { elapsed: 0, dayOffset: 0 },
+      tutorial: { step: 0, skipped: false, hqOpened: false },
       coopRoles: ['all', 'all'],
       coopTask: makeDefaultCoopTask(),
       up: { spd: 0, cap: 0, prof: 0, mag: 0, rec: 0, mai: 0, bel: 0, lif: 0, wai: 0, sec: 0, cin: 0, lou: 0, hel: 0, tec: 0, chf: 0, atr: 0, mgr: 0, med: 0 },
@@ -171,11 +173,22 @@ function merge(d, s){
   return d;
 }
 
+function normalizePR6State(S){
+  if(!S.clock || typeof S.clock !== 'object' || Array.isArray(S.clock)) S.clock = {};
+  S.clock.elapsed = Number.isFinite(S.clock.elapsed) ? cl(S.clock.elapsed, 0, 1e10) : 0;
+  S.clock.dayOffset = Number.isFinite(S.clock.dayOffset) ? cl(Math.floor(S.clock.dayOffset), 0, 365000) : 0;
+  if(!S.tutorial || typeof S.tutorial !== 'object' || Array.isArray(S.tutorial)) S.tutorial = {};
+  S.tutorial.step = cl(Math.floor(Number(S.tutorial.step) || 0), 0, 4);
+  S.tutorial.skipped = S.tutorial.skipped === true;
+  S.tutorial.hqOpened = S.tutorial.hqOpened === true;
+}
+
 function migrateSave(raw){
   if(!raw || typeof raw !== 'object' || !raw.S || typeof raw.S !== 'object') return null;
   let data;
   try{ data = JSON.parse(JSON.stringify(raw)); }catch(_){ return null; }
   const S = data.S;
+  normalizePR6State(S);
   const sVer = typeof SAVE_VERSION !== 'undefined' ? SAVE_VERSION : 7;
   const ver = Math.max(1, Math.floor(Number(data.saveVersion || S.saveVer || 1) || 1));
 
@@ -261,6 +274,7 @@ function verifyStateIntegrity(g = G){
   if(!g || !g.S) return 0;
   let fixes = 0;
   const S = g.S;
+  normalizePR6State(S);
   const sVer = typeof SAVE_VERSION !== 'undefined' ? SAVE_VERSION : 7;
   const fixNum = (obj, k, def, min = 0, max = Infinity) => {
     const v = Number(obj[k]);
@@ -495,12 +509,12 @@ function getChapterObjectiveProgress(wId = curWorldId()){
 }
 
 function doClaimChapter(wId, aid){
-  if(!claimId(aid) || !G || !G.S) return false;
+  if(!G || !G.S || !['solo', 'host'].includes(role) || !Number.isInteger(wId) || wId !== curWorldId() || !claimId(aid)) return false;
   const world = WORLDS[wId] || WORLDS[0];
   const chapters = world.chapters || [];
   const ws = getWorldState(wId);
   const ch = getCurrentChapter(wId);
-  if(!ch) return false;
+  if(!ch || (ws.chapterClaimed && ws.chapterClaimed[ch.id])) return false;
   const prog = getChapterObjectiveProgress(wId);
   if(!prog.done) return false;
 
@@ -637,8 +651,15 @@ function loadSavedDataIntoG(savedObj){
   const migrated = migrateSave(savedObj);
   if(!migrated) return;
   merge(G.S, migrated.S);
+  // The legacy merge copies numbers/strings, not booleans or dynamic map keys.
+  // Restore these normalized PR6 values explicitly, including final claims.
+  G.S.clock = { ...migrated.S.clock };
+  G.S.tutorial = { ...migrated.S.tutorial };
+  G.S.debugUsed = migrated.S.debugUsed === true;
+  G.S.worlds = migrated.S.worlds;
   if(migrated.S.prices) Object.assign(G.S.prices, migrated.S.prices);
   if(migrated.S.eco){
+    G.S.eco.investments = Math.max(0, Number(migrated.S.eco.investments) || 0);
     if(migrated.S.eco.income) Object.assign(G.S.eco.income, migrated.S.eco.income);
     if(migrated.S.eco.expense) Object.assign(G.S.eco.expense, migrated.S.eco.expense);
     if(isFinite(migrated.S.eco.billTimer)) G.S.eco.billTimer = migrated.S.eco.billTimer;
@@ -703,6 +724,7 @@ function loadSavedDataIntoG(savedObj){
 
 /* ===== MINIHRA CHECK-IN, LUGGAGE, DENNÁ VÝZVA ===== */
 function getDailyChallenge(now = Date.now()){
+  if(typeof readDailyChallenge === 'function') return readDailyChallenge(now);
   if(!G || !G.S) return null;
   const date = new Date(now);
   const day = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
@@ -730,6 +752,11 @@ function doClaimDailyChallenge(aid){
   const challenge = getDailyChallenge();
   if(!challenge || challenge.claimed || challenge.progress < challenge.target) return false;
   G.S.dailyChallenge.claimed = true;
+  if(challenge.resourceReward){
+    const worldId = Number.isInteger(challenge.rewardWorld) && WORLD_DEFS[challenge.rewardWorld]
+      ? challenge.rewardWorld : curWorldId();
+    getWorldState(worldId).resource += challenge.resourceReward;
+  }
   const reward = getScaledTaskReward(challenge.reward, 18);
   moneyCat(reward, 580, 930, 'events');
   snd('quest', 580, 930);
@@ -1128,7 +1155,7 @@ const getScaledTaskReward = (base, seconds = 12) => {
   const incomePressure = pr();
   const pressurePart = incomePressure * seconds * (baseValue / 300);
   const reward = baseValue * 0.35 + pressurePart;
-  return Math.max(baseValue, Math.round(reward * getWorld().payMult));
+  return Math.max(baseValue, Math.round(reward));
 };
 const getScaledFine = (base) => {
   if(!G || !G.S) return Math.max(1, Math.round(base));
@@ -1456,7 +1483,7 @@ function doBuy(k, actionId){
   if(!claimId(actionId)) return;
   const S = G.S;
   if(UPS[k] && (S.up[k] || 0) < UPS[k].max && S.money >= cost(k)){
-    S.money -= cost(k); S.up[k] = (S.up[k] || 0) + 1;
+    recordInvestment(cost(k)); S.money -= cost(k); S.up[k] = (S.up[k] || 0) + 1;
     snd('build'); renderUpgradesList();
   }
 }
@@ -1473,7 +1500,7 @@ function doHire(k, aid){
   if(def.reqT && !hasT(def.reqT)) return;
   if(!S.staff) S.staff = makeDefaultStaff();
   if((S.staff[k] || 0) >= staffMax(k) || S.money < hireCost(k)) return;
-  S.money -= hireCost(k); S.staff[k] = (S.staff[k] || 0) + 1;
+  recordInvestment(hireCost(k)); S.money -= hireCost(k); S.staff[k] = (S.staff[k] || 0) + 1;
   snd('build'); npcSync(); renderUpgradesList();
 }
 function hire(k){
@@ -1490,7 +1517,7 @@ function doBotUp(k, t, aid){
   if(!S.bu) S.bu = makeDefaultBu();
   const lvl = (S.bu[k] && S.bu[k][t]) || 0;
   if(lvl >= BOT_UP[t].max || S.money < botUpCost(k, t)) return;
-  S.money -= botUpCost(k, t); S.bu[k][t] = lvl + 1;
+  recordInvestment(botUpCost(k, t)); S.money -= botUpCost(k, t); S.bu[k][t] = lvl + 1;
   snd('build'); renderUpgradesList();
 }
 function botUp(k, t){

@@ -143,7 +143,9 @@ function updateBeachMechanics(dt, ws){
   }
 
   /* Večerná Beach Party */
-  if(!env.partyActive && typeof getNightLevel === 'function' && getNightLevel(nowt() / 1000) > 0.6 && (ws.resource || 0) >= 15 && curBuilt() >= 3){
+  const chapter = typeof getCurrentChapter === 'function' ? getCurrentChapter() : null;
+  const reserve = chapter && !ws.chapterClaimed[chapter.id] ? (chapter.target.resource || 0) : 0;
+  if(!env.partyActive && typeof getNightLevel === 'function' && getNightLevel(nowt() / 1000) > 0.6 && (ws.resource || 0) >= 15 + reserve && curBuilt() >= 3){
     if(Math.random() < 0.15 * dt){
       env.partyActive = true;
       env.partyRem = 30;
@@ -162,13 +164,13 @@ function updateMountainMechanics(dt, ws){
   const env = ws.env || (ws.env = makeDefaultWorldEnv(2));
 
   /* Tepelný okruh a spotreba energie na vyhrievanie */
-  const heatDrain = (curBuilt() * 0.4 + 2) * dt;
+  const heatDrain = (curBuilt() * 0.04 + 0.4) * dt;
   if((ws.resource || 0) > 0){
     ws.resource = Math.max(0, ws.resource - heatDrain * 0.1);
-    env.heatLevel = Math.min(100, (env.heatLevel || 100) + 5 * dt);
+    env.heatLevel = Math.min(100, (env.heatLevel ?? 100) + 5 * dt);
     env.frozenPipes = false;
   }else{
-    env.heatLevel = Math.max(0, (env.heatLevel || 100) - 6 * dt);
+    env.heatLevel = Math.max(0, (env.heatLevel ?? 100) - 6 * dt);
     if(env.heatLevel <= 0 && !env.frozenPipes){
       env.frozenPipes = true;
       fx(WATER_VALVE[0], WATER_VALVE[1] - 40, t('❄️ MRÁZ! Potrubie vody zamrzlo! Doplň energiu.'));
@@ -209,6 +211,24 @@ function updateWorldMechanics(dt){
   if(wId === 0) updateCityMechanics(dt, ws);
   else if(wId === 1) updateBeachMechanics(dt, ws);
   else if(wId === 2) updateMountainMechanics(dt, ws);
+  if(wId >= 3){
+    // Resource generation follows the world's activities, not its pay multiplier.
+    const activity = wId === 3 ? (hasT('vipwing') || hasT('casino'))
+      : wId === 4 ? (hasT('cinema') || hasT('gym')) : (hasT('garden') || hasT('kids'));
+    if(activity) ws.resource = Math.min(1e6, (ws.resource || 0) + dt * (wId === 3 ? 0.12 : 0.15));
+  }
+  if(ws.env.weatherOverride) setWorldWeather(ws.env.weatherOverride);
+  if(wId === 1 && Number.isFinite(ws.env.tideLocked)) ws.env.tide = ws.env.tideLocked;
+}
+
+function setWorldWeather(mode){
+  if(!G || !['clear', 'rain', 'snow'].includes(mode)) return false;
+  const env = getWorldState().env;
+  env.weatherOverride = mode;
+  if(curWorldId() === 1) env.rain = mode === 'rain';
+  if(curWorldId() === 2){ env.blizzard = mode === 'snow'; env.blizzardDuration = mode === 'snow' ? 60 : 0; }
+  ensureDynEvents().weather = mode === 'clear' ? 0 : 60;
+  return true;
 }
 
 function updateHotSpot(dt){

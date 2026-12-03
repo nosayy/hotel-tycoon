@@ -155,9 +155,14 @@ function catchThiefReward(cx, cy){
   const rec = Math.max(0, Math.round(G.th.stole || 0));
   if(rec > 0){
     G.S.money += rec;
+    const walletRefund = Number.isFinite(G.th.walletStole)
+      ? Math.min(rec, G.th.walletStole) : Math.min(rec, G.S.eco.expense.thief || 0);
     if(G.S.eco && G.S.eco.expense && G.S.eco.expense.thief > 0){
-      G.S.eco.expense.thief = Math.max(0, G.S.eco.expense.thief - rec);
+      G.S.eco.expense.thief = Math.max(0, G.S.eco.expense.thief - walletRefund);
     }
+    const recoveredRevenue = rec - walletRefund;
+    recordIncome('rooms', recoveredRevenue);
+    G.S.stats.earned += recoveredRevenue;
   }
   const rew = typeof getScaledTaskReward === 'function'
     ? getScaledTaskReward(55, 12)

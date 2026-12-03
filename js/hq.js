@@ -282,6 +282,11 @@ function renderHQPanel(){
 
 function openHQPanel(){
   if(!G || inMenu()) return;
+  if(typeof ensureTutorial === 'function' && role !== 'guest'){
+    ensureTutorial().hqOpened = true;
+    updateTutorial();
+    save();
+  }
   if(typeof jEnd === 'function') jEnd();
   if(typeof manualUpOpen !== 'undefined') manualUpOpen = false;
   closeMobileHudMenu();

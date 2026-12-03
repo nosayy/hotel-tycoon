@@ -11,6 +11,7 @@ function ensureEcoState(){
   if(!G.S.eco.expense || typeof G.S.eco.expense !== 'object') G.S.eco.expense = def.expense;
   else Object.keys(def.expense).forEach(k => { if(!isFinite(G.S.eco.expense[k])) G.S.eco.expense[k] = 0; });
   if(!isFinite(G.S.eco.billTimer)) G.S.eco.billTimer = 25;
+  if(!Number.isFinite(G.S.eco.investments) || G.S.eco.investments < 0) G.S.eco.investments = 0;
   return G.S.eco;
 }
 
@@ -32,13 +33,25 @@ function getPriceOpt(key){
   return cfg.opts[prices[key]] || Object.values(cfg.opts)[0];
 }
 
-function getPricePayMult(key){ return getPriceOpt(key).pay || 1; }
+function getMarketFactors(key){
+  if(!G || !G.S) return { season: 1, weather: 1, demand: 1, total: 1 };
+  const service = key === 'wellness' ? 'pool' : key;
+  const season = G.season && Array.isArray(G.season.types) && G.season.types.includes(service) ? 1.08 : 1;
+  const env = getWorldState().env || {};
+  const storm = (G.dynEv && G.dynEv.weather > 0) || env.rain || env.blizzard;
+  const indoor = ['roomStd', 'roomVip', 'cinema', 'wellness', 'rest'].includes(key);
+  const weather = storm ? (indoor ? 1.06 : 0.92) : (curWorldId() === 1 && key === 'wellness' ? 1.04 : 1);
+  const occupancy = getRoomOccupancyPct() / 100;
+  const demand = 0.96 + occupancy * 0.10;
+  return { season, weather, demand, total: cl(season * weather * demand, ECONOMY_RULES.marketMin, ECONOMY_RULES.marketMax) };
+}
+function getPricePayMult(key){ return (getPriceOpt(key).pay || 1) * getMarketFactors(key).total; }
 function getPriceSatMod(key){ return getPriceOpt(key).sat || 0; }
 
 function getPriceDemandMult(key){
+  const priceKey = ['shower', 'pool', 'sauna'].includes(key) ? 'wellness' : key;
   let demand;
   if(key){
-    const priceKey = ['shower', 'pool', 'sauna'].includes(key) ? 'wellness' : key;
     demand = getPriceOpt(priceKey).demand || 1;
   }else{
     const s = getPriceOpt('roomStd').demand || 1;
@@ -46,6 +59,8 @@ function getPriceDemandMult(key){
     demand = s * 0.7 + v * 0.3;
   }
   return demand
+    * (typeof getDailyModifier === 'function' ? getDailyModifier().demand : 1)
+    / getMarketFactors(priceKey || 'roomStd').total
     * (1 + getWorldSynergyBonus(curWorldId(), 'sun-occupancy') + getWorldSynergyBonus(curWorldId(), 'trophies-demand'))
     * getHQTrendMultiplier(curWorldId());
 }
@@ -117,6 +132,7 @@ function doHQHireManager(worldId, aid){
   const ws = getWorldState(worldId), cost = getHQManagerCost(worldId);
   if(ws.manager || G.S.money < cost) return false;
   G.S.money -= cost;
+  recordInvestment(cost);
   ws.manager = true;
   ws.lastManagedAt = Date.now();
   save();
@@ -194,6 +210,7 @@ function doHQAcquireRival(rivalId, aid){
   const required = [[0, 30], [2, 25], [4, 20]];
   if(required.some(([id, amount]) => getWorldState(id).resource < amount)) return false;
   G.S.money -= 25000;
+  recordInvestment(25000);
   required.forEach(([id, amount]) => { getWorldState(id).resource -= amount; });
   rival.owned = true;
   G.S.hq.playerShare = Math.min(100, G.S.hq.playerShare + rival.share);
@@ -267,6 +284,7 @@ function updateHQ(dt){
           const nominee = hq.expo.nominee, ws = getWorldState(nominee.worldId);
           const reward = 1500 + ws.built * 250;
           G.S.money += reward;
+          recordIncome('events', reward);
           ws.resource += 20;
           hq.expo.lastWinner = nominee.worldId;
           if(typeof fx === 'function') fx(580, 895, t('🏆 Expo reward +${amount}', { amount: reward }));
@@ -341,6 +359,11 @@ function recordExpense(cat, amt){
   eco.expense[key] += Math.round(amt);
 }
 
+function recordInvestment(amount){
+  const eco = ensureEcoState();
+  if(eco && Number.isFinite(amount) && amount > 0) eco.investments = (eco.investments || 0) + amount;
+}
+
 function moneyCat(v, px, py, cat = 'events'){
   const eventMult = cat === 'events' && typeof sk === 'function' ? 1 + 0.15 * sk('eco_events') : 1;
   const amt = Math.max(0, Math.round(v * eventMult));
@@ -368,6 +391,9 @@ function getEcoTotals(){
     totalIn: Math.round(totalIn),
     totalOut: Math.round(totalOut),
     netProfit: Math.round(totalIn - totalOut),
+    operatingProfit: Math.round(totalIn - (eco.income.events || 0) - totalOut),
+    investments: Math.round(eco.investments || 0),
+    cashFlow: Math.round(totalIn - totalOut - (eco.investments || 0)),
     occPct: getRoomOccupancyPct()
   };
 }
@@ -394,10 +420,10 @@ function updateEconomy(dt){
   const S = G.S;
   const built = curBuilt();
   const shift = getShiftDef();
-  const wMult = 1 + curWorldId() * 0.35;
+  const wMult = Math.max(0.8, Math.min(1.2, worldRule().bill || 1));
 
   /* Začiatočnícka ochrana: pri málo peniazoch alebo bez stavieb sú účty minimálne/nulové */
-  if(S.money < 65 && built < 2) return;
+  if((S.clock && S.clock.elapsed < ECONOMY_RULES.startingGrace) || (S.money < 65 && built < 2)) return;
 
   let wages = 0;
   if(S.staff){
@@ -424,7 +450,8 @@ function updateEconomy(dt){
     ['cleaning', cleaning],
     ['maint', maint]
   ];
-  const billMult = Math.max(0, 1 - 0.08 * (typeof sk === 'function' ? sk('eco_bills') : 0))
+  const billMult = (typeof getDailyModifier === 'function' ? getDailyModifier().bills : 1)
+    * Math.max(0, 1 - 0.08 * (typeof sk === 'function' ? sk('eco_bills') : 0))
     * Math.max(0, 1 - getWorldSynergyBonus(curWorldId(), 'energy-cost'));
   parts.forEach(part => { part[1] = Math.round(part[1] * billMult); });
   const rawTotal = parts.reduce((a, p) => a + p[1], 0);
@@ -437,8 +464,10 @@ function updateEconomy(dt){
 
   const ratio = actualTotal / rawTotal;
   S.money = Math.max(0, S.money - actualTotal);
-  parts.forEach(([cat, amt]) => {
-    const partAmt = Math.round(amt * ratio);
+  let allocated = 0;
+  parts.forEach(([cat, amt], index) => {
+    const partAmt = index === parts.length - 1 ? actualTotal - allocated : Math.min(actualTotal - allocated, Math.round(amt * ratio));
+    allocated += partAmt;
     if(partAmt > 0) recordExpense(cat, partAmt);
   });
 

@@ -353,26 +353,28 @@ function loop(now){
       if(dbg.lastUpgradeT >= 0.75){
         dbg.lastUpgradeT = 0;
         let bought = false;
+        const reserve = ws.built < bl().length ? bcost(bl()[ws.built]) : 0;
         for(const k of ['spd', 'cap', 'prof', 'mag']){
-          if((S.up[k] || 0) < UPS[k].max && S.money >= cost(k)){ doBuy(k, 'bot_up_' + (++gseq)); bought = true; break; }
+          if((S.up[k] || 0) < Math.min(2, UPS[k].max) && S.money >= cost(k) + reserve){ doBuy(k, 'bot_up_' + (++gseq)); bought = true; break; }
         }
         if(!bought) for(const k of STAFF_KINDS){
           const d = STAFF[k];
           if(d.reqT && !hasT(d.reqT)) continue;
-          if(((S.staff && S.staff[k]) || 0) < staffMax(k) && S.money >= hireCost(k)){ doHire(k, 'bot_hire_' + (++gseq)); bought = true; break; }
+          const priority = ['rec', 'mai', 'bel'].includes(k) && !(S.staff[k] > 0);
+          if(((S.staff && S.staff[k]) || 0) < 1 && S.money >= hireCost(k) + (priority ? 0 : reserve)){ doHire(k, 'bot_hire_' + (++gseq)); bought = true; break; }
         }
         if(!bought) for(const k of STAFF_KINDS){
           if(!((S.staff && S.staff[k]) > 0)) continue;
           for(const t of ['spd', 'wrk', 'cap']){
-            if(((S.bu && S.bu[k] && S.bu[k][t]) || 0) < BOT_UP[t].max && S.money >= botUpCost(k, t)){ doBotUp(k, t, 'bot_bu_' + (++gseq)); bought = true; break; }
+            if(((S.bu && S.bu[k] && S.bu[k][t]) || 0) < 1 && S.money >= botUpCost(k, t) + reserve){ doBotUp(k, t, 'bot_bu_' + (++gseq)); bought = true; break; }
           }
           if(bought) break;
         }
         const rl = curRl();
         for(let r = 0; r < nrooms(); r++){
-          if((typeof canContinueUpgrade !== 'function' || canContinueUpgrade(p)) && (rl[r] || 1) < 3 && S.money >= ucost(r) * 1.4){
-            S.money -= ucost(r); ws.rp[r] = 0; ws.rl[r] = (ws.rl[r] || 1) + 1;
-            if(typeof recordExpense === 'function') recordExpense('maint', ucost(r));
+          if((typeof canContinueUpgrade !== 'function' || canContinueUpgrade(p)) && (rl[r] || 1) < 3 && S.money >= ucost(r) * 1.4 + reserve){
+            const investment = ucost(r);
+            S.money -= investment; recordInvestment(investment); ws.rp[r] = 0; ws.rl[r] = (ws.rl[r] || 1) + 1;
             progQuest('upgrade', 1); markBgDirty();
             break;
           }
@@ -411,6 +413,12 @@ function loop(now){
       else if(G.suitcase && G.suitcase.active && !isTaskSkipped('suitcase', nowMs)){
         currentTaskKey = 'suitcase';
         goal = { label: t('Beriem bonus kufor'), zone: '', entry: NAV_NODES[nearestNavNode(G.suitcase.x, G.suitcase.y)], target: [G.suitcase.x, G.suitcase.y] };
+      }
+      else if(ws.built < bl().length && S.money >= Math.max(0, bcost(bl()[ws.built]) - (ws.paid || 0)) && !isTaskSkipped('build', nowMs)){
+        currentTaskKey = 'build';
+        const bs = buildSpot();
+        goal = { label: t('Staviam {name}', { name: t(bl()[ws.built][0]) }), zone: '', entry: NAV_NODES[nearestNavNode(bs[0], bs[1])], target: [bs[0], bs[1] + Math.min(75, bs[3] * 0.35)] };
+        if(p.z === 'bld') holdAtTarget = true;
       }
       else if(p.bagRoom >= 0 && p.bagRoom < nrooms() && !isTaskSkipped('deliver_bag', nowMs)){
         currentTaskKey = 'deliver_bag';
@@ -512,7 +520,7 @@ function loop(now){
           dbg.stuckT += dt;
           if(dbg.stuckT > 2.5){
             dbg.stuckT = 0; dbg.stuckCount++;
-            p.x = 580; p.y = 965; p.inZone = ''; p.wps = []; p.navKey = '';
+            teleportHome();
             recordWarn(t('Reset pozície pri "{task}"', { task: goal.label }));
           }
         }else{
@@ -561,12 +569,13 @@ function loop(now){
       if($('dbgRes')) $('dbgRes').textContent = `🧻${G.S.wp} | 🧺${lClean} | 🗑️${G.trash ? G.trash.length : 0}`;
     }
   };
-  window.__debugGetSnapshot = () => ({ simSec: dbg.simSec, errors: dbg.errors.slice() });
+  window.__debugGetSnapshot = () => ({ simSec: dbg.simSec, errors: dbg.errors.slice(), homeRecoveries: dbg.stuckCount });
 })();
 
 /* ---------- ŠTART HRY & OFFLINE PWA ---------- */
 rs();
 refreshSaveButton();
+if(typeof mountDebugTools === 'function') mountDebugTools();
 if($('menu')) $('menu').style.display = 'flex';
 updateTopBarsVisibility();
 draw();
@@ -575,15 +584,15 @@ window.addEventListener('load', () => {
   rs();
   draw();
   if('serviceWorker' in navigator){
-    navigator.serviceWorker.register('./sw.js?v=3.12.0').then(registration => {
+    navigator.serviceWorker.register('./sw.js?v=3.14.0').then(registration => {
       registration.update().catch(() => {});
       registration.addEventListener('updatefound', () => {
         const worker = registration.installing;
         if(!worker) return;
         worker.addEventListener('statechange', () => {
           if(worker.state === 'activated' && navigator.serviceWorker.controller){
-            if(sessionStorage.getItem('hotel-tycoon-reloaded-v3.12') !== '1'){
-              sessionStorage.setItem('hotel-tycoon-reloaded-v3.12', '1');
+            if(sessionStorage.getItem('hotel-tycoon-reloaded-v3.14') !== '1'){
+              sessionStorage.setItem('hotel-tycoon-reloaded-v3.14', '1');
               window.location.reload();
             }
           }

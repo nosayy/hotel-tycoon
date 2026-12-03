@@ -178,8 +178,8 @@ function renderFinanceModal(){
       const curOpt = cfg.opts[curVal];
       const card = document.createElement('div'); card.className = 'fin-card';
       card.innerHTML = `<div class="fin-row"><b>${t(cfg.label)}</b><span style="color:#fde047">${t('{pay}% cena · {demand}% dopyt · {sat} spokojnosť', {
-        pay: Math.round((curOpt.pay || 1) * 100),
-        demand: Math.round((curOpt.demand || 1) * 100),
+        pay: Math.round(getPricePayMult(key) * 100),
+        demand: Math.round(getPriceDemandMult(key) * 100),
         sat: (curOpt.sat || 0) > 0 ? '+' + curOpt.sat : (curOpt.sat || 0)
       })}</span></div>`;
       const row = document.createElement('div'); row.className = 'seg-row';
@@ -192,6 +192,11 @@ function renderFinanceModal(){
         row.appendChild(btn);
       });
       card.appendChild(row);
+      const market = getMarketFactors(key), detail = document.createElement('p');
+      detail.textContent = t('Trh: sezóna {season} · počasie {weather} · dopyt {demand}', {
+        season: market.season.toFixed(2), weather: market.weather.toFixed(2), demand: market.demand.toFixed(2)
+      });
+      card.appendChild(detail);
       body.appendChild(card);
     });
     return;
@@ -201,6 +206,8 @@ function renderFinanceModal(){
   const tot = getEcoTotals();
   const grid = document.createElement('div'); grid.className = 'stat-grid';
   const cards = [
+    { val: '$' + tot.operatingProfit, lbl: t('Prevádzkový výsledok bez odmien'), col: '#7dd3fc' },
+    { val: '$' + tot.investments, lbl: t('Investície a nábor'), col: '#7dd3fc' },
     { val: '$' + tot.totalIn, lbl: t('📈 Celkové príjmy'), col: '#4ade80' },
     { val: '$' + tot.totalOut, lbl: t('📉 Celkové výdavky'), col: '#f87171' },
     { val: (tot.netProfit >= 0 ? '+$' : '-$') + Math.abs(tot.netProfit), lbl: t('💎 Čistý zisk'), col: tot.netProfit >= 0 ? '#fde047' : '#f87171' },
@@ -858,9 +865,36 @@ document.querySelectorAll('[data-mobile-action]').forEach(button => {
   };
 });
 
+let lastTutorialSignature = '';
+function renderTutorialPanel(active){
+  if(typeof updateTutorial !== 'function') return;
+  const state = updateTutorial();
+  const visible = active && role !== 'guest' && curWorldId() === 0 && state && !state.skipped && state.step < TUTORIAL_STEPS.length;
+  let panel = $('tutorialPanel');
+  if(!visible){ if(panel) panel.hidden = true; return; }
+  if(!panel){
+    panel = document.createElement('aside'); panel.id = 'tutorialPanel'; panel.setAttribute('aria-label', t('Tutoriál'));
+    document.body.appendChild(panel);
+  }
+  panel.hidden = false;
+  const signature = `${state.step}|${currentLang}`;
+  if(signature === lastTutorialSignature) return;
+  lastTutorialSignature = signature;
+  panel.innerHTML = '';
+  const title = document.createElement('b');
+  title.textContent = t('Tutoriál {step}/4', { step: state.step + 1 });
+  const hint = document.createElement('p'); hint.textContent = t(TUTORIAL_STEPS[state.step].text);
+  const action = document.createElement('button'); action.type = 'button'; action.id = 'tutorialAction';
+  action.textContent = t(TUTORIAL_STEPS[state.step].action); action.onclick = tutorialAction;
+  const skip = document.createElement('button'); skip.type = 'button'; skip.id = 'tutorialSkip';
+  skip.textContent = t('Preskočiť tutoriál'); skip.onclick = () => { skipTutorial(); renderTutorialPanel(false); };
+  panel.append(title, hint, action, skip);
+}
+
 function upUI(){
   if(!G) return;
   const activeGame = !inMenu();
+  renderTutorialPanel(activeGame);
 
   if(activeGame && typeof checkAchievements === 'function') checkAchievements();
 
@@ -876,7 +910,7 @@ function upUI(){
   document.body.classList.toggle('has-chapter', !!(curCh && chProg));
   if(chBanner){
     if(curCh && chProg){
-      const chSig = `${curCh.id}|${chProg.pct}|${chProg.done}`;
+      const chSig = `${curCh.id}|${chProg.pct}|${chProg.done}|${currentLang}|${!!getWorldState().chapterClaimed[curCh.id]}`;
       if(chSig !== lastChapterSig){
         lastChapterSig = chSig;
         chBanner.innerHTML = '';
@@ -885,7 +919,7 @@ function upUI(){
           name: t(curCh.name), pct: chProg.pct
         });
         chBanner.appendChild(chLabel);
-        if(chProg.done){
+        if(chProg.done && !getWorldState().chapterClaimed[curCh.id]){
           const clBtn = document.createElement('button');
           clBtn.type = 'button';
           clBtn.className = 'daily-challenge-claim';
@@ -905,7 +939,7 @@ function upUI(){
   document.body.classList.toggle('has-daily-challenge', !!challenge);
   if(dailyBanner){
     if(challenge){
-      const signature = `${challenge.day}|${challenge.id}|${challenge.progress}|${challenge.claimed}|${role}`;
+      const signature = `${challenge.day}|${challenge.id}|${challenge.progress}|${challenge.claimed}|${role}|${currentLang}|${getScaledTaskReward(challenge.reward, 18)}|${sk('eco_events')}`;
       if(signature !== lastDailyChallengeSig){
         lastDailyChallengeSig = signature;
         dailyBanner.innerHTML = '';
@@ -914,12 +948,20 @@ function upUI(){
           challenge: t(challenge.label), current: challenge.progress, target: challenge.target
         });
         dailyBanner.appendChild(label);
+        if(challenge.modifier){
+          const resource = WORLD_DEFS[challenge.rewardWorld || 0].resource;
+          const info = document.createElement('small');
+          info.textContent = t('{modifier} · Odmena: {amount} {resource}', {
+            modifier: t(challenge.modifier.label), amount: challenge.resourceReward, resource: t(resource.name)
+          });
+          dailyBanner.appendChild(info);
+        }
         if(challenge.progress >= challenge.target && !challenge.claimed){
           const claim = document.createElement('button');
           claim.type = 'button';
           claim.className = 'daily-challenge-claim';
           claim.textContent = t('🎁 Prevziať ${amount}', {
-            amount: Math.round(challenge.reward * getWorld().payMult)
+            amount: Math.round(getScaledTaskReward(challenge.reward, 18) * (1 + 0.15 * sk('eco_events')))
           });
           claim.onclick = claimDailyChallenge;
           dailyBanner.appendChild(claim);

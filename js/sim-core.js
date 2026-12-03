@@ -4,6 +4,9 @@ function sim(dt){
   const stfAll = S.staff || {};
   const wId = curWorldId();
 
+  if(!S.clock || typeof S.clock !== 'object') S.clock = { elapsed: 0, dayOffset: 0 };
+  S.clock.elapsed = Math.max(0, Number(S.clock.elapsed) || 0) + dt;
+  if(typeof updateTutorial === 'function') updateTutorial();
   if(typeof updateEconomy === 'function') updateEconomy(dt);
   if(typeof updateHQ === 'function') updateHQ(dt);
   if(typeof updateDynamicEvents === 'function') updateDynamicEvents(dt);
@@ -458,17 +461,19 @@ function sim(dt){
       if(followWaypoints(th, 138, dt)) th.w = (th.w || 0) + dt * 12;
       else{
         th.fl = 1; th.navKey = ''; th.wps = [];
-        let stolen = 0;
+        let stolen = 0, walletLoss = 0;
         if(G.desk > 0){ stolen = G.desk; G.desk = 0; }
         else{ const rrRm = G.rooms.find(r => r.cash > 0); if(rrRm){ stolen = Math.floor(rrRm.cash * .5); rrRm.cash -= stolen; } }
         if(stolen <= 0){
-          stolen = typeof getScaledTheftAmount === 'function' ? getScaledTheftAmount() : 100;
-          G.S.money = Math.max(0, G.S.money - stolen);
+          stolen = Math.min(Math.floor(G.S.money), typeof getScaledTheftAmount === 'function' ? getScaledTheftAmount() : 100);
+          walletLoss = stolen;
+          G.S.money -= walletLoss;
         }
         if(stolen > 0){
           th.stole = (th.stole || 0) + stolen;
+          th.walletStole = (th.walletStole || 0) + walletLoss;
           if(!S.eco.expense.thief) S.eco.expense.thief = 0;
-          S.eco.expense.thief += stolen;
+          S.eco.expense.thief += walletLoss;
           fx(th.x, th.y - 35, t('🚨 Krádež -${amount}!', { amount: stolen }));
         }
       }
@@ -629,7 +634,7 @@ function sim(dt){
       p.pr = 0;
       const typeKey = z.slice(3), c = attrCost(typeKey), cp = (ws.ap && ws.ap[typeKey]) || 0, pay = Math.min(c / 1.4 * dt, S.money, c - cp);
       if(canContinueUpgrade(p) && pay > 0){
-        S.money -= pay; ws.ap[typeKey] = cp + pay;
+        S.money -= pay; recordInvestment(pay); ws.ap[typeKey] = cp + pay;
         p.buildFxT = (p.buildFxT || 0) - dt;
         if(p.buildFxT <= 0){ const pd = attrPad(typeKey); G.it.push({ x: p.x, y: p.y - 12, tx: pd[0], ty: pd[1], t: 0 }); p.buildFxT = .12; }
         if(Math.random() < .35) fx(p.x, p.y, '-');
@@ -637,7 +642,6 @@ function sim(dt){
       if((ws.ap[typeKey] || 0) >= c - .01){
         const pd = attrPad(typeKey); ws.ap[typeKey] = 0; ws.al[typeKey] = attrLvl(typeKey) + 1;
         p.upLock = true;
-        if(typeof recordExpense === 'function') recordExpense('maint', Math.round(c));
         snd('build', pd[0], pd[1]); burst(pd[0], pd[1]); progQuest('upgrade', 1); markBgDirty();
         fx(pd[0], pd[1] - 30, t('⭐ Úroveň {level}!', { level: ws.al[typeKey] }));
       }
@@ -648,6 +652,7 @@ function sim(dt){
       const curPaid = isb ? (ws.paid || 0) : (ws.rp[r] || 0), pay = Math.min(c / 1.4 * dt, S.money, c - curPaid);
       if(canContinueUpgrade(p) && pay > 0){
         S.money -= pay;
+        recordInvestment(pay);
         if(isb) ws.paid = curPaid + pay; else ws.rp[r] = curPaid + pay;
         p.buildFxT = (p.buildFxT || 0) - dt;
         if(p.buildFxT <= 0){ const sp = isb ? buildSpot() : PAD(r); G.it.push({ x: p.x, y: p.y - 12, tx: sp[0], ty: sp[1], t: 0 }); p.buildFxT = .12; }
@@ -655,8 +660,8 @@ function sim(dt){
       }
       if((isb ? (ws.paid || 0) : (ws.rp[r] || 0)) >= c - .01){
         p.upLock = true;
-        if(isb){ ws.paid = 0; const b = bl()[ws.built]; snd('build', b[3], b[4]); burst(b[3], b[4]); ws.built++; markBgDirty(); if(typeof recordExpense === 'function') recordExpense('maint', Math.round(c)); }
-        else{ ws.rp[r] = 0; const pad = PAD(r); snd('build', pad[0], pad[1]); burst(pad[0], pad[1]); ws.rl[r] = (ws.rl[r] || 1) + 1; progQuest('upgrade', 1); markBgDirty(); if(typeof recordExpense === 'function') recordExpense('maint', Math.round(c)); }
+        if(isb){ ws.paid = 0; const b = bl()[ws.built]; snd('build', b[3], b[4]); burst(b[3], b[4]); ws.built++; markBgDirty(); }
+        else{ ws.rp[r] = 0; const pad = PAD(r); snd('build', pad[0], pad[1]); burst(pad[0], pad[1]); ws.rl[r] = (ws.rl[r] || 1) + 1; progQuest('upgrade', 1); markBgDirty(); }
       }
     }else{
       let canAct = false;

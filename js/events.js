@@ -138,10 +138,12 @@ function failDynamicEvent(ev){
   d.active = null;
 }
 
-function triggerDynamicEvent(){
+function triggerDynamicEvent(forcedType, debugRequest = false){
   const d = ensureDynEvents();
   const built = curBuilt();
-  if(built < 1) return;
+  const forced = debugRequest && typeof debugEnabled === 'function' && debugEnabled()
+    && role !== 'guest' && ['blackout', 'water', 'fire', 'weather'].includes(forcedType);
+  if(built < 1 && !forced) return;
 
   const pool = [];
   if(built >= 1) pool.push('water');
@@ -152,8 +154,8 @@ function triggerDynamicEvent(){
   if(built >= 4 && G.q.length <= 5) pool.push('celebrity');
   if(built >= 4 && d.weather <= 0) pool.push('weather');
 
-  if(!pool.length) return;
-  const pick = pool[Math.floor(Math.random() * pool.length)];
+  if(!pool.length && !forced) return;
+  const pick = forced ? forcedType : pool[Math.floor(Math.random() * pool.length)];
 
   if(pick === 'blackout'){
     d.active = { type: 'blackout', rem: 42, max: 42, x: ELEC_BOX[0], y: ELEC_BOX[1], prog: 0, reward: 140, fine: 75, repGain: 0.08, repLoss: 0.12 };

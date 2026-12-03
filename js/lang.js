@@ -493,6 +493,51 @@ CHANGELOG.forEach(item => {
   }
 });
 
+const PR6_TRANSLATIONS = [
+  ['📜 Novinky v3.14.0', '📜 What’s new v3.14.0', '📜 Novinky v3.14.0', '📜 Что нового v3.14.0'],
+  ['Ekonomika 4.0, dynamické ceny, tutoriál mesta, denné výzvy, rozšírený debug a reprodukovateľný balančný report.', 'Economy 4.0, dynamic prices, city tutorial, daily challenges, extended debug and reproducible balance report.', 'Ekonomika 4.0, dynamické ceny, tutoriál města, denní výzvy, rozšířený debug a reprodukovatelný balanční report.', 'Экономика 4.0, динамические цены, обучение в городе, ежедневные испытания, расширенная отладка и воспроизводимый отчёт о балансе.'],
+  ['Rušný deň', 'Busy day', 'Rušný den', 'Оживлённый день'],
+  ['Úsporný deň', 'Efficient day', 'Úsporný den', 'Экономный день'],
+  ['Pokojný deň', 'Quiet day', 'Klidný den', 'Спокойный день'],
+  ['Tutoriál', 'Tutorial', 'Tutoriál', 'Обучение'],
+  ['Tutoriál {step}/4', 'Tutorial {step}/4', 'Tutoriál {step}/4', 'Обучение {step}/4'],
+  ['Postav prvú budovu na vyznačenej podložke.', 'Build your first building on the marked pad.', 'Postav první budovu na vyznačené podložce.', 'Постройте первое здание на отмеченной площадке.'],
+  ['Najmi prvého zamestnanca v správe personálu.', 'Hire your first employee in Staff Management.', 'Najmi prvního zaměstnance ve správě personálu.', 'Наймите первого сотрудника в управлении персоналом.'],
+  ['Splň a prevezmi prvú kapitolu mesta.', 'Complete and claim the first city chapter.', 'Splň a vyzvedni první kapitolu města.', 'Завершите первую главу города и получите награду.'],
+  ['Otvor Centrálu hotelov a pozri si pobočky.', 'Open Hotel HQ and explore the branches.', 'Otevři Centrálu hotelů a prohlédni si pobočky.', 'Откройте штаб-квартиру отелей и посмотрите филиалы.'],
+  ['Ukázať stavbu', 'Show building', 'Ukázat stavbu', 'Показать стройку'],
+  ['Otvoriť personál', 'Open staff', 'Otevřít personál', 'Открыть персонал'],
+  ['Ukázať kapitolu', 'Show chapter', 'Ukázat kapitolu', 'Показать главу'],
+  ['Otvoriť Centrálu', 'Open HQ', 'Otevřít Centrálu', 'Открыть штаб'],
+  ['Preskočiť tutoriál', 'Skip tutorial', 'Přeskočit tutoriál', 'Пропустить обучение'],
+  ['Debug zásahy sa ukladajú. Nepoužívaj ich v ostrom postupe.', 'Debug changes are saved. Do not use them in your real progress.', 'Debug zásahy se ukládají. Nepoužívej je v ostrém postupu.', 'Отладочные изменения сохраняются. Не используйте их в основном прохождении.'],
+  ['Množstvo', 'Amount', 'Množství', 'Количество'],
+  ['Prepnúť pobočku', 'Switch branch', 'Přepnout pobočku', 'Сменить филиал'],
+  ['Pridať peniaze', 'Add money', 'Přidat peníze', 'Добавить деньги'],
+  ['Pridať všetkých 6 surovín', 'Add all 6 resources', 'Přidat všech 6 surovin', 'Добавить все 6 ресурсов'],
+  ['Preskočiť deň', 'Skip day', 'Přeskočit den', 'Пропустить день'],
+  ['Prepnúť počasie', 'Cycle weather', 'Přepnout počasí', 'Сменить погоду'],
+  ['Prepnúť príliv', 'Toggle tide', 'Přepnout příliv', 'Переключить прилив'],
+  ['Vyvolať udalosť', 'Trigger event', 'Vyvolat událost', 'Вызвать событие'],
+  ['Dokončiť kapitolu', 'Complete chapter', 'Dokončit kapitolu', 'Завершить главу'],
+  ['Debug akcia vykonaná.', 'Debug action applied.', 'Debug akce provedena.', 'Отладочное действие выполнено.'],
+  ['Akcia nie je dostupná.', 'Action unavailable.', 'Akce není dostupná.', 'Действие недоступно.'],
+  ['Výpadok elektriny', 'Power outage', 'Výpadek elektřiny', 'Отключение электричества'],
+  ['Porucha vody', 'Water fault', 'Porucha vody', 'Неисправность водоснабжения'],
+  ['Požiar', 'Fire', 'Požár', 'Пожар'],
+  ['Búrka', 'Storm', 'Bouřka', 'Буря'],
+  ['Trh: sezóna {season} · počasie {weather} · dopyt {demand}', 'Market: season {season} · weather {weather} · demand {demand}', 'Trh: sezóna {season} · počasí {weather} · poptávka {demand}', 'Рынок: сезон {season} · погода {weather} · спрос {demand}'],
+  ['Prevádzkový výsledok bez odmien', 'Operating result excluding rewards', 'Provozní výsledek bez odměn', 'Операционный результат без наград'],
+  ['Investície a nábor', 'Investment and hiring', 'Investice a nábor', 'Инвестиции и найм'],
+  ['{modifier} · Odmena: {amount} {resource}', '{modifier} · Reward: {amount} {resource}', '{modifier} · Odměna: {amount} {resource}', '{modifier} · Награда: {amount} {resource}'],
+  ['Ubytuj hostí', 'Check in guests', 'Ubytuj hosty', 'Заселите гостей'],
+  ['Uprac miestnosti', 'Clean rooms', 'Ukliď místnosti', 'Уберите помещения'],
+  ['Zrecykluj odpad', 'Recycle trash', 'Zrecykluj odpad', 'Переработайте мусор'],
+  ['Doruč batožinu', 'Deliver luggage', 'Doruč zavazadla', 'Доставьте багаж'],
+  ['Zarob peniaze', 'Earn money', 'Vydělej peníze', 'Заработайте деньги']
+];
+PR6_TRANSLATIONS.forEach(([key, en, cz, ru]) => { TRANSLATIONS[key] = { en, cz, ru }; });
+
 function t(key, vars = {}){
   if(!key) return '';
   let text = key;

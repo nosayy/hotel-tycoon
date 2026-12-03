@@ -1,7 +1,8 @@
 'use strict';
-const APP_VERSION = 'v3.12.0';
-const SAVE_VERSION = 7;
+const APP_VERSION = 'v3.14.0';
+const SAVE_VERSION = 8;
 const CHANGELOG = [
+  { ver: 'v3.14.0', date: '03.12.2026', notes: 'Ekonomika 4.0, dynamické ceny, tutoriál mesta, denné výzvy, rozšírený debug a reprodukovateľný balančný report.' },
   { ver: 'v3.12.0', date: '03.12.2026', notes: 'PR 4: Svety 1–3 (Mesto, Pláž, Hory) – Unikátne rozloženia hotelov (18–22 stavieb), dynamické súradnice izieb a služieb, 4 kapitoly s míľnikmi a skúškou pre každý svet, špecifické mechaniky (špičky v Meste, príliv/odliv a Beach Party na Pláži, tepelný okruh a mráz v Horách) a unikátne suroviny (Kontakty, Slnečné body, Energia).' },
   { ver: 'v3.11.0', date: '02.12.2026', notes: 'Veľký ekonomický a Hrateľný update: škálované odmeny úloh, Co-opu, VIP, RUSH a udalostí; opravy elektriny, vody a požiaru sa zapisujú do finančných výdavkov; režim vylepšenia zastaví po jednej hviezde až do opätovného vstupu; hygienický streak, alternatívny východ z parkoviska, trend hodnotenia, rozmanitejšie vzhľady hostí a nový AI personál Východného krídla.' },
   { ver: 'v3.10.0', date: '01.12.2026', notes: 'Na mobilných displejoch nový hamburger HUD panel s nadpismi Základné, Manažment a Všeobecné. Hlavné ovládanie je zbalené do jedného ponukového tlačidla bez zásahu do desktopného HUD.' },
@@ -48,11 +49,11 @@ const woodPattern = '#d49a60', bathPattern = '#e0f2fe', gymPattern = '#cbd5e1', 
 
 const WORLD_META = [
   { id: 0, name: 'Mestský Grand Hotel', icon: '🏙️', payMult: 1.0, desc: 'Metropolitný biznis hotel s konferenciami, špičkovou dopravou a zberom kontaktov.' },
-  { id: 1, name: 'Plážový Rezort', icon: '🏖️', payMult: 1.55, desc: 'Prímorský raj s prílivom a odlivom, surfovaním a nočnými Beach Parties za slnečné body.' },
-  { id: 2, name: 'Horský Ski Rezort', icon: '🏔️', payMult: 2.25, desc: 'Alpský rezort s tepelným okruhom, fínskymi saunami, lyžovaním a zásobovacím vrtuľníkom.' },
-  { id: 3, name: 'Kráľovský Luxusný Palác', icon: '👑', payMult: 3.3, desc: '🔒 Odomkne sa Prestige-om na Horskom rezorte. Zlaté koberce, vírivky a kráľovské suity.' },
-  { id: 4, name: 'Futuristický Ostrov', icon: '🚀', payMult: 4.8, desc: '🔒 Odomkne sa Prestige-om na Kráľovskom paláci. Kyber-architektúra, robotika a reaktory.' },
-  { id: 5, name: 'Safari Rezort', icon: '🦁', payMult: 6.5, desc: '🔒 Odomkne sa Prestige-om na Futuristickom ostrove. Exotická savana, divočina a expedície.' }
+  { id: 1, name: 'Plážový Rezort', icon: '🏖️', payMult: 1.04, desc: 'Prímorský raj s prílivom a odlivom, surfovaním a nočnými Beach Parties za slnečné body.' },
+  { id: 2, name: 'Horský Ski Rezort', icon: '🏔️', payMult: 1.06, desc: 'Alpský rezort s tepelným okruhom, fínskymi saunami, lyžovaním a zásobovacím vrtuľníkom.' },
+  { id: 3, name: 'Kráľovský Luxusný Palác', icon: '👑', payMult: 1.05, desc: '🔒 Odomkne sa Prestige-om na Horskom rezorte. Zlaté koberce, vírivky a kráľovské suity.' },
+  { id: 4, name: 'Futuristický Ostrov', icon: '🚀', payMult: 1.02, desc: '🔒 Odomkne sa Prestige-om na Kráľovskom paláci. Kyber-architektúra, robotika a reaktory.' },
+  { id: 5, name: 'Safari Rezort', icon: '🦁', payMult: 1.05, desc: '🔒 Odomkne sa Prestige-om na Futuristickom ostrove. Exotická savana, divočina a expedície.' }
 ];
 
 const HOTEL_THEMES = [
@@ -429,6 +430,12 @@ const WORLD_BUILD_DEFS = [
     ...makeEastWingBuilds(5.5)
   ]
 ];
+
+// Shared investment curve: worlds differ through rules/resources, not inflation.
+WORLD_BUILD_DEFS.forEach(builds => builds.forEach((build, index) => {
+  build[1] = Math.round(220 + 160 * index + 30 * index * index);
+}));
+const ECONOMY_RULES = { marketMin: 0.8, marketMax: 1.2, startingGrace: 60 };
 
 const WORLD_RULE_DEFS = [
   { name: 'Metropola & Špičky', desc: 'Ranné/večerné špičky, konferencie a garáž zarábajú viac.', attr: { heli: 1.25, congress: 1.3, parking: 1.25, cinema: 1.15 }, season: 'congress', decay: 1.0, bill: 1.0 },

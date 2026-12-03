@@ -326,7 +326,9 @@ function hookConn(c){
       if(validCoopString(d.ac, 32) && typeof doClaimAchievement === 'function') doClaimAchievement(d.ac, d.aid);
       if(validCoopString(d.thm, 32) && typeof doEquipTheme === 'function') doEquipTheme(d.thm, d.aid);
       if(validCoopString(d.cr, 32) && typeof doSetCoopRole === 'function') doSetCoopRole(validCoopNumber(d.pid, 0, 1) ? d.pid : 1, d.cr, d.aid);
-      if(d.dc === 1 && typeof doClaimDailyChallenge === 'function') doClaimDailyChallenge(d.aid);
+      if(d.dc === 1 && validCoopString(d.aid, 160)) doClaimDailyChallenge(d.aid);
+      if(validCoopNumber(d.claimChapter, 0, WORLDS.length - 1) && validCoopString(d.aid, 160))
+        doClaimChapter(Math.floor(d.claimChapter), d.aid);
     }else if(sanitizeGuestCoopState(d.s)){
       const prevWorld = G && G.S ? G.S.worldId : 0;
       const prevBuilt = G ? curBuilt() : 0;
