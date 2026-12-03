@@ -14,9 +14,11 @@ function loop(now){
   if(sprintLocal.active > 0) sprintLocal.active = Math.max(0, sprintLocal.active - dt);
   if(sprintLocal.cd > 0){
     sprintLocal.cd = Math.max(0, sprintLocal.cd - dt);
-    $('sprintBtn').classList.add('cooling');
-    $('sprintBtn').textContent = Math.ceil(sprintLocal.cd) + 's';
-  }else{
+    if($('sprintBtn')){
+      $('sprintBtn').classList.add('cooling');
+      $('sprintBtn').textContent = Math.ceil(sprintLocal.cd) + 's';
+    }
+  }else if($('sprintBtn')){
     $('sprintBtn').classList.remove('cooling');
     $('sprintBtn').textContent = '⚡';
   }
@@ -163,10 +165,14 @@ function loop(now){
   }
 
   window.addEventListener('error', e => {
-    recordError('JS_ERROR', `${e.message} (${e.filename ? e.filename.split('/').pop() : 'inline'}:${e.lineno})`);
+    const errText = `${e.message} (${e.filename ? e.filename.split('/').pop() : 'inline'}:${e.lineno})`;
+    recordError('JS_ERROR', errText);
+    alert('⚠️ CHYBA V HRE:\n' + errText);
   });
   window.addEventListener('unhandledrejection', e => {
-    recordError('PROMISE_ERR', e.reason && e.reason.message ? e.reason.message : String(e.reason));
+    const errText = e.reason && e.reason.message ? e.reason.message : String(e.reason);
+    recordError('PROMISE_ERR', errText);
+    alert('⚠️ CHYBA (PROMISE):\n' + errText);
   });
   const origConsoleErr = console.error;
   console.error = function(...args){
@@ -174,36 +180,50 @@ function loop(now){
     origConsoleErr.apply(console, args);
   };
 
-  if(fab) fab.onclick = () => { jEnd(); panel.classList.toggle('open'); };
+  if(fab){
+    fab.onclick = () => {
+      if(typeof jEnd === 'function') jEnd();
+      if(dbg.errors.length > 0){
+        alert('CHYBY V HRE:\n\n' + dbg.errors.join('\n\n'));
+      }
+      panel.classList.toggle('open');
+    };
+  }
   if($('dbgCloseBtn')) $('dbgCloseBtn').onclick = () => panel.classList.remove('open');
 
   const syncBotBtn = () => {
+    if(!$('dbgBotToggle')) return;
     $('dbgBotToggle').textContent = t(dbg.active ? '⏸️ Pauza' : '▶️ Bot');
     $('dbgBotToggle').style.background = dbg.active ? '#16a34a' : '#d97706';
     updateFabBadge();
   };
   syncBotBtn();
 
-  $('dbgBotToggle').onclick = () => {
-    dbg.active = !dbg.active;
-    syncBotBtn();
-    if(!dbg.active && G && G.p && G.p[0]){
-      G.p[0].botMove = false;
-      G.p[0].wps = []; G.p[0].navKey = '';
-      if(!joy) jv = [0, 0];
-    }
-  };
+  if($('dbgBotToggle')){
+    $('dbgBotToggle').onclick = () => {
+      dbg.active = !dbg.active;
+      syncBotBtn();
+      if(!dbg.active && G && G.p && G.p[0]){
+        G.p[0].botMove = false;
+        G.p[0].wps = []; G.p[0].navKey = '';
+        if(!joy) jv = [0, 0];
+      }
+    };
+  }
 
   const updateSpeedBtn = () => {
+    if(!$('dbgSpeedBtn')) return;
     debugSimSpeed = speeds[speedIdx];
     $('dbgSpeedBtn').textContent = t('⚡ {speed}x', { speed: debugSimSpeed });
     $('dbgSpeedBtn').style.background = debugSimSpeed > 1 ? '#9333ea' : '#d97706';
   };
   updateSpeedBtn();
-  $('dbgSpeedBtn').onclick = () => {
-    speedIdx = (speedIdx + 1) % speeds.length;
-    updateSpeedBtn();
-  };
+  if($('dbgSpeedBtn')){
+    $('dbgSpeedBtn').onclick = () => {
+      speedIdx = (speedIdx + 1) % speeds.length;
+      updateSpeedBtn();
+    };
+  }
 
   if($('dbgIntegrityBtn')) $('dbgIntegrityBtn').onclick = () => {
     if(!G){ recordWarn(t('Hra ešte nebeží.')); return; }
@@ -214,26 +234,28 @@ function loop(now){
     }));
   };
 
-  $('dbgCopyBtn').onclick = () => {
-    const ws = G ? getWorldState() : { built: 0 };
-    const totalEarn = G && G.S.stats ? Math.floor(G.S.stats.earned || 0) : 0;
-    const report = [
-      t('=== HOTEL TYCOON DEBUG ({version}, {time}) ===', { version: APP_VERSION, time: fmtTime(dbg.simSec) }),
-      t('Ekonomika: ${current}/min | Priemer: ${average}/min | Celkom: ${earned}', {
-        current: dbg.perMinNow, average: dbg.avgPerMin, earned: totalEarn
-      }),
-      t('Zaseknuté: {count}x | Chyby: {errors}', { count: dbg.stuckCount, errors: dbg.errors.length }),
-      t('Stav: Svet={world}, Peniaze=${money}, Rating={rating}, Stavby={built}/{total}, Izby={rooms}', {
-        world: curWorldId(), money: G ? Math.floor(G.S.money) : 0,
-        rating: G ? G.S.rate.toFixed(2) : 0, built: ws.built, total: bl().length, rooms: nrooms()
-      }),
-      t('Chyby:'), ...(dbg.errors.length ? dbg.errors : [t('Žiadne chyby!')]),
-      t('Varovania:'), ...(dbg.warnings.length ? dbg.warnings : [t('Žiadne varovania.')])
-    ].join('\n');
-    if(navigator.clipboard) navigator.clipboard.writeText(report).catch(() => {});
-    $('dbgCopyBtn').textContent = t('✅ OK!');
-    setTimeout(() => { $('dbgCopyBtn').textContent = t('📋 Výpis'); }, 1400);
-  };
+  if($('dbgCopyBtn')){
+    $('dbgCopyBtn').onclick = () => {
+      const ws = G ? getWorldState() : { built: 0 };
+      const totalEarn = G && G.S && G.S.stats ? Math.floor(G.S.stats.earned || 0) : 0;
+      const report = [
+        t('=== HOTEL TYCOON DEBUG ({version}, {time}) ===', { version: APP_VERSION, time: fmtTime(dbg.simSec) }),
+        t('Ekonomika: ${current}/min | Priemer: ${average}/min | Celkom: ${earned}', {
+          current: dbg.perMinNow, average: dbg.avgPerMin, earned: totalEarn
+        }),
+        t('Zaseknuté: {count}x | Chyby: {errors}', { count: dbg.stuckCount, errors: dbg.errors.length }),
+        t('Stav: Svet={world}, Peniaze=${money}, Rating={rating}, Stavby={built}/{total}, Izby={rooms}', {
+          world: curWorldId(), money: G && G.S ? Math.floor(G.S.money) : 0,
+          rating: G && G.S ? G.S.rate.toFixed(2) : 0, built: ws.built, total: bl().length, rooms: G ? nrooms() : 0
+        }),
+        t('Chyby:'), ...(dbg.errors.length ? dbg.errors : [t('Žiadne chyby!')]),
+        t('Varovania:'), ...(dbg.warnings.length ? dbg.warnings : [t('Žiadne varovania.')])
+      ].join('\n');
+      if(navigator.clipboard) navigator.clipboard.writeText(report).catch(() => {});
+      $('dbgCopyBtn').textContent = t('✅ OK!');
+      setTimeout(() => { if($('dbgCopyBtn')) $('dbgCopyBtn').textContent = t('📋 Výpis'); }, 1400);
+    };
+  }
 
   function isTaskSkipped(taskKey, nowMs){
     const until = dbg.skippedTasks[taskKey];
@@ -243,10 +265,11 @@ function loop(now){
   }
 
   function pickCashGoal(){
+    if(!G) return null;
     if(G.desk > 0 || (G.tipsJar || 0) > 0) return { label: t('Peniaze: Recepcia'), zone: 'deskback', entry: [690, 845], target: [660, 850] };
     if(G.recycler && G.recycler.cash > 0) return { label: t('Peniaze: Recyklovňa'), zone: 'recyc', entry: [785, 1055], door: [RECYC_ROOM.doorX, RECYC_ROOM.doorY], target: [RECYCLER_CASH[0], RECYCLER_CASH[1]] };
     for(let i = 0; i < nrooms(); i++){
-      if(G.rooms[i].cash > 0) return { label: t('Peniaze: Izba {room}', { room: i + 1 }), zone: 'r' + i, entry: ROOM_ENTRY(i), door: ROOM_DOOR(i), target: PILE(i) };
+      if(G.rooms[i] && G.rooms[i].cash > 0) return { label: t('Peniaze: Izba {room}', { room: i + 1 }), zone: 'r' + i, entry: ROOM_ENTRY(i), door: ROOM_DOOR(i), target: PILE(i) };
     }
     if(hasT('shw')){ const s = G.showers.find(x => x.cash > 0); if(s) return { label: t('Peniaze: Sprchy'), zone: 'sh' + s.id, entry: [355, 955], door: [355, 827], target: [s.x, s.y + 42] }; }
     if(hasT('gym')){ const g = G.gym.find(x => x.cash > 0); if(g) return { label: t('Peniaze: Fitko'), zone: 'gm' + g.id, entry: [355, 955], door: [355, 978], target: [g.x, g.y + 42] }; }
@@ -258,7 +281,6 @@ function loop(now){
     if(hasT('heli')){ const h = G.heli.find(x => x.cash > 0); if(h) return { label: t('Peniaze: Heliport'), zone: 'heli', entry: [1125, 1015], door: [1145, 1015], target: [h.x, h.y + 42] }; }
     if(hasT('rest')){ const tIdx = (G.tables || []).findIndex(t => t.cash > 0); if(tIdx >= 0) return { label: t('Peniaze: Reštaurácia'), zone: 'rest_t' + tIdx, entry: [785, 855], door: [815, 855], target: [G.tables[tIdx].x + 18, G.tables[tIdx].y - 16] }; }
 
-    /* Výber tržieb Východného krídla botom */
     if(hasT('aquapark')){ const a = G.aquapark.find(x => x.cash > 0); if(a) return { label: t('Peniaze: Aquapark'), zone: 'aquapark', entry: [1445, 165], door: [1490, 165], target: [a.x, a.y + 20] }; }
     if(hasT('garden')){ const a = G.garden.find(x => x.cash > 0); if(a) return { label: t('Peniaze: Záhrada'), zone: 'garden', entry: [1230, 200], target: [a.x, a.y + 25] }; }
     if(hasT('massage')){ const m = G.massage.find(x => x.cash > 0); if(m) return { label: t('Peniaze: Masáže'), zone: 'massage', entry: [1445, 360], door: [1490, 360], target: [m.x, m.y + 30] }; }
@@ -310,7 +332,7 @@ function loop(now){
     try{
       if(inMenu()){
         currentTaskKey = 'menu_start';
-        $('dbgState').textContent = t('Spúšťam hru...');
+        if($('dbgState')) $('dbgState').textContent = t('Spúšťam hru...');
         begin(0);
         dbg.simSec = 0; dbg.secAcc = 0; dbg.earnSamples = [];
         dbg.startEarned = G.S.stats ? (G.S.stats.earned || 0) : 0;
@@ -374,7 +396,7 @@ function loop(now){
       }
       else if(G.th && !isTaskSkipped('thief', nowMs)){
         currentTaskKey = 'thief';
-        $('dbgState').textContent = t('Chytám zlodeja');
+        if($('dbgState')) $('dbgState').textContent = t('Chytám zlodeja');
         const tdx = G.th.x - p.x, tdy = G.th.y - p.y, td = Math.hypot(tdx, tdy);
         if(!p.inZone && p.y >= 905 && G.th.y >= 905 && td > 4){
           p.botMove = false;
@@ -392,7 +414,7 @@ function loop(now){
       }
       else if(p.bagRoom >= 0 && p.bagRoom < nrooms() && !isTaskSkipped('deliver_bag', nowMs)){
         currentTaskKey = 'deliver_bag';
-        const [rx, ry] = ROOMX[p.bagRoom];
+        const [rx, ry] = getRoomPos(p.bagRoom);
         goal = { label: t('Nesiem kufor Izba {room}', { room: p.bagRoom + 1 }), zone: 'r' + p.bagRoom, entry: ROOM_ENTRY(p.bagRoom), door: ROOM_DOOR(p.bagRoom), target: [rx + 15, ry + 20] };
       }
       else if(((p.trash || 0) >= 3 || ((p.trash || 0) > 0 && G.trash.length === 0)) && !isTaskSkipped('recycle', nowMs)){
@@ -422,7 +444,7 @@ function loop(now){
           if(G.laundry && G.laundry.clean > 0) goal = { label: t('Beriem čisté prádlo'), zone: 'laun', entry: [246, 1050], door: [LAUN_ROOM.doorX, LAUN_ROOM.doorY], target: [168, 1075] };
           else goal = { label: t('Beriem zásoby zo Skladu'), zone: 'sup', entry: [246, 715], door: [SUP_ROOM.doorX, SUP_ROOM.doorY], target: [165, 715] };
         }else{
-          const [rx, ry] = ROOMX[dIdx];
+          const [rx, ry] = getRoomPos(dIdx);
           goal = { label: t('Upratujem Izbu {room}', { room: dIdx + 1 }), zone: 'r' + dIdx, entry: ROOM_ENTRY(dIdx), door: ROOM_DOOR(dIdx), target: [rx + 20, ry + 26] };
         }
       }
@@ -465,7 +487,7 @@ function loop(now){
         else{ currentTaskKey = 'idle'; goal = { label: t('Čakám v lobby'), zone: '', entry: [580, 965], target: [580, 965] }; }
       }
 
-      $('dbgState').textContent = goal.label;
+      if($('dbgState')) $('dbgState').textContent = goal.label;
       p.botMove = true;
       jv = [0, 0]; p.j = [0, 0];
 
@@ -522,21 +544,21 @@ function loop(now){
     dbg.lastUi = now;
     syncBotBtn();
     updateSpeedBtn();
-    $('dbgTime').textContent = fmtTime(dbg.simSec);
-    $('dbgFpsErr').textContent = t('{fps} FPS | {errors} err', { fps: dbg.fpsVal, errors: dbg.errors.length });
-    $('dbgEcon').textContent = t('${current}/min | Ø ${average}/m', {
+    if($('dbgTime')) $('dbgTime').textContent = fmtTime(dbg.simSec);
+    if($('dbgFpsErr')) $('dbgFpsErr').textContent = t('{fps} FPS | {errors} err', { fps: dbg.fpsVal, errors: dbg.errors.length });
+    if($('dbgEcon')) $('dbgEcon').textContent = t('${current}/min | Ø ${average}/m', {
       current: dbg.perMinNow, average: dbg.avgPerMin
     });
-    const totalEarn = G && G.S.stats ? Math.floor(G.S.stats.earned || 0) : 0;
-    $('dbgTotalStuck').textContent = t('${money} | {stuck} stuck', { money: totalEarn, stuck: dbg.stuckCount });
-    if(!dbg.active) $('dbgState').textContent = t('Ručne: jv=[{x}, {y}]', { x: jv[0].toFixed(2), y: jv[1].toFixed(2) });
-    if(G){
+    const totalEarn = G && G.S && G.S.stats ? Math.floor(G.S.stats.earned || 0) : 0;
+    if($('dbgTotalStuck')) $('dbgTotalStuck').textContent = t('${money} | {stuck} stuck', { money: totalEarn, stuck: dbg.stuckCount });
+    if(!dbg.active && $('dbgState')) $('dbgState').textContent = t('Ručne: jv=[{x}, {y}]', { x: jv[0].toFixed(2), y: jv[1].toFixed(2) });
+    if(G && G.S){
       const ws = getWorldState();
-      $('dbgHotel').textContent = t('Svet {world} | Stavby: {built}/{total} | Izby: {rooms}', {
+      if($('dbgHotel')) $('dbgHotel').textContent = t('Svet {world} | Stavby: {built}/{total} | Izby: {rooms}', {
         world: curWorldId(), built: ws.built, total: bl().length, rooms: nrooms()
       });
       const lClean = G.laundry ? G.laundry.clean : 0;
-      $('dbgRes').textContent = `🧻${G.S.wp} | 🧺${lClean} | 🗑️${G.trash ? G.trash.length : 0}`;
+      if($('dbgRes')) $('dbgRes').textContent = `🧻${G.S.wp} | 🧺${lClean} | 🗑️${G.trash ? G.trash.length : 0}`;
     }
   };
   window.__debugGetSnapshot = () => ({ simSec: dbg.simSec, errors: dbg.errors.slice() });
@@ -545,7 +567,7 @@ function loop(now){
 /* ---------- ŠTART HRY & OFFLINE PWA ---------- */
 rs();
 refreshSaveButton();
-$('menu').style.display = 'flex';
+if($('menu')) $('menu').style.display = 'flex';
 updateTopBarsVisibility();
 draw();
 
@@ -553,15 +575,15 @@ window.addEventListener('load', () => {
   rs();
   draw();
   if('serviceWorker' in navigator){
-    navigator.serviceWorker.register('./sw.js?v=3.11.0').then(registration => {
+    navigator.serviceWorker.register('./sw.js?v=3.12.0').then(registration => {
       registration.update().catch(() => {});
       registration.addEventListener('updatefound', () => {
         const worker = registration.installing;
         if(!worker) return;
         worker.addEventListener('statechange', () => {
           if(worker.state === 'activated' && navigator.serviceWorker.controller){
-            if(sessionStorage.getItem('hotel-tycoon-reloaded-v3.11') !== '1'){
-              sessionStorage.setItem('hotel-tycoon-reloaded-v3.11', '1');
+            if(sessionStorage.getItem('hotel-tycoon-reloaded-v3.12') !== '1'){
+              sessionStorage.setItem('hotel-tycoon-reloaded-v3.12', '1');
               window.location.reload();
             }
           }
