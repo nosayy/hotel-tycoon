@@ -199,7 +199,8 @@ function migrateSave(raw){
     if(!Number.isFinite(worldState.lastManagedAt) || worldState.lastManagedAt < 0) worldState.lastManagedAt = Date.now();
     if(!worldState.imports || typeof worldState.imports !== 'object' || Array.isArray(worldState.imports)) worldState.imports = {};
     if(!Number.isFinite(worldState.chaptersClosed) || worldState.chaptersClosed < 0) worldState.chaptersClosed = 0;
-    if(!Number.isFinite(worldState.chapterIndex) || worldState.chapterIndex < 0) worldState.chapterIndex = 0;
+    worldState.chapterIndex = cl(Number.isFinite(worldState.chapterIndex) ? Math.floor(worldState.chapterIndex) : 0,
+      0, Math.max(0, (WORLD_DEFS[idx].chapters || []).length - 1));
     if(!worldState.chapterClaimed || typeof worldState.chapterClaimed !== 'object') worldState.chapterClaimed = {};
     if(!worldState.env || typeof worldState.env !== 'object') worldState.env = makeDefaultWorldEnv(idx);
     worldState.stars = cl(worldState.stars, 1, 5);
@@ -296,7 +297,9 @@ function verifyStateIntegrity(g = G){
     if(!Number.isFinite(normalized.lastManagedAt) || normalized.lastManagedAt < 0){ normalized.lastManagedAt = Date.now(); fixes++; }
     if(!normalized.imports || typeof normalized.imports !== 'object' || Array.isArray(normalized.imports)){ normalized.imports = {}; fixes++; }
     if(!Number.isFinite(normalized.chaptersClosed) || normalized.chaptersClosed < 0){ normalized.chaptersClosed = 0; fixes++; }
-    if(!Number.isFinite(normalized.chapterIndex) || normalized.chapterIndex < 0){ normalized.chapterIndex = 0; fixes++; }
+    const chapterIndex = cl(Number.isFinite(normalized.chapterIndex) ? Math.floor(normalized.chapterIndex) : 0,
+      0, Math.max(0, (WORLD_DEFS[idx].chapters || []).length - 1));
+    if(chapterIndex !== normalized.chapterIndex){ normalized.chapterIndex = chapterIndex; fixes++; }
     if(!normalized.chapterClaimed || typeof normalized.chapterClaimed !== 'object'){ normalized.chapterClaimed = {}; fixes++; }
     if(!normalized.env || typeof normalized.env !== 'object'){ normalized.env = makeDefaultWorldEnv(idx); fixes++; }
     if(!Number.isFinite(normalized.stars)){ normalized.stars = idx === S.worldId ? S.rate : 3; fixes++; }
