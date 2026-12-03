@@ -64,7 +64,6 @@ function makeHeliSpots(wId = curWorldId()){
   return [{ id: 0, x: 1280, y: 1005, st: 0, t: 0, cash: 0, guestId: null }];
 }
 
-/* Atrakcie Východného krídla a špecifické spoty svetov */
 function makeEastSpots(key, xs, ys){ return xs.map((x, i) => ({ id: i, x, y: ys[i], st: 0, t: 0, cash: 0, guestId: null })); }
 function makeAquaparkSpots(){ return makeEastSpots('aquapark', [1600, 1720], [140, 140]); }
 function makeMassageSpots(){ return makeEastSpots('massage', [1590, 1710], [360, 360]); }
@@ -448,6 +447,654 @@ function verifyStateIntegrity(g = G){
   if(!isFinite(g.desk) || g.desk < 0){ g.desk = 0; fixes++; }
   if(!isFinite(g.tipsJar) || g.tipsJar < 0){ g.tipsJar = 0; fixes++; }
   return fixes;
+}
+
+/* ===== SYSTÉM KAPITOL A MÍĽNIKOV (PR 4) ===== */
+function getCurrentChapter(wId = curWorldId()){
+  const world = WORLDS[wId] || WORLDS[0];
+  const chapters = world.chapters || [];
+  const ws = getWorldState(wId);
+  const chIdx = cl(ws.chapterIndex || 0, 0, Math.max(0, chapters.length - 1));
+  return chapters[chIdx] || null;
+}
+
+function getChapterObjectiveProgress(wId = curWorldId()){
+  const ch = getCurrentChapter(wId);
+  if(!ch || !ch.target) return { done: false, pct: 100, label: 'Hotovo' };
+  const ws = getWorldState(wId);
+  const stat = G && G.S && G.S.stats ? G.S.stats : makeDefaultStats();
+  const tgt = ch.target;
+  let checks = 0, passed = 0;
+
+  if(tgt.built !== undefined){
+    checks++;
+    if((ws.built || 0) >= tgt.built) passed++;
+  }
+  if(tgt.builtKey !== undefined){
+    checks++;
+    if(hasT(tgt.builtKey)) passed++;
+  }
+  if(tgt.guests !== undefined){
+    checks++;
+    if((stat.guests || 0) >= tgt.guests) passed++;
+  }
+  if(tgt.resource !== undefined){
+    checks++;
+    if((ws.resource || 0) >= tgt.resource) passed++;
+  }
+  if(tgt.stars !== undefined){
+    checks++;
+    if((G && G.S ? G.S.rate : 3) >= tgt.stars) passed++;
+  }
+
+  const pct = checks > 0 ? Math.round((passed / checks) * 100) : 100;
+  return { done: checks > 0 && passed >= checks, pct, checks, passed };
+}
+
+function doClaimChapter(wId, aid){
+  if(!claimId(aid) || !G || !G.S) return false;
+  const world = WORLDS[wId] || WORLDS[0];
+  const chapters = world.chapters || [];
+  const ws = getWorldState(wId);
+  const ch = getCurrentChapter(wId);
+  if(!ch) return false;
+  const prog = getChapterObjectiveProgress(wId);
+  if(!prog.done) return false;
+
+  const reward = typeof getScaledTaskReward === 'function' ? getScaledTaskReward(ch.reward, 18) : ch.reward;
+  moneyCat(reward, 580, 930, 'events');
+  if(ch.resGain){
+    ws.resource = (ws.resource || 0) + ch.resGain;
+    const resDef = world.resource || { name: 'Zásoby', icon: '📦' };
+    fx(580, 890, t('{icon} +{amount} {name}!', { icon: resDef.icon, amount: ch.resGain, name: t(resDef.name) }));
+  }
+
+  snd('quest', 580, 930);
+  burst(580, 930);
+  fx(580, 850, t('🏆 Kapitola splnená: {name}! +${amount}', { name: t(ch.name), amount: reward }));
+
+  if(!ws.chapterClaimed) ws.chapterClaimed = {};
+  ws.chapterClaimed[ch.id] = true;
+  ws.chaptersClosed = (ws.chaptersClosed || 0) + 1;
+
+  if(ch.final){
+    fx(580, 810, t('👑 ZÁVEREČNÁ SKÚŠKA DOKONČENÁ!'));
+    G.S.pr.pts += 2; G.S.pr.total += 2;
+  }else if(ws.chapterIndex < chapters.length - 1){
+    ws.chapterIndex++;
+  }
+  save();
+  return true;
+}
+
+function claimChapter(wId = curWorldId()){
+  const a = 'ch_' + sessionTag + '_' + myId + '_' + (++gseq);
+  if(role === 'guest'){
+    if(conn && conn.open) conn.send({ claimChapter: wId, aid: a });
+  }else{
+    doClaimChapter(wId, a);
+  }
+}
+
+/* ===== UKLADANIE, NAČÍTANIE A AUTOMATICKÉ ZÁLOHY ===== */
+const SAVE_BACKUP_KEY = 'mph_ult_1160_backup_v3';
+function storedSaveVersion(raw){
+  try{
+    const data = JSON.parse(raw);
+    return Math.max(1, Math.floor(Number(data.saveVersion || (data.S && data.S.saveVer) || 1) || 1));
+  }catch(_){
+    return SAVE_VERSION;
+  }
+}
+function persistSaveData(key, data, originalRaw = null){
+  if(originalRaw !== null && storedSaveVersion(originalRaw) < SAVE_VERSION){
+    localStorage.setItem(SAVE_BACKUP_KEY, originalRaw);
+  }
+  localStorage.setItem(key, JSON.stringify(data));
+}
+
+function readSaved(isCoop = false){
+  try{
+    const key = isCoop ? 'mph_ult_1160_coop' : 'mph_ult_1160';
+    const rawString = localStorage.getItem(key);
+    if(!rawString) return null;
+    const migrated = migrateSave(JSON.parse(rawString));
+    if(migrated && storedSaveVersion(rawString) < SAVE_VERSION){
+      try{
+        persistSaveData(key, migrated, rawString);
+      }catch(error){
+        console.warn('Migrated save could not be persisted; the original save remains unchanged.', error);
+      }
+    }
+    return migrated;
+  }catch(_){ return null; }
+}
+
+function refreshSaveButton(){
+  sv = readSaved(false);
+  if($('bc')) $('bc').style.display = sv ? 'block' : 'none';
+}
+
+const AUTO_BACKUP_INTERVAL_MS = 2 * 60 * 1000;
+const AUTO_BACKUP_LIMIT = 5;
+
+function readAutoBackups(saveKey = role === 'host' ? 'mph_ult_1160_coop' : 'mph_ult_1160'){
+  try{
+    const backups = JSON.parse(localStorage.getItem(saveKey + '_auto') || '[]');
+    return Array.isArray(backups) ? backups.filter(b => b && Number.isFinite(b.savedAt) && b.data && b.data.S) : [];
+  }catch(error){
+    console.warn('Automatic save backup history could not be read.', error);
+    return [];
+  }
+}
+
+function createAutoBackup(saveKey, data, now = Date.now()){
+  const backups = readAutoBackups(saveKey);
+  if(backups.length && now - backups[0].savedAt < AUTO_BACKUP_INTERVAL_MS) return false;
+  backups.unshift({ savedAt: now, data });
+  try{
+    localStorage.setItem(saveKey + '_auto', JSON.stringify(backups.slice(0, AUTO_BACKUP_LIMIT)));
+    return true;
+  }catch(error){
+    console.warn('Automatic save backup could not be written.', error);
+    return false;
+  }
+}
+
+function save(){
+  if(!G || (role !== 'solo' && role !== 'host')) return false;
+  try{
+    const sVer = typeof SAVE_VERSION !== 'undefined' ? SAVE_VERSION : 7;
+    const aVer = typeof APP_VERSION !== 'undefined' ? APP_VERSION : 'v3.12.0';
+    G.S.saveVer = sVer;
+    const key = role === 'host' ? 'mph_ult_1160_coop' : 'mph_ult_1160';
+    const data = {
+      saveVersion: sVer,
+      appVersion: aVer,
+      S: G.S,
+      quests: G.quests,
+      qi: G.qi,
+      reviews: G.reviews
+    };
+    persistSaveData(key, data, localStorage.getItem(key));
+    createAutoBackup(key, data);
+    if(role === 'solo') refreshSaveButton();
+    return true;
+  }catch(error){
+    console.warn('Game save could not be written.', error);
+    if(typeof $ === 'function'){
+      const toast = $('alertToast');
+      if(toast) toast.textContent = '⚠️ Save could not be written. Export a backup if storage is unavailable.';
+    }
+    return false;
+  }
+}
+
+function loadSavedDataIntoG(savedObj){
+  const migrated = migrateSave(savedObj);
+  if(!migrated) return;
+  merge(G.S, migrated.S);
+  if(migrated.S.prices) Object.assign(G.S.prices, migrated.S.prices);
+  if(migrated.S.eco){
+    if(migrated.S.eco.income) Object.assign(G.S.eco.income, migrated.S.eco.income);
+    if(migrated.S.eco.expense) Object.assign(G.S.eco.expense, migrated.S.eco.expense);
+    if(isFinite(migrated.S.eco.billTimer)) G.S.eco.billTimer = migrated.S.eco.billTimer;
+  }
+  if(migrated.S.staffCfg){
+    if(migrated.S.staffCfg.zones) G.S.staffCfg.zones = Object.assign({}, migrated.S.staffCfg.zones);
+    if(typeof migrated.S.staffCfg.autoBreak === 'boolean') G.S.staffCfg.autoBreak = migrated.S.staffCfg.autoBreak;
+    if(typeof migrated.S.staffCfg.shift === 'string') G.S.staffCfg.shift = migrated.S.staffCfg.shift;
+  }
+  if(migrated.S.staffMeta && typeof migrated.S.staffMeta === 'object'){
+    G.S.staffMeta = Object.assign({}, migrated.S.staffMeta);
+  }
+  if(migrated.S.achievements){
+    if(migrated.S.achievements.unlocked) G.S.achievements.unlocked = Object.assign({}, migrated.S.achievements.unlocked);
+    if(migrated.S.achievements.claimed) G.S.achievements.claimed = Object.assign({}, migrated.S.achievements.claimed);
+  }
+  if(migrated.S.theme) G.S.theme = migrated.S.theme;
+  if(Array.isArray(migrated.S.coopRoles)) G.S.coopRoles = migrated.S.coopRoles.slice(0, 2);
+  if(migrated.S.coopTask) G.S.coopTask = Object.assign({}, migrated.S.coopTask);
+  if(migrated.S.dailyChallenge && typeof migrated.S.dailyChallenge === 'object'){
+    G.S.dailyChallenge = Object.assign({}, migrated.S.dailyChallenge);
+  }
+  if(Array.isArray(migrated.S.returning)) G.S.returning = migrated.S.returning.slice(0, 20);
+
+  if(Array.isArray(migrated.quests)){
+    migrated.quests.forEach(sq => {
+      const tgt = G.quests.find(gq => gq.id === sq.id);
+      if(tgt) merge(tgt, sq);
+    });
+  }
+  if(Array.isArray(migrated.reviews) && migrated.reviews.length) G.reviews = migrated.reviews.slice(0, 10);
+  if(typeof migrated.qi === 'number' && isFinite(migrated.qi)) G.qi = Math.max(0, Math.floor(migrated.qi)) % G.quests.length;
+
+  const S = G.S;
+  if(S.up.bel === undefined) S.up.bel = 0;
+  if(S.up.lif === undefined) S.up.lif = 0;
+  STAFF_KINDS.forEach(k => { if(typeof S.up[k] !== 'number') S.up[k] = 0; });
+
+  const oldStaff = migrated.S && migrated.S.staff;
+  if(!oldStaff || typeof oldStaff !== 'object'){
+    S.staff = makeDefaultStaff();
+    STAFF_KINDS.forEach(k => { if((S.up[k] || 0) > 0) S.staff[k] = 1; });
+  }
+  const savedSkills = migrated.S && migrated.S.pr && migrated.S.pr.skills;
+  S.pr.skills = (savedSkills && typeof savedSkills === 'object') ? Object.assign({}, savedSkills) : {};
+  Object.keys(S.pr.skills).forEach(id => {
+    if(!PRESTIGE_SKILL_MAP[id]) delete S.pr.skills[id];
+    else S.pr.skills[id] = cl(Math.round(+S.pr.skills[id] || 0), 0, PRESTIGE_SKILL_MAP[id].max);
+  });
+
+  const oldBu = migrated.S && migrated.S.bu;
+  if(!oldBu || typeof oldBu !== 'object'){
+    S.bu = makeDefaultBu();
+    STAFF_KINDS.forEach(k => { const L = Math.max(0, Math.round(+(S.up[k]) || 0) - 1); S.bu[k] = { spd: Math.min(5, L), wrk: Math.min(5, L), cap: 0 }; });
+  }
+  STAFF_KINDS.forEach(k => { S.up[k] = 0; });
+
+  syncWorldLayoutGlobals(S.worldId || 0);
+  verifyStateIntegrity(G);
+  if(typeof applyHQOfflineEarnings === 'function') applyHQOfflineEarnings(Date.now());
+}
+
+/* ===== MINIHRA CHECK-IN, LUGGAGE, DENNÁ VÝZVA ===== */
+function getDailyChallenge(now = Date.now()){
+  if(!G || !G.S) return null;
+  const date = new Date(now);
+  const day = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+  const defs = DAILY_CHALLENGE_DEFS;
+  let challenge = G.S.dailyChallenge;
+  let def = challenge && defs.find(item => item.id === challenge.id);
+  if(!def || challenge.day !== day){
+    const index = Math.floor(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()) / 86400000) % defs.length;
+    def = defs[index];
+    const stats = G.S.stats || makeDefaultStats();
+    challenge = G.S.dailyChallenge = {
+      day, id: def.id, baseline: Math.max(0, Number(stats[def.stat]) || 0),
+      progress: 0, claimed: false
+    };
+  }
+  const stats = G.S.stats || makeDefaultStats();
+  const current = Math.max(0, Number(stats[def.stat]) || 0);
+  challenge.progress = Math.min(def.target, Math.max(0, current - (Number(challenge.baseline) || 0)));
+  challenge.claimed = challenge.claimed === true;
+  return { ...def, ...challenge };
+}
+
+function doClaimDailyChallenge(aid){
+  if(!claimId(aid) || !G || !G.S || (role !== 'solo' && role !== 'host')) return false;
+  const challenge = getDailyChallenge();
+  if(!challenge || challenge.claimed || challenge.progress < challenge.target) return false;
+  G.S.dailyChallenge.claimed = true;
+  const reward = getScaledTaskReward(challenge.reward, 18);
+  moneyCat(reward, 580, 930, 'events');
+  snd('quest', 580, 930);
+  fx(580, 895, t('🎯 Denná výzva splnená! +${amount}', { amount: reward }));
+  save();
+  return true;
+}
+
+function claimDailyChallenge(){
+  const aid = 'dc_' + sessionTag + '_' + myId + '_' + (++gseq);
+  if(role === 'guest'){
+    if(conn && conn.open) conn.send({ dc: 1, aid });
+    return;
+  }
+  doClaimDailyChallenge(aid);
+}
+
+function getCheckinChallenge(){
+  if(!G) return null;
+  const guest = getFrontReadyGuest();
+  if(!guest) return null;
+  const prof = ensureGuestProfile(guest);
+  const bestRoom = pickBestFreeRoomForGuest(guest);
+  if(bestRoom < 0) return null;
+  return {
+    guestId: guest.id,
+    guestName: prof.nm,
+    guestType: prof.t,
+    rich: !!guest.rich,
+    vip: !!guest.vip,
+    room: bestRoom,
+    roomLabel: t('Izba {room}', { room: bestRoom + 1 })
+  };
+}
+
+function doCheckinAnswer(chosenRoom, aid){
+  if(!claimId(aid) || !G) return false;
+  const challenge = getCheckinChallenge();
+  if(!challenge) return false;
+  const success = chosenRoom === challenge.room;
+  G.S.stats.checkinStreak = success ? (G.S.stats.checkinStreak || 0) + 1 : 0;
+  if(success){
+    G.S.stats.checkinWins = (G.S.stats.checkinWins || 0) + 1;
+    const streak = G.S.stats.checkinStreak;
+    const reward = getScaledTaskReward(45 + Math.min(8, streak) * 12, 10);
+    if(serve(false, chosenRoom)) moneyCat(reward, 580, 860, 'rooms');
+  }else{
+    serve(false);
+  }
+  save();
+  return success;
+}
+
+function answerCheckin(room){
+  const aid = 'ck_' + sessionTag + '_' + myId + '_' + (++gseq);
+  if(role === 'guest'){
+    if(conn && conn.open) conn.send({ ck: room, aid });
+  }else{
+    doCheckinAnswer(room, aid);
+  }
+}
+
+function getLuggageChallenge(){
+  if(!G || !Array.isArray(G.luggage) || G.luggage.length === 0) return null;
+  const bag = G.luggage[0];
+  if(!Number.isInteger(bag.room) || bag.room < 0 || bag.room >= nrooms()) return null;
+  const guest = G.gs.find(item => item.room === bag.room);
+  const prof = guest ? ensureGuestProfile(guest) : null;
+  return {
+    bagId: bag.id,
+    room: bag.room,
+    guestName: prof ? prof.nm : t('Hosť'),
+    reward: bag.reward || 35
+  };
+}
+
+function doLuggageAnswer(chosenRoom, aid){
+  if(!claimId(aid) || !G) return false;
+  const challenge = getLuggageChallenge();
+  if(!challenge) return false;
+  const success = chosenRoom === challenge.room;
+  G.S.stats.luggageStreak = success ? (G.S.stats.luggageStreak || 0) + 1 : 0;
+  if(success){
+    G.S.stats.luggageWins = (G.S.stats.luggageWins || 0) + 1;
+    const bagIndex = G.luggage.findIndex(bag => bag.id === challenge.bagId);
+    if(bagIndex >= 0){
+      const bag = G.luggage.splice(bagIndex, 1)[0];
+      const streak = G.S.stats.luggageStreak;
+      const bonus = Math.round((Math.min(10, streak) * 8) * getWorld().payMult);
+      G.p[myId].bagRoom = bag.room;
+      G.p[myId].bagReward = getScaledTaskReward(bag.reward + bonus, 8);
+      fx(LUGGAGE_PAD[0], LUGGAGE_PAD[1] - 30, t('🧳 Správna trieda: izba {room}', { room: bag.room + 1 }));
+    }
+  }
+  save();
+  return success;
+}
+
+function answerLuggage(room){
+  const aid = 'lg_' + sessionTag + '_' + myId + '_' + (++gseq);
+  if(role === 'guest'){
+    if(conn && conn.open) conn.send({ lg: room, aid });
+  }else{
+    doLuggageAnswer(room, aid);
+  }
+}
+
+function restoreAutoBackup(index){
+  if((role !== 'solo' && role !== 'host') || !Number.isInteger(index) || index < 0) return false;
+  const key = role === 'host' ? 'mph_ult_1160_coop' : 'mph_ult_1160';
+  const entry = readAutoBackups(key)[index];
+  if(!entry) return false;
+  const migrated = migrateSave(entry.data);
+  if(!migrated || !migrated.S || !Array.isArray(migrated.S.worlds)) return false;
+  G = fresh();
+  loadSavedDataIntoG(migrated);
+  if(typeof clearVisualCache === 'function') clearVisualCache();
+  save();
+  if(role === 'solo') refreshSaveButton();
+  return true;
+}
+
+/* ===== MANAŽMENT PERSONÁLU (XP, energia, zóny, smeny) ===== */
+function getStaffMeta(k, i = 0){
+  if(!G || !G.S) return { xp: 0, lvl: 1, energy: 100, rest: false, tasks: 0 };
+  if(!G.S.staffMeta) G.S.staffMeta = {};
+  const key = `${k}_${i}`;
+  let m = G.S.staffMeta[key];
+  if(!m || typeof m !== 'object'){
+    m = G.S.staffMeta[key] = { xp: 0, lvl: 1, energy: 100, rest: false, tasks: 0 };
+  }
+  if(!isFinite(m.xp) || m.xp < 0) m.xp = 0;
+  if(!isFinite(m.lvl) || m.lvl < 1) m.lvl = 1;
+  if(!isFinite(m.energy)) m.energy = 100;
+  m.energy = cl(m.energy, 0, 100);
+  if(!isFinite(m.tasks) || m.tasks < 0) m.tasks = 0;
+  return m;
+}
+
+function addStaffXp(k, i = 0, gain = 5, px, py){
+  const m = getStaffMeta(k, i);
+  m.tasks = (m.tasks || 0) + 1;
+  if(m.lvl >= 10) return;
+  const xpBonus = 1 + 0.25 * (typeof sk === 'function' ? sk('bot_xp') : 0);
+  m.xp += Math.round(gain * xpBonus);
+  const need = m.lvl * 25;
+  if(m.xp >= need){
+    m.xp -= need;
+    m.lvl++;
+    if(px !== undefined) fx(px, py - 34, t('{icon} LVL {level}!', { icon: STAFF[k].icon, level: m.lvl }));
+  }
+}
+
+function getMgrTeamBonus(){
+  if(!G || !G.S || !G.S.staff || !(G.S.staff.mgr > 0)) return 0;
+  const buCap = (G.S.bu && G.S.bu.mgr && G.S.bu.mgr.cap) || 0;
+  const meta = getStaffMeta('mgr', 0);
+  return 0.12 + buCap * 0.04 + (meta.lvl - 1) * 0.02;
+}
+
+function getStaffEffMult(k, i = 0){
+  const m = getStaffMeta(k, i);
+  const shift = (typeof getShiftDef === 'function') ? getShiftDef() : { speed: 1 };
+  const lvlMult = 1 + (m.lvl - 1) * 0.05;
+  const mgrMult = (k !== 'mgr') ? (1 + getMgrTeamBonus()) : 1;
+  const tiredMult = (!m.rest && m.energy <= 0) ? 0.68 : 1.0;
+  return lvlMult * shift.speed * mgrMult * tiredMult;
+}
+
+function getMaidZone(i = 0){
+  const z = G && G.S && G.S.staffCfg && G.S.staffCfg.zones ? G.S.staffCfg.zones['mai_' + i] : 'all';
+  return ['all', 'rooms', 'hygiene', 'attr'].includes(z) ? z : 'all';
+}
+
+function getStaffTaskLabelKey(n){
+  if(!n) return 'Čaká na úlohu';
+  if(n.actIcon === '💤') return 'Oddychuje';
+  if(!n.navKey || String(n.navKey).includes('idle')) return 'Čaká na úlohu';
+  const key = String(n.navKey);
+  if(n.k === 'rec') return 'Obsluhuje recepciu';
+  if(n.k === 'bel') return key.startsWith('bel_pick_') ? 'Zbiera batožinu' : 'Doručuje batožinu';
+  if(n.k === 'lif'){
+    if(key.includes('towel') || key.includes('laun')) return 'Dopĺňa uteráky';
+    if(key.includes('shw')) return 'Upratuje sprchy';
+    if(key.includes('idle')) return 'Čaká na úlohu';
+    return 'Vyberá tržby z atrakcie';
+  }
+  if(n.k === 'mai'){
+    if(key.startsWith('mai_rm_')) return 'Upratuje izbu';
+    if(key.startsWith('mai_wc')) return 'Upratuje WC';
+    if(key.startsWith('mai_shw')) return 'Upratuje sprchy';
+    if(key.startsWith('mai_tbl_')) return 'Upratuje reštauráciu';
+    if(key.startsWith('mai_tr_') || key === 'mai_recyc') return 'Zbiera odpad';
+    if(key === 'mai_sup') return 'Dopĺňa zásoby';
+    if(key === 'mai_laun' || key === 'mai_towels') return 'Dopĺňa uteráky';
+    if(key.includes('idle')) return 'Čaká na úlohu';
+    return 'Vyberá tržby z atrakcie';
+  }
+  if(n.k === 'wai'){
+    if(key.startsWith('wai_clean_')) return 'Upratuje reštauráciu';
+    if(key === 'wai_kit') return 'Pripravuje jedlo';
+    if(key.startsWith('wai_tbl_')) return 'Podáva jedlo';
+    if(key.startsWith('wai_sky_')) return 'Vyberá tržby z atrakcie';
+    return 'Obsluhuje hostí';
+  }
+  if(n.k === 'tec') return key.includes('idle') ? 'Čaká na úlohu' : 'Opravuje poruchu';
+  if(n.k === 'chf') return key === 'chf_kit' ? 'Pripravuje jedlo' : 'Upratuje reštauráciu';
+  if(n.k === 'mgr') return key === 'mgr_tips' ? 'Zbiera prepitné' : 'Koordinuje tím';
+  if(n.k === 'med') return key.startsWith('med_help_') ? 'Pomáha hosťovi' : 'Čaká na úlohu';
+  if(n.k === 'sec'){
+    if(key === 'sec_fire') return 'Rieši požiar';
+    if(key === 'sec_around' || G && G.th) return 'Prenasleduje zlodeja';
+    return 'Stráži hotel';
+  }
+  if(['cin', 'lou', 'hel'].includes(n.k)) return key.includes('idle') ? 'Čaká na úlohu' : 'Vyberá tržby z atrakcie';
+  return 'Pracuje';
+}
+
+function doSetStaffZone(key, zone, aid){
+  if(!claimId(aid) || !G || !G.S) return;
+  if(!['all', 'rooms', 'hygiene', 'attr'].includes(zone)) return;
+  if(!G.S.staffCfg) G.S.staffCfg = makeDefaultStaffCfg();
+  if(!G.S.staffCfg.zones) G.S.staffCfg.zones = {};
+  G.S.staffCfg.zones[key] = zone;
+  snd('pick'); save();
+  if(typeof renderStaffModal === 'function' && document.body.classList.contains('modal-staff')) renderStaffModal();
+}
+function setStaffZone(key, zone){
+  const a = 'sz_' + sessionTag + '_' + myId + '_' + (++gseq);
+  if(role === 'guest'){ if(conn && conn.open) conn.send({ sz: [key, zone], aid: a }); }
+  else doSetStaffZone(key, zone, a);
+}
+
+function doToggleAutoBreak(aid){
+  if(!claimId(aid) || !G || !G.S) return;
+  if(!G.S.staffCfg) G.S.staffCfg = makeDefaultStaffCfg();
+  G.S.staffCfg.autoBreak = !G.S.staffCfg.autoBreak;
+  snd('pick'); save();
+  if(typeof renderStaffModal === 'function' && document.body.classList.contains('modal-staff')) renderStaffModal();
+}
+function toggleAutoBreak(){
+  const a = 'ab_' + sessionTag + '_' + myId + '_' + (++gseq);
+  if(role === 'guest'){ if(conn && conn.open) conn.send({ ab: 1, aid: a }); }
+  else doToggleAutoBreak(a);
+}
+
+function doSetShift(shiftId, aid){
+  if(!claimId(aid) || !G || !G.S || !SHIFT_MODES[shiftId]) return;
+  if(!G.S.staffCfg) G.S.staffCfg = makeDefaultStaffCfg();
+  G.S.staffCfg.shift = shiftId;
+  snd('pick'); save();
+  if(typeof renderStaffModal === 'function' && document.body.classList.contains('modal-staff')) renderStaffModal();
+}
+function setShift(shiftId){
+  const a = 'sh_' + sessionTag + '_' + myId + '_' + (++gseq);
+  if(role === 'guest'){ if(conn && conn.open) conn.send({ shf: shiftId, aid: a }); }
+  else doSetShift(shiftId, a);
+}
+
+/* ===== ÚSPECHY A FARBY HOTELA ===== */
+function checkAchievements(){
+  if(!G || !G.S || !G.S.achievements) return;
+  const ach = G.S.achievements;
+  if(!ach.unlocked) ach.unlocked = {};
+  ACHIEVEMENTS.forEach(ac => {
+    if(!ach.unlocked[ac.id] && ac.check(G.S)){
+      ach.unlocked[ac.id] = true;
+      fx(580, 890, t('🏆 ÚSPECH: {name}!', { name: t(ac.name) }));
+      spawnSparks(580, 920, 16, 'star');
+      snd('quest');
+    }
+  });
+}
+
+function doClaimAchievement(id, aid){
+  if(!claimId(aid) || !G || !G.S) return;
+  const ach = G.S.achievements;
+  if(!ach || !ach.unlocked || !ach.unlocked[id] || (ach.claimed && ach.claimed[id])) return;
+  const def = ACHIEVEMENTS.find(a => a.id === id);
+  if(!def) return;
+  if(!ach.claimed) ach.claimed = {};
+  ach.claimed[id] = true;
+  if(def.pts){ G.S.pr.pts += def.pts; G.S.pr.total += def.pts; }
+  if(def.cash){
+    const reward = typeof getScaledTaskReward === 'function'
+      ? getScaledTaskReward(def.cash, 18)
+      : def.cash;
+    if(typeof moneyCat === 'function') moneyCat(reward, 580, 930, 'events');
+    else money(reward, 580, 930);
+  }
+  burst(580, 930);
+  snd('boost', 580, 930);
+  save();
+  if(typeof renderAchModal === 'function' && document.body.classList.contains('modal-ach')) renderAchModal();
+}
+function claimAchievement(id){
+  const a = 'ac_' + sessionTag + '_' + myId + '_' + (++gseq);
+  if(role === 'guest'){ if(conn && conn.open) conn.send({ ac: id, aid: a }); }
+  else doClaimAchievement(id, a);
+}
+
+function doEquipTheme(themeId, aid){
+  if(!claimId(aid) || !G || !G.S) return;
+  const th = HOTEL_THEMES.find(t => t.id === themeId);
+  if(!th) return;
+  if(th.reqAch && !(G.S.achievements && G.S.achievements.claimed && G.S.achievements.claimed[th.reqAch])) return;
+  G.S.theme = themeId;
+  snd('build');
+  markBgDirty();
+  save();
+  if(typeof renderAchModal === 'function' && document.body.classList.contains('modal-ach')) renderAchModal();
+}
+function equipTheme(themeId){
+  const a = 'th_' + sessionTag + '_' + myId + '_' + (++gseq);
+  if(role === 'guest'){ if(conn && conn.open) conn.send({ thm: themeId, aid: a }); }
+  else doEquipTheme(themeId, a);
+}
+
+/* ===== CO-OP ROLE & ÚLOHY ===== */
+function doSetCoopRole(pid, roleId, aid){
+  if(!claimId(aid) || !G || !G.S || !COOP_ROLES[roleId]) return;
+  if(!Array.isArray(G.S.coopRoles)) G.S.coopRoles = ['all', 'all'];
+  G.S.coopRoles[pid] = roleId;
+  const def = COOP_ROLES[roleId];
+  const pl = G.p[pid];
+  if(pl) fx(pl.x, pl.y - 48, `${t(def.label)}: ${t(def.desc)}`);
+  snd('pick');
+  save();
+}
+function cycleCoopRole(){
+  if(!G || inMenu()) return;
+  const cur = (G.S.coopRoles && G.S.coopRoles[myId]) || 'all';
+  const keys = Object.keys(COOP_ROLES);
+  const next = keys[(keys.indexOf(cur) + 1) % keys.length];
+  const def = COOP_ROLES[next];
+  const a = 'cr_' + sessionTag + '_' + myId + '_' + (++gseq);
+  if(role === 'guest'){
+    if(conn && conn.open) conn.send({ cr: next, pid: myId, aid: a });
+    const me = (typeof VM !== 'undefined' && VM['p' + myId]) || G.p[myId];
+    if(me) fx(me.x, me.y - 48, `${t(def.label)}: ${t(def.desc)}`);
+    if(sfx.emote) sfx.emote();
+  }else{
+    doSetCoopRole(myId, next, a);
+  }
+}
+
+function progCoopTask(taskKind, delta = 1){
+  if(!G || !net || role !== 'host' || !connected()) return;
+  const ct = G.S.coopTask;
+  if(!ct || ct.id !== taskKind) return;
+  ct.cur += delta;
+  if(ct.cur >= ct.target){
+    const rew = getScaledTaskReward(ct.reward, 15);
+    if(typeof moneyCat === 'function') moneyCat(rew, 580, 930, 'events');
+    else money(rew, 580, 930);
+    G.S.rate = cl(G.S.rate + 0.12, 1, 5);
+    if(G.S.stats) G.S.stats.coopTasks = (G.S.stats.coopTasks || 0) + 1;
+    burst(580, 930);
+    snd('quest', 580, 930);
+    fx(580, 895, t('🤝 CO-OP ÚLOHA SPLNENÁ! +${amount} & +⭐', { amount: rew }));
+    ct.count = (ct.count || 0) + 1;
+    const nextDef = COOP_TASK_DEFS[ct.count % COOP_TASK_DEFS.length];
+    ct.id = nextDef.id;
+    ct.label = nextDef.label;
+    ct.cur = 0;
+    ct.target = nextDef.target + Math.floor(ct.count / 4) * 2;
+    ct.reward = nextDef.reward + Math.floor(ct.count / 4) * 60;
+  }
 }
 
 const getOutfit = pid => OUTFITS.find(o => o.id === ((G && G.S && G.S.outfit && G.S.outfit[pid]) || 'manager')) || OUTFITS[0];
