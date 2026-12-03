@@ -63,6 +63,12 @@ function nearestNavNode(px, py){
 }
 
 const PATH_CACHE = new Map();
+function clearNavCache(){
+  PATH_CACHE.clear();
+  cachedObs = null;
+  cachedObsSig = '';
+}
+
 function findCorridorPath(sx, sy, tx, ty){
   const start = nearestNavNode(sx, sy), goal = nearestNavNode(tx, ty);
   if(start === goal) return [NAV_NODES[goal]];
@@ -152,9 +158,11 @@ function detectEntityZone(px, py){
   if(hasT('rooftop') && px > ROOF_ROOM.x && px < ROOF_ROOM.x + ROOF_ROOM.w && py > ROOF_ROOM.y && py < ROOF_ROOM.y + ROOF_ROOM.h) return 'rooftop';
   if(hasT('vipwing') && px > VIPW_ROOM.x && px < VIPW_ROOM.x + VIPW_ROOM.w && py > VIPW_ROOM.y && py < VIPW_ROOM.y + VIPW_ROOM.h) return 'vipwing';
 
+  const w = getRoomW();
+  const h = getRoomH();
   for(let r = 0; r < nrooms(); r++){
-    const [rx, ry] = ROOMX[r];
-    if(Math.abs(px - rx) < ROOM_W / 2 && Math.abs(py - ry) < ROOM_H / 2) return 'r' + r;
+    const [rx, ry] = getRoomPos(r);
+    if(Math.abs(px - rx) < w / 2 && Math.abs(py - ry) < h / 2) return 'r' + r;
   }
   return '';
 }
@@ -317,9 +325,10 @@ function obs(){
   if(hasT('rooftop')) addRoomWalls(o, ROOF_ROOM.x, ROOF_ROOM.y, ROOF_ROOM.w, ROOF_ROOM.h, 'left', ROOF_ROOM.doorY, 56);
   if(hasT('vipwing')) addRoomWalls(o, VIPW_ROOM.x, VIPW_ROOM.y, VIPW_ROOM.w, VIPW_ROOM.h, 'left', VIPW_ROOM.doorY, 62);
 
+  const rw = getRoomW(), rh = getRoomH(), hw = rw / 2, hh = rh / 2;
   for(let r = 0; r < nrooms(); r++){
-    const [rx, ry] = ROOMX[r], hw = ROOM_W / 2, hh = ROOM_H / 2;
-    addRoomWalls(o, rx - hw, ry - hh, ROOM_W, ROOM_H, 'bottom', rx, 56);
+    const [rx, ry] = getRoomPos(r);
+    addRoomWalls(o, rx - hw, ry - hh, rw, rh, 'bottom', rx, 56);
     o.push([rx + 28, ry - hh + 12, 10, 56]);
     o.push([rx - 78, ry - 46, 64, 68]);
   }
