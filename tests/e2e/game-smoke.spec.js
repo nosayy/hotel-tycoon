@@ -67,7 +67,7 @@ test("backup export and import restore saved progress", async ({ page }) => {
   expect(await page.evaluate(() => G.S.money)).toBe(12345);
   expect(
     await page.evaluate(
-      () => JSON.parse(localStorage.getItem("mph_ult_1160")).S.money,
+      () => JSON.parse(localStorage.getItem(saveSlotKey())).S.money,
     ),
   ).toBe(12345);
 });

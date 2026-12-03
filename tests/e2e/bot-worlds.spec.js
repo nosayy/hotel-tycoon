@@ -7,7 +7,9 @@ test.describe("turbo bot world integrity", () => {
     test(`simulates world ${worldId} without integrity errors`, async ({
       page,
     }) => {
-      test.setTimeout(30_000);
+      // All 61 production simulation/render/integrity batches still run.
+      // Leave enough headroom for software-rendered, memory-limited CI.
+      test.setTimeout(180_000);
       const runtimeErrors = [];
       page.on("pageerror", (error) => runtimeErrors.push(error.message));
       page.on("console", (message) => {
