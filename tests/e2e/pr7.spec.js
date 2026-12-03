@@ -30,7 +30,7 @@ test('PR7 exposes three isolated save slots and restores the selected game',asyn
   await expect(page.locator('#menu')).toBeVisible();
   await page.locator('[data-save-slot="0"]').click();
   await page.locator('#bn').click();await expect(page.locator('#menu')).toBeHidden();
-  expect(await page.evaluate(()=>G.S.money)).toBe(0);
+  expect(await page.evaluate(()=>G.S.money)).toBe(1200);
   await menu(page);
   await page.locator('[data-save-slot="2"]').click();
   await page.locator('#bc').click();
@@ -50,7 +50,7 @@ test('PR7 accessible mobile tools toggle heatmap and contrast and download a can
   expect(await page.evaluate(()=>document.body.classList.contains('high-contrast'))).toBe(true);
   const download=page.waitForEvent('download');
   await page.locator('#postcardBtn').click();
-  expect((await download).suggestedFilename()).toMatch(/hotel-tycoon-v4\.0\.0-1\.png/);
+  expect((await download).suggestedFilename()).toMatch(/hotel-tycoon-v4\.0\.2-1\.png/);
   expect(await page.evaluate(()=>document.body.classList.contains('photo-mode'))).toBe(false);
   await page.keyboard.press('h');
   await expect(page.locator('#heatmapBtn')).toHaveAttribute('aria-pressed','false');
@@ -116,4 +116,86 @@ test('PR7 updates save slot accessible labels and canvas instructions in four la
     await expect(page.locator('[data-save-slot="0"]')).toHaveAttribute('aria-label',label);
     await expect(page.locator('#c')).toHaveAttribute('aria-label',/WASD|WASD/);
   }
+});
+
+test('PR7.2 separates Co-op and Solo saves and deletes selected slots only after confirmation',async({page})=>{
+  await page.goto('/',{waitUntil:'domcontentloaded'});
+  await page.evaluate(()=>{
+    const old=fresh();old.S.money=9876;
+    localStorage.setItem('mph_ult_1160_coop',JSON.stringify({saveVersion:SAVE_VERSION,S:old.S}));
+    refreshCoopSaveButton();
+  });
+  await expect(page.locator('[data-coop-save-slot="0"]')).toContainText(/9,?876/);
+  await expect(page.locator('#coopSaveSlotStatus')).toContainText('hotel');
+  await expect(page.locator('#continueCoopBtn')).toBeVisible();
+  await expect(page.locator('#bc')).toBeHidden();
+  page.once('dialog',dialog=>dialog.accept());
+  await page.locator('#deleteCoopSaveBtn').click();
+  await expect(page.locator('#deleteCoopSaveBtn')).toBeDisabled();
+  expect(await page.evaluate(()=>localStorage.getItem('mph_ult_1160_coop_slot_1'))).toBeNull();
+  await page.evaluate(()=>{
+    const solo=fresh();
+    localStorage.setItem('mph_ult_1160_slot_1',JSON.stringify({saveVersion:SAVE_VERSION,S:solo.S}));
+    refreshSaveButton();
+  });
+  await expect(page.locator('#bc')).toBeVisible();
+  page.once('dialog',dialog=>dialog.accept());
+  await page.locator('#deleteSaveBtn').click();
+  await expect(page.locator('#deleteSaveBtn')).toBeDisabled();
+  expect(await page.evaluate(()=>localStorage.getItem('mph_ult_1160_slot_1'))).toBeNull();
+});
+
+test('PR7.2 tutorial opens hiring and long panels keep close at the top',async({page})=>{
+  await page.goto('/',{waitUntil:'domcontentloaded'});
+  await page.locator('#bn').click();
+  await page.evaluate(()=>{G.S.tutorial.step=1;tutorialAction();});
+  await expect(page.locator('#up')).toBeVisible();
+  await expect(page.locator('#hrec')).toBeVisible();
+  await expect(page.locator('#hrec')).toBeEnabled();
+  await page.locator('#upClose').click();
+  await page.locator('#mobileHudMenuBtn').click();
+  await page.locator('[data-mobile-action="staffBtn"]').click();
+  const box=page.locator('#staffModal .modal-box');
+  const close=box.locator('.modal-sticky-close');
+  await box.evaluate(el=>{
+    const filler=document.createElement('div');filler.style.height='1400px';el.insertBefore(filler,el.lastElementChild);
+    el.scrollTop=el.scrollHeight;
+  });
+  await expect(close).toBeInViewport();
+  await close.click();
+  await expect(page.locator('#staffModal')).toBeHidden();
+});
+
+test('PR7.2 daily reward claim hides its HUD banner and appears in the calendar',async({page})=>{
+  await start(page);
+  await page.evaluate(()=>{
+    const challenge=getDailyChallenge();
+    G.S.stats[challenge.stat]=(G.S.stats[challenge.stat]||0)+challenge.target;
+    getDailyChallenge();upUI();
+  });
+  const claim=page.locator('#dailyChallengeBanner .daily-challenge-claim');
+  await expect(claim).toBeVisible();
+  await claim.click();
+  await expect(page.locator('#dailyChallengeBanner')).toBeHidden();
+  expect(await page.evaluate(()=>G.S.dailyChallenge.claimed)).toBe(true);
+  await page.locator('#mobileHudMenuBtn').click();
+  await page.locator('#dailyCalendarBtn').click();
+  await expect(page.locator('#dailyCalendarModal')).toBeVisible();
+  await expect(page.locator('#dailyCalendarGrid .claimed')).toHaveCount(1);
+  await page.locator('#dailyCalendarClose').click();
+  await expect(page.locator('#dailyCalendarModal')).toBeHidden();
+});
+
+test('PR7.2 chapter banner is clear, actionable, and hides after reward claim',async({page})=>{
+  await start(page);
+  await page.evaluate(()=>{
+    getWorldState(0).built=4;
+    G.S.stats.guests=8;
+    upUI();
+  });
+  await expect(page.locator('#chapterBanner')).toBeVisible();
+  await expect(page.locator('#chapterBanner .chapter-description')).toContainText('Postav');
+  await page.locator('#chapterBanner .daily-challenge-claim').click();
+  await expect(page.locator('#chapterBanner')).toBeHidden();
+  expect(await page.evaluate(()=>getWorldState(0).chapterClaimed.city_1)).toBe(true);
 });

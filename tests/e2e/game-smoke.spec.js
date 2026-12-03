@@ -53,7 +53,7 @@ test("backup export and import restore saved progress", async ({ page }) => {
   page.once("dialog", (dialog) => dialog.accept());
   await page.locator("#autoBackupList .auto-backup-row button").click();
   await expect(page.locator("#bkStatus")).toContainText("Záloha obnovená.");
-  expect(await page.evaluate(() => G.S.money)).toBe(0);
+  expect(await page.evaluate(() => G.S.money)).toBe(1200);
 
   await page.evaluate(() => {
     G.S.money = 7;
