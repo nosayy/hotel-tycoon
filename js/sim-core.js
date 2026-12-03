@@ -2,6 +2,7 @@ const RATE_DECAY = 0.012;
 function sim(dt){
   const S = G.S, OB = obs(), ws = getWorldState();
   const stfAll = S.staff || {};
+  const wId = curWorldId();
 
   if(typeof updateEconomy === 'function') updateEconomy(dt);
   if(typeof updateHQ === 'function') updateHQ(dt);
@@ -11,7 +12,7 @@ function sim(dt){
   ws.stars = S.rate;
 
   const pwrOut = typeof isPowerOut === 'function' && isPowerOut();
-  const wtrOut = typeof isWaterOut === 'function' && isWaterOut();
+  const wtrOut = (typeof isWaterOut === 'function' && isWaterOut()) || (wId === 2 && ws.env && ws.env.frozenPipes);
   const inMult = typeof getWeatherIndoorMult === 'function' ? getWeatherIndoorMult() : 1;
 
   if(!G.fever) G.fever = { rem: 0, streak: 0, streakT: 0 };
@@ -62,15 +63,16 @@ function sim(dt){
     }
   }
 
+  const isWorldParty = (wId === 1 && ws.env && ws.env.partyActive);
   if(!G.party) G.party = { active: false, timer: 165, rem: 0 };
-  if(!G.party.active){
+  if(!G.party.active && !isWorldParty){
     G.party.timer -= dt;
     if(G.party.timer <= 0 && curBuilt() >= 3 && !G.rush.active && (!G.bus || !G.bus.active)){
       G.party.timer = 175; G.party.active = true; G.party.rem = 25;
       snd('boost', 580, 960); burst(580, 960);
       fx(580, 1110, '🎉 VIP PÁRTY! +50% ZISK HOTELA!');
     }
-  }else{
+  }else if(G.party.active){
     G.party.rem -= dt;
     if(G.q.length < 5 && Math.random() < 0.35 * dt) spawnGuestAtEntrance(true, false, 0, false);
     if(G.party.rem <= 0) G.party.active = false;
@@ -165,10 +167,11 @@ function sim(dt){
     });
   }
 
+  const isBlizzard = (wId === 2 && ws.env && ws.env.blizzard);
   if(!Array.isArray(G.cars)) G.cars = [];
   const demandMult = typeof getPriceDemandMult === 'function' ? getPriceDemandMult() : 1;
   G.tt.car = (G.tt.car || 5) - dt * (G.rush.active ? 2.1 : 1.0) * demandMult;
-  if(G.tt.car <= 0 && G.cars.length < 2 && G.q.length < 6 && (!G.bus || G.bus.state === 'idle')){
+  if(G.tt.car <= 0 && G.cars.length < 2 && G.q.length < 6 && (!G.bus || G.bus.state === 'idle') && !isBlizzard){
     G.tt.car = Math.max(4.5, 10.5 - curBuilt() * .35);
     const isTaxi = Math.random() < .55, cols = ['#facc15','#38bdf8','#f87171','#a855f7','#4ade80'];
     const stopX = G.cars.some(c => Math.abs(c.targetX - 580) < 60) ? 410 : 580;
@@ -189,7 +192,7 @@ function sim(dt){
   if(!G.bus) G.bus = { active: false, x: -180, y: 1320, state: 'idle', timer: 195, waitT: 0, batchId: 0, total: 0, served: 0, rewardGiven: false };
   if(G.bus.state === 'idle'){
     G.bus.timer -= dt;
-    if(G.bus.timer <= 0 && curBuilt() > 0){
+    if(G.bus.timer <= 0 && curBuilt() > 0 && !isBlizzard){
       G.bus.timer = 195; G.bus.state = 'arrive'; G.bus.x = -190; G.bus.y = 1320; G.bus.active = true;
       G.bus.batchId = nid++; G.bus.total = 4 + Math.floor(Math.random() * 2); G.bus.served = 0; G.bus.rewardGiven = false;
       snd('bus'); fx(580, 1110, '🚌 TURISTICKÝ AUTOBUS PRICHÁDZA!');
@@ -597,7 +600,11 @@ function sim(dt){
       const rl = curRl();
       for(const t of ATTR_TYPES){ if(!hasT(t) || attrLvl(t) >= 3) continue; const pd = attrPad(t); if(pd && dist(p.x, p.y, pd[0], pd[1]) < 34){ z = 'at:' + t; break; } }
       if(!z) for(let r = 0; r < nrooms(); r++) if((rl[r] || 1) < 3 && dist(p.x, p.y, PAD(r)[0], PAD(r)[1]) < 34){ z = 'u' + r; break; }
-      if(!z) for(let r = 0; r < nrooms(); r++) if(Math.abs(p.x - ROOMX[r][0]) < ROOM_W / 2 - 8 && Math.abs(p.y - ROOMX[r][1]) < ROOM_H / 2 - 8){ z = 'r' + r; break; }
+      const rw = getRoomW(), rh = getRoomH();
+      if(!z) for(let r = 0; r < nrooms(); r++){
+        const [rx, ry] = getRoomPos(r);
+        if(Math.abs(p.x - rx) < rw / 2 - 8 && Math.abs(p.y - ry) < rh / 2 - 8){ z = 'r' + r; break; }
+      }
     }
     if(z !== p.z){ p.z = z; p.upLock = false; if(!handlingEvent) p.pr = 0; }
 
@@ -714,8 +721,8 @@ function sim(dt){
               if(S.stats) S.stats.cleaned = (S.stats.cleaned || 0) + 1;
               progQuest('clean', 1);
               if(typeof progCoopTask === 'function') progCoopTask('clean', 1);
-              item(p, ROOMX[k][0] - 35, ROOMX[k][1]);
-              spawnSparks(ROOMX[k][0], ROOMX[k][1], 14, 'star'); snd('clean', ROOMX[k][0], ROOMX[k][1]);
+              item(p, getRoomPos(k)[0] - 35, getRoomPos(k)[1]);
+              spawnSparks(getRoomPos(k)[0], getRoomPos(k)[1], 14, 'star'); snd('clean', getRoomPos(k)[0], getRoomPos(k)[1]);
             }
           }
         }
@@ -761,4 +768,4 @@ function sim(dt){
   G.fx.forEach(f => f.t += dt); G.fx = G.fx.filter(f => f.t < 1);
   G.bl.forEach(b => b.t += dt); G.bl = G.bl.filter(b => b.t < b.d);
   G.it.forEach(i => i.t += dt); G.it = G.it.filter(i => i.t < .45);
-    }
+}
