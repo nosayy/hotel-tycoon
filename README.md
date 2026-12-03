@@ -1,6 +1,42 @@
-# Hotel Tycoon 2.5D
+# Hotelový reťazec 4.0
 
 Hotel Tycoon je prehliadačová manažérska hra pre jedného alebo dvoch hráčov. Buduj hotel, obsluhuj hostí, zarábaj a staraj sa o každodennú prevádzku. Hra ponúka šesť svetov: Mestský Grand Hotel, Plážový Rezort, Horský Ski Rezort, Kráľovský Luxusný Palác, Futuristický Ostrov a Safari Rezort.
+
+## PR 7 – Vizuálne oživenie 2.5D canvasu
+
+- Aplikácia je stále statický Vanilla JS projekt: bez bundlera, build kroku, TypeScriptu a ES modulov. Skripty sú globálne a načítavajú sa cez `<script>` značky v `index.html`.
+- Šesť samostatných svetov si zachováva unikátne pravidlá/suroviny aj spoločnú hernú simuláciu. Canvas má offscreen statickú vrstvu mapy a mobilné rozlíšenie je obmedzené na DPR 1,75.
+- Vizuálne efekty budov, plávajúcich odmien, tematických vozidiel, vtákov, stôp a počasia sú len prezentačné; nemenia snapshoty a deterministickú logiku hostiteľa. `prefers-reduced-motion` obmedzí animácie a častice.
+- Mesto: ranné/večerné špičky, kongresy a kontakty. Pláž: príliv/odliv, Beach Party a slnečné body. Hory: mráz, vykurovanie a energia. Palác: VIP a kráľovské nároky s reputáciou. Ostrov: automatizácia a technológie. Safari: expedície, zvieracie zóny a trofeje.
+- Vstupné poverenia svetov sú postupné: Palác sa odomkne Prestige-om z Hôr, Ostrov z Paláca a Safari z Ostrova. Každá pobočka má vlastné pravidlá, hosťovské váhy, zoznam budov a kapitoly.
+- Procedurálna hudba a nízko-hlasitý ambient sa vytvárajú cez Web Audio API, bez audio súborov z internetu. Zvuk a hudba/ambient majú ovládanie hlasitosti aj režimy Všetko / Len efekty / Ticho. Prehliadač aktivuje zvuk po interakcii.
+- Tri nezávislé sólo sloty ukladajú do troch samostatných kľúčov lokálneho úložiska. Staré single-save sa pri čítaní skopíruje do slotu 1 bez odstránenia pôvodného kľúča. Export/import JSON pracuje s vybraným slotom; Co-op hostiteľský save zostáva oddelený.
+- Gamepad: ľavý stick a d-pad pohyb, A šprint, B návrat domov, X menu, Y vylepšenia, Start/Options zvuk.
+- Klávesnica: WASD/šípky pohyb, `H` heatmapa, `P` stiahne pohľadnicu z canvasu bez HTML HUD, `C` vysoký kontrast, `M` otvorí rýchlu ponuku, `Escape` zatvorí panely.
+- V rýchlej ponuke → **Klávesové skratky** možno zmeniť štyri akcie; nastavenie zostane uložené v prehliadači. Pohybové klávesy a Escape sú rezervované. Duplikované skratky sa neprijmú.
+- Mobilná rýchla ponuka poskytuje heatmapu obsadenosti a hotovosti, export pohľadnice a vysoký kontrast. Vizuálne akcie sa v Sólo hre ukladajú do vybraného save slotu.
+- Zvuk ani fonty sa nenačítavajú z externého servera. Systémové fonty zlepšujú offline štart a service worker má cache `hotel-tycoon-v4.0.0`.
+
+### Parametre testovania a ladenia
+
+- `?debug=1` zobrazí panel diagnostiky a herné debug akcie; `?bot=1` spustí automatického testovacieho hráča, ale **nedá mu právomoci** debug ovládačov.
+- `speed=1|2|4|8|16|32` nastaví rýchlosť testovacieho bota, `turbo=1` zrýchli simulačný krok.
+- `mocknet=1` umožní lokálny Co-op testovací server. Bežná Co-op komunikácia naďalej používa PeerJS; offline PWA môže hrať sólo.
+
+### Modulový prehľad
+
+| Súbor | Úloha |
+| --- | --- |
+| `js/config.js` | Verzia, konštanty, pravidlá, definície svetov, budov a kapitol |
+| `js/state.js` | Uloženia a migrácie, kapitoly, odmeny, ekonomické štatistiky a integrita stavu |
+| `js/daily-challenges.js`, `js/tutorial.js` | Offline výzvy podľa dátumu a postup prvého hrania |
+| `js/economy.js`, `js/events.js`, `js/guests.js` | Ceny, príjmy/náklady, udalosti, hostia a dopyt |
+| `js/nav.js`, `js/sim-*.js` | Navigácia postáv a simulačné systémy služieb, udalostí a personálu |
+| `js/draw.js`, `js/audio.js` | Canvas a obrazové vrstvy, efekty, proceduralizovaný zvuk a svetové ambienty |
+| `js/ui.js`, `js/hq.js`, `js/lang.js` | Ovládanie a panely, centrála, prístupnosť, preklady |
+| `js/net.js`, `js/main.js`, `js/debug.js` | Co-op správy, simulačný cyklus, vstupy a diagnostika |
+
+Poradie `<script>` značiek v `index.html` vyjadruje závislosti. `npm run check` spúšťa syntax, ESLint a jednotkové/regresné testy; `npm run test:e2e` spúšťa browserové skúšky na Chromium vrátane šiestich svetov a Co-opu.
 
 ## Spustenie
 

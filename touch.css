@@ -1,4 +1,7 @@
 /* Touch-friendly controls and responsive HUD refinements. Load after style.css. */
+#saveSlotPicker{width:100%;max-width:340px;margin-inline:auto}
+.save-slot-row button{min-height:42px}
+body.photo-mode #menu,body.photo-mode #hudOverlay,body.photo-mode #mobileHudMenu,body.photo-mode #netBar,body.photo-mode #tutorialPanel,body.photo-mode #dbgFab,body.photo-mode #dbgPanel{visibility:hidden!important;pointer-events:none!important}
 button {
   min-height: 44px;
   touch-action: manipulation;

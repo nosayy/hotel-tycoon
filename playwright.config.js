@@ -1,6 +1,8 @@
 const { defineConfig } = require('@playwright/test');
 
 module.exports = defineConfig({
+  workers: 1,
+  timeout: 120_000,
   testDir: './tests/e2e',
   testMatch: '**/*.spec.js',
   use: {

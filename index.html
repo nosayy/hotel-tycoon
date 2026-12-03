@@ -4,14 +4,14 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
   <meta name="theme-color" content="#3f78db">
-  <title>Hotel Tycoon v3.14.0 · Economy 4.0</title>
+  <title>Hotel Tycoon 4.0.0 · Hotelový reťazec</title>
   <link rel="manifest" href="manifest.json">
   <link rel="icon" type="image/png" href="icon-192.png">
-  <link rel="stylesheet" href="style.css?v=3.14.0">
-  <link rel="stylesheet" href="touch.css?v=3.14.0">
+  <link rel="stylesheet" href="style.css?v=4.0.0">
+  <link rel="stylesheet" href="touch.css?v=4.0.0">
 </head>
 <body>
-  <canvas id="c"></canvas>
+  <canvas id="c" role="img" aria-label="Živá mapa hotela. Pohyb: WASD alebo šípky. Klávesové skratky: H heatmapa, P pohľadnica, C vysoký kontrast, M ponuka." data-i18n-aria-label="Živá mapa hotela. Pohyb: WASD alebo šípky. Klávesové skratky: H heatmapa, P pohľadnica, C vysoký kontrast, M ponuka."></canvas>
 
   <!-- Hlavné menu -->
   <div id="menu">
@@ -21,11 +21,20 @@
         <div class="menu-icon">🏨</div>
         <h1>Hotel Tycoon</h1>
       </div>
-      <div class="menu-sub">Grand Hotel Edition v3.14.0 · Solo &amp; Co-op</div>
+      <div class="menu-sub">Hotelový reťazec 4.0 · Solo &amp; Co-op</div>
 
       <div class="menu-primary">
         <button id="bc" class="btn-green btn-hero" style="display:none" data-i18n="▶ Pokračovať v hre">▶ Pokračovať v hre</button>
         <button id="bn" class="btn-amber btn-hero" data-i18n="✨ Nová hra">✨ Nová hra</button>
+      </div>
+      <div id="saveSlotPicker" role="group" aria-label="Ukladací slot">
+        <span data-i18n="Slot uloženia">Slot uloženia</span>
+        <div class="save-slot-row">
+          <button type="button" data-save-slot="0" data-i18n-aria-label="Slot uloženia 1" aria-label="Slot uloženia 1">1</button>
+          <button type="button" data-save-slot="1" data-i18n-aria-label="Slot uloženia 2" aria-label="Slot uloženia 2">2</button>
+          <button type="button" data-save-slot="2" data-i18n-aria-label="Slot uloženia 3" aria-label="Slot uloženia 3">3</button>
+        </div>
+        <small id="saveSlotStatus" aria-live="polite"></small>
       </div>
 
       <div class="menu-divider"><span data-i18n="SPOLOČNÉ HRANIE (CO-OP)">SPOLOČNÉ HRANIE (CO-OP)</span></div>
@@ -43,7 +52,7 @@
 
       <div class="menu-footer-row">
         <button id="bbk" class="btn-ghost" type="button" data-i18n="💾 Záloha / Prenos">💾 Záloha / Prenos</button>
-        <button id="bcl" class="btn-ghost" type="button" data-i18n="📜 Novinky v3.14.0">📜 Novinky v3.14.0</button>
+        <button id="bcl" class="btn-ghost" type="button" data-i18n="📜 Novinky v4.0.0">📜 Novinky v4.0.0</button>
         <button id="lang-toggle-btn" class="btn-ghost" type="button" style="flex:0.6" title="Jazyk" data-i18n-title="Jazyk">🇸🇰 SK</button>
       </div>
     </div>
@@ -120,9 +129,13 @@
       <button type="button" data-mobile-action="worldBtn">🌍 <span data-i18n="Výber hotela">Výber hotela</span></button>
       <button type="button" data-mobile-action="wardrobeBtn">👔 <span data-i18n="Šatník">Šatník</span></button>
     </div>
-    <div class="mobile-hud-section">
+      <div class="mobile-hud-section">
       <div class="mobile-hud-section-title" data-i18n="Všeobecné">Všeobecné</div>
       <button type="button" data-mobile-action="mute">🔊 <span data-i18n="Zvuk">Zvuk</span></button>
+        <button type="button" id="heatmapBtn" aria-pressed="false" data-i18n-aria-label="Heatmapa">🌡️ <span data-i18n="Heatmapa">Heatmapa</span></button>
+        <button type="button" id="postcardBtn" data-i18n-aria-label="Stiahnuť pohľadnicu">📸 <span data-i18n="Stiahnuť pohľadnicu">Stiahnuť pohľadnicu</span></button>
+        <button type="button" id="shortcutsBtn" data-i18n-aria-label="Klávesové skratky">⌨️ <span data-i18n="Klávesové skratky">Klávesové skratky</span></button>
+        <button type="button" id="contrastBtn" aria-pressed="false" data-i18n-aria-label="Vysoký kontrast">◐ <span data-i18n="Vysoký kontrast">Vysoký kontrast</span></button>
       <button type="button" data-mobile-action="menuBtn">⚙️ <span data-i18n="Hlavné menu">Hlavné menu</span></button>
     </div>
   </div>
@@ -198,9 +211,9 @@
       </div>
       <div class="fin-card">
         <div class="fin-row"><span data-i18n="🔔 Hlasitosť efektov">🔔 Hlasitosť efektov</span><b id="sfxVolVal">100 %</b></div>
-        <input id="sfxVolRange" class="audio-slider" type="range" min="0" max="100" value="100">
+        <input id="sfxVolRange" class="audio-slider" type="range" min="0" max="100" value="100" aria-label="Hlasitosť zvukových efektov" data-i18n-aria-label="🔔 Hlasitosť efektov">
         <div class="fin-row" style="margin-top:6px"><span data-i18n="🎵 Hlasitosť hudby">🎵 Hlasitosť hudby</span><b id="musVolVal">65 %</b></div>
-        <input id="musVolRange" class="audio-slider" type="range" min="0" max="100" value="65">
+        <input id="musVolRange" class="audio-slider" type="range" min="0" max="100" value="65" aria-label="Hlasitosť hudby a ambientu" data-i18n-aria-label="🎵 Hlasitosť hudby">
       </div>
       <button id="audioClose" class="btn-slate" type="button" data-i18n="Zavrieť">Zavrieť</button>
     </div>
@@ -348,26 +361,26 @@
   </div>
 
   <script src="vendor/peerjs.min.js?v=1.5.4" defer></script>
-  <script src="js/config.js?v=3.14.0"></script>
-  <script src="js/audio.js?v=3.14.0"></script>
-  <script src="js/state.js?v=3.14.0"></script>
-  <script src="js/daily-challenges.js?v=3.14.0"></script>
-  <script src="js/tutorial.js?v=3.14.0"></script>
-  <script src="js/guests.js?v=3.14.0"></script>
-  <script src="js/economy.js?v=3.14.0"></script>
-  <script src="js/events.js?v=3.14.0"></script>
-  <script src="js/nav.js?v=3.14.0"></script>
-  <script src="js/sim-guests.js?v=3.14.0"></script>
-  <script src="js/sim-services.js?v=3.14.0"></script>
-  <script src="js/sim-events.js?v=3.14.0"></script>
-  <script src="js/sim-staff.js?v=3.14.0"></script>
-  <script src="js/sim-core.js?v=3.14.0"></script>
-  <script src="js/net.js?v=3.14.0"></script>
-  <script src="js/draw.js?v=3.14.0"></script>
-  <script src="js/lang.js?v=3.14.0"></script>
-  <script src="js/hq.js?v=3.14.0"></script>
-  <script src="js/ui.js?v=3.14.0"></script>
-  <script src="js/debug.js?v=3.14.0"></script>
-  <script src="js/main.js?v=3.14.0"></script>
+  <script src="js/config.js?v=4.0.0"></script>
+  <script src="js/audio.js?v=4.0.0"></script>
+  <script src="js/state.js?v=4.0.0"></script>
+  <script src="js/daily-challenges.js?v=4.0.0"></script>
+  <script src="js/tutorial.js?v=4.0.0"></script>
+  <script src="js/guests.js?v=4.0.0"></script>
+  <script src="js/economy.js?v=4.0.0"></script>
+  <script src="js/events.js?v=4.0.0"></script>
+  <script src="js/nav.js?v=4.0.0"></script>
+  <script src="js/sim-guests.js?v=4.0.0"></script>
+  <script src="js/sim-services.js?v=4.0.0"></script>
+  <script src="js/sim-events.js?v=4.0.0"></script>
+  <script src="js/sim-staff.js?v=4.0.0"></script>
+  <script src="js/sim-core.js?v=4.0.0"></script>
+  <script src="js/net.js?v=4.0.0"></script>
+  <script src="js/draw.js?v=4.0.0"></script>
+  <script src="js/lang.js?v=4.0.0"></script>
+  <script src="js/hq.js?v=4.0.0"></script>
+  <script src="js/ui.js?v=4.0.0"></script>
+  <script src="js/debug.js?v=4.0.0"></script>
+  <script src="js/main.js?v=4.0.0"></script>
 </body>
 </html>

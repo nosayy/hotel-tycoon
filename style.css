@@ -1,5 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Nunito:wght@600;700;800;900&display=swap');
-/* PR6: compact, non-blocking tutorial and scrollable debug controls. */
+/* PR7: offline-first system typography, canvas effects and accessible controls. */
 #tutorialPanel{position:fixed;right:12px;bottom:calc(max(12px,env(safe-area-inset-bottom)) + 150px);width:min(300px,calc(100vw - 24px));box-sizing:border-box;padding:12px;border:1px solid #facc15;border-radius:12px;background:rgba(15,23,42,.97);color:#f8fafc;z-index:25;box-shadow:0 4px 18px #0005}
 body[class*="modal-"] #tutorialPanel,body.hq-open #tutorialPanel{visibility:hidden}
 #tutorialPanel[hidden]{display:none}
@@ -12,6 +11,20 @@ body[class*="modal-"] #tutorialPanel,body.hq-open #tutorialPanel{visibility:hidd
 #dbgTools button{flex:1 1 45%;min-height:36px;font-size:11px;padding:6px}
 #dbgTools input,#dbgTools select{min-width:0;width:100%;padding:7px;color:#fff;background:#1e293b;border:1px solid #64748b;border-radius:6px}
 #dailyChallengeBanner small{display:block;font-size:10px}
+.save-slot-row{display:flex;gap:8px}
+#shortcutDialog{color:#fff;background:#14284d;border:2px solid #93c5fd;border-radius:14px;width:min(360px,90vw);max-height:85dvh;overflow:auto;font:14px var(--font-ui)}
+#shortcutDialog::backdrop{background:#000b}
+#shortcutDialog label{display:flex;justify-content:space-between;align-items:center;margin:10px 0;gap:8px}
+#shortcutDialog input{width:92px;min-height:40px;text-align:center;font:inherit}
+#shortcutDialog p{font-size:12px;color:#dbeafe}
+.save-slot-row button{flex:1;min-width:0;padding:6px;font-size:11px}
+.save-slot-row button.active{outline:3px solid #fde047;background:#075985}
+#saveSlotPicker{display:grid;grid-template-columns:1fr;gap:6px;padding:10px 12px;margin:6px 0 10px;border:1px solid #93c5fd;border-radius:12px;background:#17366c;color:#fff;font-size:12px;text-align:center}
+#saveSlotStatus{min-height:1em;color:#dbeafe}
+.high-contrast{--ink:#000;--ink-deep:#000;--panel-top:#000;--panel-bot:#000;--cream:#fff;--text-soft:#fff;filter:contrast(1.18)}
+.high-contrast button,.high-contrast .pill,.high-contrast .modal-box{border:2px solid #fff!important;color:#fff!important;background:#000!important}
+:focus-visible{outline:3px solid #fde047!important;outline-offset:3px!important}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 
 :root {
   --ink: #0e1f4d;
@@ -21,8 +34,8 @@ body[class*="modal-"] #tutorialPanel,body.hq-open #tutorialPanel{visibility:hidd
   --cream: #fff7e0;
   --gold: #ffd23f;
   --text-soft: #d3e4ff;
-  --font-display: 'Baloo 2', 'Nunito', system-ui, -apple-system, sans-serif;
-  --font-ui: 'Nunito', system-ui, -apple-system, sans-serif;
+  --font-display: 'Trebuchet MS', system-ui, -apple-system, sans-serif;
+  --font-ui: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
 }
 
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }
