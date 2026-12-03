@@ -12,7 +12,43 @@ python3 -m http.server 8000
 
 Potom otvor [http://localhost:8000](http://localhost:8000). Na nasadenie a inštaláciu PWA použi HTTPS; `localhost` je pri vývoji výnimka.
 
-## Hranie
+## PR 6 – Ekonomika 4.0 (v3.14.0)
+
+- Všetkých šesť svetov používa rovnakú investičnú krivku. `payMult` je iba jemné doladenie (1,00–1,06). Rozdiely ostávajú v pravidlách, atrakciách a surovinách.
+- Trhová cena reaguje na sezónu, počasie a obsadenosť; automatická trhová zložka je obmedzená na 0,80–1,20. Ručná cenová politika ostáva zachovaná. Vyššia cena tlmí dopyt.
+- Financie oddeľujú prevádzkový výsledok **bez odmien**, investície/nábor a cash flow. Stavby, vylepšenia a nábor už nie sú prevádzkovou údržbou. Staré uložené hry nemajú spätne zrekonštruované historické investície.
+- Tutoriál v Meste sprevádza stavbou, náborom, prvou kapitolou a Centrálou. Dá sa preskočiť a postup sa ukladá.
+- Denná výzva je offline a deterministická zo skutočného dátumu **UTC** a verzie generátora. Bežné hranie neposúva kalendár. Výzva má modifikátor dopytu/nákladov a peňažnú aj surovinovú odmenu. Surovina patrí pobočke, v ktorej bola výzva vydaná; odmenu možno vyzdvihnúť iba raz. Staršia rozpracovaná výzva sa migráciou neresetuje. Hosť používa výzvu hostiteľa.
+- `?debug=1` sprístupní tlačidlá pre pobočky, peniaze, všetkých 6 surovín, ďalší deň, počasie, príliv, udalosť a kapitolu. Dostupné sú len v sólo hre alebo hostiteľovi. **Zásahy sa ukladajú**, nastavia `debugUsed` a menia postup. Pre čistý test začni novú hru. Debug deň posúva iba herný dátum; nesimuluje celodenný zisk. Samotné `?bot=1` tieto zásahy nepovoľuje.
+- Uložené hry migrujú na schému 8, pôvodný migračný backup zostáva zachovaný. Verzie HTML, skriptov a PWA cache sú zjednotené.
+
+### Testy a automatický balančný report
+
+Vyžaduje Node.js 22 alebo novší. V koreňovom priečinku:
+
+```bash
+npm ci
+npm run check
+npx playwright install --with-deps chromium
+npm run test:e2e -- --workers=1
+npm run balance
+npm run balance -- --seconds=3600 --json
+npm run balance -- --seconds=300 --seed=42
+```
+
+`npm test` zahŕňa test reportu všetkých šiestich svetov na prvých 300 sekúnd, deterministickosť, preklady, migráciu, tutoriál, výzvy, účtovanie a debug.
+
+Unit testy používajú natívne `node:test` v jednom procese; každý herný test má vlastnú VM. Pôvodný procesovo izolovaný režim je `npm run test:isolated`. Ak Playwright Test worker v obmedzenom prostredí zamŕza, `npm run test:e2e:serial` vykoná tie isté telá testov postupne cez reálny Chromium a oficiálny `expect`. Tento náhradný režim nie je štandardný Playwright runner; jeho výsledok sa vykazuje osobitne. Používa iba fixtures `page`, `context`, `browser`, ktoré sú v týchto súboroch; nenahrádza všeobecný fixture/hook mechanizmus Playwrightu.
+
+`npm run balance` štandardne preverí všetkých šesť svetov so seedmi **7, 42, 2026**, s limitom 1 800 herných sekúnd na scenár. `--seconds` podporuje 300–14 400 sekúnd. Dlhšie reporty môžu trvať niekoľko minút.
+
+Report používa skutočný `fresh()` a produkčné `sim()` s krokom 0,05 s, seedované náhodné čísla a produkčného bota s rozumnou prioritou stavieb. Každý svet sa preveruje izolovane s počiatočnou hotovosťou **0**, bez prestíže, importov, debug peňazí a umelo dokončených cieľov. Bot používa bežný návrat Domov s 15-sekundovým cooldownom pri problémoch s navigáciou; počet pokusov je transparentne uvedený v `homeRecoveries`. Nie je to model človeka ani test celej odomykacej cesty medzi svetmi. Grafika a vstupné zariadenia sa v Node nevykresľujú.
+
+`firstProfitSeconds` je prvý kladný kumulatívny prevádzkový výsledok bez eventových/úlohových odmien a investícií (vzorkovanie každú sekundu). `minOperatingProfitFirst300` zachytáva minimum tohto výsledku v prvých 300 s. `at300` uvádza výsledok, hotovosť, investície a cash flow osobitne. `chapterTimes` sú skutočné úspešné prevzatia každej kapitoly. **`completedSeconds: null` znamená nedokončené v limite**, nie úspech ani odhad. `finalState` ukazuje zostávajúce podmienky. Skript skončí chybou pri zápornom prevádzkovom výsledku v prvých 5 minútach alebo pri chybe simulácie.
+
+Bez servera nemožno spoľahlivo zabrániť úmyselnej úprave systémových hodín alebo uložených dát. Bežný návrat hodín späť už vydanú výzvu znovu neotvorí.
+
+## Základné hranie
 
 Začni cez **✨ Nová hra**, prípadne pokračuj uloženým postupom. Rozširuj hotel o izby, sklady a služby, napríklad reštauráciu, wellness, bazén, kino, kasíno a atrakcie Východného krídla. V hre pomáhaš hosťom s ubytovaním a batožinou, dopĺňaš zásoby, upratuješ, recykluješ odpad a riešiš poruchy či zlodejov. Aktuálne úlohy a upozornenia sa zobrazujú v HUD.
 

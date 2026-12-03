@@ -1,5 +1,5 @@
-const CACHE_NAME = 'hotel-tycoon-v3.12.0-pr4';
-const V = '?v=3.12.0';
+const CACHE_NAME = 'hotel-tycoon-v3.14.0-pr6';
+const V = '?v=3.14.0';
 const ASSETS = [
   './',
   './index.html',
@@ -11,6 +11,9 @@ const ASSETS = [
   './js/config.js' + V,
   './js/audio.js' + V,
   './js/state.js' + V,
+  './js/daily-challenges.js' + V,
+  './js/tutorial.js' + V,
+  './js/debug.js' + V,
   './js/guests.js' + V,
   './js/economy.js' + V,
   './js/events.js' + V,
@@ -59,6 +62,10 @@ self.addEventListener('fetch', event => {
         }
         return res;
       })
-      .catch(() => caches.match(event.request).then(cached => cached || caches.match('./index.html')))
+      .catch(() => caches.match(event.request).then(cached => {
+        if(cached) return cached;
+        if(event.request.mode === 'navigate') return caches.match('./index.html');
+        return new Response('', { status: 503, statusText: 'Offline asset unavailable' });
+      }))
   );
 });

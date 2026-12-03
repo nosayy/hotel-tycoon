@@ -1,4 +1,17 @@
 @import url('https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Nunito:wght@600;700;800;900&display=swap');
+/* PR6: compact, non-blocking tutorial and scrollable debug controls. */
+#tutorialPanel{position:fixed;right:12px;bottom:calc(max(12px,env(safe-area-inset-bottom)) + 150px);width:min(300px,calc(100vw - 24px));box-sizing:border-box;padding:12px;border:1px solid #facc15;border-radius:12px;background:rgba(15,23,42,.97);color:#f8fafc;z-index:25;box-shadow:0 4px 18px #0005}
+body[class*="modal-"] #tutorialPanel,body.hq-open #tutorialPanel{visibility:hidden}
+#tutorialPanel[hidden]{display:none}
+#tutorialPanel p{font-size:13px;line-height:1.4;margin:7px 0}
+#tutorialPanel button{display:inline-block;width:auto;min-height:36px;font-size:12px;padding:6px 9px;margin:3px;border-radius:7px}
+@media(max-height:600px){#tutorialPanel{bottom:12px;width:280px;max-height:45dvh;overflow:auto}}
+#dbgPanel{max-height:80dvh;overflow:auto;overscroll-behavior:contain}
+#dbgTools{display:flex;flex-wrap:wrap;gap:6px;border-top:1px solid #475569;margin-top:8px;padding-top:8px}
+#dbgTools p{flex:1 0 100%;font-size:11px;margin:2px 0}
+#dbgTools button{flex:1 1 45%;min-height:36px;font-size:11px;padding:6px}
+#dbgTools input,#dbgTools select{min-width:0;width:100%;padding:7px;color:#fff;background:#1e293b;border:1px solid #64748b;border-radius:6px}
+#dailyChallengeBanner small{display:block;font-size:10px}
 
 :root {
   --ink: #0e1f4d;
