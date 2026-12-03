@@ -7,6 +7,7 @@ const vm = require("node:vm");
 function createGame() {
   const storage = new Map();
   const document = {
+    querySelectorAll(){return [];},
     addEventListener() {},
     getElementById(id) {
       if (id === "c")
@@ -322,7 +323,7 @@ test("save and load preserve player progress", () => {
     return JSON.stringify({ money: G.S.money, worldId: G.S.worldId, saveVer: G.S.saveVer });
   })()`),
     ),
-    { money: 12345, worldId: 2, saveVer: 8 },
+    { money: 12345, worldId: 2, saveVer: 9 },
   );
 });
 
@@ -399,7 +400,7 @@ test("legacy saves migrate world progression to the current schema", () => {
   })()`),
     ),
     {
-      saveVersion: 8,
+      saveVersion: 9,
       unlockedWorlds: [1, 1, 0, 0, 0, 0],
       worldCount: 6,
       money: 2500,
@@ -535,7 +536,7 @@ test("version 5 saves are backed up before migration and preserve progress", () 
     });
     localStorage.setItem('mph_ult_1160', original);
     const migrated = readSaved();
-    const persisted = JSON.parse(localStorage.getItem('mph_ult_1160'));
+    const persisted = JSON.parse(localStorage.getItem(saveSlotKey()));
     return JSON.stringify({
       backupPreserved: localStorage.getItem('mph_ult_1160_backup_v3') === original,
       saveVersion: persisted.saveVersion,
@@ -549,7 +550,7 @@ test("version 5 saves are backed up before migration and preserve progress", () 
     ),
     {
       backupPreserved: true,
-      saveVersion: 8,
+      saveVersion: 9,
       money: 98765,
       unlockedWorlds: [1, 1, 1, 0, 1, 0],
       prestigePoints: 37,
