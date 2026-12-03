@@ -36,6 +36,92 @@ const TRANSLATIONS = {
   'Šatník': { en: 'Wardrobe', cz: 'Šatna', ru: 'Гардероб' },
   'Zvuk': { en: 'Audio', cz: 'Zvuk', ru: 'Звук' },
   'Hlavné menu': { en: 'Main Menu', cz: 'Hlavní menu', ru: 'Главное меню' },
+  'Co-op uloženia': { en: 'Co-op saves', cz: 'Co-op uložené hry', ru: 'Сохранения Co-op' },
+  '🗑️ Vymazať sólo uloženie': { en: '🗑️ Delete Solo Save', cz: '🗑️ Smazat sólo uloženou hru', ru: '🗑️ Удалить сохранение соло' },
+  '🗑️ Vymazať Co-op uloženie': { en: '🗑️ Delete Co-op Save', cz: '🗑️ Smazat Co-op uloženou hru', ru: '🗑️ Удалить сохранение Co-op' },
+  '▶ Pokračovať v Co-ope': { en: '▶ Continue Co-op', cz: '▶ Pokračovat v Co-opu', ru: '▶ Продолжить Co-op' },
+  '➕ Nová Co-op miestnosť': { en: '➕ New Co-op Room', cz: '➕ Nová Co-op místnost', ru: '➕ Новая комната Co-op' },
+  'Co-op slot {slot}: uložený hotel · {world}': { en: 'Co-op slot {slot}: saved hotel · {world}', cz: 'Co-op slot {slot}: uložený hotel · {world}', ru: 'Слот Co-op {slot}: сохранённый отель · {world}' },
+  'Co-op slot {slot}: prázdny': { en: 'Co-op slot {slot}: empty', cz: 'Co-op slot {slot}: prázdný', ru: 'Слот Co-op {slot}: пустой' },
+  'Co-op slot {slot}: poškodený save · možno vymazať': { en: 'Co-op slot {slot}: damaged save · can be deleted', cz: 'Co-op slot {slot}: poškozená uložená hra · lze smazat', ru: 'Слот Co-op {slot}: повреждённое сохранение · можно удалить' },
+  'Slot {slot}: poškodený save · možno vymazať': { en: 'Slot {slot}: damaged save · can be deleted', cz: 'Slot {slot}: poškozená uložená hra · lze smazat', ru: 'Слот {slot}: повреждённое сохранение · можно удалить' },
+  'Vymazať uloženie v slote {slot} vrátane jeho automatických záloh?': {
+    en: 'Delete the save in slot {slot}, including its automatic backups?',
+    cz: 'Smazat uloženou hru ve slotu {slot} včetně automatických záloh?',
+    ru: 'Удалить сохранение в слоте {slot} вместе с автоматическими копиями?'
+  },
+  'Vymazať Co-op uloženie v slote {slot} vrátane jeho automatických záloh?': {
+    en: 'Delete the Co-op save in slot {slot}, including its automatic backups?',
+    cz: 'Smazat Co-op uloženou hru ve slotu {slot} včetně automatických záloh?',
+    ru: 'Удалить сохранение Co-op в слоте {slot} вместе с автоматическими копиями?'
+  },
+  'Sólo uloženie bolo vymazané.': { en: 'Solo save deleted.', cz: 'Sólo uložená hra byla smazána.', ru: 'Сохранение соло удалено.' },
+  'Co-op uloženie bolo vymazané.': { en: 'Co-op save deleted.', cz: 'Co-op uložená hra byla smazána.', ru: 'Сохранение Co-op удалено.' },
+  'Tento Co-op slot už obsahuje uloženú hru. Pokračuj v nej, vyber prázdny slot alebo ho vymaž.': {
+    en: 'This Co-op slot already has a save. Continue it, choose an empty slot, or delete it.',
+    cz: 'Tento Co-op slot už obsahuje uloženou hru. Pokračuj v ní, vyber prázdný slot, nebo ji smaž.',
+    ru: 'В этом слоте Co-op уже есть сохранение. Продолжите игру, выберите пустой слот или удалите его.'
+  },
+  'Odpojený': { en: 'offline', cz: 'odpojený', ru: 'не в сети' },
+  'Denné odmeny a kalendár': { en: 'Daily rewards & calendar', cz: 'Denní odměny a kalendář', ru: 'Ежедневные награды и календарь' },
+  'Denné úlohy': { en: 'Daily Tasks', cz: 'Denní úkoly', ru: 'Ежедневные задания' },
+  'Vyzdvihnuté: {claimed} · hotové bez odmeny: {complete} · nesplnené: {missed} · bez záznamu: {unknown}': {
+    en: 'Claimed: {claimed} · complete, unclaimed: {complete} · missed: {missed} · no record: {unknown}',
+    cz: 'Vybráno: {claimed} · hotovo bez odměny: {complete} · nesplněno: {missed} · bez záznamu: {unknown}',
+    ru: 'Получено: {claimed} · выполнено без награды: {complete} · пропущено: {missed} · нет записи: {unknown}'
+  },
+  'Po': { en: 'Mo', cz: 'Po', ru: 'Пн' }, 'Ut': { en: 'Tu', cz: 'Út', ru: 'Вт' },
+  'St': { en: 'We', cz: 'St', ru: 'Ср' }, 'Št': { en: 'Th', cz: 'Čt', ru: 'Чт' },
+  'Pi': { en: 'Fr', cz: 'Pá', ru: 'Пт' }, 'So': { en: 'Sa', cz: 'So', ru: 'Сб' },
+  'Ne': { en: 'Su', cz: 'Ne', ru: 'Вс' },
+  'Odmena vyzdvihnutá': { en: 'Reward claimed', cz: 'Odměna vyzvednuta', ru: 'Награда получена' },
+  'Hotové, odmena čaká': { en: 'Complete, reward waiting', cz: 'Hotovo, odměna čeká', ru: 'Выполнено, награда ждёт' },
+  'Nesplnené': { en: 'Not completed', cz: 'Nesplněno', ru: 'Не выполнено' },
+  'Dnes': { en: 'Today', cz: 'Dnes', ru: 'Сегодня' },
+  'Ešte nezačalo': { en: 'Not started', cz: 'Ještě nezačalo', ru: 'Ещё не началось' },
+  'Bez záznamu': { en: 'No record', cz: 'Bez záznamu', ru: 'Нет записи' },
+  'Postup: {current}/{target}': { en: 'Progress: {current}/{target}', cz: 'Postup: {current}/{target}', ru: 'Прогресс: {current}/{target}' },
+  '🎁 VYZDVIHNI ${amount} + surovinu': { en: '🎁 CLAIM ${amount} + resource', cz: '🎁 VYZVEDNI ${amount} + surovinu', ru: '🎁 ПОЛУЧИТЬ ${amount} + ресурс' },
+  '🎁 VYZDVIHNI ODMENU': { en: '🎁 CLAIM REWARD', cz: '🎁 VYZVEDNI ODMĚNU', ru: '🎁 ПОЛУЧИТЬ НАГРАДУ' },
+  '📜 Kapitola: {name} · {pct}%': { en: '📜 Chapter: {name} · {pct}%', cz: '📜 Kapitola: {name} · {pct}%', ru: '📜 Глава: {name} · {pct}%' },
+  'Kapitolu sa nepodarilo prevziať. Skontroluj pripojenie a skús znova.': {
+    en: 'Could not claim the chapter. Check the connection and try again.',
+    cz: 'Kapitolu se nepodařilo převzít. Zkontroluj připojení a zkus to znovu.',
+    ru: 'Не удалось получить награду за главу. Проверьте соединение и повторите.'
+  },
+  'Odmenu sa nepodarilo vyzdvihnúť. Skús to znova.': {
+    en: 'Could not claim the reward. Please try again.',
+    cz: 'Odměnu se nepodařilo vyzvednout. Zkus to znovu.',
+    ru: 'Не удалось получить награду. Попробуйте ещё раз.'
+  },
+  'Aktívne tlačidlo Najať môžeš kúpiť. Sivé tlačidlo znamená: málo peňazí, plný počet miest alebo chýbajúcu budovu. Máš ${money}$.': {
+    en: 'You can buy an active Hire button. A grey button means insufficient cash, no free slot, or a missing building. Cash: ${money}.',
+    cz: 'Aktivní tlačítko Najmout lze koupit. Šedé tlačítko znamená málo peněz, plnou kapacitu nebo chybějící budovu. Máš ${money}.',
+    ru: 'Активную кнопку найма можно купить. Серая кнопка означает: не хватает денег, нет места или не построено нужное здание. Деньги: ${money}.'
+  },
+  'Začni Verejnými sprchami. Máš štartovací kapitál: pohybuj sa klávesmi WASD/šípkami alebo ľavým joystickom, dôjdi na žltú stavebnú podložku a počkaj na dokončenie.': {
+    en: 'Start with the Public Showers. Use WASD/arrow keys or the left joystick to reach the yellow construction pad, then wait for the build to finish. You have starter cash.',
+    cz: 'Začni Veřejnými sprchami. Pomocí WASD/šipek nebo levého joysticku dojdi na žlutou stavební plochu a počkej na dokončení. Máš počáteční kapitál.',
+    ru: 'Начни с общественных душевых. Используй WASD/стрелки или левый джойстик, дойди до жёлтой площадки и дождись завершения. У тебя есть стартовый капитал.'
+  },
+  'Nábor nie je v Správe personálu: otvor Kanceláriu vylepšení, vyber záložku Nábor AI a kúp dostupného zamestnanca. Po stavbe máš dosť na prvý nábor; tlačidlo ukazuje cenu a dôvod, ak je nákup zamknutý.': {
+    en: 'Hiring is not in Staff Management: open the Upgrade Office, choose the AI Hiring tab, and hire an available worker. After your first build you have enough for one hire; each button shows its price and why it is locked.',
+    cz: 'Nábor není ve Správě personálu: otevři Kancelář vylepšení, vyber záložku Nábor AI a najmi dostupného zaměstnance. Po první stavbě máš dost na první nábor; tlačítko ukazuje cenu a důvod uzamčení.',
+    ru: 'Найм находится не в меню персонала: открой офис улучшений, выбери вкладку найма ИИ и найми доступного сотрудника. После первой постройки денег хватит на найм; кнопка показывает цену и причину блокировки.'
+  },
+  'Kapitola mesta ukazuje konkrétny cieľ. Dokonči ho a stlač výrazné tlačidlo Prevziať; po odmene sa panel skryje, kým nebudeš postupovať v ďalšej kapitole.': {
+    en: 'The city chapter shows a specific goal. Complete it and press the highlighted Claim button; after the reward, the panel hides until you make progress in the next chapter.',
+    cz: 'Kapitola města ukazuje konkrétní cíl. Splň ho a stiskni výrazné tlačítko Převzít; po odměně se panel skryje, dokud nepostoupíš v další kapitole.',
+    ru: 'В главе города указана конкретная цель. Выполни её и нажми заметную кнопку получения награды; после этого панель скроется до прогресса в следующей главе.'
+  },
+  'Otvor Centrálu hotelov. Tu uvidíš pobočky, ich výsledky a ďalší postup.': {
+    en: 'Open Hotel HQ to review your branches, results, and next steps.',
+    cz: 'Otevři Centrálu hotelů a prohlédni si pobočky, jejich výsledky a další postup.',
+    ru: 'Открой штаб-квартиру отелей, чтобы посмотреть филиалы, результаты и дальнейший план.'
+  },
+  'Ukázať stavebnú podložku': { en: 'Show construction pad', cz: 'Ukázat stavební plochu', ru: 'Показать площадку' },
+  'Otvoriť Nábor AI': { en: 'Open AI Hiring', cz: 'Otevřít Nábor AI', ru: 'Открыть найм ИИ' },
+  'Ukázať cieľ kapitoly': { en: 'Show chapter goal', cz: 'Ukázat cíl kapitoly', ru: 'Показать цель главы' },
   'Zavrieť': { en: 'Close', cz: 'Zavřít', ru: 'Закрыть' },
   'Zrušiť': { en: 'Cancel', cz: 'Zrušit', ru: 'Отмена' },
   'Späť': { en: 'Back', cz: 'Zpět', ru: 'Назад' },
@@ -414,6 +500,11 @@ const TRANSLATIONS = {
 
 // Version keys avoid duplicating the long original changelog paragraphs.
 const CHANGELOG_TRANSLATIONS = {
+  'v4.0.2': [
+    'Separated Solo and Co-op saves with explicit Continue and Delete actions; added a hiring tutorial, daily-task calendar, clearer chapters and smoother Co-op player movement.',
+    'Oddělená sólo a Co-op uložená hra s volbou pokračovat a mazat; náborový tutoriál, kalendář denních úkolů, přehlednější kapitoly a plynulejší pohyb hráčů v Co-opu.',
+    'Раздельные сохранения соло и Co-op с явными действиями продолжения и удаления; обучение найму, календарь заданий, понятные главы и более плавное движение в Co-op.'
+  ],
   'v3.12.0': [
     'PR 4: Worlds 1–3 (City, Beach, Mountains): unique hotel layouts with 18–22 buildings, dynamic room and service positions, four chapters with milestones and a final exam per world, city rush hours, beach tides and parties, mountain heating and frost, and unique resources: Contacts, Sun Points and Energy.',
     'PR 4: Světy 1–3 (Město, Pláž, Hory): unikátní rozložení hotelů s 18–22 stavbami, dynamické souřadnice pokojů a služeb, čtyři kapitoly s milníky a závěrečnou zkouškou pro každý svět, městské špičky, příliv a párty na pláži, horské vytápění a mráz a unikátní suroviny: Kontakty, Sluneční body a Energie.',
@@ -501,7 +592,7 @@ CHANGELOG.forEach(item => {
 const PR6_TRANSLATIONS = [
   ['Klávesové skratky','Keyboard shortcuts','Klávesové zkratky','Горячие клавиши'],
   ['Vyber pole a stlač kláves. Pohyb a Escape sú rezervované.','Select a field and press a key. Movement and Escape are reserved.','Vyber pole a stiskni klávesu. Pohyb a Escape jsou rezervované.','Выберите поле и нажмите клавишу. Движение и Escape зарезервированы.'],
-  ['📜 Novinky v4.0.1', '📜 What’s new v4.0.1', '📜 Novinky v4.0.1', '📜 Что нового v4.0.1'],
+  ['📜 Novinky v4.0.2', '📜 What’s new v4.0.2', '📜 Novinky v4.0.2', '📜 Что нового v4.0.2'],
   ['Živá mapa hotela. Pohyb: WASD alebo šípky. Klávesové skratky: H heatmapa, P pohľadnica, C vysoký kontrast, M ponuka.', 'Live hotel map. Move with WASD or arrow keys. Shortcuts: H heatmap, P postcard, C high contrast, M menu.', 'Živá mapa hotelu. Pohyb: WASD nebo šipky. Zkratky: H tepelná mapa, P pohlednice, C vysoký kontrast, M nabídka.', 'Живая карта отеля. Движение: WASD или стрелки. Клавиши: H тепловая карта, P открытка, C контраст, M меню.'],
   ['Vizuálne oživený 2.5D canvas, ambientné zvuky svetov, tri sloty uloženia, ovládanie gamepadom a klávesnicou, heatmapa, pohľadnica a vylepšená prístupnosť.', 'Juiced-up 2.5D canvas, world ambience, three save slots, gamepad and keyboard controls, heatmap, postcard export and improved accessibility.', 'Oživený 2.5D canvas, ambientní zvuky světů, tři sloty uložení, ovládání gamepadem a klávesnicí, heatmapa, pohlednice a lepší přístupnost.', 'Обновлённый 2.5D canvas, атмосферные звуки миров, три слота сохранений, управление геймпадом и клавиатурой, тепловая карта, открытка и улучшенная доступность.'],
   ['Opravené zameranie kamery v mestskom tutoriáli a rozšíriteľná kapacita personálu podľa dokončených budov.', 'Fixed city tutorial camera focus and added staff capacity as the hotel grows.', 'Opravené zaměření kamery v městském tutoriálu a rozšiřitelná kapacita personálu podle dokončených budov.', 'Исправлен фокус камеры в городском обучении и увеличена вместимость персонала по мере роста отеля.'],
@@ -591,7 +682,13 @@ function setLanguage(lang){
   if(typeof renderFinanceModal === 'function' && document.body.classList.contains('modal-finance')) renderFinanceModal();
   if(typeof renderAchModal === 'function' && document.body.classList.contains('modal-ach')) renderAchModal();
   if(typeof renderUpgradesList === 'function') renderUpgradesList();
+  if(typeof renderDailyCalendar === 'function' && document.body.classList.contains('modal-daily-calendar')) renderDailyCalendar();
+  document.querySelectorAll('.modal-sticky-close').forEach(button=>{
+    button.setAttribute('aria-label',t('Zavrieť'));
+    button.title=t('Zavrieť');
+  });
   if(typeof refreshSaveButton === 'function')refreshSaveButton();
+  if(typeof refreshCoopSaveButton === 'function')refreshCoopSaveButton();
 }
 
 function cycleLanguage(){

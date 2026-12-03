@@ -564,7 +564,7 @@ function renderAutoBackupList(){
     list.textContent = t('Automatické zálohy dostupné iba v sólovej hre alebo u hostiteľa.');
     return;
   }
-  const key = role === 'host' ? 'mph_ult_1160_coop' : saveSlotKey();
+  const key = role === 'host' ? coopSaveSlotKey() : saveSlotKey();
   const backups = readAutoBackups(key);
   if(!backups.length){
     list.textContent = t('Automatické zálohy sa zobrazia po prvom uložení.');
@@ -729,12 +729,12 @@ $('luggageClose').onclick = closeLuggageMinigame;
 
 $('bkExportBtn').onclick = () => {
   try{
-    if(G && role === 'solo') save();
+    if(G && (role === 'solo' || role === 'host')) save();
     const sVer = typeof SAVE_VERSION !== 'undefined' ? SAVE_VERSION : 7;
     const aVer = typeof APP_VERSION !== 'undefined' ? APP_VERSION : 'v3.12.0';
-    const data = (G && role === 'solo')
+    const data = (G && (role === 'solo' || role === 'host'))
       ? { saveVersion: sVer, appVersion: aVer, S: G.S, quests: G.quests, qi: G.qi, reviews: G.reviews }
-      : readSaved(false, getActiveSaveSlot());
+      : readSaved(role === 'host', role === 'host' ? getActiveCoopSaveSlot() : getActiveSaveSlot());
     if(!data || !data.S){ setBkStatus('Zatiaľ nemáš žiadny uložený hotel!', false); return; }
     const b64 = btoa(unescape(encodeURIComponent(JSON.stringify(data))));
     $('backupText').value = b64;
@@ -744,6 +744,7 @@ $('bkExportBtn').onclick = () => {
 };
 
 $('bkImportBtn').onclick = () => {
+  if(role === 'guest'){ setBkStatus('Automatické zálohy dostupné iba v sólovej hre alebo u hostiteľa.', false); return; }
   const raw = $('backupText').value.trim();
   if(!raw){ setBkStatus('Vlož najprv kód zálohy do rámčeka!', false); return; }
   try{
@@ -753,9 +754,10 @@ $('bkImportBtn').onclick = () => {
     if(!migrated || !migrated.S || !Array.isArray(migrated.S.worlds)){
       setBkStatus('❌ Neplatný formát kódu zálohy.', false); return;
     }
-    persistSaveData(saveSlotKey(), migrated, jsonStr);
-    refreshSaveButton();
-    if(G && role === 'solo'){ loadSavedDataIntoG(migrated); clearVisualCache(); }
+    const isCoop=role==='host';
+    persistSaveData(isCoop?coopSaveSlotKey():saveSlotKey(), migrated, jsonStr);
+    if(isCoop)refreshCoopSaveButton();else refreshSaveButton();
+    if(G && (role === 'solo' || role === 'host')){ loadSavedDataIntoG(migrated); clearVisualCache(); }
     setBkStatus('✅ Hotel úspešne načítaný! Klikni na ▶ Pokračovať.');
   }catch(_){ setBkStatus('❌ Chybný alebo poškodený kód zálohy.', false); }
 };
@@ -767,6 +769,22 @@ document.querySelectorAll('[data-save-slot]').forEach(button=>{
     refreshSaveButton();
   };
 });
+document.querySelectorAll('[data-coop-save-slot]').forEach(button=>{
+  button.onclick=()=>{
+    const slot=Number(button.dataset.coopSaveSlot);
+    if(selectCoopSaveSlot(slot))refreshCoopSaveButton();
+  };
+});
+if($('deleteSaveBtn'))$('deleteSaveBtn').onclick=()=>{
+  if(!sv || !window.confirm(t('Vymazať uloženie v slote {slot} vrátane jeho automatických záloh?',{slot:getActiveSaveSlot()+1})))return;
+  if(deleteSaveSlot(getActiveSaveSlot(),false))setMsg(t('Sólo uloženie bolo vymazané.'));
+};
+if($('deleteCoopSaveBtn'))$('deleteCoopSaveBtn').onclick=()=>{
+  const slot=getActiveCoopSaveSlot(),row=getCoopSaveSlotSummaries()[slot];
+  if(!row.occupied || !window.confirm(t('Vymazať Co-op uloženie v slote {slot} vrátane jeho automatických záloh?',{slot:slot+1})))return;
+  if(deleteSaveSlot(slot,true))setMsg(t('Co-op uloženie bolo vymazané.'));
+};
+if($('continueCoopBtn'))$('continueCoopBtn').onclick=()=>startNet(true,{continueSaved:true});
 if($('heatmapBtn'))$('heatmapBtn').onclick=()=>{
   heatmapEnabled=!heatmapEnabled;
   if(G&&G.S&&G.S.settings)G.S.settings.heatmap=heatmapEnabled;
@@ -818,6 +836,7 @@ function renderUpgradesList(){
     sec(t('Každých 6 budov pridá jeden slot personálu (max. +3). Hotové: {built} · extra sloty: +{slots}', {
       built: curBuilt(), slots: staffExpansionSlots()
     }));
+    sec(t('Aktívne tlačidlo Najať môžeš kúpiť. Sivé tlačidlo znamená: málo peňazí, plný počet miest alebo chýbajúcu budovu. Máš ${money}$.', { money: Math.floor(G.S.money) }));
     for(const k in STAFF) mkBtn('h' + k, () => hire(k));
   }else if(activeUpTab === 'bots'){
     const stf = (G && G.S && G.S.staff) || {};
@@ -865,6 +884,36 @@ function botSig(){ const stf = (G && G.S && G.S.staff) || {}; return STAFF_KINDS
   renderUpgradesList();
 })();
 
+function addStickyModalClose(container,targetId){
+  if(!container || container.querySelector('.modal-sticky-close'))return;
+  const button=document.createElement('button');
+  button.type='button';
+  button.className='modal-sticky-close';
+  button.textContent='✕';
+  button.setAttribute('aria-label',t('Zavrieť'));
+  button.title=t('Zavrieť');
+  button.onclick=()=>{const target=$(targetId);if(target)target.click();};
+  container.prepend(button);
+}
+
+[
+  ['#audioModal .modal-box','audioClose'],
+  ['#confirmModal .modal-box','confNo'],
+  ['#staffModal .modal-box','staffClose'],
+  ['#financeModal .modal-box','finClose'],
+  ['#achModal .modal-box','achClose'],
+  ['#worldModal .modal-box','worldClose'],
+  ['#prestigeModal .modal-box','prestigeClose'],
+  ['#wardrobeModal .modal-box','wardrobeClose'],
+  ['#reviewsModal .modal-box','reviewsClose'],
+  ['#statsModal .modal-box','statsClose'],
+  ['#checkinModal .modal-box','checkinClose'],
+  ['#luggageModal .modal-box','luggageClose'],
+  ['#changelogModal .modal-box','changelogClose'],
+  ['#backupModal .modal-box','bkClose'],
+  ['#up','upClose']
+].forEach(([selector,target])=>addStickyModalClose(document.querySelector(selector),target));
+
 $('menuBtn').onclick = () => {
   jEnd(); save(); manualUpOpen = false; userPausedInMenu = true;
   $('menu').style.display = 'flex'; updateTopBarsVisibility();
@@ -896,6 +945,78 @@ document.querySelectorAll('[data-mobile-action]').forEach(button => {
     const target = $(targetId);
     if(target) target.click();
   };
+});
+
+function closeDailyCalendar(){
+  document.body.classList.remove('modal-daily-calendar');
+  if($('dailyCalendarModal'))$('dailyCalendarModal').setAttribute('aria-hidden','true');
+}
+
+function renderDailyCalendar(selectedDay = ''){
+  const data=typeof getDailyCalendarMonth==='function'?getDailyCalendarMonth():null;
+  const grid=$('dailyCalendarGrid'),detail=$('dailyCalendarDetail');
+  if(!data || !grid || !detail)return;
+  const locale={sk:'sk-SK',en:'en-GB',cz:'cs-CZ',ru:'ru-RU'}[currentLang]||'sk-SK';
+  const monthName=new Intl.DateTimeFormat(locale,{month:'long',year:'numeric',timeZone:'UTC'})
+    .format(new Date(Date.UTC(data.year,data.month-1,1)));
+  $('dailyCalendarMonth').textContent=monthName;
+  const days=data.days.filter(Boolean);
+  const claimed=days.filter(day=>day.status==='claimed').length;
+  const complete=days.filter(day=>day.status==='complete').length;
+  const missed=days.filter(day=>day.status==='missed').length;
+  const unknown=days.filter(day=>day.status==='unknown').length;
+  $('dailyCalendarSummary').textContent=t('Vyzdvihnuté: {claimed} · hotové bez odmeny: {complete} · nesplnené: {missed} · bez záznamu: {unknown}',{claimed,complete,missed,unknown});
+  grid.innerHTML='';
+  ['Po','Ut','St','Št','Pi','So','Ne'].forEach(key=>{
+    const weekday=document.createElement('span');
+    weekday.className='daily-calendar-weekday';
+    weekday.textContent=t(key);
+    grid.appendChild(weekday);
+  });
+  const statusKeys={claimed:'Odmena vyzdvihnutá',complete:'Hotové, odmena čaká',missed:'Nesplnené',today:'Dnes',future:'Ešte nezačalo',unknown:'Bez záznamu'};
+  const icon={claimed:'✓',complete:'!',missed:'×',today:'•',future:'·',unknown:'?'};
+  data.days.forEach(day=>{
+    if(!day){
+      const blank=document.createElement('span');blank.setAttribute('aria-hidden','true');grid.appendChild(blank);return;
+    }
+    const button=document.createElement('button');
+    button.type='button';
+    button.className=`daily-calendar-day ${day.status}`;
+    button.textContent=`${day.number}\n${icon[day.status]}`;
+    button.title=`${day.day} · ${t(statusKeys[day.status])}`;
+    button.setAttribute('aria-label',button.title);
+    button.setAttribute('aria-pressed',String(day.day===(selectedDay||data.current)));
+    button.onclick=()=>renderDailyCalendar(day.day);
+    grid.appendChild(button);
+  });
+  const selected=days.find(day=>day.day===(selectedDay||data.current))||days.find(day=>day.day===data.current);
+  if(!selected)return;
+  const challenge=selected.challenge;
+  const currentStatus=t(statusKeys[selected.status]);
+  detail.textContent=`${selected.day} · ${t(challenge.label)} — ${t('Postup: {current}/{target}',{current:challenge.progress||0,target:challenge.target})} · ${currentStatus}.`;
+  const claim=$('dailyCalendarClaim');
+  const canClaim=selected.day===data.current && selected.status==='complete' && !challenge.claimed;
+  claim.style.display=canClaim?'block':'none';
+  claim.textContent=t('🎁 VYZDVIHNI ${amount} + surovinu',{amount:Math.round(getScaledTaskReward(challenge.reward,18)*(1+0.15*sk('eco_events')))});
+  claim.onclick=()=>{
+    if(claimDailyChallenge())renderDailyCalendar(data.current);
+    else setMsg(t('Odmenu sa nepodarilo vyzdvihnúť. Skús to znova.'));
+  };
+}
+
+if($('dailyCalendarBtn'))$('dailyCalendarBtn').onclick=()=>{
+  closeMobileHudMenu();
+  jEnd();
+  renderDailyCalendar();
+  document.body.classList.add('modal-daily-calendar');
+  $('dailyCalendarModal').setAttribute('aria-hidden','false');
+};
+if($('dailyCalendarClose'))$('dailyCalendarClose').onclick=closeDailyCalendar;
+if($('dailyCalendarModal'))$('dailyCalendarModal').onclick=event=>{
+  if(event.target===$('dailyCalendarModal'))closeDailyCalendar();
+};
+document.addEventListener('keydown',event=>{
+  if(event.key==='Escape'&&document.body.classList.contains('modal-daily-calendar'))closeDailyCalendar();
 });
 
 let lastTutorialSignature = '';
@@ -934,34 +1055,56 @@ function upUI(){
   /* Kapitoly sveta HUD */
   const curCh = activeGame && typeof getCurrentChapter === 'function' ? getCurrentChapter() : null;
   const chProg = activeGame && typeof getChapterObjectiveProgress === 'function' ? getChapterObjectiveProgress() : null;
+  const chapterClaimed=!!(curCh && getWorldState().chapterClaimed && getWorldState().chapterClaimed[curCh.id]);
+  const showChapter=!!(curCh && chProg && chProg.pct>0 && !chapterClaimed);
   let chBanner = $('chapterBanner');
   if(!chBanner && $('bannersStack')){
     chBanner = document.createElement('div');
     chBanner.id = 'chapterBanner';
+    chBanner.setAttribute('role','status');
+    chBanner.setAttribute('aria-live','polite');
     $('bannersStack').prepend(chBanner);
   }
-  document.body.classList.toggle('has-chapter', !!(curCh && chProg));
+  document.body.classList.toggle('has-chapter', showChapter);
   if(chBanner){
-    if(curCh && chProg){
-      const chSig = `${curCh.id}|${chProg.pct}|${chProg.done}|${currentLang}|${!!getWorldState().chapterClaimed[curCh.id]}`;
+    if(showChapter){
+      const chSig = `${curCh.id}|${chProg.pct}|${chProg.done}|${currentLang}`;
       if(chSig !== lastChapterSig){
         lastChapterSig = chSig;
         chBanner.innerHTML = '';
         const chLabel = document.createElement('span');
-        chLabel.textContent = t(chProg.done ? '🏆 Kapitola splnená: {name}' : '📜 Kapitola: {name} ({pct}%)', {
+        chLabel.className='chapter-title';
+        chLabel.textContent = t(chProg.done ? '🏆 Kapitola splnená: {name}' : '📜 Kapitola: {name} · {pct}%', {
           name: t(curCh.name), pct: chProg.pct
         });
         chBanner.appendChild(chLabel);
-        if(chProg.done && !getWorldState().chapterClaimed[curCh.id]){
+        const description=document.createElement('small');
+        description.className='chapter-description';
+        description.textContent=t(curCh.desc);
+        chBanner.appendChild(description);
+        const progress=document.createElement('div');
+        progress.className='chapter-progress';
+        progress.setAttribute('role','progressbar');
+        progress.setAttribute('aria-valuemin','0');
+        progress.setAttribute('aria-valuemax','100');
+        progress.setAttribute('aria-valuenow',String(chProg.pct));
+        const fill=document.createElement('span');
+        fill.style.width=`${chProg.pct}%`;
+        progress.appendChild(fill);
+        chBanner.appendChild(progress);
+        if(chProg.done){
           const clBtn = document.createElement('button');
           clBtn.type = 'button';
           clBtn.className = 'daily-challenge-claim';
-          clBtn.textContent = t('🎁 Prevziať');
-          clBtn.onclick = () => claimChapter();
+          clBtn.textContent = t('🎁 VYZDVIHNI ODMENU');
+          clBtn.onclick = () => {
+            if(claimChapter()){lastChapterSig='';upUI();}
+            else setMsg(t('Kapitolu sa nepodarilo prevziať. Skontroluj pripojenie a skús znova.'));
+          };
           chBanner.appendChild(clBtn);
         }
       }
-    }else if(lastChapterSig){
+    }else if(lastChapterSig || chBanner.childNodes.length){
       lastChapterSig = '';
       chBanner.innerHTML = '';
     }
@@ -969,9 +1112,10 @@ function upUI(){
 
   const challenge = activeGame && typeof getDailyChallenge === 'function' ? getDailyChallenge() : null;
   const dailyBanner = $('dailyChallengeBanner');
-  document.body.classList.toggle('has-daily-challenge', !!challenge);
+  const showDailyChallenge=!!(challenge && !challenge.claimed);
+  document.body.classList.toggle('has-daily-challenge', showDailyChallenge);
   if(dailyBanner){
-    if(challenge){
+    if(showDailyChallenge){
       const signature = `${challenge.day}|${challenge.id}|${challenge.progress}|${challenge.claimed}|${role}|${currentLang}|${getScaledTaskReward(challenge.reward, 18)}|${sk('eco_events')}`;
       if(signature !== lastDailyChallengeSig){
         lastDailyChallengeSig = signature;
@@ -993,14 +1137,17 @@ function upUI(){
           const claim = document.createElement('button');
           claim.type = 'button';
           claim.className = 'daily-challenge-claim';
-          claim.textContent = t('🎁 Prevziať ${amount}', {
+          claim.textContent = t('🎁 VYZDVIHNI ${amount} + surovinu', {
             amount: Math.round(getScaledTaskReward(challenge.reward, 18) * (1 + 0.15 * sk('eco_events')))
           });
-          claim.onclick = claimDailyChallenge;
+          claim.onclick = () => {
+            if(claimDailyChallenge()){lastDailyChallengeSig='';upUI();}
+            else setMsg(t('Odmenu sa nepodarilo vyzdvihnúť. Skús to znova.'));
+          };
           dailyBanner.appendChild(claim);
         }
       }
-    }else if(lastDailyChallengeSig){
+    }else if(lastDailyChallengeSig || dailyBanner.childNodes.length){
       lastDailyChallengeSig = '';
       dailyBanner.innerHTML = '';
     }
@@ -1284,7 +1431,7 @@ document.addEventListener('touchstart', e => { if(e.touches.length > 1) e.preven
 document.addEventListener('touchmove', e => { if(e.target === cv) e.preventDefault(); }, { passive: false });
 ['gesturestart', 'contextmenu'].forEach(n => document.addEventListener(n, e => e.preventDefault()));
 
-$('bh').onclick = () => startNet(true);
+$('bh').onclick = () => startNet(true,{continueSaved:false});
 $('bj').onclick = () => startNet(false);
 $('rc').onclick = () => { if(role === 'guest'){ autoRetry = true; coopRetryCount = 0; gConnect(); } };
 $('bd').onclick = () => {
@@ -1310,7 +1457,14 @@ function begin(old){
   if(old && sv){
     loadSavedDataIntoG(sv);
   }else{
-    try{ localStorage.removeItem(saveSlotKey()); }catch(_){}
+    try{
+      localStorage.removeItem(saveSlotKey());
+      localStorage.removeItem(saveSlotKey()+'_auto');
+      if(getActiveSaveSlot()===0){
+        localStorage.removeItem('mph_ult_1160');
+        localStorage.setItem(LEGACY_SOLO_MIGRATED_KEY,'1');
+      }
+    }catch(_){}
     try{G.S.settings.highContrast=localStorage.getItem('hotel_tycoon_high_contrast')==='1';}catch(_){}
     refreshSaveButton();
   }

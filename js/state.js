@@ -100,12 +100,13 @@ function fresh(){
   return {
     S: {
       saveVer: sVer,
-      money: 0, rate: 3, wp: 10, towels: 10, worldId: 0, unlockedWorlds: [1,0,0,0,0,0],
+      money: 1200, rate: 3, wp: 10, towels: 10, worldId: 0, unlockedWorlds: [1,0,0,0,0,0],
       worlds: makeDefaultWorldsState(), outfit: ['manager','manager'], ownedOutfits: ['manager'],
       theme: 'default',
       questStreak: 0,
       hq: makeDefaultHQState(),
       dailyChallenge: null,
+      dailyHistory: [],
       clock: { elapsed: 0, dayOffset: 0 },
       tutorial: { step: 0, skipped: false, hqOpened: false },
       settings: { heatmap: false, highContrast: false },
@@ -263,6 +264,8 @@ function migrateSave(raw){
   if(!isFinite(S.stats.rushWins)) S.stats.rushWins = 0;
   if(!isFinite(S.stats.rushStreak)) S.stats.rushStreak = 0;
   if(!S.dailyChallenge || typeof S.dailyChallenge !== 'object') S.dailyChallenge = null;
+  if(!Array.isArray(S.dailyHistory)) S.dailyHistory = [];
+  S.dailyHistory = S.dailyHistory.filter(item => item && /^\d{4}-\d{2}-\d{2}$/.test(item.day)).slice(-60);
   if(!S.pr || typeof S.pr !== 'object') S.pr = makeDefaultPr();
   if(ver < 7){
     if(!S.pr.skills || typeof S.pr.skills !== 'object') S.pr.skills = {};
@@ -556,9 +559,10 @@ function doClaimChapter(wId, aid){
 function claimChapter(wId = curWorldId()){
   const a = 'ch_' + sessionTag + '_' + myId + '_' + (++gseq);
   if(role === 'guest'){
-    if(conn && conn.open) conn.send({ claimChapter: wId, aid: a });
+    if(conn && conn.open){ conn.send({ claimChapter: wId, aid: a }); return true; }
+    return false;
   }else{
-    doClaimChapter(wId, a);
+    return doClaimChapter(wId, a);
   }
 }
 
@@ -566,16 +570,29 @@ function claimChapter(wId = curWorldId()){
 const SAVE_BACKUP_KEY = 'mph_ult_1160_backup_v3';
 const SAVE_SLOT_COUNT = 3;
 const SAVE_SLOT_POINTER_KEY = 'hotel_tycoon_active_slot_v1';
+const COOP_SAVE_SLOT_POINTER_KEY = 'hotel_tycoon_active_coop_slot_v1';
+const LEGACY_SOLO_MIGRATED_KEY = 'hotel_tycoon_legacy_solo_migrated_v1';
+const LEGACY_COOP_MIGRATED_KEY = 'hotel_tycoon_legacy_coop_migrated_v1';
 let activeSaveSlot = 0;
+let activeCoopSaveSlot = 0;
 try{
   const savedSlot = Number(localStorage.getItem(SAVE_SLOT_POINTER_KEY));
   if(Number.isInteger(savedSlot) && savedSlot >= 0 && savedSlot < SAVE_SLOT_COUNT) activeSaveSlot = savedSlot;
+}catch(_){}
+try{
+  const savedSlot = Number(localStorage.getItem(COOP_SAVE_SLOT_POINTER_KEY));
+  if(Number.isInteger(savedSlot) && savedSlot >= 0 && savedSlot < SAVE_SLOT_COUNT) activeCoopSaveSlot = savedSlot;
 }catch(_){}
 function saveSlotKey(slot = activeSaveSlot){
   const safe = Number.isInteger(Number(slot)) ? cl(Number(slot), 0, SAVE_SLOT_COUNT - 1) : 0;
   return `mph_ult_1160_slot_${safe + 1}`;
 }
+function coopSaveSlotKey(slot = activeCoopSaveSlot){
+  const safe = Number.isInteger(Number(slot)) ? cl(Number(slot), 0, SAVE_SLOT_COUNT - 1) : 0;
+  return `mph_ult_1160_coop_slot_${safe + 1}`;
+}
 function getActiveSaveSlot(){ return activeSaveSlot; }
+function getActiveCoopSaveSlot(){ return activeCoopSaveSlot; }
 function selectSaveSlot(slot){
   const parsed = Number(slot);
   if(!Number.isInteger(parsed) || parsed < 0 || parsed >= SAVE_SLOT_COUNT || role === 'host' || role === 'guest') return false;
@@ -587,15 +604,66 @@ function selectSaveSlot(slot){
   if(typeof refreshSaveButton === 'function') refreshSaveButton();
   return true;
 }
+function selectCoopSaveSlot(slot){
+  const parsed = Number(slot);
+  if(!Number.isInteger(parsed) || parsed < 0 || parsed >= SAVE_SLOT_COUNT || role === 'host' || role === 'guest') return false;
+  if(G && role === 'solo' && !save()) return false;
+  const previous=activeCoopSaveSlot;
+  activeCoopSaveSlot=parsed;
+  try{localStorage.setItem(COOP_SAVE_SLOT_POINTER_KEY,String(parsed));}
+  catch(_){activeCoopSaveSlot=previous;return false;}
+  if(parsed!==previous)G=null;
+  if(typeof refreshCoopSaveButton==='function')refreshCoopSaveButton();
+  return true;
+}
 function getSaveSlotSummaries(){
   return Array.from({length:SAVE_SLOT_COUNT},(_,slot)=>{
     let raw=null;
     try{raw=localStorage.getItem(saveSlotKey(slot));}catch(_){}
     const data=raw?(()=>{try{return migrateSave(JSON.parse(raw));}catch(_){return null;}})():null;
-    return { slot, active:slot===activeSaveSlot, occupied:!!(data&&data.S),
+    const rawPresent=raw!==null;
+    return { slot, active:slot===activeSaveSlot, occupied:rawPresent||!!(data&&data.S),corrupt:rawPresent&&!(data&&data.S),
       world:data&&data.S?Math.max(0,Math.min(WORLDS.length-1,Number(data.S.worldId)||0)):0,
       money:data&&data.S?Math.max(0,Math.floor(Number(data.S.money)||0)):0 };
   });
+}
+function getCoopSaveSlotSummaries(){
+  // Import the old single Co-op save into slot one before drawing the picker.
+  readSaved(true,0);
+  return Array.from({length:SAVE_SLOT_COUNT},(_,slot)=>{
+    const data=readSaved(true,slot);
+    let rawPresent=false;
+    try{rawPresent=localStorage.getItem(coopSaveSlotKey(slot))!==null;}catch(_){}
+    return {slot,active:slot===activeCoopSaveSlot,occupied:rawPresent||!!(data&&data.S),corrupt:rawPresent&&!(data&&data.S),
+      world:data&&data.S?Math.max(0,Math.min(WORLDS.length-1,Number(data.S.worldId)||0)):0,
+      money:data&&data.S?Math.max(0,Math.floor(Number(data.S.money)||0)):0};
+  });
+}
+function deleteSaveSlot(slot = activeSaveSlot, isCoop = false){
+  const parsed=Number(slot);
+  if(!inMenu() || (G && !userPausedInMenu) || role === 'host' || role === 'guest' || !Number.isInteger(parsed)
+    || parsed < 0 || parsed >= SAVE_SLOT_COUNT) return false;
+  const key=isCoop?coopSaveSlotKey(parsed):saveSlotKey(parsed);
+  try{
+    localStorage.removeItem(key);
+    localStorage.removeItem(key+'_auto');
+    if(parsed===0){
+      if(isCoop){
+        localStorage.removeItem('mph_ult_1160_coop');
+        localStorage.setItem(LEGACY_COOP_MIGRATED_KEY,'1');
+      }else{
+        localStorage.removeItem('mph_ult_1160');
+        localStorage.setItem(LEGACY_SOLO_MIGRATED_KEY,'1');
+      }
+    }
+  }catch(_){return false;}
+  if(!isCoop && parsed===activeSaveSlot){
+    sv=null;
+    if(G && role==='solo')G=null;
+    if(typeof refreshSaveButton==='function')refreshSaveButton();
+  }
+  if(isCoop && typeof refreshCoopSaveButton==='function')refreshCoopSaveButton();
+  return true;
 }
 function storedSaveVersion(raw){
   try{
@@ -612,14 +680,22 @@ function persistSaveData(key, data, originalRaw = null){
   localStorage.setItem(key, JSON.stringify(data));
 }
 
-function readSaved(isCoop = false, slot = activeSaveSlot){
+function readSaved(isCoop = false, slot = isCoop ? activeCoopSaveSlot : activeSaveSlot){
   try{
-    const key = isCoop ? 'mph_ult_1160_coop' : saveSlotKey(slot);
+    const key = isCoop ? coopSaveSlotKey(slot) : saveSlotKey(slot);
     let rawString = localStorage.getItem(key);
-    // Migrate the original single-player save once into slot 1, without deleting it.
-    if(!isCoop && !rawString && Number(slot) === 0){
-      const legacy=localStorage.getItem('mph_ult_1160');
-      if(legacy){localStorage.setItem(key,legacy);rawString=legacy;}
+    // Copy legacy saves into slot one once and keep the source until the slot is deleted.
+    if(!rawString && Number(slot) === 0){
+      const marker=isCoop?LEGACY_COOP_MIGRATED_KEY:LEGACY_SOLO_MIGRATED_KEY;
+      const legacyKey=isCoop?'mph_ult_1160_coop':'mph_ult_1160';
+      if(localStorage.getItem(marker)!=='1'){
+        const legacy=localStorage.getItem(legacyKey);
+        if(legacy){
+          localStorage.setItem(key,legacy);
+          localStorage.setItem(marker,'1');
+          rawString=legacy;
+        }
+      }
     }
     if(!rawString) return null;
     const migrated = migrateSave(JSON.parse(rawString));
@@ -638,22 +714,50 @@ function refreshSaveButton(){
   sv = readSaved(false, activeSaveSlot);
   if($('bc')) $('bc').style.display = sv ? 'block' : 'none';
   const selected=activeSaveSlot;
+  const summaries=getSaveSlotSummaries(),selectedSummary=summaries[selected];
   document.querySelectorAll('[data-save-slot]').forEach(button=>{
-    const slot=Number(button.dataset.saveSlot), row=getSaveSlotSummaries()[slot];
+    const slot=Number(button.dataset.saveSlot), row=summaries[slot];
     button.classList.toggle('active',slot===selected);
     button.setAttribute('aria-pressed',String(slot===selected));
     button.textContent=`${slot+1}${row.occupied?' · '+row.money.toLocaleString()+' $':''}`;
   });
   const status=$('saveSlotStatus');
-  if(status)status.textContent=sv
+  if(status)status.textContent=selectedSummary.corrupt
+    ? t('Slot {slot}: poškodený save · možno vymazať',{slot:selected+1})
+    : sv
     ? t('Slot {slot}: uložený hotel · {world}',{slot:selected+1,world:t(WORLDS[cl(Number(sv.S.worldId)||0,0,WORLDS.length-1)].name)})
     : t('Slot {slot}: prázdny · nová hra',{slot:selected+1});
+  const deleteButton=$('deleteSaveBtn');
+  if(deleteButton)deleteButton.disabled=!selectedSummary.occupied;
+}
+function refreshCoopSaveButton(){
+  const saves=getCoopSaveSlotSummaries();
+  const selected=activeCoopSaveSlot,row=saves[selected];
+  document.querySelectorAll('[data-coop-save-slot]').forEach(button=>{
+    const slot=Number(button.dataset.coopSaveSlot),summary=saves[slot];
+    button.classList.toggle('active',slot===selected);
+    button.setAttribute('aria-pressed',String(slot===selected));
+    button.textContent=`${slot+1}${summary.occupied?' · '+summary.money.toLocaleString()+' $':''}`;
+    button.setAttribute('aria-label',summary.occupied
+      ? t('Co-op slot {slot}: uložený hotel · {world}',{slot:slot+1,world:t(WORLDS[summary.world].name)})
+      : t('Co-op slot {slot}: prázdny',{slot:slot+1}));
+  });
+  const status=$('coopSaveSlotStatus');
+  if(status)status.textContent=row.corrupt
+    ? t('Co-op slot {slot}: poškodený save · možno vymazať',{slot:selected+1})
+    : row.occupied
+    ? t('Co-op slot {slot}: uložený hotel · {world}',{slot:selected+1,world:t(WORLDS[row.world].name)})
+    : t('Co-op slot {slot}: prázdny',{slot:selected+1});
+  const deleteButton=$('deleteCoopSaveBtn');
+  if(deleteButton)deleteButton.disabled=!row.occupied;
+  const continueButton=$('continueCoopBtn');
+  if(continueButton)continueButton.style.display=row.occupied&&!row.corrupt?'block':'none';
 }
 
 const AUTO_BACKUP_INTERVAL_MS = 2 * 60 * 1000;
 const AUTO_BACKUP_LIMIT = 5;
 
-function readAutoBackups(saveKey = role === 'host' ? 'mph_ult_1160_coop' : saveSlotKey()){
+function readAutoBackups(saveKey = role === 'host' ? coopSaveSlotKey() : saveSlotKey()){
   try{
     const backups = JSON.parse(localStorage.getItem(saveKey + '_auto') || '[]');
     return Array.isArray(backups) ? backups.filter(b => b && Number.isFinite(b.savedAt) && b.data && b.data.S) : [];
@@ -682,7 +786,7 @@ function save(){
     const sVer = typeof SAVE_VERSION !== 'undefined' ? SAVE_VERSION : 7;
     const aVer = typeof APP_VERSION !== 'undefined' ? APP_VERSION : 'v3.12.0';
     G.S.saveVer = sVer;
-    const key = role === 'host' ? 'mph_ult_1160_coop' : saveSlotKey();
+    const key = role === 'host' ? coopSaveSlotKey() : saveSlotKey();
     const data = {
       saveVersion: sVer,
       appVersion: aVer,
@@ -694,6 +798,7 @@ function save(){
     persistSaveData(key, data, localStorage.getItem(key));
     createAutoBackup(key, data);
     if(role === 'solo' && typeof refreshSaveButton === 'function') refreshSaveButton();
+    if(role === 'host' && typeof refreshCoopSaveButton === 'function') refreshCoopSaveButton();
     return true;
   }catch(error){
     console.warn('Game save could not be written.', error);
@@ -741,6 +846,7 @@ function loadSavedDataIntoG(savedObj){
   if(migrated.S.dailyChallenge && typeof migrated.S.dailyChallenge === 'object'){
     G.S.dailyChallenge = Object.assign({}, migrated.S.dailyChallenge);
   }
+  if(Array.isArray(migrated.S.dailyHistory)) G.S.dailyHistory = migrated.S.dailyHistory.slice(-60);
   if(Array.isArray(migrated.S.returning)) G.S.returning = migrated.S.returning.slice(0, 20);
 
   if(Array.isArray(migrated.quests)){
@@ -779,6 +885,14 @@ function loadSavedDataIntoG(savedObj){
   syncWorldLayoutGlobals(S.worldId || 0);
   verifyStateIntegrity(G);
   if(typeof applyHQOfflineEarnings === 'function') applyHQOfflineEarnings(Date.now());
+}
+
+function loadCoopSaveIntoG(continueSaved = false){
+  if(!continueSaved || role !== 'host' || !G) return false;
+  const saved=readSaved(true,activeCoopSaveSlot);
+  if(!saved) return false;
+  loadSavedDataIntoG(saved);
+  return true;
 }
 
 /* ===== MINIHRA CHECK-IN, LUGGAGE, DENNÁ VÝZVA ===== */
@@ -827,10 +941,10 @@ function doClaimDailyChallenge(aid){
 function claimDailyChallenge(){
   const aid = 'dc_' + sessionTag + '_' + myId + '_' + (++gseq);
   if(role === 'guest'){
-    if(conn && conn.open) conn.send({ dc: 1, aid });
-    return;
+    if(conn && conn.open){ conn.send({ dc: 1, aid }); return true; }
+    return false;
   }
-  doClaimDailyChallenge(aid);
+  return doClaimDailyChallenge(aid);
 }
 
 function getCheckinChallenge(){
@@ -925,7 +1039,7 @@ function answerLuggage(room){
 
 function restoreAutoBackup(index){
   if((role !== 'solo' && role !== 'host') || !Number.isInteger(index) || index < 0) return false;
-  const key = role === 'host' ? 'mph_ult_1160_coop' : saveSlotKey();
+  const key = role === 'host' ? coopSaveSlotKey() : saveSlotKey();
   const entry = readAutoBackups(key)[index];
   if(!entry) return false;
   const migrated = migrateSave(entry.data);

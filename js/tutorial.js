@@ -1,8 +1,8 @@
 const TUTORIAL_STEPS = [
-  { text: 'Postav prvú budovu na vyznačenej podložke.', action: 'Ukázať stavbu' },
-  { text: 'Najmi prvého zamestnanca v správe personálu.', action: 'Otvoriť personál' },
-  { text: 'Splň a prevezmi prvú kapitolu mesta.', action: 'Ukázať kapitolu' },
-  { text: 'Otvor Centrálu hotelov a pozri si pobočky.', action: 'Otvoriť Centrálu' }
+  { text: 'Začni Verejnými sprchami. Máš štartovací kapitál: pohybuj sa klávesmi WASD/šípkami alebo ľavým joystickom, dôjdi na žltú stavebnú podložku a počkaj na dokončenie.', action: 'Ukázať stavebnú podložku' },
+  { text: 'Nábor nie je v Správe personálu: otvor Kanceláriu vylepšení, vyber záložku Nábor AI a kúp dostupného zamestnanca. Po stavbe máš dosť na prvý nábor; tlačidlo ukazuje cenu a dôvod, ak je nákup zamknutý.', action: 'Otvoriť Nábor AI' },
+  { text: 'Kapitola mesta ukazuje konkrétny cieľ. Dokonči ho a stlač výrazné tlačidlo Prevziať; po odmene sa panel skryje, kým nebudeš postupovať v ďalšej kapitole.', action: 'Ukázať cieľ kapitoly' },
+  { text: 'Otvor Centrálu hotelov. Tu uvidíš pobočky, ich výsledky a ďalší postup.', action: 'Otvoriť Centrálu' }
 ];
 let tutorialCameraFocus = null;
 
@@ -51,10 +51,14 @@ function tutorialAction(){
     tutorialCameraFocus = { x: spot[0] + spot[2] / 2, y: spot[1] + spot[3] / 2 };
     camX = tutorialCameraFocus.x; camY = tutorialCameraFocus.y;
   }else if(state.step === 1){
-    $('staffBtn').click();
+    activeUpTab='hire';
+    manualUpOpen=true;
+    upDismissed=false;
+    renderUpgradesList();
+    document.body.classList.add('up-open');
   }else if(state.step === 2){
     const banner = $('chapterBanner');
-    if(banner) banner.scrollIntoView({ block: 'nearest' });
+    if(banner && banner.textContent) banner.scrollIntoView({ block: 'nearest' });
   }else if(state.step === 3) openHQPanel();
 }
 

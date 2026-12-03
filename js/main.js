@@ -1,6 +1,20 @@
 const TURBO_MODE = typeof URLSearchParams !== 'undefined' && new URLSearchParams(window.location.search).get('turbo') === '1';
-let lastFrame = nowt(), lastNetSend = 0, lastUiTick = 0, lastTurboDraw = 0, loopRunning = false;
+let lastFrame = nowt(), lastNetSend = 0, lastPlayerStateSend = 0, lastUiTick = 0, lastTurboDraw = 0, loopRunning = false;
 let gamepadButtons = [];
+
+function predictGuestPlayer(dt){
+  if(role!=='guest' || !G || !G.p || !G.p[myId])return;
+  const key='p'+myId;
+  const predicted=VM[key]||(VM[key]={...G.p[myId]});
+  const [jx,jy]=jv,m=Math.hypot(jx,jy);
+  if(m>.05){
+    const factor=Math.min(1,m),speed=spd(myId);
+    predicted.x+=jx/m*speed*factor*dt;
+    predicted.y+=jy/m*speed*factor*dt;
+    predicted.ph=(predicted.ph||0)+dt*13;
+    predicted.mv=1;
+  }else predicted.mv=0;
+}
 
 function pollGamepad(){
   if(!navigator.getGamepads||joy||!G||inMenu()||isModalOpen())return;
@@ -63,15 +77,26 @@ function loop(now){
     }else if(role === 'host'){
       G.p[0].j = jv;
       G.c1 = connected() ? 1 : 0;
+      if(G.p[1] && connected() && nowt()-lastGuestInputAt>350)G.p[1].j=[0,0];
       sim(dt);
-      if(connected() && shouldSendCoopState(now, lastNetSend)){
-        lastNetSend = now;
-        try{ conn.send({ s: packState(G) }); }catch(_){}
-        G.ev = []; G.bubbles = []; G.pins = [];
-      }else if(connected() && conn.dataChannel && conn.dataChannel.bufferedAmount > COOP_MAX_BUFFERED_BYTES){
-        G.ev = [];
+      if(connected()){
+        const buffered=conn && conn.dataChannel && conn.dataChannel.bufferedAmount;
+        if((!Number.isFinite(buffered)||buffered<=COOP_MAX_BUFFERED_BYTES) && now-lastPlayerStateSend>=COOP_PLAYER_STATE_INTERVAL){
+          try{
+            conn.send({pm:G.p.map(p=>({x:p.x,y:p.y,ph:p.ph||0,mv:p.mv||0}))});
+            lastPlayerStateSend=now;
+          }catch(_){}
+        }
+        if(shouldSendCoopState(now,lastNetSend)){
+          lastNetSend=now;
+          try{conn.send({s:packState(G)});}catch(_){}
+          G.ev=[];G.bubbles=[];G.pins=[];
+        }else if(Number.isFinite(buffered)&&buffered>COOP_MAX_BUFFERED_BYTES){
+          G.ev=[];
+        }
       }
     }else if(role === 'guest'){
+      predictGuestPlayer(dt);
       if(connected() && now - lastNetSend >= 45){
         lastNetSend = now;
         try{ conn.send({ j: jv }); }catch(_){}
@@ -599,6 +624,7 @@ function loop(now){
 /* ---------- ŠTART HRY & OFFLINE PWA ---------- */
 rs();
 refreshSaveButton();
+refreshCoopSaveButton();
 if(typeof mountDebugTools === 'function') mountDebugTools();
 if($('menu')) $('menu').style.display = 'flex';
 updateTopBarsVisibility();
@@ -608,7 +634,7 @@ window.addEventListener('load', () => {
   rs();
   draw();
   if('serviceWorker' in navigator){
-    navigator.serviceWorker.register('./sw.js?v=4.0.0').then(registration => {
+    navigator.serviceWorker.register('./sw.js?v=4.0.2').then(registration => {
       registration.update().catch(() => {});
       registration.addEventListener('updatefound', () => {
         const worker = registration.installing;

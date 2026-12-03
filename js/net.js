@@ -1,12 +1,14 @@
 let netMetaTick = 0;
 let netRttMs = null, lastNetProbe = 0;
 const MOCKNET_MODE = typeof URLSearchParams !== 'undefined' && new URLSearchParams(window.location.search).get('mocknet') === '1';
-const COOP_STATE_INTERVAL = 75;
+const COOP_STATE_INTERVAL = 100;
+const COOP_PLAYER_STATE_INTERVAL = 40;
 const COOP_MAX_BUFFERED_BYTES = 64 * 1024;
 const COOP_PROBE_INTERVAL = 2000;
 const COOP_RETRY_INTERVAL = 4500;
 const COOP_MAX_RETRIES = 12;
 let coopRetryCount = 0;
+let lastGuestInputAt = 0;
 
 function createMockConnection(room){
   const listeners = {};
@@ -267,6 +269,16 @@ function hookConn(c){
       const sample = nowt() - d.na;
       if(sample >= 0 && sample < 60000) netRttMs = sample;
     }
+    if(role === 'guest' && G && Array.isArray(G.p) && Array.isArray(d.pm) && d.pm.length >= 2){
+      d.pm.slice(0,2).forEach((position,index)=>{
+        if(!position || !G.p[index] || !Number.isFinite(position.x) || !Number.isFinite(position.y)
+          || Math.abs(position.x)>3000 || Math.abs(position.y)>3000) return;
+        G.p[index].x=position.x;
+        G.p[index].y=position.y;
+        if(Number.isFinite(position.ph))G.p[index].ph=position.ph;
+        if(Number.isFinite(position.mv))G.p[index].mv=cl(position.mv,0,1);
+      });
+    }
     if(d.em && typeof d.em === 'string'){
       if(claimId(d.aid)){
         const sPid = (typeof d.pid === 'number') ? d.pid : (role === 'host' ? 1 : 0);
@@ -283,7 +295,10 @@ function hookConn(c){
       }
     }
     if(role === 'host'){
-      if(d.j && Array.isArray(d.j) && G && G.p[1]) G.p[1].j = [cl(+d.j[0] || 0, -1, 1), cl(+d.j[1] || 0, -1, 1)];
+      if(d.j && Array.isArray(d.j) && G && G.p[1]){
+        G.p[1].j = [cl(+d.j[0] || 0, -1, 1), cl(+d.j[1] || 0, -1, 1)];
+        lastGuestInputAt=nowt();
+      }
       if(d.sp && G && G.p[1]){ G.p[1].sprint = 2.6; spawnSparks(G.p[1].x, G.p[1].y, 10, 'star'); }
       if(d.hm && G && G.p[1]){ G.p[1].x = 580; G.p[1].y = 965; G.p[1].inZone = ''; G.p[1].wps = []; G.p[1].navKey = ''; spawnSparks(580, 965, 12, 'star'); }
       if(d.tp && G && G.p[1] && G.p[0]){
@@ -335,20 +350,8 @@ function hookConn(c){
       const prevReviews = G && Array.isArray(G.reviews) ? G.reviews : [];
       const prevEco = G && G.S && G.S.eco ? G.S.eco : makeDefaultEco();
       const prevRet = G && G.S && Array.isArray(G.S.returning) ? G.S.returning : [];
-      const prevGs = G && Array.isArray(G.gs) ? G.gs : [];
       G = d.s;
       if(typeof verifyStateIntegrity === 'function') verifyStateIntegrity(G);
-      if(Array.isArray(prevGs)){
-        G.gs.forEach(g => {
-          const old = prevGs.find(p => p.id === g.id);
-          if(!old) return;
-          g.x = old.x;
-          g.y = old.y;
-          g.inZone = old.inZone || g.inZone || '';
-          g.wps = Array.isArray(old.wps) ? old.wps : [];
-          g.navKey = old.navKey || g.navKey || '';
-        });
-      }
       if(!Array.isArray(G.reviews)) G.reviews = prevReviews;
       if(!G.S.eco) G.S.eco = prevEco;
       if(!Array.isArray(G.S.returning)) G.S.returning = prevRet;
@@ -442,19 +445,24 @@ function gConnect(){
   });
 }
 
-function startNet(isHost){
+function startNet(isHost, options = {}){
   code = isHost ? String(1000 + Math.floor(Math.random() * 9000)) : $('code').value.trim();
   if(!/^\d{4}$/.test(code)){ if(sfx.error) sfx.error(); setMsg('Zadaj 4-miestny kód'); return; }
   if(!MOCKNET_MODE && typeof Peer === 'undefined'){ if(sfx.error) sfx.error(); setMsg('PeerJS sa nenačítal (potrebný internet)'); return; }
+  if(isHost && !options.continueSaved){
+    const existing=getCoopSaveSlotSummaries()[activeCoopSaveSlot];
+    if(existing && existing.occupied){
+      setMsg(t('Tento Co-op slot už obsahuje uloženú hru. Pokračuj v nej, vyber prázdny slot alebo ho vymaž.'));
+      return;
+    }
+  }
   closeNet();
   role = isHost ? 'host' : 'guest'; myId = isHost ? 0 : 1; net = 1;
   lastRx = 0; lastTry = 0; userPausedInMenu = false; gotFirstState = false;
   clearClaimedIds(); clearVisualCache(); chatBubbles = []; mapPins = []; gseq = 0;
   G = fresh();
-  if(isHost){
-    const coopSave = readSaved(true);
-    if(coopSave) loadSavedDataIntoG(coopSave);
-  }
+  lastGuestInputAt=nowt();
+  if(isHost) loadCoopSaveIntoG(!!options.continueSaved);
   G.S.hq.coopBranches[0] = G.S.worldId;
   if(!G.S.unlockedWorlds[G.S.hq.coopBranches[1]]) G.S.hq.coopBranches[1] = G.S.worldId;
   G.p[0] = mk(520, 1020); G.p[1] = mk(640, 1020);

@@ -1092,7 +1092,7 @@ function drawEdgeArrows(now){
 
 function drawCoopPartnerArrow(){
   if(!G || inMenu() || isModalOpen()) return;
-  if(net && connected() && G.p[1]){
+  if(net && G.p[1]){
     const otherId = 1 - myId;
     const partner = G.p[otherId];
     if(partner){
@@ -1449,16 +1449,19 @@ function draw(dt = 0.016){
     drawPerson(vt.x, vt.y, '#18181b', vt.w || 0, true, '🚨 ZLODEJ', '#fed7aa', '#09090b', 'thief');
   }});
   G.p.forEach((p, idx) => {
-    if(idx === 1 && (!net || !connected())) return;
+    if(idx === 1 && role === 'solo') return;
     ents.push({ y: p.y, fn: () => {
       const vp = V('p' + idx, p), out = getOutfit(idx);
+      const remoteOffline=!!net && idx!==myId && !connected();
       const roleTag = (net && connected() && G.S && Array.isArray(G.S.coopRoles))
         ? (G.S.coopRoles[idx] === 'front' ? ' [🛎️]' : G.S.coopRoles[idx] === 'service' ? ' [🧹]' : '') : '';
-      drawPerson(vp.x, vp.y, out.color, vp.ph || 0, vp.mv, PLAYER_META[idx].name + roleTag, '#fcd34d', '#1e293b', out.hat, { st: p.st, towels: p.towels, food: p.food, trash: p.trash, bagRoom: p.bagRoom });
+      x.globalAlpha=remoteOffline ? 0.55 : 1;
+      drawPerson(vp.x, vp.y, out.color, vp.ph || 0, vp.mv, PLAYER_META[idx].name + roleTag + (remoteOffline ? ' · ' + t('Odpojený') : ''), '#fcd34d', '#1e293b', out.hat, { st: p.st, towels: p.towels, food: p.food, trash: p.trash, bagRoom: p.bagRoom });
       if(p.pr > 0){
         x.strokeStyle = '#fde047'; x.lineWidth = 4;
         x.beginPath(); x.arc(vp.x, vp.y - 44, 11, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * Math.min(1, p.pr)); x.stroke();
       }
+      x.globalAlpha=1;
     }});
   });
 
@@ -1476,7 +1479,7 @@ function draw(dt = 0.016){
       x.save(); x.globalCompositeOperation = 'lighter'; x.globalAlpha = ga * 0.55;
       LAMP_SPOTS.forEach(([lx, ly]) => x.drawImage(gl, lx - 62, ly - 62, 124, 124));
       x.drawImage(gl, 580 - 80, 1140 - 80, 160, 160);
-      G.p.forEach((p, idx) => { if(idx === 1 && (!net || !connected())) return; const vp = V('p' + idx, p); x.globalAlpha = ga * 0.25; x.drawImage(gl, vp.x - 34, vp.y - 44, 68, 68); x.globalAlpha = ga * 0.55; });
+      G.p.forEach((p, idx) => { if(idx === 1 && role === 'solo') return; const vp = V('p' + idx, p); x.globalAlpha = ga * 0.25; x.drawImage(gl, vp.x - 34, vp.y - 44, 68, 68); x.globalAlpha = ga * 0.55; });
       x.restore();
     }
   }
