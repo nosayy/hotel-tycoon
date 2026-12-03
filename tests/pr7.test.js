@@ -80,8 +80,35 @@ test('PR7: static layer stays offscreen and reduced-motion limits animated parti
   assert.match(draw,/function downloadPostcard/);
   assert.match(css,/@media\(prefers-reduced-motion:reduce\)/);
   assert.doesNotMatch(css,/@import[^;]*googleapis/i);
-  assert.match(html,/js\/audio\.js\?v=4\.0\.0/);
+  assert.match(html,/js\/audio\.js\?v=4\.0\.1/);
   assert.match(html,/data-save-slot="0"/);
+});
+
+test('PR7.1: tutorial build focus stays on the pad until the player moves', () => {
+  const game=createGame();
+  const spot=JSON.parse(game.run('JSON.stringify(buildSpot())'));
+  game.run('tutorialAction()');
+  assert.deepEqual(JSON.parse(game.run('JSON.stringify(tutorialCameraFocus)')),{
+    x:spot[0]+spot[2]/2,y:spot[1]+spot[3]/2
+  });
+  assert.deepEqual(JSON.parse(game.run('JSON.stringify(getTutorialCameraTarget({x:0,y:0}))')),{
+    x:spot[0]+spot[2]/2,y:spot[1]+spot[3]/2
+  });
+  game.run('jv=[1,0]');
+  assert.deepEqual(JSON.parse(game.run('JSON.stringify(getTutorialCameraTarget({x:12,y:34}))')),{x:12,y:34});
+  assert.equal(game.run('tutorialCameraFocus'),null);
+});
+
+test('PR7.1: hotel growth unlocks staff capacity up to three extra hires', () => {
+  const game=createGame();
+  assert.equal(game.run("staffMax('mai')"),4);
+  game.run('getWorldState().built=6');
+  assert.equal(game.run("staffMax('mai')"),5);
+  game.run('getWorldState().built=18;G.S.money=1000000');
+  assert.equal(game.run("staffMax('mai')"),7);
+  game.run("for(let i=0;i<7;i++)hire('mai')");
+  assert.equal(game.run('G.S.staff.mai'),7);
+  assert.equal(game.run("staffMax('rec')"),4);
 });
 
 test('PR7: all new displayed copy has SK, EN, CZ and RU translations', () => {
@@ -95,16 +122,18 @@ test('PR7: all new displayed copy has SK, EN, CZ and RU translations', () => {
     assert.deepEqual(tokens(cz),tokens(sk));
     assert.deepEqual(tokens(ru),tokens(sk));
   }
-  for(const key of ['📜 Novinky v4.0.0','Slot uloženia','Heatmapa','Stiahnuť pohľadnicu','Vysoký kontrast','Mesto','Pláž','Hory','Palác','Ostrov','Safari']){
+  for(const key of ['📜 Novinky v4.0.1','Každých 6 budov pridá jeden slot personálu (max. +3). Hotové: {built} · extra sloty: +{slots}','Slot uloženia','Heatmapa','Stiahnuť pohľadnicu','Vysoký kontrast','Mesto','Pláž','Hory','Palác','Ostrov','Safari']){
     assert.ok(game.run(`['en','cz','ru'].every(lang=>TRANSLATIONS[${JSON.stringify(key)}]?.[lang])`),key);
   }
 });
 
-test('PR7: app, package and service-worker versions agree on 4.0.0', () => {
+test('PR7: app, package and service-worker versions agree on 4.0.1', () => {
   const game=createGame();
-  assert.equal(game.run('APP_VERSION'),'v4.0.0');
-  assert.equal(JSON.parse(fs.readFileSync(path.join(__dirname,'../package.json'))).version,'4.0.0');
+  assert.equal(game.run('APP_VERSION'),'v4.0.1');
+  assert.equal(JSON.parse(fs.readFileSync(path.join(__dirname,'../package.json'))).version,'4.0.1');
   const sw=fs.readFileSync(path.join(__dirname,'../sw.js'),'utf8');
-  assert.match(sw,/hotel-tycoon-v4\.0\.0/);
-  assert.match(sw,/\?v=4\.0\.0/);
+  const index=fs.readFileSync(path.join(__dirname,'../index.html'),'utf8');
+  assert.match(sw,/hotel-tycoon-v4\.0\.1/);
+  assert.match(sw,/\?v=4\.0\.1/);
+  assert.match(index,/js\/main\.js\?v=4\.0\.1/);
 });
