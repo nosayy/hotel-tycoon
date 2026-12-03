@@ -1,7 +1,8 @@
 'use strict';
-const APP_VERSION = 'v3.11.0';
+const APP_VERSION = 'v3.12.0';
 const SAVE_VERSION = 7;
 const CHANGELOG = [
+  { ver: 'v3.12.0', date: '03.12.2026', notes: 'PR 4: Svety 1–3 (Mesto, Pláž, Hory) – Unikátne rozloženia hotelov (18–22 stavieb), dynamické súradnice izieb a služieb, 4 kapitoly s míľnikmi a skúškou pre každý svet, špecifické mechaniky (špičky v Meste, príliv/odliv a Beach Party na Pláži, tepelný okruh a mráz v Horách) a unikátne suroviny (Kontakty, Slnečné body, Energia).' },
   { ver: 'v3.11.0', date: '02.12.2026', notes: 'Veľký ekonomický a Hrateľný update: škálované odmeny úloh, Co-opu, VIP, RUSH a udalostí; opravy elektriny, vody a požiaru sa zapisujú do finančných výdavkov; režim vylepšenia zastaví po jednej hviezde až do opätovného vstupu; hygienický streak, alternatívny východ z parkoviska, trend hodnotenia, rozmanitejšie vzhľady hostí a nový AI personál Východného krídla.' },
   { ver: 'v3.10.0', date: '01.12.2026', notes: 'Na mobilných displejoch nový hamburger HUD panel s nadpismi Základné, Manažment a Všeobecné. Hlavné ovládanie je zbalené do jedného ponukového tlačidla bez zásahu do desktopného HUD.' },
   { ver: 'v3.9.9', date: '01.12.2026', notes: 'Rozšírený Evening Hotel Rush na 60 sekúnd, tri merateľné ciele pre hostí, upratovanie a kufre, streak odmeny, bonus za splnenie a jasný priebeh v HUD.' },
@@ -29,7 +30,7 @@ if(typeof CanvasRenderingContext2D !== 'undefined' && !CanvasRenderingContext2D.
     this.arcTo(rx + rw, ry, rx + rw, ry + rh, r);
     this.arcTo(rx + rw, ry + rh, rx, ry + rh, r);
     this.arcTo(rx, ry + rh, rx, ry, r);
-    this.arcTo(rx, ry, rx + rw, ry, r);
+    this.arcTo(rx, ry + rw, ry, r);
     this.closePath();
     return this;
   };
@@ -46,12 +47,12 @@ let floorPatterns = ['#f8fafc', '#fef08a', '#e0f2fe', '#3b0764', '#082f49', '#fe
 const woodPattern = '#d49a60', bathPattern = '#e0f2fe', gymPattern = '#cbd5e1', techPattern = '#e2e8f0';
 
 const WORLD_META = [
-  { id: 0, name: 'Mestský Grand Hotel', icon: '🏙️', payMult: 1.0, desc: 'Rozšírený hotel s 28 stavbami: izby, wellness, zábava aj kompletné Východné krídlo s parkoviskom.' },
-  { id: 1, name: 'Plážový Rezort', icon: '🏝️', payMult: 1.55, desc: '🔒 Odomkne sa Prestige-om na Mestskom hoteli. Palmy, lagúna, aquapark a prímorské atrakcie.' },
-  { id: 2, name: 'Horský Ski Rezort', icon: '🏔️', payMult: 2.25, desc: '🔒 Odomkne sa Prestige-om na Plážovom rezorte. Sneh, chaty, termálny aquapark a alpské krídlo.' },
+  { id: 0, name: 'Mestský Grand Hotel', icon: '🏙️', payMult: 1.0, desc: 'Metropolitný biznis hotel s konferenciami, špičkovou dopravou a zberom kontaktov.' },
+  { id: 1, name: 'Plážový Rezort', icon: '🏖️', payMult: 1.55, desc: 'Prímorský raj s prílivom a odlivom, surfovaním a nočnými Beach Parties za slnečné body.' },
+  { id: 2, name: 'Horský Ski Rezort', icon: '🏔️', payMult: 2.25, desc: 'Alpský rezort s tepelným okruhom, fínskymi saunami, lyžovaním a zásobovacím vrtuľníkom.' },
   { id: 3, name: 'Kráľovský Luxusný Palác', icon: '👑', payMult: 3.3, desc: '🔒 Odomkne sa Prestige-om na Horskom rezorte. Zlaté koberce, vírivky a kráľovské suity.' },
-  { id: 4, name: 'Futuristický Ostrov', icon: '🚀', payMult: 4.8, desc: '🔒 Odomkne sa Prestige-om na Kráľovskom paláci. Kyber-architektúra, hologramy a hyper-luxusné tržby.' },
-  { id: 5, name: 'Safari Rezort', icon: '🦁', payMult: 6.5, desc: '🔒 Odomkne sa Prestige-om na Futuristickom ostrove. Exotická savana, safari vily a najvyšší zisk v hre.' }
+  { id: 4, name: 'Futuristický Ostrov', icon: '🚀', payMult: 4.8, desc: '🔒 Odomkne sa Prestige-om na Kráľovskom paláci. Kyber-architektúra, robotika a reaktory.' },
+  { id: 5, name: 'Safari Rezort', icon: '🦁', payMult: 6.5, desc: '🔒 Odomkne sa Prestige-om na Futuristickom ostrove. Exotická savana, divočina a expedície.' }
 ];
 
 const HOTEL_THEMES = [
@@ -92,11 +93,259 @@ const GUEST_NAMES = [
   'Ema W.', 'Daniel I.', 'Miriam C.', 'Alexej Q.', 'Jana X.'
 ];
 
+/* ===== DYNAMICKÉ ROZLOŽENIE MÁP A IZIEB PRE SVETY 0, 1, 2 ===== */
+const BASE_ROOMX = [
+  [175, 310], [445, 310], [715, 310], [985, 310],
+  [175, 535], [445, 535], [715, 535], [985, 535]
+];
 const ROOMX = [
   [175, 310], [445, 310], [715, 310], [985, 310],
   [175, 535], [445, 535], [715, 535], [985, 535]
 ];
-const ROOM_W = 220, ROOM_H = 180;
+let ROOM_W = 220, ROOM_H = 180;
+
+const WORLD_LAYOUTS = [
+  /* Svet 0: Mestský Grand Hotel */
+  {
+    roomW: 220, roomH: 180,
+    rooms: [
+      [175, 310], [445, 310], [715, 310], [985, 310],
+      [175, 535], [445, 535], [715, 535], [985, 535]
+    ],
+    desk: [580, 885], deskBack: [580, 845], tipsJar: [635, 860], luggagePad: [485, 920],
+    elecBox: [480, 845], waterValve: [246, 865], fireSpot: [785, 790],
+    supRoom:   { x: 42,  y: 660, w: 175, h: 110, doorX: 217, doorY: 715 },
+    wcRoom:    { x: 42,  y: 785, w: 175, h: 165, doorX: 217, doorY: 865 },
+    launRoom:  { x: 42,  y: 965, w: 175, h: 175, doorX: 217, doorY: 1050 },
+    recycRoom: { x: 815, y: 970, w: 290, h: 170, doorX: 815, doorY: 1055 },
+    restRoom:  { x: 815, y: 685, w: 290, h: 260, doorX: 815, doorY: 855 },
+    offZone:   [725, 1085]
+  },
+  /* Svet 1: Plážový Rezort (bungalovy pri lagúne a mori) */
+  {
+    roomW: 210, roomH: 175,
+    rooms: [
+      [180, 290], [440, 290], [700, 290], [960, 290],
+      [180, 520], [440, 520], [700, 520], [960, 520]
+    ],
+    desk: [580, 885], deskBack: [580, 845], tipsJar: [635, 860], luggagePad: [485, 920],
+    elecBox: [480, 845], waterValve: [246, 865], fireSpot: [785, 790],
+    supRoom:   { x: 42,  y: 660, w: 175, h: 110, doorX: 217, doorY: 715 },
+    wcRoom:    { x: 42,  y: 785, w: 175, h: 165, doorX: 217, doorY: 865 },
+    launRoom:  { x: 42,  y: 965, w: 175, h: 175, doorX: 217, doorY: 1050 },
+    recycRoom: { x: 815, y: 970, w: 290, h: 170, doorX: 815, doorY: 1055 },
+    restRoom:  { x: 815, y: 685, w: 290, h: 260, doorX: 815, doorY: 855 },
+    offZone:   [725, 1085]
+  },
+  /* Svet 2: Horský Ski Rezort (zruby a chaty v snehu) */
+  {
+    roomW: 215, roomH: 180,
+    rooms: [
+      [175, 310], [445, 310], [715, 310], [985, 310],
+      [175, 535], [445, 535], [715, 535], [985, 535]
+    ],
+    desk: [580, 885], deskBack: [580, 845], tipsJar: [635, 860], luggagePad: [485, 920],
+    elecBox: [480, 845], waterValve: [246, 865], fireSpot: [785, 790],
+    supRoom:   { x: 42,  y: 660, w: 175, h: 110, doorX: 217, doorY: 715 },
+    wcRoom:    { x: 42,  y: 785, w: 175, h: 165, doorX: 217, doorY: 865 },
+    launRoom:  { x: 42,  y: 965, w: 175, h: 175, doorX: 217, doorY: 1050 },
+    recycRoom: { x: 815, y: 970, w: 290, h: 170, doorX: 815, doorY: 1055 },
+    restRoom:  { x: 815, y: 685, w: 290, h: 260, doorX: 815, doorY: 855 },
+    offZone:   [725, 1085]
+  }
+];
+
+function getRoomPos(r, wId = curWorldId()){
+  const layout = WORLD_LAYOUTS[wId] || WORLD_LAYOUTS[0];
+  return (layout.rooms && layout.rooms[r]) || BASE_ROOMX[r] || BASE_ROOMX[0];
+}
+function getRoomW(wId = curWorldId()){ return (WORLD_LAYOUTS[wId] && WORLD_LAYOUTS[wId].roomW) || 220; }
+function getRoomH(wId = curWorldId()){ return (WORLD_LAYOUTS[wId] && WORLD_LAYOUTS[wId].roomH) || 180; }
+
+function syncWorldLayoutGlobals(wId = curWorldId()){
+  const layout = WORLD_LAYOUTS[wId] || WORLD_LAYOUTS[0];
+  ROOM_W = layout.roomW || 220;
+  ROOM_H = layout.roomH || 180;
+  for(let i = 0; i < 8; i++){
+    const pt = (layout.rooms && layout.rooms[i]) || BASE_ROOMX[i];
+    ROOMX[i][0] = pt[0];
+    ROOMX[i][1] = pt[1];
+  }
+  DESK[0] = layout.desk[0]; DESK[1] = layout.desk[1];
+  DESK_BACK[0] = layout.deskBack[0]; DESK_BACK[1] = layout.deskBack[1];
+  TIPS_JAR[0] = layout.tipsJar[0]; TIPS_JAR[1] = layout.tipsJar[1];
+  LUGGAGE_PAD[0] = layout.luggagePad[0]; LUGGAGE_PAD[1] = layout.luggagePad[1];
+  ELEC_BOX[0] = layout.elecBox[0]; ELEC_BOX[1] = layout.elecBox[1];
+  WATER_VALVE[0] = layout.waterValve[0]; WATER_VALVE[1] = layout.waterValve[1];
+  FIRE_SPOT[0] = layout.fireSpot[0]; FIRE_SPOT[1] = layout.fireSpot[1];
+  Object.assign(SUP_ROOM, layout.supRoom);
+  Object.assign(WC_ROOM, layout.wcRoom);
+  Object.assign(LAUN_ROOM, layout.launRoom);
+  Object.assign(RECYC_ROOM, layout.recycRoom);
+  Object.assign(REST_ROOM, layout.restRoom);
+  OFF_ZONE[0] = layout.offZone[0]; OFF_ZONE[1] = layout.offZone[1];
+}
+
+const DESK = [580, 885], DESK_BACK = [580, 845];
+const TIPS_JAR = [635, 860];
+const LUGGAGE_PAD = [485, 920];
+const ELEC_BOX = [480, 845];
+const WATER_VALVE = [246, 865];
+const FIRE_SPOT = [785, 790];
+
+const SUP_ROOM    = { x: 42, y: 660, w: 175, h: 110, doorX: 217, doorY: 715 };
+const WC_ROOM     = { x: 42, y: 785, w: 175, h: 165, doorX: 217, doorY: 865 };
+const LAUN_ROOM   = { x: 42, y: 965, w: 175, h: 175, doorX: 217, doorY: 1050 };
+const OFF_ZONE    = [725, 1085];
+const RECYC_ROOM  = { x: 815, y: 970, w: 290, h: 170, doorX: 815, doorY: 1055 };
+const REST_ROOM   = { x: 815, y: 685, w: 290, h: 260, doorX: 815, doorY: 855 };
+const SHW_ROOM    = { x: 260, y: 682, w: 190, h: 145, doorX: 355, doorY: 827 };
+const GYM_ROOM    = { x: 260, y: 978, w: 190, h: 165, doorX: 355, doorY: 978 };
+const CINEMA_ROOM = { x: 1145, y: 220, w: 270, h: 200, doorX: 1145, doorY: 320 };
+const CASINO_ROOM = { x: 1145, y: 445, w: 270, h: 200, doorX: 1145, doorY: 545 };
+const SKYBAR_ROOM = { x: 1145, y: 670, w: 270, h: 210, doorX: 1145, doorY: 775 };
+const HELI_ROOM   = { x: 1145, y: 905, w: 270, h: 225, doorX: 1145, doorY: 1015 };
+
+const PARK_ZONE     = { x: 1480, y: 1185, w: 360, h: 120 };
+const GARDEN_ROOM   = { x: 1060, y: 55,   w: 340, h: 110 };
+const AQUA_ROOM     = { x: 1490, y: 57,   w: 360, h: 165, doorX: 1490, doorY: 165 };
+const MASSAGE_ROOM  = { x: 1490, y: 270,  w: 340, h: 180, doorX: 1490, doorY: 360 };
+const KIDS_ROOM     = { x: 1490, y: 485,  w: 340, h: 180, doorX: 1490, doorY: 575 };
+const BOWL_ROOM     = { x: 1490, y: 700,  w: 340, h: 180, doorX: 1490, doorY: 790 };
+const CONG_ROOM     = { x: 1490, y: 915,  w: 340, h: 200, doorX: 1490, doorY: 1015 };
+const BOUTIQUE_ROOM = { x: 1895, y: 57,   w: 340, h: 165, doorX: 1895, doorY: 140 };
+const CLUB_ROOM     = { x: 1895, y: 270,  w: 340, h: 180, doorX: 1895, doorY: 360 };
+const ROOF_ROOM     = { x: 1895, y: 485,  w: 340, h: 180, doorX: 1895, doorY: 575 };
+const VIPW_ROOM     = { x: 1895, y: 705,  w: 340, h: 410, doorX: 1895, doorY: 910 };
+
+const SUP = [115, 715];
+const WC_STALLS = [
+  { id: 0, x: 92, y: 825, dirty: false, guestId: null, u: 0 },
+  { id: 1, x: 92, y: 905, dirty: false, guestId: null, u: 0 }
+];
+const WC_PAPER_RACK = [168, 825];
+const WC_SINKS = [168, 905];
+
+const LAUNDRY_WASHERS = [[95, 1005], [95, 1085]];
+const LAUNDRY_BASKET = [168, 1005];
+const LAUNDRY_SHELF = [168, 1095];
+
+const RECYCLER_BINS = [910, 1015];
+const RECYCLER_COMPACTOR = [1025, 1045];
+const RECYCLER_CASH = [910, 1095];
+
+const SHOWER_ZONE = [355, 755], GYM_ZONE = [355, 1060];
+const POOL_ZONE = [325, 120], SAUNA_ZONE = [835, 120];
+const KITCHEN = [960, 725];
+const TABLES = [
+  { x: 875, y: 845, dish: false, dirty: false, cash: 0, guestId: null, eatT: 0, waitEatT: 0 },
+  { x: 960, y: 845, dish: false, dirty: false, cash: 0, guestId: null, eatT: 0, waitEatT: 0 },
+  { x: 1045, y: 845, dish: false, dirty: false, cash: 0, guestId: null, eatT: 0, waitEatT: 0 }
+];
+
+const TRASH_SPOTS = [
+  [280, 415], [400, 415], [580, 415], [780, 415], [910, 415],
+  [280, 640], [410, 640], [580, 640], [780, 640], [910, 640],
+  [510, 995], [645, 995], [690, 900], [240, 910],
+  [520, 1085], [650, 1085], [760, 1015]
+];
+
+const PAD = (r, wId = curWorldId()) => {
+  const rm = getRoomPos(r, wId);
+  return [rm[0] + 64, rm[1] + 102];
+};
+const PILE = (r, wId = curWorldId()) => {
+  const rm = getRoomPos(r, wId);
+  return [rm[0] + 60, rm[1] + 46];
+};
+const ROOM_ENTRY = (r, wId = curWorldId()) => {
+  const rm = getRoomPos(r, wId);
+  return [rm[0], (Number(r) || 0) < 4 ? 415 : 640];
+};
+const ROOM_DOOR = (r, wId = curWorldId()) => {
+  const rm = getRoomPos(r, wId);
+  return [rm[0], rm[1] + 74];
+};
+const BED_SPOT = (r, wId = curWorldId()) => {
+  const rm = getRoomPos(r, wId);
+  return [rm[0] - 44, rm[1] - 12];
+};
+
+/* ===== STAVBY PRE VŠETKY SVETY (18–22 STAVIEB) ===== */
+function makeCityBuilds(){
+  return [
+    ['Verejné Sprchy', 220, 'shw', 355, 755, 190, 145, 0],
+    ['Reštaurácia & Kaviareň', 420, 'rest', 960, 815, 290, 260, 0],
+    ['Izba 2', 650, 'r', 445, 310, 220, 180, 1],
+    ['Fitness & Posilňovňa', 1050, 'gym', 355, 1060, 190, 165, 0],
+    ['Izba 3', 1550, 'r', 715, 310, 220, 180, 2],
+    ['Súkromná Pláž & Bazén', 2150, 'pool', 325, 120, 390, 150, 0],
+    ['VIP Apartmán 4 (Vírivka)', 2850, 'r', 985, 310, 220, 180, 3],
+    ['Sklad 2 (Rozšírenie)', 3600, 's', 130, 680, 175, 65, 0],
+    ['Izba 5', 5200, 'r', 175, 535, 220, 180, 4],
+    ['Izba 6', 7000, 'r', 445, 535, 220, 180, 5],
+    ['Sauna & Wellness', 9500, 'sauna', 835, 120, 390, 150, 0],
+    ['Izba 7', 13000, 'r', 715, 535, 220, 180, 6],
+    ['Kráľovský Apartmán 8', 18000, 'r', 985, 535, 220, 180, 7],
+    ['VIP Kino & Coworking', 26000, 'cinema', 1280, 320, 270, 200, 0],
+    ['Hotelové Kasíno', 38000, 'casino', 1280, 545, 270, 200, 0],
+    ['Sky Lounge Bar', 55000, 'skybar', 1280, 775, 270, 210, 0],
+    ['Strešný Heliport & Limuzína', 80000, 'heli', 1280, 1015, 270, 225, 0],
+    ['Kongresová sála & Summit', 98000, 'congress', 1660, 1015, 340, 200, 0],
+    ['Podzemná Garáž & VIP Autá', 115000, 'parking', 1660, 1245, 360, 120, 0],
+    ['Súkromné VIP apartmány', 145000, 'vipwing', 2065, 910, 340, 410, 0]
+  ];
+}
+
+function makeBeachBuilds(){
+  return [
+    ['Plážové Sprchy', 340, 'shw', 355, 755, 190, 145, 0],
+    ['Plážový Bar & Grill', 680, 'rest', 960, 815, 290, 260, 0],
+    ['Bungalov 2', 1100, 'r', 440, 290, 210, 175, 1],
+    ['Plážové Fitko', 1700, 'gym', 355, 1060, 190, 165, 0],
+    ['Bungalov 3', 2500, 'r', 700, 290, 210, 175, 2],
+    ['Lagúna & Koralový Útes', 3500, 'pool', 325, 120, 390, 150, 0],
+    ['VIP Bungalov 4 (Vírivka)', 4800, 'r', 960, 290, 210, 175, 3],
+    ['Sklad 2 (Plážový Sklad)', 6400, 's', 130, 680, 175, 65, 0],
+    ['Bungalov 5', 8500, 'r', 180, 520, 210, 175, 4],
+    ['Bungalov 6', 11500, 'r', 440, 520, 210, 175, 5],
+    ['Plážové Lehátka & Spa', 15000, 'sauna', 835, 120, 390, 150, 0],
+    ['Bungalov 7', 20000, 'r', 700, 520, 210, 175, 6],
+    ['Kráľovská Plážová Vila 8', 27000, 'r', 960, 520, 210, 175, 7],
+    ['Surf Škola & Letné Kino', 36000, 'cinema', 1280, 320, 270, 200, 0],
+    ['Záchranárska Veža & Aquapark', 48000, 'aquapark', 1670, 140, 360, 165, 0],
+    ['DJ Pódium & Nočný Klub', 64000, 'nightclub', 2065, 360, 340, 180, 0],
+    ['Plávajúci Pontón pre Deti', 82000, 'kids', 1660, 575, 340, 180, 0],
+    ['Mólo pre Jachty & VIP Prístav', 105000, 'parking', 1660, 1245, 360, 120, 0],
+    ['Sunset Sky Bar', 135000, 'skybar', 1280, 775, 270, 210, 0],
+    ['Pobrežný Heliport', 175000, 'heli', 1280, 1015, 270, 225, 0]
+  ];
+}
+
+function makeMountainBuilds(){
+  return [
+    ['Termálne Vyhrievané Sprchy', 650, 'shw', 355, 755, 190, 145, 0],
+    ['Horská Chata & Kaviareň', 1200, 'rest', 960, 815, 290, 260, 0],
+    ['Horská Chata 2', 2000, 'r', 445, 310, 220, 180, 1],
+    ['Alpské Fitko', 3100, 'gym', 355, 1060, 190, 165, 0],
+    ['Horská Chata 3', 4600, 'r', 715, 310, 220, 180, 2],
+    ['Vyhrievaný Vonkajší Bazén', 6500, 'pool', 325, 120, 390, 150, 0],
+    ['VIP Apartmán 4 (Krb)', 9000, 'r', 985, 310, 220, 180, 3],
+    ['Zásobovací Sklad 2', 12500, 's', 130, 680, 175, 65, 0],
+    ['Horská Chata 5', 17000, 'r', 175, 535, 220, 180, 4],
+    ['Horská Chata 6', 23000, 'r', 445, 535, 220, 180, 5],
+    ['Fínska Horúca Sauna', 31000, 'sauna', 835, 120, 390, 150, 0],
+    ['Horská Chata 7', 42000, 'r', 715, 535, 220, 180, 6],
+    ['Panoramatický Zrub 8', 56000, 'r', 985, 535, 220, 180, 7],
+    ['Požičovňa Lyží & Horské 3D Kino', 74000, 'cinema', 1280, 320, 270, 200, 0],
+    ['Lanovka & Ski Vlek', 98000, 'aquapark', 1670, 140, 360, 165, 0],
+    ['Geotermálna Elektráreň & Teplo', 128000, 'congress', 1660, 1015, 340, 200, 0],
+    ['Lavínové Zábrany & Garáž', 165000, 'parking', 1660, 1245, 360, 120, 0],
+    ['Alpské Kasíno', 210000, 'casino', 1280, 545, 270, 200, 0],
+    ['Panoramatický Sky Bar', 265000, 'skybar', 1280, 775, 270, 210, 0],
+    ['Záchranný Horský Heliport', 330000, 'heli', 1280, 1015, 270, 225, 0]
+  ];
+}
 
 function makeEastWingBuilds(mult){
   const r = v => Math.round(v * mult / 50) * 50;
@@ -116,66 +365,9 @@ function makeEastWingBuilds(mult){
 }
 
 const WORLD_BUILD_DEFS = [
-  [
-    ['Verejné Sprchy', 220, 'shw', 355, 755, 190, 145, 0],
-    ['Reštaurácia & Kaviareň', 420, 'rest', 960, 815, 290, 260, 0],
-    ['Izba 2', 650, 'r', 445, 310, 220, 180, 1],
-    ['Fitness & Posilňovňa', 1050, 'gym', 355, 1060, 190, 165, 0],
-    ['Izba 3', 1550, 'r', 715, 310, 220, 180, 2],
-    ['Súkromná Pláž & Bazén', 2150, 'pool', 325, 120, 390, 150, 0],
-    ['VIP Apartmán 4 (Vírivka)', 2850, 'r', 985, 310, 220, 180, 3],
-    ['Sklad 2 (Rozšírenie)', 3600, 's', 130, 680, 175, 65, 0],
-    ['Izba 5', 5200, 'r', 175, 535, 220, 180, 4],
-    ['Izba 6', 7000, 'r', 445, 535, 220, 180, 5],
-    ['Sauna & Wellness', 9500, 'sauna', 835, 120, 390, 150, 0],
-    ['Izba 7', 13000, 'r', 715, 535, 220, 180, 6],
-    ['Kráľovský Apartmán 8', 18000, 'r', 985, 535, 220, 180, 7],
-    ['VIP Kino', 26000, 'cinema', 1280, 320, 270, 200, 0],
-    ['Hotelové Kasíno', 38000, 'casino', 1280, 545, 270, 200, 0],
-    ['Sky Lounge Bar', 55000, 'skybar', 1280, 775, 270, 210, 0],
-    ['Strešný Heliport & Limuzína', 80000, 'heli', 1280, 1015, 270, 225, 0],
-    ...makeEastWingBuilds(1.0)
-  ],
-  [
-    ['Plážové Sprchy', 1600, 'shw', 355, 755, 190, 145, 0],
-    ['Plážový Bar & Grill', 2500, 'rest', 960, 815, 290, 260, 0],
-    ['Bungalov 2', 3600, 'r', 445, 310, 220, 180, 1],
-    ['Plážové Fitko', 5000, 'gym', 355, 1060, 190, 165, 0],
-    ['Bungalov 3', 6900, 'r', 715, 310, 220, 180, 2],
-    ['Lagúna & Pláž', 9200, 'pool', 325, 120, 390, 150, 0],
-    ['VIP Bungalov 4 (Vírivka)', 11800, 'r', 985, 310, 220, 180, 3],
-    ['Sklad 2 (Rozšírenie)', 14500, 's', 130, 680, 175, 65, 0],
-    ['Bungalov 5', 17800, 'r', 175, 535, 220, 180, 4],
-    ['Bungalov 6', 21500, 'r', 445, 535, 220, 180, 5],
-    ['Plážové Lehátka & Spa', 26500, 'sauna', 835, 120, 390, 150, 0],
-    ['Bungalov 7', 32000, 'r', 715, 535, 220, 180, 6],
-    ['Kráľovská Vila 8', 39000, 'r', 985, 535, 220, 180, 7],
-    ['Letné Kino pod Palmami', 48000, 'cinema', 1280, 320, 270, 200, 0],
-    ['Plážové Kasíno', 60000, 'casino', 1280, 545, 270, 200, 0],
-    ['Sunset Sky Bar', 75000, 'skybar', 1280, 775, 270, 210, 0],
-    ['Rezortný Heliport', 95000, 'heli', 1280, 1015, 270, 225, 0],
-    ...makeEastWingBuilds(1.35)
-  ],
-  [
-    ['Termálne Sprchy', 4600, 'shw', 355, 755, 190, 145, 0],
-    ['Horský Bar & Kaviareň', 6800, 'rest', 960, 815, 290, 260, 0],
-    ['Chata 2', 9500, 'r', 445, 310, 220, 180, 1],
-    ['Alpské Fitko', 13000, 'gym', 355, 1060, 190, 165, 0],
-    ['Chata 3', 17500, 'r', 715, 310, 220, 180, 2],
-    ['Vyhrievaný Bazén', 23500, 'pool', 325, 120, 390, 150, 0],
-    ['VIP Apartmán 4 (Vírivka)', 29500, 'r', 985, 310, 220, 180, 3],
-    ['Sklad 2 (Rozšírenie)', 36000, 's', 130, 680, 175, 65, 0],
-    ['Chata 5', 43500, 'r', 175, 535, 220, 180, 4],
-    ['Chata 6', 52000, 'r', 445, 535, 220, 180, 5],
-    ['Fínska Sauna', 62000, 'sauna', 835, 120, 390, 150, 0],
-    ['Chata 7', 73000, 'r', 715, 535, 220, 180, 6],
-    ['Panoramatický Apartmán 8', 86000, 'r', 985, 535, 220, 180, 7],
-    ['Horské 3D Kino', 102000, 'cinema', 1280, 320, 270, 200, 0],
-    ['Alpské Kasíno', 122000, 'casino', 1280, 545, 270, 200, 0],
-    ['Panoramatický Sky Bar', 148000, 'skybar', 1280, 775, 270, 210, 0],
-    ['Horský Heliport', 185000, 'heli', 1280, 1015, 270, 225, 0],
-    ...makeEastWingBuilds(1.85)
-  ],
+  makeCityBuilds(),
+  makeBeachBuilds(),
+  makeMountainBuilds(),
   [
     ['Mramorové Sprchy', 11500, 'shw', 355, 755, 190, 145, 0],
     ['Kráľovský Bar', 16500, 'rest', 960, 815, 290, 260, 0],
@@ -239,13 +431,14 @@ const WORLD_BUILD_DEFS = [
 ];
 
 const WORLD_RULE_DEFS = [
-  { name: 'Obchodné centrum', desc: 'Heliport, kongresy a butik platia viac.', attr: { heli: 1.2, congress: 1.2, boutique: 1.1 }, season: 'congress', decay: 1.0, bill: 1.0 },
-  { name: 'Prímorská pohoda', desc: 'Aquapark, detský klub a záhrada platia viac, hostia sú zhovievavejší.', attr: { aquapark: 1.3, kids: 1.2, garden: 1.2, skybar: 1.1 }, season: 'summer', decay: 0.85, bill: 0.9 },
-  { name: 'Alpská zima', desc: 'Masáže, sky bar a strecha platia viac, vykurovanie zvyšuje náklady.', attr: { massage: 1.3, skybar: 1.25, rooftop: 1.2, cinema: 1.15 }, season: 'xmas', decay: 1.1, bill: 1.15 },
+  { name: 'Metropola & Špičky', desc: 'Ranné/večerné špičky, konferencie a garáž zarábajú viac.', attr: { heli: 1.25, congress: 1.3, parking: 1.25, cinema: 1.15 }, season: 'congress', decay: 1.0, bill: 1.0 },
+  { name: 'Príliv & Nočný život', desc: 'Príliv a Beach Party dvíhajú sprepitné, ležadlá a drinky.', attr: { pool: 1.35, sauna: 1.25, nightclub: 1.4, skybar: 1.2 }, season: 'summer', decay: 0.85, bill: 0.9 },
+  { name: 'Alpský Mráz & Energie', desc: 'Vyhrievanie spotrebúva energiu, sauny a lanovka lákajú lyžiarov.', attr: { sauna: 1.35, pool: 1.25, congress: 1.2, cinema: 1.2 }, season: 'xmas', decay: 1.1, bill: 1.15 },
   { name: 'Kráľovské nároky', desc: 'Kasíno, VIP a butik platia viac, no hostia sú náročnejší.', attr: { vipwing: 1.4, casino: 1.3, boutique: 1.3, nightclub: 1.1 }, season: 'festival', decay: 1.25, bill: 1.0 },
   { name: 'Automatizácia', desc: 'Nočný klub, kino a bowling platia viac, automatizácia znižuje náklady.', attr: { nightclub: 1.35, cinema: 1.3, bowling: 1.25, heli: 1.25 }, season: 'festival', decay: 1.0, bill: 0.8 },
-  { name: 'Divoká savana', desc: 'Záhrada, detský klub a Aquapark platia viac, hodnotenie klesá najrýchlejšie.', attr: { garden: 1.4, kids: 1.3, aquapark: 1.2, massage: 1.2 }, season: 'summer', decay: 1.4, bill: 1.2 }
+  { name: 'Divoká savana', desc: 'Záhrada, detský klub a expedície platia viac, hodnotenie klesá najrýchlejšie.', attr: { garden: 1.4, kids: 1.3, aquapark: 1.2, massage: 1.2 }, season: 'summer', decay: 1.4, bill: 1.2 }
 ];
+
 const WORLD_PALETTES = [
   { floor: '#f8fafc', carpet: '#2e86de', wallTop: '#e2e8f0', wallFront: '#94a3b8' },
   { floor: '#fef08a', carpet: '#0e7490', wallTop: '#bae6fd', wallFront: '#0369a1' },
@@ -254,14 +447,16 @@ const WORLD_PALETTES = [
   { floor: '#082f49', carpet: '#0284c7', wallTop: '#cffafe', wallFront: '#155e75' },
   { floor: '#fef3c7', carpet: '#15803d', wallTop: '#d9f99d', wallFront: '#713f12' }
 ];
+
 const WORLD_GUEST_POOLS = [
-  [{ type: 'tourist', weight: 34 }, { type: 'family', weight: 20 }, { type: 'athlete', weight: 18 }, { type: 'business', weight: 14 }, { type: 'millionaire', weight: 2 }, { type: 'grumpy', weight: 9 }],
-  [{ type: 'tourist', weight: 38 }, { type: 'family', weight: 24 }, { type: 'athlete', weight: 20 }, { type: 'business', weight: 10 }, { type: 'millionaire', weight: 2 }, { type: 'grumpy', weight: 6 }],
-  [{ type: 'tourist', weight: 28 }, { type: 'family', weight: 18 }, { type: 'athlete', weight: 26 }, { type: 'business', weight: 16 }, { type: 'millionaire', weight: 4 }, { type: 'grumpy', weight: 8 }],
+  [{ type: 'tourist', weight: 28 }, { type: 'business', weight: 32 }, { type: 'athlete', weight: 16 }, { type: 'family', weight: 14 }, { type: 'millionaire', weight: 4 }, { type: 'grumpy', weight: 6 }],
+  [{ type: 'tourist', weight: 36 }, { type: 'family', weight: 26 }, { type: 'athlete', weight: 20 }, { type: 'business', weight: 8 }, { type: 'millionaire', weight: 4 }, { type: 'grumpy', weight: 6 }],
+  [{ type: 'athlete', weight: 34 }, { type: 'tourist', weight: 26 }, { type: 'family', weight: 18 }, { type: 'business', weight: 12 }, { type: 'millionaire', weight: 4 }, { type: 'grumpy', weight: 6 }],
   [{ type: 'tourist', weight: 20 }, { type: 'family', weight: 14 }, { type: 'athlete', weight: 10 }, { type: 'business', weight: 22 }, { type: 'millionaire', weight: 26 }, { type: 'grumpy', weight: 8 }],
   [{ type: 'tourist', weight: 24 }, { type: 'family', weight: 12 }, { type: 'athlete', weight: 12 }, { type: 'business', weight: 20 }, { type: 'millionaire', weight: 28 }, { type: 'grumpy', weight: 4 }],
   [{ type: 'tourist', weight: 30 }, { type: 'family', weight: 18 }, { type: 'athlete', weight: 20 }, { type: 'business', weight: 12 }, { type: 'millionaire', weight: 12 }, { type: 'grumpy', weight: 8 }]
 ];
+
 const WORLD_RESOURCES = [
   { id: 'contacts', name: 'Kontakty', icon: '🤝' },
   { id: 'sunPoints', name: 'Slnečné body', icon: '☀️' },
@@ -270,6 +465,47 @@ const WORLD_RESOURCES = [
   { id: 'technology', name: 'Technológie', icon: '💠' },
   { id: 'trophies', name: 'Trofeje', icon: '🏆' }
 ];
+
+/* ===== DEFINÍCIE KAPITOL A SKÚŠOK (PR 4) ===== */
+const WORLD_CHAPTER_DEFS = [
+  /* Svet 0: Mesto */
+  [
+    { id: 'city_1', name: 'Rozbeh metropoly', desc: 'Postav aspoň 4 budovy a ubytuj 8 hostí.', target: { built: 4, guests: 8 }, reward: 400, resGain: 15 },
+    { id: 'city_2', name: 'Biznis centrum', desc: 'Postav Kongresovú sálu a nazbieraj 35 kontaktov.', target: { builtKey: 'congress', resource: 35 }, reward: 1200, resGain: 25 },
+    { id: 'city_3', name: 'Dopravná špička', desc: 'Dosiahni rating ⭐ 4.2 a ubytuj 25 biznis hostí.', target: { stars: 4.2, guests: 25 }, reward: 2500, resGain: 40 },
+    { id: 'city_exam', name: 'Záverečná skúška: IT Summit', desc: 'Dokonči aspoň 18 stavieb, získaj 80 kontaktov a ⭐ 4.5.', target: { built: 18, resource: 80, stars: 4.5 }, reward: 6000, resGain: 60, final: true }
+  ],
+  /* Svet 1: Pláž */
+  [
+    { id: 'beach_1', name: 'Prvý príliv', desc: 'Postav Plážový bar a nazbieraj 20 slnečných bodov.', target: { builtKey: 'rest', resource: 20 }, reward: 600, resGain: 20 },
+    { id: 'beach_2', name: 'Pobrežná hliadka', desc: 'Postav Záchranársku vežu a obslúž 15 hostí.', target: { builtKey: 'aquapark', guests: 15 }, reward: 1600, resGain: 35 },
+    { id: 'beach_3', name: 'Letná Beach Party', desc: 'Dosiahni rating ⭐ 4.3 a nazbieraj 60 slnečných bodov.', target: { stars: 4.3, resource: 60 }, reward: 3200, resGain: 50 },
+    { id: 'beach_exam', name: 'Záverečná skúška: Kráľ lagúny', desc: 'Dokonči aspoň 18 stavieb, nazbieraj 100 slnečných bodov a ⭐ 4.6.', target: { built: 18, resource: 100, stars: 4.6 }, reward: 8500, resGain: 80, final: true }
+  ],
+  /* Svet 2: Hory */
+  [
+    { id: 'mtn_1', name: 'Prvý sneh', desc: 'Postav Požičovňu lyží a nazbieraj 25 Energie.', target: { builtKey: 'cinema', resource: 25 }, reward: 900, resGain: 25 },
+    { id: 'mtn_2', name: 'Tepelný okruh', desc: 'Spusti Geotermálnu elektráreň a ubytuj 20 hostí.', target: { builtKey: 'congress', guests: 20 }, reward: 2400, resGain: 45 },
+    { id: 'mtn_3', name: 'Snehová kalamita', desc: 'Prekonaj mrazy, dosiahni rating ⭐ 4.4 a 70 Energie.', target: { stars: 4.4, resource: 70 }, reward: 4800, resGain: 60 },
+    { id: 'mtn_exam', name: 'Záverečná skúška: Alpský vládca', desc: 'Dokonči aspoň 18 stavieb, získaj 120 Energie a ⭐ 4.7.', target: { built: 18, resource: 120, stars: 4.7 }, reward: 12000, resGain: 100, final: true }
+  ],
+  /* Svet 3: Palác */
+  [
+    { id: 'palace_1', name: 'Kráľovský dvor', desc: 'Postav prvé 4 komnaty a ubytuj šľachtu.', target: { built: 4, guests: 10 }, reward: 2500, resGain: 20 },
+    { id: 'palace_exam', name: 'Záverečná skúška: Cisársky bál', desc: 'Postav všetky stavby paláca.', target: { built: 28 }, reward: 20000, resGain: 100, final: true }
+  ],
+  /* Svet 4: Ostrov */
+  [
+    { id: 'island_1', name: 'Kybernetický uzol', desc: 'Spusti prvé automatizované kapsuly.', target: { built: 4, guests: 12 }, reward: 5000, resGain: 25 },
+    { id: 'island_exam', name: 'Záverečná skúška: Singularity', desc: 'Postav všetky kybernetické uzly.', target: { built: 28 }, reward: 45000, resGain: 100, final: true }
+  ],
+  /* Svet 5: Safari */
+  [
+    { id: 'safari_1', name: 'Prvá expedícia', desc: 'Priprav prvé safari stany.', target: { built: 4, guests: 15 }, reward: 10000, resGain: 30 },
+    { id: 'safari_exam', name: 'Záverečná skúška: Pán Savany', desc: 'Dokonči všetky safari vily.', target: { built: 28 }, reward: 90000, resGain: 120, final: true }
+  ]
+];
+
 const WORLD_DEFS = WORLD_META.map((world, index) => ({
   ...world,
   palette: WORLD_PALETTES[index],
@@ -277,10 +513,7 @@ const WORLD_DEFS = WORLD_META.map((world, index) => ({
   rules: WORLD_RULE_DEFS[index],
   guestPool: WORLD_GUEST_POOLS[index],
   resource: WORLD_RESOURCES[index],
-  chapters: [
-    { id: 'opening', name: 'Začiatok', objective: { type: 'build-count', target: 3 } },
-    { id: 'final-exam', name: 'Záverečná skúška', objective: { type: 'complete-world' }, final: true }
-  ],
+  chapters: WORLD_CHAPTER_DEFS[index],
   unlock: index === 0 ? { type: 'start' } : { type: 'prestige', worldId: index - 1 },
   botTick: null
 }));
@@ -429,76 +662,6 @@ const FUNNY_REVIEWS_BAD = [
 
 const EMOTES = ['🧻 Papier / Sklad!', '🛎️ Recepcia!', '🧹 Upratať!', '♻️ Recyklovňa!', '🧺 Práčovňa!', '🧳 Kufor!'];
 const PLAYER_META = [{ name: 'Hráč 1', color: '#2e86de' }, { name: 'Hráč 2', color: '#e84393' }];
-
-const DESK = [580, 885], DESK_BACK = [580, 845];
-const TIPS_JAR = [635, 860];
-const LUGGAGE_PAD = [485, 920];
-const ELEC_BOX = [480, 845];
-const WATER_VALVE = [246, 865];
-const FIRE_SPOT = [785, 790];
-
-const SUP_ROOM    = { x: 42, y: 660, w: 175, h: 110, doorX: 217, doorY: 715 };
-const WC_ROOM     = { x: 42, y: 785, w: 175, h: 165, doorX: 217, doorY: 865 };
-const LAUN_ROOM   = { x: 42, y: 965, w: 175, h: 175, doorX: 217, doorY: 1050 };
-const OFF_ZONE    = [725, 1085];
-const RECYC_ROOM  = { x: 815, y: 970, w: 290, h: 170, doorX: 815, doorY: 1055 };
-const REST_ROOM   = { x: 815, y: 685, w: 290, h: 260, doorX: 815, doorY: 855 };
-const SHW_ROOM    = { x: 260, y: 682, w: 190, h: 145, doorX: 355, doorY: 827 };
-const GYM_ROOM    = { x: 260, y: 978, w: 190, h: 165, doorX: 355, doorY: 978 };
-const CINEMA_ROOM = { x: 1145, y: 220, w: 270, h: 200, doorX: 1145, doorY: 320 };
-const CASINO_ROOM = { x: 1145, y: 445, w: 270, h: 200, doorX: 1145, doorY: 545 };
-const SKYBAR_ROOM = { x: 1145, y: 670, w: 270, h: 210, doorX: 1145, doorY: 775 };
-const HELI_ROOM   = { x: 1145, y: 905, w: 270, h: 225, doorX: 1145, doorY: 1015 };
-
-const PARK_ZONE     = { x: 1480, y: 1185, w: 360, h: 120 };
-const GARDEN_ROOM   = { x: 1060, y: 55,   w: 340, h: 110 };
-const AQUA_ROOM     = { x: 1490, y: 57,   w: 360, h: 165, doorX: 1490, doorY: 165 };
-const MASSAGE_ROOM  = { x: 1490, y: 270,  w: 340, h: 180, doorX: 1490, doorY: 360 };
-const KIDS_ROOM     = { x: 1490, y: 485,  w: 340, h: 180, doorX: 1490, doorY: 575 };
-const BOWL_ROOM     = { x: 1490, y: 700,  w: 340, h: 180, doorX: 1490, doorY: 790 };
-const CONG_ROOM     = { x: 1490, y: 915,  w: 340, h: 200, doorX: 1490, doorY: 1015 };
-const BOUTIQUE_ROOM = { x: 1895, y: 57,   w: 340, h: 165, doorX: 1895, doorY: 140 };
-const CLUB_ROOM     = { x: 1895, y: 270,  w: 340, h: 180, doorX: 1895, doorY: 360 };
-const ROOF_ROOM     = { x: 1895, y: 485,  w: 340, h: 180, doorX: 1895, doorY: 575 };
-const VIPW_ROOM     = { x: 1895, y: 705,  w: 340, h: 410, doorX: 1895, doorY: 910 };
-
-const SUP = [115, 715];
-const WC_STALLS = [
-  { id: 0, x: 92, y: 825, dirty: false, guestId: null, u: 0 },
-  { id: 1, x: 92, y: 905, dirty: false, guestId: null, u: 0 }
-];
-const WC_PAPER_RACK = [168, 825];
-const WC_SINKS = [168, 905];
-
-const LAUNDRY_WASHERS = [[95, 1005], [95, 1085]];
-const LAUNDRY_BASKET = [168, 1005];
-const LAUNDRY_SHELF = [168, 1095];
-
-const RECYCLER_BINS = [910, 1015];
-const RECYCLER_COMPACTOR = [1025, 1045];
-const RECYCLER_CASH = [910, 1095];
-
-const SHOWER_ZONE = [355, 755], GYM_ZONE = [355, 1060];
-const POOL_ZONE = [325, 120], SAUNA_ZONE = [835, 120];
-const KITCHEN = [960, 725];
-const TABLES = [
-  { x: 875, y: 845, dish: false, dirty: false, cash: 0, guestId: null, eatT: 0, waitEatT: 0 },
-  { x: 960, y: 845, dish: false, dirty: false, cash: 0, guestId: null, eatT: 0, waitEatT: 0 },
-  { x: 1045, y: 845, dish: false, dirty: false, cash: 0, guestId: null, eatT: 0, waitEatT: 0 }
-];
-
-const TRASH_SPOTS = [
-  [280, 415], [400, 415], [580, 415], [780, 415], [910, 415],
-  [280, 640], [410, 640], [580, 640], [780, 640], [910, 640],
-  [510, 995], [645, 995], [690, 900], [240, 910],
-  [520, 1085], [650, 1085], [760, 1015]
-];
-
-const PAD = r => { const rm = ROOMX[r] || ROOMX[0]; return [rm[0] + 64, rm[1] + 102]; };
-const PILE = r => { const rm = ROOMX[r] || ROOMX[0]; return [rm[0] + 60, rm[1] + 46]; };
-const ROOM_ENTRY = r => { const rm = ROOMX[r] || ROOMX[0]; return [rm[0], (Number(r) || 0) < 4 ? 415 : 640]; };
-const ROOM_DOOR = r => { const rm = ROOMX[r] || ROOMX[0]; return [rm[0], rm[1] + 74]; };
-const BED_SPOT = r => { const rm = ROOMX[r] || ROOMX[0]; return [rm[0] - 44, rm[1] - 12]; };
 
 let G = null, net = null, role = 'solo', myId = 0, conn = null, nid = 1;
 let parts = [], shake = 0, peer = null, code = '', lastRx = 0, lastTry = 0, gseq = 0;
