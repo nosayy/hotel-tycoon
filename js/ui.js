@@ -62,7 +62,7 @@ $('homeBtn').onclick = teleportHome;
 $('tpBtn').onclick = teleportToPartner;
 { const crb = $('coopRoleBtn'); if(crb) crb.onclick = cycleCoopRole; }
 
-/* ===== MANAŽMENT PERSONÁLU (ETAPA 2) ===== */
+/* ===== MANAŽMENT PERSONÁLU ===== */
 function renderStaffModal(){
   if(!G) return;
   const ctrl = $('staffControls'), list = $('staffList');
@@ -143,7 +143,7 @@ function renderStaffModal(){
   }
 }
 
-/* ===== FINANCIE & CENY (ETAPA 3) ===== */
+/* ===== FINANCIE & CENY ===== */
 let activeFinTab = 'over';
 function renderFinanceModal(){
   if(!G) return;
@@ -258,7 +258,7 @@ $('finTabPrice').onclick = () => {
   renderFinanceModal();
 };
 
-/* ===== ÚSPECHY & FARBY HOTELA (ETAPA 8) ===== */
+/* ===== ÚSPECHY & FARBY HOTELA ===== */
 let activeAchTab = 'list';
 function renderAchModal(){
   if(!G) return;
@@ -346,10 +346,33 @@ function renderWorldModal(){
   WORLDS.forEach(w => {
     const unlocked = !!G.S.unlockedWorlds[w.id], active = curWorldId() === w.id, ws = getWorldState(w.id);
     const mB = (WORLD_BUILDS[w.id] || []).length, bankAmt = Math.floor(ws.bank || 0);
-    const row = document.createElement('div'); row.className = 'item-row';
+    const resDef = w.resource || { name: 'Zásoby', icon: '📦' };
+    const resAmt = Math.floor(ws.resource || 0);
+
+    /* Aktuálna kapitola sveta */
+    const curCh = (w.chapters && w.chapters[ws.chapterIndex || 0]) || null;
+    const chProg = (active && typeof getChapterObjectiveProgress === 'function') ? getChapterObjectiveProgress(w.id) : null;
+
+    const row = document.createElement('div'); row.className = 'item-row'; row.style.flexDirection = 'column'; row.style.alignItems = 'stretch';
     const info = document.createElement('div'); info.className = 'item-info';
-    const progTxt = unlocked ? ` · ${t('Stavby')}: ${ws.built}/${mB}${bankAmt > 0 ? ' · 💵 $' + bankAmt : ''}` : '';
-    info.innerHTML = `<div class="item-name">${w.icon} ${t(w.name)} (${w.payMult.toFixed(1)}x)${progTxt}</div><div class="item-desc">${t(w.desc)}</div>`;
+    const progTxt = unlocked ? ` · ${t('Stavby')}: ${ws.built}/${mB} · ${resDef.icon} ${resAmt}${bankAmt > 0 ? ' · 💵 $' + bankAmt : ''}` : '';
+    let chHtml = '';
+    if(unlocked && curCh){
+      chHtml = `<div style="font-size:11.5px;color:#fde047;margin-top:4px">📜 ${t('Kapitola')}: <b>${t(curCh.name)}</b> (${t(curCh.desc)})</div>`;
+    }
+
+    info.innerHTML = `<div class="item-name">${w.icon} ${t(w.name)} (${w.payMult.toFixed(1)}x)${progTxt}</div><div class="item-desc">${t(w.desc)}</div>${chHtml}`;
+
+    const btnRow = document.createElement('div'); btnRow.style.cssText = 'display:flex;gap:6px;margin-top:6px;justify-content:flex-end';
+
+    if(active && chProg && chProg.done){
+      const chBtn = document.createElement('button'); chBtn.type = 'button';
+      chBtn.className = 'item-act gold';
+      chBtn.textContent = t('🎁 Prevziať kapitolu');
+      chBtn.onclick = () => { claimChapter(w.id); renderWorldModal(); };
+      btnRow.appendChild(chBtn);
+    }
+
     const btn = document.createElement('button'); btn.type = 'button';
     btn.className = 'item-act ' + (active ? 's' : unlocked ? 'g' : 'gold');
     if(active){ btn.textContent = t('Aktívny'); btn.disabled = true; }
@@ -359,7 +382,8 @@ function renderWorldModal(){
     }else{
       btn.textContent = t('🔒 Prestige'); btn.disabled = true;
     }
-    row.appendChild(info); row.appendChild(btn); box.appendChild(row);
+    btnRow.appendChild(btn);
+    row.appendChild(info); row.appendChild(btnRow); box.appendChild(row);
   });
 }
 
@@ -504,6 +528,7 @@ function setBkStatus(txt, ok = true){
   el.style.color = ok ? '#4ade80' : '#f87171';
   el.style.display = txt ? 'block' : 'none';
 }
+
 function renderAutoBackupList(){
   const list = $('autoBackupList');
   if(!list) return;
@@ -542,6 +567,7 @@ function renderAutoBackupList(){
     list.appendChild(row);
   });
 }
+
 $('bbk').onclick = () => {
   setBkStatus('');
   $('backupText').value = '';
@@ -549,6 +575,7 @@ $('bbk').onclick = () => {
   document.body.classList.add('modal-backup');
 };
 $('bkClose').onclick = () => document.body.classList.remove('modal-backup');
+
 let checkinDeadline = 0;
 let checkinTimerHandle = null;
 
@@ -613,6 +640,7 @@ function openCheckinMinigame(){
   }, 250);
 }
 $('checkinClose').onclick = closeCheckinMinigame;
+
 let luggageDeadline = 0;
 let luggageTimerHandle = null;
 
@@ -671,11 +699,12 @@ function openLuggageMinigame(){
   }, 250);
 }
 $('luggageClose').onclick = closeLuggageMinigame;
+
 $('bkExportBtn').onclick = () => {
   try{
     if(G && role === 'solo') save();
-    const sVer = typeof SAVE_VERSION !== 'undefined' ? SAVE_VERSION : 6;
-    const aVer = typeof APP_VERSION !== 'undefined' ? APP_VERSION : 'v3.11.0';
+    const sVer = typeof SAVE_VERSION !== 'undefined' ? SAVE_VERSION : 7;
+    const aVer = typeof APP_VERSION !== 'undefined' ? APP_VERSION : 'v3.12.0';
     const data = (G && role === 'solo')
       ? { saveVersion: sVer, appVersion: aVer, S: G.S, quests: G.quests, qi: G.qi, reviews: G.reviews }
       : readSaved(false);
@@ -686,6 +715,7 @@ $('bkExportBtn').onclick = () => {
     setBkStatus('✅ Kód vygenerovaný a skopírovaný do schránky!');
   }catch(_){ setBkStatus('❌ Nepodarilo sa exportovať zálohu.', false); }
 };
+
 $('bkImportBtn').onclick = () => {
   const raw = $('backupText').value.trim();
   if(!raw){ setBkStatus('Vlož najprv kód zálohy do rámčeka!', false); return; }
@@ -747,8 +777,10 @@ function renderUpgradesList(){
     }
   }
 }
-let lastBotSig = '', lastPrSig = '', lastStaffSig = '', lastFinSig = '', lastDailyChallengeSig = '';
+
+let lastBotSig = '', lastPrSig = '', lastStaffSig = '', lastFinSig = '', lastDailyChallengeSig = '', lastChapterSig = '';
 function botSig(){ const stf = (G && G.S && G.S.staff) || {}; return STAFF_KINDS.map(k => stf[k] > 0 ? 1 : 0).join(''); }
+
 (function(){
   const u = $('up');
   u.innerHTML = `<div class="modal-title" style="text-align:center;margin-bottom:2px">🏢 Kancelária vylepšení</div>
@@ -811,6 +843,42 @@ function upUI(){
   const activeGame = !inMenu();
 
   if(activeGame && typeof checkAchievements === 'function') checkAchievements();
+
+  /* Kapitoly sveta HUD */
+  const curCh = activeGame && typeof getCurrentChapter === 'function' ? getCurrentChapter() : null;
+  const chProg = activeGame && typeof getChapterObjectiveProgress === 'function' ? getChapterObjectiveProgress() : null;
+  let chBanner = $('chapterBanner');
+  if(!chBanner && $('bannersStack')){
+    chBanner = document.createElement('div');
+    chBanner.id = 'chapterBanner';
+    $('bannersStack').prepend(chBanner);
+  }
+  document.body.classList.toggle('has-chapter', !!(curCh && chProg));
+  if(chBanner){
+    if(curCh && chProg){
+      const chSig = `${curCh.id}|${chProg.pct}|${chProg.done}`;
+      if(chSig !== lastChapterSig){
+        lastChapterSig = chSig;
+        chBanner.innerHTML = '';
+        const chLabel = document.createElement('span');
+        chLabel.textContent = t(chProg.done ? '🏆 Kapitola splnená: {name}' : '📜 Kapitola: {name} ({pct}%)', {
+          name: t(curCh.name), pct: chProg.pct
+        });
+        chBanner.appendChild(chLabel);
+        if(chProg.done){
+          const clBtn = document.createElement('button');
+          clBtn.type = 'button';
+          clBtn.className = 'daily-challenge-claim';
+          clBtn.textContent = t('🎁 Prevziať');
+          clBtn.onclick = () => claimChapter();
+          chBanner.appendChild(clBtn);
+        }
+      }
+    }else if(lastChapterSig){
+      lastChapterSig = '';
+      chBanner.innerHTML = '';
+    }
+  }
 
   const challenge = activeGame && typeof getDailyChallenge === 'function' ? getDailyChallenge() : null;
   const dailyBanner = $('dailyChallengeBanner');
@@ -941,7 +1009,7 @@ function upUI(){
     if(fSig !== lastFinSig){ lastFinSig = fSig; renderFinanceModal(); }
   }
   if(activeGame && document.body.classList.contains('modal-world')){
-    const wSig = `${Math.floor(G.S.money / 50)}|${curWorldId()}|${G.S.unlockedWorlds.join(',')}|${curBuilt()}|${G.S.pr.pts}|${G.S.pr.count}`;
+    const wSig = `${Math.floor(G.S.money / 50)}|${curWorldId()}|${G.S.unlockedWorlds.join(',')}|${curBuilt()}|${G.S.pr.pts}|${G.S.pr.count}|${getWorldState().chapterIndex}`;
     if(wSig !== lastWorldSig){ lastWorldSig = wSig; renderWorldModal(); }
   }
   if(activeGame && document.body.classList.contains('modal-prestige')){
@@ -1064,6 +1132,10 @@ function begin(old){
     try{ localStorage.removeItem('mph_ult_1160'); }catch(_){}
     refreshSaveButton();
   }
+  const curW = curWorldId();
+  syncWorldLayoutGlobals(curW);
+  if(typeof clearNavCache === 'function') clearNavCache();
+
   G.p[0] = mk(520, 1020);
   G.p[1] = mk(640, 1020);
   camX = G.p[0].x; camY = G.p[0].y; camZoom = 1.05; targetZoom = 1.05;
