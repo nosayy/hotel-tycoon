@@ -1,5 +1,5 @@
 /* Touch-friendly controls and responsive HUD refinements. Load after style.css. */
-#saveSlotPicker{width:100%;max-width:340px;margin-inline:auto}
+#saveSlotPicker,#coopSaveSlotPicker{width:100%;max-width:340px;margin-inline:auto}
 .save-slot-row button{min-height:42px}
 body.photo-mode #menu,body.photo-mode #hudOverlay,body.photo-mode #mobileHudMenu,body.photo-mode #netBar,body.photo-mode #tutorialPanel,body.photo-mode #dbgFab,body.photo-mode #dbgPanel{visibility:hidden!important;pointer-events:none!important}
 button {
@@ -140,6 +140,11 @@ button {
   }
 
   .mobile-hud-menu-head {
+    position: sticky;
+    top: -14px;
+    z-index: 20;
+    padding: 7px 0;
+    background: linear-gradient(180deg,#3f78db 0%,#3f78db 100%);
     display: flex;
     align-items: flex-start;
     justify-content: space-between;

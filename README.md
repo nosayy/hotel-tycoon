@@ -1,4 +1,4 @@
-# Hotelový reťazec 4.0
+# Hotelový reťazec 4.0.2
 
 Hotel Tycoon je prehliadačová manažérska hra pre jedného alebo dvoch hráčov. Buduj hotel, obsluhuj hostí, zarábaj a staraj sa o každodennú prevádzku. Hra ponúka šesť svetov: Mestský Grand Hotel, Plážový Rezort, Horský Ski Rezort, Kráľovský Luxusný Palác, Futuristický Ostrov a Safari Rezort.
 
@@ -10,12 +10,13 @@ Hotel Tycoon je prehliadačová manažérska hra pre jedného alebo dvoch hráč
 - Mesto: ranné/večerné špičky, kongresy a kontakty. Pláž: príliv/odliv, Beach Party a slnečné body. Hory: mráz, vykurovanie a energia. Palác: VIP a kráľovské nároky s reputáciou. Ostrov: automatizácia a technológie. Safari: expedície, zvieracie zóny a trofeje.
 - Vstupné poverenia svetov sú postupné: Palác sa odomkne Prestige-om z Hôr, Ostrov z Paláca a Safari z Ostrova. Každá pobočka má vlastné pravidlá, hosťovské váhy, zoznam budov a kapitoly.
 - Procedurálna hudba a nízko-hlasitý ambient sa vytvárajú cez Web Audio API, bez audio súborov z internetu. Zvuk a hudba/ambient majú ovládanie hlasitosti aj režimy Všetko / Len efekty / Ticho. Prehliadač aktivuje zvuk po interakcii.
-- Tri nezávislé sólo sloty ukladajú do troch samostatných kľúčov lokálneho úložiska. Staré single-save sa pri čítaní skopíruje do slotu 1 bez odstránenia pôvodného kľúča. Export/import JSON pracuje s vybraným slotom; Co-op hostiteľský save zostáva oddelený.
+- Sólo aj Co-op majú tri nezávislé sloty. Nová Co-op miestnosť sa vytvorí len v prázdnom slote; načítanie uloženého postupu je samostatné tlačidlo. Mazanie odstráni vybraný save aj jeho automatické zálohy.
 - Gamepad: ľavý stick a d-pad pohyb, A šprint, B návrat domov, X menu, Y vylepšenia, Start/Options zvuk.
 - Klávesnica: WASD/šípky pohyb, `H` heatmapa, `P` stiahne pohľadnicu z canvasu bez HTML HUD, `C` vysoký kontrast, `M` otvorí rýchlu ponuku, `Escape` zatvorí panely.
 - V rýchlej ponuke → **Klávesové skratky** možno zmeniť štyri akcie; nastavenie zostane uložené v prehliadači. Pohybové klávesy a Escape sú rezervované. Duplikované skratky sa neprijmú.
-- Mobilná rýchla ponuka poskytuje heatmapu obsadenosti a hotovosti, export pohľadnice a vysoký kontrast. Vizuálne akcie sa v Sólo hre ukladajú do vybraného save slotu.
-- Zvuk ani fonty sa nenačítavajú z externého servera. Systémové fonty zlepšujú offline štart a service worker má cache `hotel-tycoon-v4.0.0`.
+- Mobilná rýchla ponuka poskytuje kalendár denných úloh s históriou odmien. Odmena po prevzatí zmizne z HUD; kapitola sa zobrazí s popisom a priebehom až po prvom pokroku.
+- Tutoriál začína štartovacím kapitálom, navedie na prvú stavbu a otvorí správnu záložku Nábor AI. Dlhé panely majú pripnuté tlačidlo zatvorenia.
+- Zvuk ani fonty sa nenačítavajú z externého servera. Systémové fonty zlepšujú offline štart a service worker má cache `hotel-tycoon-v4.0.2`.
 
 ### Parametre testovania a ladenia
 
