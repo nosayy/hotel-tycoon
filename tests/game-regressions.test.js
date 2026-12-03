@@ -815,8 +815,8 @@ test("all outfit names and descriptions are translated in supported languages", 
       JSON.parse(
         run(`currentLang = '${lang}';
       JSON.stringify(OUTFITS.filter(outfit =>
-        !Object.prototype.hasOwnProperty.call(TRANSLATIONS[${JSON.stringify(lang)}], outfit.name) ||
-        !Object.prototype.hasOwnProperty.call(TRANSLATIONS[${JSON.stringify(lang)}], outfit.desc))
+        !Object.prototype.hasOwnProperty.call(TRANSLATIONS[outfit.name] || {}, currentLang) ||
+        !Object.prototype.hasOwnProperty.call(TRANSLATIONS[outfit.desc] || {}, currentLang))
         .map(outfit => outfit.name))`),
       ),
       [],
@@ -833,7 +833,7 @@ test("all world building names and guest descriptions have translations", () => 
       JSON.stringify([...new Set([
         ...WORLD_BUILDS.flat().map(build => build[0]),
         ...Object.values(GUEST_TYPES).flatMap(guest => [guest.name, guest.desc])
-      ])].filter(key => !Object.prototype.hasOwnProperty.call(TRANSLATIONS[${JSON.stringify(lang)}], key)))`),
+      ])].filter(key => !Object.prototype.hasOwnProperty.call(TRANSLATIONS[key] || {}, currentLang)))`),
       ),
       [],
     );
@@ -853,7 +853,7 @@ test("worlds, themes, achievements, prestige skills and roles have translations"
         ...PRESTIGE_SKILLS.flatMap(item => [item.name, item.desc]),
         ...Object.values(STAFF).flatMap(item => [item.name, item.label, item.desc].filter(Boolean)),
         ...Object.values(COOP_ROLES).flatMap(item => [item.label, item.desc].filter(Boolean))
-      ].filter(key => !Object.prototype.hasOwnProperty.call(TRANSLATIONS[currentLang], key)))`),
+      ].filter(key => !Object.prototype.hasOwnProperty.call(TRANSLATIONS[key] || {}, currentLang)))`),
       ),
       [],
     );
@@ -881,7 +881,7 @@ test("headquarters interface strings are translated in all supported languages",
       JSON.parse(
         run(`currentLang = '${lang}';
       JSON.stringify(${JSON.stringify(hqStrings)}.filter(key =>
-        !Object.prototype.hasOwnProperty.call(TRANSLATIONS[currentLang], key)))`),
+        !Object.prototype.hasOwnProperty.call(TRANSLATIONS[key] || {}, currentLang)))`),
       ),
       [],
     );
@@ -925,7 +925,7 @@ test("all changelog entries stay translated in supported languages", () => {
       run(`{
       currentLang = '${lang}';
       JSON.stringify(CHANGELOG.filter(item =>
-        !Object.prototype.hasOwnProperty.call(TRANSLATIONS[currentLang], item.notes)
+        !Object.prototype.hasOwnProperty.call(TRANSLATIONS[item.notes] || {}, currentLang)
       ).map(item => item.ver))
     }`),
       "[]",
@@ -953,7 +953,7 @@ test("player control tooltips and backup placeholder have translations", () => {
       currentLang = '${lang}';
       const keys = ${JSON.stringify(keys)};
       JSON.stringify(keys.filter(key =>
-        !Object.prototype.hasOwnProperty.call(TRANSLATIONS[currentLang], key)
+        !Object.prototype.hasOwnProperty.call(TRANSLATIONS[key] || {}, currentLang)
       ))
     }`),
       ),
