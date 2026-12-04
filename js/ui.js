@@ -18,6 +18,45 @@ function jEnd(){
   if(role === 'guest' && conn && conn.open) try{ conn.send({ j: jv }); }catch(_){}
 }
 
+const HUD_VISIBILITY_KEY = 'hotel_tycoon_hud_visibility_v1';
+let hudVisibility = { tasks: true, events: true };
+try{
+  const storedHudVisibility = JSON.parse(localStorage.getItem(HUD_VISIBILITY_KEY) || 'null');
+  if(storedHudVisibility && typeof storedHudVisibility === 'object'){
+    hudVisibility.tasks = storedHudVisibility.tasks !== false;
+    hudVisibility.events = storedHudVisibility.events !== false;
+  }
+}catch(_){}
+function updateHudVisibilityButtons(){
+  if(!document.body) return;
+  document.body.classList.toggle('hud-tasks-hidden', !hudVisibility.tasks);
+  document.body.classList.toggle('hud-events-hidden', !hudVisibility.events);
+  const labels = {
+    tasks: hudVisibility.tasks ? 'Skryť úlohy' : 'Zobraziť úlohy',
+    events: hudVisibility.events ? 'Skryť udalosti' : 'Zobraziť udalosti'
+  };
+  document.querySelectorAll('[data-hud-visibility]').forEach(button => {
+    const group = button.dataset.hudVisibility;
+    if(!Object.prototype.hasOwnProperty.call(labels, group)) return;
+    const localized = t(labels[group]);
+    button.setAttribute('aria-pressed', String(hudVisibility[group]));
+    button.setAttribute('aria-label', localized);
+    button.title = localized;
+    const label = button.querySelector('[data-hud-toggle-label]');
+    if(label) label.textContent = localized;
+  });
+}
+function toggleHudVisibility(group){
+  if(!Object.prototype.hasOwnProperty.call(hudVisibility, group)) return;
+  hudVisibility[group] = !hudVisibility[group];
+  try{ localStorage.setItem(HUD_VISIBILITY_KEY, JSON.stringify(hudVisibility)); }catch(_){}
+  updateHudVisibilityButtons();
+}
+document.querySelectorAll('[data-hud-visibility]').forEach(button => {
+  button.addEventListener('click', () => toggleHudVisibility(button.dataset.hudVisibility));
+});
+updateHudVisibilityButtons();
+
 function rs(){
   DPR = Math.min(window.devicePixelRatio || 1, 1.75);
   W = Math.max(240, window.innerWidth);

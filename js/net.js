@@ -266,7 +266,10 @@ function packState(g){
   if(!sendMeta){
     delete out.reviews;
     if(out.S){
-      const { eco, returning, ...sRest } = out.S;
+      // Keep money, finance totals and prices in every authoritative snapshot.
+      // These fields are small, and omitting them made guest HUDs temporarily
+      // rebuild a zero ledger while the next metadata packet was in flight.
+      const { returning, ...sRest } = out.S;
       out.S = sRest;
     }
   }

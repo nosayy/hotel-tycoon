@@ -500,6 +500,11 @@ const TRANSLATIONS = {
 
 // Version keys avoid duplicating the long original changelog paragraphs.
 const CHANGELOG_TRANSLATIONS = {
+  'v4.0.4': [
+    'Illustrated player and bed sprites now match all six worlds; tasks and live events can be hidden independently; Co-op synchronizes finance totals and prices in every snapshot.',
+    'Ilustrované sprity hráčů a postelí odpovídají všem šesti světům; úkoly a probíhající události lze skrýt samostatně; Co-op synchronizuje finance a ceny v každém snímku.',
+    'Иллюстрированные спрайты игроков и кроватей для всех шести миров; задания и текущие события можно скрывать отдельно; Co-op синхронизирует финансы и цены в каждом состоянии.'
+  ],
   'v4.0.3': [
     'Unified the exact palettes for all six worlds; themed buildings, rooms, beds, reception and characters; fixed check-in and luggage prompts so they appear for the player at reception; added visual and Co-op audits.',
     'Sjednocené palety všech šesti světů; tematické budovy, pokoje, postele, recepce a postavy; opravené zobrazení check-inu a zavazadel hráči u recepce; doplněné vizuální a Co-op audity.',
@@ -597,7 +602,12 @@ CHANGELOG.forEach(item => {
 const PR6_TRANSLATIONS = [
   ['Klávesové skratky','Keyboard shortcuts','Klávesové zkratky','Горячие клавиши'],
   ['Vyber pole a stlač kláves. Pohyb a Escape sú rezervované.','Select a field and press a key. Movement and Escape are reserved.','Vyber pole a stiskni klávesu. Pohyb a Escape jsou rezervované.','Выберите поле и нажмите клавишу. Движение и Escape зарезервированы.'],
-  ['📜 Novinky v4.0.3', '📜 What’s new v4.0.3', '📜 Novinky v4.0.3', '📜 Что нового v4.0.3'],
+  ['Zobrazenie HUD-u','HUD display','Zobrazení HUDu','Отображение HUD'],
+  ['Skryť úlohy','Hide tasks','Skrýt úkoly','Скрыть задания'],
+  ['Zobraziť úlohy','Show tasks','Zobrazit úkoly','Показать задания'],
+  ['Skryť udalosti','Hide events','Skrýt události','Скрыть события'],
+  ['Zobraziť udalosti','Show events','Zobrazit události','Показать события'],
+  ['📜 Novinky v4.0.4', '📜 What’s new v4.0.4', '📜 Novinky v4.0.4', '📜 Что нового v4.0.4'],
   ['Živá mapa hotela. Pohyb: WASD alebo šípky. Klávesové skratky: H heatmapa, P pohľadnica, C vysoký kontrast, M ponuka.', 'Live hotel map. Move with WASD or arrow keys. Shortcuts: H heatmap, P postcard, C high contrast, M menu.', 'Živá mapa hotelu. Pohyb: WASD nebo šipky. Zkratky: H tepelná mapa, P pohlednice, C vysoký kontrast, M nabídka.', 'Живая карта отеля. Движение: WASD или стрелки. Клавиши: H тепловая карта, P открытка, C контраст, M меню.'],
   ['Vizuálne oživený 2.5D canvas, ambientné zvuky svetov, tri sloty uloženia, ovládanie gamepadom a klávesnicou, heatmapa, pohľadnica a vylepšená prístupnosť.', 'Juiced-up 2.5D canvas, world ambience, three save slots, gamepad and keyboard controls, heatmap, postcard export and improved accessibility.', 'Oživený 2.5D canvas, ambientní zvuky světů, tři sloty uložení, ovládání gamepadem a klávesnicí, heatmapa, pohlednice a lepší přístupnost.', 'Обновлённый 2.5D canvas, атмосферные звуки миров, три слота сохранений, управление геймпадом и клавиатурой, тепловая карта, открытка и улучшенная доступность.'],
   ['Opravené zameranie kamery v mestskom tutoriáli a rozšíriteľná kapacita personálu podľa dokončených budov.', 'Fixed city tutorial camera focus and added staff capacity as the hotel grows.', 'Opravené zaměření kamery v městském tutoriálu a rozšiřitelná kapacita personálu podle dokončených budov.', 'Исправлен фокус камеры в городском обучении и увеличена вместимость персонала по мере роста отеля.'],
@@ -681,6 +691,7 @@ function setLanguage(lang){
   currentLang = lang;
   try { localStorage.setItem('hotel_tycoon_lang', lang); } catch(_) {}
   updateStaticHtmlTranslations();
+  if(typeof updateHudVisibilityButtons === 'function') updateHudVisibilityButtons();
   if(typeof syncAudioUi === 'function') syncAudioUi();
   if(typeof renderWorldModal === 'function' && document.body.classList.contains('modal-world')) renderWorldModal();
   if(typeof renderStaffModal === 'function' && document.body.classList.contains('modal-staff')) renderStaffModal();

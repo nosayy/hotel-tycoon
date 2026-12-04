@@ -10,6 +10,18 @@ const WORLD_VEHICLES = [
   ['🚕','TAXI'],['⛵','YACHT'],['🛷','SNOW'],['🐎','ROYAL'],['🛸','HOVER'],['🚙','SAFARI']
 ];
 const REDUCED_MOTION = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+const WORLD_ART_NAMES = ['city','beach','ski','palace','futuristic','safari'];
+function loadWorldArt(folder, filePrefix){
+  if(typeof Image === 'undefined') return [];
+  return WORLD_ART_NAMES.map(world => {
+    const image = new Image();
+    image.decoding = 'async';
+    image.src = `assets/${folder}/${filePrefix}-${world}.png?v=4.0.4`;
+    return image;
+  });
+}
+const PLAYER_ART = loadWorldArt('characters', 'player');
+const BED_ART = loadWorldArt('furniture', 'bed');
 
 function downloadPostcard(){
   if(!cv||typeof cv.toDataURL!=='function'||postcardExporting)return false;
@@ -473,6 +485,25 @@ function drawLobbySofaC(ctx, sx, sy){
 }
 
 function drawHotelBedC(ctx, cx, cy, worldId, level = 1, isVip = false){
+  const bedArt = BED_ART[worldId];
+  if(bedArt && bedArt.complete && bedArt.naturalWidth > 0){
+    const bedW = isVip ? 124 : 116;
+    const bedH = isVip ? 112 : 104;
+    ctx.fillStyle = 'rgba(20,10,0,.24)';
+    ctx.beginPath(); ctx.ellipse(cx + 3, cy + 34, bedW * .4, 10, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.drawImage(bedArt, cx - bedW / 2, cy - bedH / 2 - 5, bedW, bedH);
+    if(level >= 3 || isVip){
+      const trim = WORLD_THEMES[worldId]?.trim || '#f5b942';
+      ctx.save(); ctx.globalCompositeOperation = worldId === 4 ? 'lighter' : 'source-over';
+      ctx.fillStyle = trim; ctx.strokeStyle = '#402518'; ctx.lineWidth = 1;
+      [-1, 1].forEach(side => {
+        const sx = cx + side * (bedW * .38), sy = cy + bedH * .27;
+        ctx.beginPath(); ctx.arc(sx, sy, 3.4, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      });
+      ctx.restore();
+    }
+    return;
+  }
   const palette = [
     { wood: '#8a4f2d', edge: '#4b281d', sheet: '#fff7e8', blanket: '#a51f32', trim: '#f5b942', rug: '#c9a577' },
     { wood: '#9b6036', edge: '#58351f', sheet: '#fff8dd', blanket: '#3ba890', trim: '#e7c273', rug: '#dfc487' },
@@ -1265,6 +1296,35 @@ function drawPerson(px, py, shirtColor, walkPhase, moving, label, skinColor = '#
     x.restore();
     x.strokeStyle = ring[1]; x.lineWidth = 1.4;
     x.beginPath(); x.ellipse(px, py + 12, 13, 5.8, 0, 0, Math.PI * 2); x.stroke();
+  }
+  const playerArt = isPlayer ? PLAYER_ART[world] : null;
+  if(playerArt && playerArt.complete && playerArt.naturalWidth > 0){
+    const artHeight = 60;
+    const artWidth = artHeight * (playerArt.naturalWidth / playerArt.naturalHeight);
+    const artTop = py - artHeight + 11 - bob;
+    x.save();
+    x.drawImage(playerArt, px - artWidth / 2, artTop, artWidth, artHeight);
+    x.restore();
+
+    let stackY = artTop - 3;
+    if(actIcon){
+      x.font = '14px serif'; x.textAlign = 'center'; x.fillText(actIcon, px, stackY);
+      stackY -= 15;
+    }
+    if(carry.bagRoom !== undefined && carry.bagRoom >= 0){
+      rr(px + artWidth * .3, py - 25, 11, 13, '#e08a2b', 2);
+      rrStroke(px + artWidth * .3, py - 25, 11, 13, '#4b281d', 1.2, 2);
+      x.fillStyle = '#fff7cc'; x.font = '900 7px "Nunito",sans-serif'; x.textAlign = 'center';
+      x.fillText(String(carry.bagRoom + 1), px + artWidth * .3 + 5.5, py - 16);
+    }
+    if(label){
+      x.font = '900 9.5px "Nunito",sans-serif'; x.textAlign = 'center';
+      x.lineJoin = 'round'; x.lineWidth = 3.2; x.strokeStyle = 'rgba(15,23,42,0.92)';
+      x.strokeText(label, px, stackY - 3);
+      x.fillStyle = '#fff'; x.fillText(label, px, stackY - 3);
+    }
+    x.restore();
+    return;
   }
 
   const l1 = py + 1 - swing * .45, l2 = py + 1 + swing * .45;
