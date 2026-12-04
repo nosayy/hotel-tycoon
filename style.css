@@ -880,6 +880,46 @@ button { overflow-wrap: anywhere; }
 .mobile-hud-menu-head { border-bottom: 1px solid color-mix(in srgb, var(--ui-border) 58%, transparent); }
 .mobile-hud-section { border-color: color-mix(in srgb, var(--ui-border) 48%, transparent); }
 .mobile-hud-section button { border-color: color-mix(in srgb, var(--ui-border) 55%, var(--ui-frame)); }
+
+#hudVisibilityControls {
+  display: flex;
+  gap: 5px;
+  pointer-events: auto;
+}
+.hud-visibility-toggle {
+  min-width: 34px;
+  height: 27px;
+  padding: 2px 8px;
+  border: 2px solid var(--ui-border);
+  border-radius: 999px;
+  color: #fff8e9;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--ui-accent) 75%, white), var(--ui-frame));
+  box-shadow: 0 2px 0 rgba(15, 23, 42, .7), inset 0 1px 0 rgba(255,255,255,.55);
+  font-size: 14px;
+  line-height: 1;
+  cursor: pointer;
+  pointer-events: auto;
+}
+.hud-visibility-toggle[aria-pressed="false"] {
+  opacity: .64;
+  filter: saturate(.55);
+}
+body.hud-tasks-hidden #quest,
+body.hud-tasks-hidden #chapterBanner,
+body.hud-tasks-hidden #coopTaskBanner,
+body.hud-tasks-hidden #dailyChallengeBanner {
+  display: none !important;
+}
+body.hud-events-hidden #boostHud,
+body.hud-events-hidden #bonus-banner,
+body.hud-events-hidden #vipBanner,
+body.hud-events-hidden #rushBanner,
+body.hud-events-hidden #feverBanner,
+body.hud-events-hidden #partyBanner,
+body.hud-events-hidden #hygieneBanner,
+body.hud-events-hidden #eventBanner {
+  display: none !important;
+}
 #netBar { background: linear-gradient(180deg, color-mix(in srgb, var(--ui-frame) 75%, white), var(--ui-frame)); }
 
 @media (max-width: 520px) {
