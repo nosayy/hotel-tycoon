@@ -190,7 +190,7 @@ test('PR7: static layer stays offscreen and reduced-motion limits animated parti
   assert.match(draw,/function downloadPostcard/);
   assert.match(css,/@media\(prefers-reduced-motion:reduce\)/);
   assert.doesNotMatch(css,/@import[^;]*googleapis/i);
-  assert.match(html,/js\/audio\.js\?v=4\.0\.2/);
+  assert.match(html,/js\/audio\.js\?v=4\.0\.3/);
   assert.match(html,/data-save-slot="0"/);
 });
 
@@ -232,18 +232,18 @@ test('PR7: all new displayed copy has SK, EN, CZ and RU translations', () => {
     assert.deepEqual(tokens(cz),tokens(sk));
     assert.deepEqual(tokens(ru),tokens(sk));
   }
-  for(const key of ['📜 Novinky v4.0.2','Každých 6 budov pridá jeden slot personálu (max. +3). Hotové: {built} · extra sloty: +{slots}','Slot uloženia','Heatmapa','Stiahnuť pohľadnicu','Vysoký kontrast','Mesto','Pláž','Hory','Palác','Ostrov','Safari']){
+  for(const key of ['📜 Novinky v4.0.3','Každých 6 budov pridá jeden slot personálu (max. +3). Hotové: {built} · extra sloty: +{slots}','Slot uloženia','Heatmapa','Stiahnuť pohľadnicu','Vysoký kontrast','Mesto','Pláž','Hory','Palác','Ostrov','Safari']){
     assert.ok(game.run(`['en','cz','ru'].every(lang=>TRANSLATIONS[${JSON.stringify(key)}]?.[lang])`),key);
   }
 });
 
-test('PR7: app, package and service-worker versions agree on 4.0.2', () => {
+test('PR7: app, package and service-worker versions agree on 4.0.3', () => {
   const game=createGame();
-  assert.equal(game.run('APP_VERSION'),'v4.0.2');
-  assert.equal(JSON.parse(fs.readFileSync(path.join(__dirname,'../package.json'))).version,'4.0.2');
+  assert.equal(game.run('APP_VERSION'),'v4.0.3');
+  assert.equal(JSON.parse(fs.readFileSync(path.join(__dirname,'../package.json'))).version,'4.0.3');
   const sw=fs.readFileSync(path.join(__dirname,'../sw.js'),'utf8');
   const index=fs.readFileSync(path.join(__dirname,'../index.html'),'utf8');
-  assert.match(sw,/hotel-tycoon-v4\.0\.2/);
-  assert.match(sw,/\?v=4\.0\.2/);
-  assert.match(index,/js\/main\.js\?v=4\.0\.2/);
+  assert.match(sw,/hotel-tycoon-v4\.0\.3/);
+  assert.match(sw,/\?v=4\.0\.3/);
+  assert.match(index,/js\/main\.js\?v=4\.0\.3/);
 });

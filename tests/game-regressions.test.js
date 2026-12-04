@@ -277,15 +277,15 @@ test("one guest satisfaction update changes hotel rating only once", () => {
 test("service prices affect demand and guest price satisfaction", () => {
   const run = createGame();
   assert.equal(
-    run(`G.S.prices.rest = 'prem'; getPriceDemandMult('rest') * getMarketFactors('rest').total`),
+    run(`getDailyModifier = () => ({ demand: 1, bills: 1 }); G.S.prices.rest = 'prem'; getPriceDemandMult('rest') * getMarketFactors('rest').total`),
     0.86,
   );
   assert.equal(
-    run(`G.S.prices.wellness = 'lux'; getPriceDemandMult('shower') * getMarketFactors('wellness').total`),
+    run(`getDailyModifier = () => ({ demand: 1, bills: 1 }); G.S.prices.wellness = 'lux'; getPriceDemandMult('shower') * getMarketFactors('wellness').total`),
     0.88,
   );
   assert.equal(
-    run(`G.S.prices.cinema = 'vip'; getPriceDemandMult('cinema') * getMarketFactors('cinema').total`),
+    run(`getDailyModifier = () => ({ demand: 1, bills: 1 }); G.S.prices.cinema = 'vip'; getPriceDemandMult('cinema') * getMarketFactors('cinema').total`),
     0.85,
   );
   assert.equal(
@@ -1074,6 +1074,51 @@ test("co-op guest state requires an object state and two players", () => {
   ].join('|')`),
     "true|true|true",
   );
+});
+
+test("Co-op reception prompts open for the player who approached", () => {
+  const run = createGame();
+  const result = JSON.parse(run(`(() => {
+    role = 'host'; net = 1; myId = 0; lastRx = 0;
+    G.sentPrompts = []; G.openedPrompts = [];
+    conn = { open: true, send(message){ G.sentPrompts.push(message); } };
+    openCheckinMinigame = () => G.openedPrompts.push('checkin');
+    openLuggageMinigame = () => G.openedPrompts.push('luggage');
+    const hostPrompt = requestReceptionPrompt(0, 'checkin');
+    const guestPrompt = requestReceptionPrompt(1, 'checkin');
+    const duplicate = requestReceptionPrompt(1, 'checkin');
+    role = 'guest'; myId = 1;
+    const guestOpened = receiveReceptionPrompt(1, 'checkin');
+    const wrongPlayerOpened = receiveReceptionPrompt(0, 'luggage');
+    return JSON.stringify({ hostPrompt, guestPrompt, duplicate, guestOpened, wrongPlayerOpened,
+      local: G.openedPrompts, remote: G.sentPrompts });
+  })()`));
+  assert.deepEqual(result, {
+    hostPrompt: true,
+    guestPrompt: true,
+    duplicate: false,
+    guestOpened: true,
+    wrongPlayerOpened: false,
+    local: ["checkin", "checkin"],
+    remote: [{ rp: "checkin", pid: 1 }],
+  });
+});
+
+test("Co-op luggage sorting assigns the bag to the player who answered", () => {
+  const run = createGame();
+  const result = JSON.parse(run(`(() => {
+    role = 'host'; myId = 0;
+    G.S.worlds[0].built = 8; resetWorldEntities(0);
+    G.luggage = [{ id: 8101, room: 1, reward: 50, x: 485, y: 920, ttl: 60 }];
+    G.p[0].bagRoom = -1; G.p[1].bagRoom = -1;
+    const accepted = doLuggageAnswer(1, 'coop-luggage-player-2', 1);
+    return JSON.stringify({ accepted, hostBag: G.p[0].bagRoom, guestBag: G.p[1].bagRoom,
+      remainingBags: G.luggage.length });
+  })()`));
+  assert.equal(result.accepted, true);
+  assert.equal(result.hostBag, -1);
+  assert.equal(result.guestBag, 1);
+  assert.equal(result.remainingBags, 0);
 });
 
 test("co-op guest retry waits for the retry interval and only runs while enabled", () => {
