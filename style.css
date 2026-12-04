@@ -111,6 +111,7 @@ html, body {
   filter: drop-shadow(0 4px 0 rgba(0, 0, 0, 0.35));
   animation: iconBob 2.4s ease-in-out infinite;
 }
+.menu-icon svg { display: block; width: 48px; height: 40px; overflow: visible; }
 @keyframes iconBob {
   0%, 100% { transform: translateY(0) rotate(-3deg); }
   50% { transform: translateY(-4px) rotate(3deg); }
@@ -709,4 +710,191 @@ body.has-net #dbgPanel { bottom: calc(max(12px, env(safe-area-inset-bottom)) + 1
   .hud-group { gap: 3px; }
   .pill { padding: 4px 9px; font-size: 12px; }
   .icon-btn { width: 29px; height: 29px; font-size: 12.5px; border-radius: 9px; }
+}
+
+/* PR 7.1: shared biome palette for the menu, overlays and HUD. */
+:root {
+  --ui-frame: #1e4b8f;
+  --ui-card: #7c4d2b;
+  --ui-border: #f5b942;
+  --ui-accent: #ffd166;
+  --ui-top: #4d82ce;
+  --ui-deep: #10264d;
+  --ui-surface: #d5c09b;
+  --ui-glow: rgba(255, 207, 93, .25);
+}
+body[data-world="city"] { --ui-frame:#1e4b8f; --ui-card:#7c4d2b; --ui-border:#f5b942; --ui-accent:#ffd166; --ui-top:#4d82ce; --ui-deep:#10264d; --ui-surface:#d5c09b; --ui-glow:rgba(255,207,93,.25); }
+body[data-world="beach"] { --ui-frame:#0e6b77; --ui-card:#b88b58; --ui-border:#38e8d8; --ui-accent:#ffe184; --ui-top:#36a7a5; --ui-deep:#063c4c; --ui-surface:#edd3a3; --ui-glow:rgba(56,232,216,.28); }
+body[data-world="ski"] { --ui-frame:#2b4663; --ui-card:#4a3222; --ui-border:#a3e4ff; --ui-accent:#dff7ff; --ui-top:#789bb8; --ui-deep:#172b42; --ui-surface:#dce8ef; --ui-glow:rgba(163,228,255,.3); }
+body[data-world="palace"] { --ui-frame:#4a1969; --ui-card:#6e1d3b; --ui-border:#ffd700; --ui-accent:#ffe58a; --ui-top:#8a4278; --ui-deep:#2c103f; --ui-surface:#f3e8ce; --ui-glow:rgba(255,215,0,.32); }
+body[data-world="futuristic"] { --ui-frame:#0f172a; --ui-card:#1e293b; --ui-border:#00f0ff; --ui-accent:#52f6ff; --ui-top:#176278; --ui-deep:#07111e; --ui-surface:#172a38; --ui-glow:rgba(0,240,255,.35); }
+body[data-world="safari"] { --ui-frame:#8c3b1e; --ui-card:#6b4226; --ui-border:#f59e0b; --ui-accent:#f8d47a; --ui-top:#bd7138; --ui-deep:#482315; --ui-surface:#e1b878; --ui-glow:rgba(245,158,11,.3); }
+body[data-world="city"] #menu {
+  background: radial-gradient(ellipse at 48% 18%, rgba(255,236,173,.72), transparent 40%), linear-gradient(155deg, #dfc596 0 28%, #8e674b 28% 34%, #2d566e 34% 58%, #122747 100%);
+}
+body[data-world="beach"] #menu {
+  background: radial-gradient(ellipse at 80% 22%, rgba(255,239,170,.76), transparent 24%), linear-gradient(165deg, #1c929a 0 40%, #52d2ce 40% 57%, #ddc18b 57% 70%, #10616f 70% 100%);
+}
+body[data-world="ski"] #menu {
+  background: radial-gradient(ellipse at 50% 12%, rgba(255,255,255,.9), transparent 32%), linear-gradient(155deg, #d8e8f2 0 34%, #8299ab 34% 42%, #435c70 42% 72%, #253c53 100%);
+}
+body[data-world="palace"] #menu {
+  background: radial-gradient(ellipse at 50% 15%, rgba(255,229,148,.62), transparent 28%), linear-gradient(155deg, #f1e2bd 0 18%, #7d3567 18% 41%, #d7bb85 41% 45%, #4a1969 45% 100%);
+}
+body[data-world="futuristic"] #menu {
+  background: radial-gradient(circle at 24% 28%, rgba(0,240,255,.28), transparent 20%), radial-gradient(circle at 80% 70%, rgba(183,38,255,.24), transparent 24%), repeating-linear-gradient(60deg, transparent 0 34px, rgba(0,240,255,.11) 35px 37px), linear-gradient(155deg, #172a3c, #07111e 72%);
+}
+body[data-world="safari"] #menu {
+  background: radial-gradient(ellipse at 72% 18%, rgba(255,224,137,.82), transparent 26%), linear-gradient(165deg, #d9a54f 0 36%, #927442 36% 44%, #c7783b 44% 74%, #542c1c 100%);
+}
+
+#menu, .menu-card, #saveSlotPicker, #coopSaveSlotPicker, .modal-box, #up, #mobileHudMenu, #dailyCalendarBox,
+#hudOverlay .pill, #hudTop .icon-btn, #zoomControls .zoom-btn, #quest, #bannersStack > div, #actionStack .fab-btn {
+  transition: background .35s ease, background-color .35s ease, border-color .35s ease, box-shadow .35s ease, color .35s ease;
+}
+#menu {
+  background:
+    linear-gradient(180deg, rgba(2,6,23,.42), rgba(2,6,23,.68)),
+    radial-gradient(circle at 50% 18%, rgba(255,236,160,.38), rgba(255,236,160,0) 46%),
+    linear-gradient(180deg, rgba(30,75,143,.5), rgba(14,30,64,.82));
+  backdrop-filter: blur(7px);
+  -webkit-backdrop-filter: blur(7px);
+}
+body[data-world="city"] #menu {
+  background: linear-gradient(180deg,rgba(20,28,43,.32),rgba(31,25,24,.5)),radial-gradient(ellipse at 50% 15%,rgba(245,185,66,.28),transparent 42%);
+}
+body[data-world="beach"] #menu {
+  background: linear-gradient(180deg,rgba(5,70,82,.28),rgba(8,45,54,.46)),radial-gradient(ellipse at 76% 18%,rgba(255,224,137,.3),transparent 28%);
+}
+body[data-world="ski"] #menu {
+  background: linear-gradient(180deg,rgba(22,49,73,.3),rgba(17,36,53,.5)),radial-gradient(ellipse at 50% 12%,rgba(255,255,255,.32),transparent 35%);
+}
+body[data-world="palace"] #menu {
+  background: linear-gradient(180deg,rgba(48,19,61,.3),rgba(33,12,47,.52)),radial-gradient(ellipse at 50% 15%,rgba(255,215,0,.28),transparent 34%);
+}
+body[data-world="futuristic"] #menu {
+  background: linear-gradient(180deg,rgba(7,17,30,.3),rgba(7,17,30,.5)),radial-gradient(circle at 24% 28%,rgba(0,240,255,.2),transparent 22%),radial-gradient(circle at 80% 70%,rgba(217,70,239,.18),transparent 25%);
+}
+body[data-world="safari"] #menu {
+  background: linear-gradient(180deg,rgba(84,44,28,.3),rgba(42,27,22,.52)),radial-gradient(ellipse at 72% 18%,rgba(255,224,137,.32),transparent 28%);
+}
+.menu-card {
+  max-width: 430px;
+  border-color: var(--ui-border);
+  background:
+    radial-gradient(ellipse at 50% 0%, var(--ui-glow), transparent 62%),
+    repeating-linear-gradient(135deg, rgba(255,255,255,.035) 0 2px, transparent 2px 9px),
+    linear-gradient(145deg, color-mix(in srgb, var(--ui-frame) 88%, white), var(--ui-frame));
+  box-shadow: 0 8px 0 var(--ui-deep), 0 26px 40px rgba(0,0,0,.45), inset 0 3px 0 rgba(255,255,255,.45), inset 0 0 0 5px rgba(255,255,255,.07);
+}
+.menu-logo-wrap { flex-direction: column; gap: 0; margin: 0; }
+.menu-icon { margin-bottom: -2px; font-size: 42px; line-height: 1; }
+.menu-badge { border-color: #8a4f00; box-shadow: 0 3px 0 #8a4f00, inset 0 1px 0 rgba(255,255,255,.65); }
+.menu-world-name {
+  align-self: center;
+  margin: -5px 0 0;
+  padding: 3px 14px 4px;
+  max-width: 100%;
+  border: 2px solid var(--ui-border);
+  border-radius: 999px;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--ui-card) 75%, white), var(--ui-card));
+  color: #fff7dc;
+  font: 900 10px/1.2 var(--font-display);
+  letter-spacing: .65px;
+  text-transform: uppercase;
+  text-shadow: 0 1px 2px rgba(0,0,0,.75);
+  box-shadow: 0 3px 0 var(--ui-deep), inset 0 1px 0 rgba(255,255,255,.4);
+}
+#saveSlotPicker, #coopSaveSlotPicker {
+  border-color: var(--ui-border);
+  background: linear-gradient(160deg, var(--ui-card), color-mix(in srgb, var(--ui-card) 72%, #101827));
+  box-shadow: inset 0 2px 0 rgba(255,255,255,.18), 0 4px 0 rgba(0,0,0,.25);
+}
+#saveSlotPicker, #coopSaveSlotPicker { position: relative; }
+#saveSlotPicker::before, #coopSaveSlotPicker::before {
+  content: "";
+  position: absolute; inset: 4px; border: 1px solid color-mix(in srgb, var(--ui-border) 40%, transparent);
+  border-radius: 9px; pointer-events: none;
+}
+.save-slot-row button.active { outline: 2px solid var(--ui-accent); border-color: var(--ui-border); }
+.save-slot-row button { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#hudWorld {
+  min-width: 42px; justify-content: center; padding-inline: 8px;
+  border-color: var(--ui-border);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--ui-frame) 78%, white), var(--ui-frame));
+}
+.modal-box, #up, #mobileHudMenu, #dailyCalendarBox {
+  border-color: var(--ui-border);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--ui-frame) 88%, white), var(--ui-frame));
+}
+.modal-title { min-height: 42px; padding: 0 50px 0 2px; display: flex; align-items: center; overflow-wrap: anywhere; }
+.modal-sticky-close { top: 0; border-color: var(--ui-border); }
+button { overflow-wrap: anywhere; }
+
+/* The active world's frame carries through the complete HUD, not just the resource pill. */
+#hudOverlay .pill, #netBar, #mobileHudMenu, #emoteBar, #tutorialPanel {
+  border-color: var(--ui-border);
+  background-image: linear-gradient(180deg, color-mix(in srgb, var(--ui-top) 82%, white), var(--ui-frame));
+  box-shadow: 0 3px 0 var(--ui-deep), inset 0 2px 0 rgba(255,255,255,.48), inset 0 -2px 0 rgba(0,0,0,.18);
+}
+#hudOverlay .pill { color: #fff; border-style: solid; text-shadow: 0 1px 1px rgba(0,0,0,.72); }
+#hudOverlay .pill-money { background-image: linear-gradient(180deg, color-mix(in srgb, #49b65b 72%, var(--ui-top)), #217643); }
+#hudOverlay .pill-rate { background-image: linear-gradient(180deg, color-mix(in srgb, #ffd84e 70%, var(--ui-top)), #b86c19); color: #fff8dc; }
+#hudOverlay .pill-world { background-image: linear-gradient(180deg, color-mix(in srgb, var(--ui-top) 70%, white), var(--ui-frame)); box-shadow: 0 3px 0 var(--ui-deep), 0 0 12px var(--ui-glow), inset 0 2px 0 rgba(255,255,255,.48); }
+#hudTop .icon-btn, #zoomControls .zoom-btn {
+  border-color: var(--ui-border);
+  background-image: linear-gradient(180deg, color-mix(in srgb, var(--ui-top) 78%, white), var(--ui-frame));
+  box-shadow: 0 4px 0 var(--ui-deep), 0 0 9px var(--ui-glow), inset 0 2px 0 rgba(255,255,255,.5), inset 0 -2px 0 rgba(0,0,0,.2);
+  text-shadow: 0 1px 1px rgba(0,0,0,.65);
+}
+#hudTop .icon-btn-accent { background-image: linear-gradient(180deg, color-mix(in srgb, var(--ui-accent) 82%, white), color-mix(in srgb, var(--ui-accent) 55%, var(--ui-frame))); }
+#quest {
+  border-color: var(--ui-border);
+  border-left-color: var(--ui-accent);
+  background:
+    linear-gradient(135deg, color-mix(in srgb, var(--ui-surface) 88%, white), var(--ui-surface)),
+    var(--ui-card);
+  color: color-mix(in srgb, var(--ui-deep) 80%, black);
+  box-shadow: 0 4px 0 var(--ui-deep), 0 8px 12px rgba(0,0,0,.25), inset 0 2px 0 rgba(255,255,255,.72);
+}
+#bannersStack > #coopTaskBanner, #bannersStack > #dailyChallengeBanner,
+#bannersStack > #boostHud, #bannersStack > #bonus-banner, #bannersStack > #vipBanner,
+#bannersStack > #rushBanner, #bannersStack > #feverBanner, #bannersStack > #partyBanner,
+#bannersStack > #hygieneBanner, #bannersStack > #eventBanner {
+  border-color: var(--ui-border);
+  box-shadow: 0 3px 0 var(--ui-deep), inset 0 2px 0 rgba(255,255,255,.42), inset 0 -2px 0 rgba(0,0,0,.2);
+}
+#dailyChallengeBanner, #chapterBanner {
+  background: linear-gradient(145deg, color-mix(in srgb, var(--ui-frame) 84%, white), var(--ui-frame));
+}
+#chapterBanner { border-color: var(--ui-border); }
+#actionStack .fab-btn { border-color: var(--ui-border); box-shadow: 0 5px 0 var(--ui-deep), 0 8px 14px rgba(0,0,0,.34), inset 0 3px 0 rgba(255,255,255,.55), 0 0 10px var(--ui-glow); }
+#mobileHudMenu, #dailyCalendarBox, .modal-box, #up {
+  background:
+    radial-gradient(ellipse at 50% 0%, var(--ui-glow), transparent 58%),
+    linear-gradient(160deg, color-mix(in srgb, var(--ui-frame) 88%, white), var(--ui-frame));
+}
+#mobileHudMenu {
+  background: linear-gradient(180deg, color-mix(in srgb, var(--ui-frame) 86%, white), var(--ui-frame));
+}
+.mobile-hud-menu-head { border-bottom: 1px solid color-mix(in srgb, var(--ui-border) 58%, transparent); }
+.mobile-hud-section { border-color: color-mix(in srgb, var(--ui-border) 48%, transparent); }
+.mobile-hud-section button { border-color: color-mix(in srgb, var(--ui-border) 55%, var(--ui-frame)); }
+#netBar { background: linear-gradient(180deg, color-mix(in srgb, var(--ui-frame) 75%, white), var(--ui-frame)); }
+
+@media (max-width: 520px) {
+  #menu { padding: max(10px, env(safe-area-inset-top)) 10px max(12px, env(safe-area-inset-bottom)); }
+  .menu-card { max-height: calc(100dvh - max(22px, env(safe-area-inset-top)) - max(22px, env(safe-area-inset-bottom))); padding: 17px 14px 16px; gap: 8px; border-width: 3px; border-radius: 25px; }
+  .menu-card h1 { font-size: clamp(28px, 8vw, 34px); }
+  .menu-sub { font-size: 11.5px; }
+  .menu-primary button { min-height: 52px; white-space: normal; }
+  #saveSlotPicker, #coopSaveSlotPicker { padding: 8px; }
+  .save-slot-row { gap: 5px; }
+  .save-slot-row button { padding-inline: 4px; font-size: clamp(9px, 3vw, 11px); }
+  .save-slot-actions { gap: 5px; }
+  #deleteCoopSaveBtn, #continueCoopBtn { min-width: 0; min-height: 44px; padding: 5px; font-size: 10px; line-height: 1.12; }
+  .coop-row { gap: 6px; }
+  .coop-row input { min-width: 0; width: 92px; }
+  #zoomControls { margin-right: 2px; margin-top: 4px; }
+  #actionStack { right: max(8px, env(safe-area-inset-right)); bottom: max(12px, env(safe-area-inset-bottom)); gap: 7px; }
 }
