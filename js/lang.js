@@ -500,6 +500,11 @@ const TRANSLATIONS = {
 
 // Version keys avoid duplicating the long original changelog paragraphs.
 const CHANGELOG_TRANSLATIONS = {
+  'v4.0.3': [
+    'Unified the exact palettes for all six worlds; themed buildings, rooms, beds, reception and characters; fixed check-in and luggage prompts so they appear for the player at reception; added visual and Co-op audits.',
+    'Sjednocené palety všech šesti světů; tematické budovy, pokoje, postele, recepce a postavy; opravené zobrazení check-inu a zavazadel hráči u recepce; doplněné vizuální a Co-op audity.',
+    'Единые палитры всех шести миров; тематические здания, номера, кровати, стойка регистрации и персонажи; исправлены подсказки заселения и багажа для игрока у стойки; добавлены визуальные и Co-op проверки.'
+  ],
   'v4.0.2': [
     'Separated Solo and Co-op saves with explicit Continue and Delete actions; added a hiring tutorial, daily-task calendar, clearer chapters and smoother Co-op player movement.',
     'Oddělená sólo a Co-op uložená hra s volbou pokračovat a mazat; náborový tutoriál, kalendář denních úkolů, přehlednější kapitoly a plynulejší pohyb hráčů v Co-opu.',
@@ -592,7 +597,7 @@ CHANGELOG.forEach(item => {
 const PR6_TRANSLATIONS = [
   ['Klávesové skratky','Keyboard shortcuts','Klávesové zkratky','Горячие клавиши'],
   ['Vyber pole a stlač kláves. Pohyb a Escape sú rezervované.','Select a field and press a key. Movement and Escape are reserved.','Vyber pole a stiskni klávesu. Pohyb a Escape jsou rezervované.','Выберите поле и нажмите клавишу. Движение и Escape зарезервированы.'],
-  ['📜 Novinky v4.0.2', '📜 What’s new v4.0.2', '📜 Novinky v4.0.2', '📜 Что нового v4.0.2'],
+  ['📜 Novinky v4.0.3', '📜 What’s new v4.0.3', '📜 Novinky v4.0.3', '📜 Что нового v4.0.3'],
   ['Živá mapa hotela. Pohyb: WASD alebo šípky. Klávesové skratky: H heatmapa, P pohľadnica, C vysoký kontrast, M ponuka.', 'Live hotel map. Move with WASD or arrow keys. Shortcuts: H heatmap, P postcard, C high contrast, M menu.', 'Živá mapa hotelu. Pohyb: WASD nebo šipky. Zkratky: H tepelná mapa, P pohlednice, C vysoký kontrast, M nabídka.', 'Живая карта отеля. Движение: WASD или стрелки. Клавиши: H тепловая карта, P открытка, C контраст, M меню.'],
   ['Vizuálne oživený 2.5D canvas, ambientné zvuky svetov, tri sloty uloženia, ovládanie gamepadom a klávesnicou, heatmapa, pohľadnica a vylepšená prístupnosť.', 'Juiced-up 2.5D canvas, world ambience, three save slots, gamepad and keyboard controls, heatmap, postcard export and improved accessibility.', 'Oživený 2.5D canvas, ambientní zvuky světů, tři sloty uložení, ovládání gamepadem a klávesnicí, heatmapa, pohlednice a lepší přístupnost.', 'Обновлённый 2.5D canvas, атмосферные звуки миров, три слота сохранений, управление геймпадом и клавиатурой, тепловая карта, открытка и улучшенная доступность.'],
   ['Opravené zameranie kamery v mestskom tutoriáli a rozšíriteľná kapacita personálu podľa dokončených budov.', 'Fixed city tutorial camera focus and added staff capacity as the hotel grows.', 'Opravené zaměření kamery v městském tutoriálu a rozšiřitelná kapacita personálu podle dokončených budov.', 'Исправлен фокус камеры в городском обучении и увеличена вместимость персонала по мере роста отеля.'],

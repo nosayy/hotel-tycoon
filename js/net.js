@@ -9,6 +9,32 @@ const COOP_RETRY_INTERVAL = 4500;
 const COOP_MAX_RETRIES = 12;
 let coopRetryCount = 0;
 let lastGuestInputAt = 0;
+const lastCoopReceptionPromptAt = { checkin: null, luggage: null };
+
+function requestReceptionPrompt(playerId, promptType){
+  if(!['checkin', 'luggage'].includes(promptType) || (playerId !== 0 && playerId !== 1)) return false;
+  if(playerId === myId){
+    const openPrompt = promptType === 'checkin'
+      ? (typeof openCheckinMinigame === 'function' ? openCheckinMinigame : null)
+      : (typeof openLuggageMinigame === 'function' ? openLuggageMinigame : null);
+    if(typeof openPrompt !== 'function') return false;
+    openPrompt();
+    return true;
+  }
+  if(role !== 'host' || playerId !== 1 || !connected() || !conn || !conn.open) return false;
+  const now = nowt(), last = lastCoopReceptionPromptAt[promptType];
+  if(last !== null && now - last < 12000) return false;
+  lastCoopReceptionPromptAt[promptType] = now;
+  try{ conn.send({ rp: promptType, pid: playerId }); return true; }catch(_){ return false; }
+}
+
+function receiveReceptionPrompt(playerId, promptType){
+  if(role !== 'guest' || playerId !== myId || !['checkin', 'luggage'].includes(promptType)) return false;
+  if(promptType === 'checkin' && typeof openCheckinMinigame === 'function') openCheckinMinigame();
+  else if(promptType === 'luggage' && typeof openLuggageMinigame === 'function') openLuggageMinigame();
+  else return false;
+  return true;
+}
 
 function createMockConnection(room){
   const listeners = {};
@@ -222,6 +248,8 @@ function closeNet(){
   connecting = false; autoRetry = false; gotFirstState = false; netMetaTick = 0;
   coopRetryCount = 0;
   netRttMs = null; lastNetProbe = 0;
+  lastCoopReceptionPromptAt.checkin = null;
+  lastCoopReceptionPromptAt.luggage = null;
   if(conn){ try{ conn.close(); }catch(_){} conn = null; }
   if(peer){ try{ peer.destroy(); }catch(_){} peer = null; }
   $('bd').style.display = 'none';
@@ -279,6 +307,7 @@ function hookConn(c){
         if(Number.isFinite(position.mv))G.p[index].mv=cl(position.mv,0,1);
       });
     }
+    if(d.rp) receiveReceptionPrompt(d.pid, d.rp);
     if(d.em && typeof d.em === 'string'){
       if(claimId(d.aid)){
         const sPid = (typeof d.pid === 'number') ? d.pid : (role === 'host' ? 1 : 0);
@@ -334,8 +363,16 @@ function hookConn(c){
       if(d.ci) doClearInv(typeof d.pid === 'number' ? d.pid : 1, d.aid);
       if(Array.isArray(d.spc) && d.spc.length === 2 && validCoopString(d.spc[0], 32) && validCoopString(d.spc[1], 32) && typeof doSetPrice === 'function') doSetPrice(d.spc[0], d.spc[1], d.aid);
       if(Array.isArray(d.sz) && d.sz.length === 2 && validCoopString(d.sz[0], 32) && validCoopString(d.sz[1], 32) && typeof doSetStaffZone === 'function') doSetStaffZone(d.sz[0], d.sz[1], d.aid);
-      if(validCoopNumber(d.ck, 0, nrooms() - 1)) doCheckinAnswer(Math.floor(d.ck), d.aid);
-      if(validCoopNumber(d.lg, 0, nrooms() - 1)) doLuggageAnswer(Math.floor(d.lg), d.aid);
+      if(validCoopNumber(d.ck, 0, nrooms() - 1)){
+        lastCoopReceptionPromptAt.checkin = null;
+        doCheckinAnswer(Math.floor(d.ck), d.aid);
+      }
+      if(validCoopNumber(d.lg, 0, nrooms() - 1)){
+        lastCoopReceptionPromptAt.luggage = null;
+        // The sole remote connection is player 2; never trust a client-supplied
+        // player id when deciding whose inventory receives the sorted bag.
+        doLuggageAnswer(Math.floor(d.lg), d.aid, 1);
+      }
       if(d.ab && typeof doToggleAutoBreak === 'function') doToggleAutoBreak(d.aid);
       if(validCoopString(d.shf, 32) && typeof doSetShift === 'function') doSetShift(d.shf, d.aid);
       if(validCoopString(d.ac, 32) && typeof doClaimAchievement === 'function') doClaimAchievement(d.ac, d.aid);
@@ -359,7 +396,12 @@ function hookConn(c){
         gotFirstState = true;
         camX = G.p[myId].x; camY = G.p[myId].y;
       }
-      if(G.S.worldId !== prevWorld || curBuilt() !== prevBuilt) clearVisualCache();
+      if(G.S.worldId !== prevWorld){
+        syncWorldLayoutGlobals(G.S.worldId);
+        clearVisualCache();
+      }else if(curBuilt() !== prevBuilt){
+        clearVisualCache();
+      }
       if(Array.isArray(G.bubbles)) G.bubbles.forEach(b => {
         if(b && b.text && claimId(b.id)){
           if(b.pid !== myId){ pushLocalBubble(b.pid, b.text); if(sfx.emote) sfx.emote(); }
@@ -459,6 +501,8 @@ function startNet(isHost, options = {}){
   closeNet();
   role = isHost ? 'host' : 'guest'; myId = isHost ? 0 : 1; net = 1;
   lastRx = 0; lastTry = 0; userPausedInMenu = false; gotFirstState = false;
+  lastCoopReceptionPromptAt.checkin = null;
+  lastCoopReceptionPromptAt.luggage = null;
   clearClaimedIds(); clearVisualCache(); chatBubbles = []; mapPins = []; gseq = 0;
   G = fresh();
   lastGuestInputAt=nowt();

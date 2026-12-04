@@ -614,7 +614,7 @@ function closeCheckinMinigame(){
 }
 
 function openCheckinMinigame(){
-  if(!G || inMenu()) return;
+  if(!G || inMenu() || document.body.classList.contains('modal-checkin')) return;
   const challenge = getCheckinChallenge();
   if(!challenge) return;
   jEnd();
@@ -679,7 +679,7 @@ function closeLuggageMinigame(){
 }
 
 function openLuggageMinigame(){
-  if(!G || inMenu()) return;
+  if(!G || inMenu() || document.body.classList.contains('modal-luggage')) return;
   const challenge = getLuggageChallenge();
   if(!challenge) return;
   jEnd();

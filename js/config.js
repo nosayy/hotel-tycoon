@@ -1,7 +1,8 @@
 'use strict';
-const APP_VERSION = 'v4.0.2';
+const APP_VERSION = 'v4.0.3';
 const SAVE_VERSION = 9;
 const CHANGELOG = [
+  { ver: 'v4.0.3', date: '04.12.2026', notes: 'Zjednotené palety všetkých šiestich svetov; tematické budovy, izby, postele, recepcia a postavy; opravené zobrazenie check-inu a kufrov hráčovi pri recepcii; doplnený vizuálny a Co-op audit.' },
   { ver: 'v4.0.2', date: '03.12.2026', notes: 'Oddelené sólo a Co-op uloženia s pokračovaním a mazaním; doplnený náborový tutoriál, kalendár denných úloh, výraznejšie kapitoly a plynulejšie pohyby hráčov v Co-ope.' },
   { ver: 'v4.0.1', date: '03.12.2026', notes: 'Opravené zameranie kamery v mestskom tutoriáli a rozšíriteľná kapacita personálu podľa dokončených budov.' },
   { ver: 'v4.0.0', date: '03.12.2026', notes: 'Vizuálne oživený 2.5D canvas, ambientné zvuky svetov, tri sloty uloženia, ovládanie gamepadom a klávesnicou, heatmapa, pohľadnica a vylepšená prístupnosť.' },
@@ -58,6 +59,51 @@ const WORLD_META = [
   { id: 4, name: 'Futuristický Ostrov', icon: '🚀', payMult: 1.02, desc: '🔒 Odomkne sa Prestige-om na Kráľovskom paláci. Kyber-architektúra, robotika a reaktory.' },
   { id: 5, name: 'Safari Rezort', icon: '🦁', payMult: 1.05, desc: '🔒 Odomkne sa Prestige-om na Futuristickom ostrove. Exotická savana, divočina a expedície.' }
 ];
+
+const WORLD_THEMES = [
+  {
+    id: 'city', uiFrame: '#1e4b8f', uiCard: '#7c4d2b', uiBorder: '#f5b942', uiAccent: '#ffd166',
+    floor: '#F3E7D3', roomFloor: '#B57C4A', floorLine: 'rgba(132,92,54,.2)', outdoor: '#4C9A2A', outdoorAlt: '#5AA73A',
+    road: '#3A3F47', carpet: '#C92A2A', carpetTrim: '#F5B942', grade: 'rgba(255,190,110,.12)', particles: 'leaf'
+  },
+  {
+    id: 'beach', uiFrame: '#0e6b77', uiCard: '#b88b58', uiBorder: '#38e8d8', uiAccent: '#ffd166',
+    floor: '#D9B382', roomFloor: '#C99B60', floorLine: 'rgba(120,83,42,.23)', outdoor: '#F4D58D', outdoorAlt: '#E9C97E',
+    road: '#277C88', water: '#1CC5DC', foliage: '#3B8D3E', carpet: '#087F9B', carpetTrim: '#F5DF91', grade: 'rgba(100,240,255,.10)', particles: 'sparkle'
+  },
+  {
+    id: 'ski', uiFrame: '#2b4663', uiCard: '#4a3222', uiBorder: '#a3e4ff', uiAccent: '#dff7ff',
+    floor: '#7F8C8D', roomFloor: '#6E4730', floorLine: 'rgba(55,35,24,.25)', outdoor: '#EBF5FB', outdoorAlt: '#F5FAFD',
+    road: '#526174', foliage: '#1E5631', carpet: '#2354A5', carpetTrim: '#A3E4FF', grade: 'rgba(160,215,255,.12)', particles: 'snow'
+  },
+  {
+    id: 'palace', uiFrame: '#4a1969', uiCard: '#6e1d3b', uiBorder: '#ffd700', uiAccent: '#ffe58a',
+    floor: '#FAF8F5', roomFloor: '#EEE4C9', floorLine: 'rgba(171,128,42,.25)', outdoor: '#528B38', outdoorAlt: '#65A44A',
+    road: '#55436E', foliage: '#528B38', carpet: '#6A1B9A', carpetTrim: '#FFD700', grade: 'rgba(255,215,0,.14)', particles: 'sparkle'
+  },
+  {
+    id: 'futuristic', uiFrame: '#0f172a', uiCard: '#1e293b', uiBorder: '#00f0ff', uiAccent: '#52f6ff',
+    floor: '#1B263B', roomFloor: '#203746', floorLine: 'rgba(0,240,255,.28)', outdoor: '#090D16', outdoorAlt: '#101B2B',
+    road: '#172C45', carpet: '#087F9B', carpetTrim: '#00F0FF', grade: 'rgba(0,240,255,.14)', particles: 'energy', foliage: '#D946EF'
+  },
+  {
+    id: 'safari', uiFrame: '#8c3b1e', uiCard: '#6b4226', uiBorder: '#f59e0b', uiAccent: '#f8d47a',
+    floor: '#C86D51', roomFloor: '#B9663E', floorLine: 'rgba(84,43,24,.25)', outdoor: '#E09F3E', outdoorAlt: '#EAAF59',
+    road: '#806346', carpet: '#9C4C22', carpetTrim: '#F5B942', grade: 'rgba(255,140,50,.15)', particles: 'dust', foliage: '#6A994E'
+  }
+];
+
+function applyWorldTheme(worldId = 0){
+  const index = Number.isInteger(Number(worldId)) ? Math.max(0, Math.min(WORLD_THEMES.length - 1, Number(worldId))) : 0;
+  const theme = WORLD_THEMES[index] || WORLD_THEMES[0];
+  if(typeof document !== 'undefined' && document.body && document.body.dataset) document.body.dataset.world = theme.id;
+  if(typeof document !== 'undefined'){
+    const brand = document.getElementById && document.getElementById('menuWorldName');
+    const label = WORLD_META[index] && WORLD_META[index].name;
+    if(brand && label) brand.textContent = typeof t === 'function' ? t(label) : label;
+  }
+  return theme;
+}
 
 const HOTEL_THEMES = [
   { id: 'default', name: 'Klasický štýl mapy', icon: '🏨', reqAch: '', floor: '', carpet: '', wallTop: '', wallFront: '', desc: 'Pôvodné farby prislúchajúce zvolenému svetu.' },
@@ -167,6 +213,7 @@ function getRoomW(wId = curWorldId()){ return (WORLD_LAYOUTS[wId] && WORLD_LAYOU
 function getRoomH(wId = curWorldId()){ return (WORLD_LAYOUTS[wId] && WORLD_LAYOUTS[wId].roomH) || 180; }
 
 function syncWorldLayoutGlobals(wId = curWorldId()){
+  applyWorldTheme(wId);
   const layout = WORLD_LAYOUTS[wId] || WORLD_LAYOUTS[0];
   ROOM_W = layout.roomW || 220;
   ROOM_H = layout.roomH || 180;

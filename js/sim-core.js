@@ -507,9 +507,12 @@ function sim(dt){
     if(p.bagRoom < 0 && Array.isArray(G.luggage)){
       const lIdx = G.luggage.findIndex(lg => dist(p.x, p.y, lg.x, lg.y) < 34);
       if(lIdx >= 0){
-        if(typeof openLuggageMinigame === 'function'){
-          openLuggageMinigame();
-        }else{
+        const prompted = typeof requestReceptionPrompt === 'function'
+          ? requestReceptionPrompt(i, 'luggage')
+          : i === myId && typeof openLuggageMinigame === 'function'
+            ? (openLuggageMinigame(), true)
+            : false;
+        if(!prompted && i === myId){
           const lg = G.luggage[lIdx];
           p.bagRoom = lg.room;
           p.bagReward = lg.reward;
@@ -714,8 +717,12 @@ function sim(dt){
             vibe(25); snd('recycle', RECYCLER_BINS[0], RECYCLER_BINS[1] - 6);
           }else if(z === 'off'){ if(i === myId && !manualUpOpen && !upDismissed && !p.botMove){ manualUpOpen = true; renderUpgradesList(); } }
           else if(z === 'desk'){
-            if(typeof openCheckinMinigame === 'function') openCheckinMinigame();
-            else serve(true);
+            const prompted = typeof requestReceptionPrompt === 'function'
+              ? requestReceptionPrompt(i, 'checkin')
+              : i === myId && typeof openCheckinMinigame === 'function'
+                ? (openCheckinMinigame(), true)
+                : false;
+            if(!prompted && i === myId) serve(true);
           }
           else if(z === 'wc' && (p.st || 0) > 0 && S.wp < 15){ p.st--; S.wp = Math.min(15, S.wp + 5); progQuest('wc', 1); item(p, WC_PAPER_RACK[0], WC_PAPER_RACK[1]); snd('clean', WC_PAPER_RACK[0], WC_PAPER_RACK[1]); }
           else if(z[0] === 'r'){

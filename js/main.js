@@ -625,6 +625,14 @@ function loop(now){
 rs();
 refreshSaveButton();
 refreshCoopSaveButton();
+// Render the active save behind the menu so Continue has a genuine live preview.
+// This clone is never persisted and is replaced by begin() or startNet().
+if(!G){
+  G = fresh();
+  if(sv) loadSavedDataIntoG(JSON.parse(JSON.stringify(sv)));
+  syncWorldLayoutGlobals(G.S.worldId || 0);
+  clearVisualCache();
+}
 if(typeof mountDebugTools === 'function') mountDebugTools();
 if($('menu')) $('menu').style.display = 'flex';
 updateTopBarsVisibility();
@@ -634,7 +642,7 @@ window.addEventListener('load', () => {
   rs();
   draw();
   if('serviceWorker' in navigator){
-    navigator.serviceWorker.register('./sw.js?v=4.0.2').then(registration => {
+    navigator.serviceWorker.register('./sw.js?v=4.0.3').then(registration => {
       registration.update().catch(() => {});
       registration.addEventListener('updatefound', () => {
         const worker = registration.installing;
