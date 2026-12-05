@@ -1,9 +1,10 @@
-# Hotelový reťazec 4.0.5
+# Hotelový reťazec 4.0.6
 
 Hotel Tycoon je prehliadačová manažérska hra pre jedného alebo dvoch hráčov. Buduj hotel, obsluhuj hostí, zarábaj a staraj sa o každodennú prevádzku. Hra ponúka šesť svetov: Mestský Grand Hotel, Plážový Rezort, Horský Ski Rezort, Kráľovský Luxusný Palác, Futuristický Ostrov a Safari Rezort.
 
 ## PR 7 – Vizuálne oživenie 2.5D canvasu
 
+- v4.0.6 prekresľuje postavy v Canvas-e podľa roly a sveta a pridáva 2.5D materiálové rámy na postavené budovy.
 - v4.0.5 kreslí postele priamo vrstveným Canvasom, animuje obsadené izby a hráčov a posiela mince až k počítadlu financií.
 - v4.0.4 pridáva ilustrované postavy, samostatné prepínače úloh/udalostí a priebežnú synchronizáciu financií a cien v Co-ope.
 - v4.0.3 zjednocuje presné palety pre všetkých šesť svetov, tematizuje budovy, interiéry, recepciu a postavy a smeruje Co-op check-in aj triedenie kufrov hráčovi, ktorý prišiel k recepcii.
@@ -19,7 +20,7 @@ Hotel Tycoon je prehliadačová manažérska hra pre jedného alebo dvoch hráč
 - V rýchlej ponuke → **Klávesové skratky** možno zmeniť štyri akcie; nastavenie zostane uložené v prehliadači. Pohybové klávesy a Escape sú rezervované. Duplikované skratky sa neprijmú.
 - Mobilná rýchla ponuka poskytuje kalendár denných úloh s históriou odmien. Odmena po prevzatí zmizne z HUD; kapitola sa zobrazí s popisom a priebehom až po prvom pokroku.
 - Tutoriál začína štartovacím kapitálom, navedie na prvú stavbu a otvorí správnu záložku Nábor AI. Dlhé panely majú pripnuté tlačidlo zatvorenia.
-- Zvuk ani fonty sa nenačítavajú z externého servera. Systémové fonty zlepšujú offline štart a service worker má cache `hotel-tycoon-v4.0.5`.
+- Zvuk ani fonty sa nenačítavajú z externého servera. Systémové fonty zlepšujú offline štart a service worker má cache `hotel-tycoon-v4.0.6`.
 
 ### Parametre testovania a ladenia
 
