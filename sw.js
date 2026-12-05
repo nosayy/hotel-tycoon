@@ -1,5 +1,5 @@
-const CACHE_NAME = 'hotel-tycoon-v4.0.4';
-const V = '?v=4.0.4';
+const CACHE_NAME = 'hotel-tycoon-v4.0.5';
+const V = '?v=4.0.5';
 const ASSETS = [
   './',
   './index.html',
@@ -28,18 +28,12 @@ const ASSETS = [
   './js/hq.js' + V,
   './js/ui.js' + V,
   './js/main.js' + V,
-  './assets/characters/player-city.png?v=4.0.4',
-  './assets/characters/player-beach.png?v=4.0.4',
-  './assets/characters/player-ski.png?v=4.0.4',
-  './assets/characters/player-palace.png?v=4.0.4',
-  './assets/characters/player-futuristic.png?v=4.0.4',
-  './assets/characters/player-safari.png?v=4.0.4',
-  './assets/furniture/bed-city.png?v=4.0.4',
-  './assets/furniture/bed-beach.png?v=4.0.4',
-  './assets/furniture/bed-ski.png?v=4.0.4',
-  './assets/furniture/bed-palace.png?v=4.0.4',
-  './assets/furniture/bed-futuristic.png?v=4.0.4',
-  './assets/furniture/bed-safari.png?v=4.0.4'
+  './assets/characters/player-city.png?v=4.0.5',
+  './assets/characters/player-beach.png?v=4.0.5',
+  './assets/characters/player-ski.png?v=4.0.5',
+  './assets/characters/player-palace.png?v=4.0.5',
+  './assets/characters/player-futuristic.png?v=4.0.5',
+  './assets/characters/player-safari.png?v=4.0.5'
 ];
 
 self.addEventListener('install', event => {

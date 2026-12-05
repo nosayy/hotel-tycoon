@@ -27,6 +27,8 @@ body[class*="modal-"] #tutorialPanel,body.hq-open #tutorialPanel{visibility:hidd
 .high-contrast button,.high-contrast .pill,.high-contrast .modal-box{border:2px solid #fff!important;color:#fff!important;background:#000!important}
 :focus-visible{outline:3px solid #fde047!important;outline-offset:3px!important}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+#hudMoney.money-pop{animation:moneyHudPop .34s cubic-bezier(.2,.9,.25,1.25)}
+@keyframes moneyHudPop{0%{transform:scale(1)}38%{transform:scale(1.18);filter:brightness(1.4)}100%{transform:scale(1);filter:brightness(1)}}
 
 :root {
   --ink: #0e1f4d;
