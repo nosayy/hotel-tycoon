@@ -1,4 +1,26 @@
 const RATE_DECAY = 0.012;
+
+function spawnTrash(){
+  if(!G) return;
+  if(!Array.isArray(G.trash)) G.trash = [];
+  if(G.trash.length >= 10) return;
+  const kinds = ['can', 'cup', 'trash', 'paper', 'banana', 'bottle'];
+  const k = kinds[Math.floor(Math.random() * kinds.length)];
+  const ob = typeof obs === 'function' ? obs() : [];
+  const spots = [
+    [580 + (Math.random() - 0.5) * 200, 980 + (Math.random() - 0.5) * 160],
+    [450 + (Math.random() - 0.5) * 150, 850 + (Math.random() - 0.5) * 120],
+    [720 + (Math.random() - 0.5) * 150, 950 + (Math.random() - 0.5) * 140],
+    [520 + (Math.random() - 0.5) * 220, 640 + (Math.random() - 0.5) * 80]
+  ];
+  const chosen = spots[Math.floor(Math.random() * spots.length)];
+  const [tx, ty] = (typeof findNearestFree === 'function')
+    ? findNearestFree(chosen[0], chosen[1], ob, 12)
+    : chosen;
+  if(typeof nid === 'undefined') window.nid = 100;
+  G.trash.push({ id: nid++, x: Math.round(tx), y: Math.round(ty), k, kind: k });
+}
+
 function sim(dt){
   const S = G.S, OB = obs(), ws = getWorldState();
   const stfAll = S.staff || {};
