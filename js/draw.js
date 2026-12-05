@@ -11,17 +11,6 @@ const WORLD_VEHICLES = [
   ['🚕','TAXI'],['⛵','YACHT'],['🛷','SNOW'],['🐎','ROYAL'],['🛸','HOVER'],['🚙','SAFARI']
 ];
 const REDUCED_MOTION = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
-const WORLD_ART_NAMES = ['city','beach','ski','palace','futuristic','safari'];
-function loadWorldArt(folder, filePrefix){
-  if(typeof Image === 'undefined') return [];
-  return WORLD_ART_NAMES.map(world => {
-    const image = new Image();
-    image.decoding = 'async';
-    image.src = `assets/${folder}/${filePrefix}-${world}.png?v=4.0.5`;
-    return image;
-  });
-}
-const PLAYER_ART = loadWorldArt('characters', 'player');
 
 function downloadPostcard(){
   if(!cv||typeof cv.toDataURL!=='function'||postcardExporting)return false;
@@ -866,6 +855,94 @@ function drawFloorArrowC(ctx, ax, ay, label){
   ctx.restore();
 }
 
+function drawWorldBuildingFrameC(ctx, worldId){
+  const theme = WORLD_THEMES[worldId] || WORLD_THEMES[0];
+  done().forEach((building,index)=>{
+    const [, , kind, bx, by, bw, bh] = building;
+    if(!bw || !bh || bw < 48 || bh < 42) return;
+    const left = bx - bw / 2, top = by - bh / 2, right = bx + bw / 2, bottom = by + bh / 2;
+    const room = kind === 'r';
+    const trim = theme.uiBorder, frame = theme.uiCard, depth = worldId === 4 ? 8 : 6;
+    ctx.save();
+    ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+    // A shared 2.5D plinth, framed timber and hand-inked outline unify every
+    // service building while leaving its interactive interior unobstructed.
+    ctx.fillStyle = 'rgba(25,15,8,.2)';
+    ctx.beginPath(); ctx.ellipse(bx + 4, bottom - 2, bw * .47, Math.max(7, depth), 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = worldId === 4 ? '#0b1727' : worldId === 2 ? '#392a20' : '#4b3626';
+    ctx.beginPath();
+    ctx.moveTo(left + 4, bottom - 13); ctx.lineTo(right - 4, bottom - 13);
+    ctx.lineTo(right + 2, bottom - 5); ctx.lineTo(right - 2, bottom + 1);
+    ctx.lineTo(left + 7, bottom + 1); ctx.lineTo(left - 2, bottom - 5); ctx.closePath();
+    ctx.fill();
+    ctx.strokeStyle = '#25190f'; ctx.lineWidth = 2.2; ctx.stroke();
+
+    // Raised corner posts and twin cornices make the flat map read as a small
+    // illustrated resort model rather than unframed colored rectangles.
+    const postW = room ? 8 : 10;
+    [[left + 4, top + 4], [right - postW - 4, top + 4],
+      [left + 4, bottom - 25], [right - postW - 4, bottom - 25]].forEach(([px,py],postIndex)=>{
+      box25DC(ctx, px, py, postW, 20, frame, worldId === 4 ? '#0a1722' : '#4b3626', 4, 3, '#24170f');
+      ctx.fillStyle = postIndex < 2 ? trim : 'rgba(255,255,255,.48)';
+      ctx.fillRect(px + 2, py + 2, 2, 15);
+    });
+    rrC(ctx, left + 7, top + 3, bw - 14, 8, frame, 4);
+    rrStrokeC(ctx, left + 7, top + 3, bw - 14, 8, trim, worldId === 4 ? 2.2 : 1.7, 4);
+    ctx.strokeStyle = 'rgba(255,255,255,.42)'; ctx.lineWidth = 1.1;
+    ctx.beginPath(); ctx.moveTo(left + 13, top + 5); ctx.lineTo(right - 13, top + 5); ctx.stroke();
+
+    // Biome-specific architectural trim: masonry, bamboo, alpine snow,
+    // palace gilding, neon ribs, or woven canvas/acacia.
+    if(worldId === 0){
+      ctx.strokeStyle = 'rgba(255,239,197,.6)'; ctx.lineWidth = 1;
+      for(let seam = left + 22; seam < right - 14; seam += 44){
+        ctx.beginPath(); ctx.moveTo(seam, bottom - 16); ctx.lineTo(seam + 8, bottom - 13); ctx.stroke();
+      }
+      rrC(ctx, bx - 20, top + 16, 40, 8, '#b72a31', 3);
+      for(let stripe = -15; stripe <= 15; stripe += 10) ctx.fillRect(bx + stripe, top + 17, 4, 6);
+    }else if(worldId === 1){
+      ctx.strokeStyle = 'rgba(255,240,194,.72)'; ctx.lineWidth = 1.4;
+      for(let seam = left + 15; seam < right - 10; seam += 18){
+        ctx.beginPath(); ctx.moveTo(seam, bottom - 16); ctx.lineTo(seam + 5, bottom - 12); ctx.stroke();
+      }
+      ctx.strokeStyle = trim; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(left + 15, top + 16); ctx.quadraticCurveTo(bx, top + 25, right - 15, top + 16); ctx.stroke();
+    }else if(worldId === 2){
+      ctx.fillStyle = 'rgba(250,253,255,.96)';
+      ctx.beginPath(); ctx.moveTo(left + 7, top + 9); ctx.quadraticCurveTo(bx, top - 2, right - 7, top + 9); ctx.lineTo(right - 13, top + 16); ctx.quadraticCurveTo(bx, top + 10, left + 13, top + 16); ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = '#9bd5ef'; ctx.lineWidth = 1.2; ctx.stroke();
+      ctx.strokeStyle = 'rgba(224,190,146,.8)'; ctx.lineWidth = 2;
+      for(let seam = left + 16; seam < right - 12; seam += 38){ctx.beginPath();ctx.moveTo(seam,bottom-19);ctx.lineTo(seam,bottom-13);ctx.stroke();}
+    }else if(worldId === 3){
+      ctx.strokeStyle = trim; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(bx - 24, top + 12); ctx.quadraticCurveTo(bx, top - 5, bx + 24, top + 12); ctx.stroke();
+      for(let ornament = -1; ornament <= 1; ornament++){
+        ctx.fillStyle = ornament === 0 ? '#fff0a8' : trim;
+        ctx.beginPath(); ctx.arc(bx + ornament * 15, top + 17, ornament === 0 ? 2.3 : 1.5, 0, Math.PI * 2); ctx.fill();
+      }
+    }else if(worldId === 4){
+      ctx.save(); ctx.globalCompositeOperation = 'lighter';
+      ctx.shadowColor = trim; ctx.shadowBlur = 7;
+      ctx.strokeStyle = trim; ctx.lineWidth = 1.6;
+      ctx.strokeRect(left + 3, top + 2, bw - 6, bh - 17);
+      ctx.restore();
+      for(let node = left + 20; node < right - 12; node += 42){
+        ctx.fillStyle = trim; ctx.beginPath(); ctx.arc(node, bottom - 16, 1.8, 0, Math.PI * 2); ctx.fill();
+      }
+    }else{
+      ctx.strokeStyle = 'rgba(245,211,140,.72)'; ctx.lineWidth = 1.2;
+      for(let slat = left + 20; slat < right - 12; slat += 26){
+        ctx.beginPath(); ctx.moveTo(slat, bottom - 18); ctx.lineTo(slat + 5, bottom - 13); ctx.stroke();
+      }
+      ctx.fillStyle = 'rgba(255,220,146,.42)';
+      for(let panel = -1; panel <= 1; panel++){
+        ctx.beginPath(); ctx.moveTo(bx + panel * 24 - 10, top + 15); ctx.lineTo(bx + panel * 24, top + 22); ctx.lineTo(bx + panel * 24 + 10, top + 15); ctx.fill();
+      }
+    }
+    ctx.restore();
+  });
+}
+
 function rebuildStaticBg(){
   if(!bgCanvas){
     bgCanvas = document.createElement('canvas');
@@ -1282,6 +1359,8 @@ function rebuildStaticBg(){
     c.fillText((isVipSuite ? '👑 VIP ' : rName) + (r + 1) + ' ' + '★'.repeat(lvl), rx, ry - hh + 3);
   }
 
+  drawWorldBuildingFrameC(c, wId);
+
   // Hotel nameplate is deliberately painted after landscaping so nearby pots never hide it.
   box25DC(c, 480, 1132, 200, 26, '#1e293b', '#0f172a', 6, 8, '#fde047');
   c.fillStyle = '#fde047'; c.font = '900 12px "Nunito",sans-serif'; c.textAlign = 'center';
@@ -1326,10 +1405,10 @@ function drawPerson(px, py, shirtColor, walkPhase, moving, label, skinColor = '#
   const swing = moving ? Math.sin(walkPhase) * 4.5 : 0;
   const stretch = moving && !REDUCED_MOTION ? Math.sin(walkPhase * 2) * .075 : !REDUCED_MOTION ? Math.sin(motionTime * 2.15) * .02 : 0;
   const lean = REDUCED_MOTION ? 0 : moving ? Math.sin(walkPhase) * .045 : Math.sin(motionTime * 1.1) * .02;
-  const spriteScale = 1.16;
   const world = curWorldId();
   const isPlayer = characterKind === 'player1' || characterKind === 'player2';
   const isStaff = characterKind === 'staff';
+  const spriteScale = isPlayer ? 1.38 : isStaff ? 1.24 : 1.16;
   const worldAccent = ['#f5b942', '#38e8d8', '#a3e4ff', '#ffd700', '#00f0ff', '#f59e0b'][world] || '#f5b942';
   if(isPlayer && moving && !REDUCED_MOTION && typeof spawnSparks === 'function'){
     const dustNow = nowt();
@@ -1378,39 +1457,6 @@ function drawPerson(px, py, shirtColor, walkPhase, moving, label, skinColor = '#
     x.strokeStyle = ring[1]; x.lineWidth = 1.4;
     x.beginPath(); x.ellipse(px, py + 12, 13, 5.8, 0, 0, Math.PI * 2); x.stroke();
   }
-  const playerArt = isPlayer ? PLAYER_ART[world] : null;
-  if(playerArt && playerArt.complete && playerArt.naturalWidth > 0){
-    const artHeight = 60;
-    const artWidth = artHeight * (playerArt.naturalWidth / playerArt.naturalHeight);
-    const artTop = py - artHeight + 11 - bob;
-    x.save();
-    if(characterKind === 'player2'){
-      x.translate(px, 0); x.scale(-1, 1); x.translate(-px, 0);
-    }
-    x.drawImage(playerArt, px - artWidth / 2, artTop, artWidth, artHeight);
-    x.restore();
-
-    let stackY = artTop - 3;
-    if(actIcon){
-      x.font = '14px serif'; x.textAlign = 'center'; x.fillText(actIcon, px, stackY);
-      stackY -= 15;
-    }
-    if(carry.bagRoom !== undefined && carry.bagRoom >= 0){
-      rr(px + artWidth * .3, py - 25, 11, 13, '#e08a2b', 2);
-      rrStroke(px + artWidth * .3, py - 25, 11, 13, '#4b281d', 1.2, 2);
-      x.fillStyle = '#fff7cc'; x.font = '900 7px "Nunito",sans-serif'; x.textAlign = 'center';
-      x.fillText(String(carry.bagRoom + 1), px + artWidth * .3 + 5.5, py - 16);
-    }
-    if(label){
-      x.font = '900 9.5px "Nunito",sans-serif'; x.textAlign = 'center';
-      x.lineJoin = 'round'; x.lineWidth = 3.2; x.strokeStyle = 'rgba(15,23,42,0.92)';
-      x.strokeText(label, px, stackY - 3);
-      x.fillStyle = '#fff'; x.fillText(label, px, stackY - 3);
-    }
-    x.restore();
-    return;
-  }
-
   const l1 = py + 1 - swing * .45, l2 = py + 1 + swing * .45;
   rr(px - 7, l1, 6, 9, pantsColor, 2.5); rr(px + 1, l2, 6, 9, pantsColor, 2.5);
   rrStroke(px - 7, l1, 6, 9, OL, 1.9, 2.5); rrStroke(px + 1, l2, 6, 9, OL, 1.9, 2.5);
@@ -1424,8 +1470,43 @@ function drawPerson(px, py, shirtColor, walkPhase, moving, label, skinColor = '#
   rr(px - 14, by - 11 + swing * .35, 5, 4.5, shirtColor, 2.5);
   rr(px + 9, by - 11 - swing * .35, 5, 4.5, shirtColor, 2.5);
 
-  rr(px - 10, by - 13, 20, 16, shirtColor, 7);
-  x.fillStyle = 'rgba(255,255,255,0.28)'; rrPath(px - 8, by - 12, 8, 13, 4); x.fill();
+  const torsoWidth = isPlayer ? 22 : 20;
+  const torsoTop = by - 14, torsoHeight = 19;
+  const jacket = x.createLinearGradient(px - torsoWidth / 2, torsoTop, px + torsoWidth / 2, by + 4);
+  jacket.addColorStop(0, 'rgba(255,255,255,.2)');
+  jacket.addColorStop(.42, shirtColor);
+  jacket.addColorStop(1, 'rgba(15,23,42,.28)');
+  rr(px - torsoWidth / 2, torsoTop, torsoWidth, torsoHeight, jacket, 7);
+  rrStroke(px - torsoWidth / 2, torsoTop, torsoWidth, torsoHeight, OL, 1.8, 7);
+  x.fillStyle = 'rgba(255,255,255,0.32)'; rrPath(px - 8, by - 12, 7, 13, 4); x.fill();
+  // Distinct illustrated uniforms: manager lapels, partner's concierge trim, and staff aprons.
+  if(isPlayer && characterKind === 'player1'){
+    x.fillStyle = world === 4 ? '#e2f8fa' : '#f8fafc'; x.strokeStyle = OL; x.lineWidth = .9;
+    x.beginPath(); x.moveTo(px - 4, by - 13); x.lineTo(px, by - 8); x.lineTo(px - 3, by + 1); x.lineTo(px - 9, by - 4); x.closePath(); x.fill(); x.stroke();
+    x.beginPath(); x.moveTo(px + 4, by - 13); x.lineTo(px, by - 8); x.lineTo(px + 3, by + 1); x.lineTo(px + 9, by - 4); x.closePath(); x.fill(); x.stroke();
+    x.fillStyle = world === 3 ? '#ffd700' : '#eab308'; x.strokeStyle = OL; x.lineWidth = .8;
+    x.beginPath(); x.moveTo(px, by - 8); x.lineTo(px + 2, by - 4); x.lineTo(px, by + 1); x.lineTo(px - 2, by - 4); x.closePath(); x.fill(); x.stroke();
+    [-3, 2].forEach(dy=>{x.fillStyle='#facc15';x.beginPath();x.arc(px+6,by+dy,1.2,0,Math.PI*2);x.fill();});
+  }else if(isPlayer && characterKind === 'player2'){
+    x.fillStyle = world === 3 ? '#f4d9ed' : world === 4 ? '#101b32' : '#fee2d2';
+    x.beginPath(); x.moveTo(px - 4, by - 13); x.lineTo(px, by - 8); x.lineTo(px + 4, by - 13); x.lineTo(px + 2, by + 1); x.lineTo(px - 2, by + 1); x.closePath(); x.fill();
+    x.strokeStyle = OL; x.lineWidth = .9; x.stroke();
+    x.strokeStyle = world === 3 ? '#ffd700' : world === 4 ? '#f0abfc' : '#f87171'; x.lineWidth = 1.7;
+    x.beginPath(); x.moveTo(px - 9, by - 7); x.lineTo(px - 5, by - 2); x.moveTo(px + 9, by - 7); x.lineTo(px + 5, by - 2); x.moveTo(px - 8, by + 1); x.lineTo(px + 8, by + 1); x.stroke();
+    [-4, 1, 6].forEach(dy=>{x.fillStyle='#f8e7a2';x.beginPath();x.arc(px+6,by+dy,1,0,Math.PI*2);x.fill();});
+  }else if(isStaff){
+    if(hatType === 'maid'){
+      x.fillStyle = world === 1 ? '#0e7490' : '#f8fafc'; x.strokeStyle = OL; x.lineWidth = 1;
+      x.beginPath(); x.moveTo(px - 7, by - 5); x.lineTo(px + 7, by - 5); x.lineTo(px + 9, by + 4); x.lineTo(px - 9, by + 4); x.closePath(); x.fill(); x.stroke();
+      x.strokeStyle = worldAccent; x.lineWidth = 1.3; x.beginPath(); x.moveTo(px - 6, by - 12); x.lineTo(px - 3, by - 5); x.moveTo(px + 6, by - 12); x.lineTo(px + 3, by - 5); x.stroke();
+    }else if(hatType === 'chef'){
+      x.strokeStyle = '#f8fafc'; x.lineWidth = 1.5; x.beginPath(); x.moveTo(px - 6, by - 7); x.lineTo(px + 6, by - 7); x.stroke();
+      [-3, 2].forEach(dy=>{x.fillStyle='#f8fafc';x.beginPath();x.arc(px+5,by+dy,1.1,0,Math.PI*2);x.fill();});
+    }else if(hatType === 'bellboy'){
+      x.strokeStyle = '#fde047'; x.lineWidth = 1.6; x.beginPath(); x.moveTo(px - 8, by - 4); x.lineTo(px + 8, by - 4); x.stroke();
+      x.fillStyle = '#fde047'; x.beginPath(); x.arc(px, by - 6, 1.4, 0, Math.PI * 2); x.fill();
+    }
+  }
   if(outfitStyle === 1){
     x.fillStyle = '#facc15'; x.fillRect(px - 9, by - 11, 18, 2);
   }else if(outfitStyle === 2){
@@ -1522,6 +1603,13 @@ function drawPerson(px, py, shirtColor, walkPhase, moving, label, skinColor = '#
   }
 
   const hx = px, hy = by - 23, hr = 11.5;
+  x.fillStyle = hairCol; x.strokeStyle = OL; x.lineWidth = 1.6;
+  if(characterKind === 'player2' || (isStaff && hatType === 'maid')){
+    x.beginPath(); x.ellipse(hx + 8, hy - 5, 5.2, 7, .35, 0, Math.PI * 2); x.fill(); x.stroke();
+    x.beginPath(); x.arc(hx - 7, hy - 9, 5.4, 0, Math.PI * 2); x.fill(); x.stroke();
+  }else if(isPlayer || isStaff){
+    x.beginPath(); x.ellipse(hx, hy - 3, 12.2, 10.2, 0, Math.PI, Math.PI * 2); x.fill(); x.stroke();
+  }
   x.fillStyle = skinColor; x.strokeStyle = OL; x.lineWidth = 2.2;
   x.beginPath(); x.arc(hx, hy, hr, 0, Math.PI * 2); x.fill(); x.stroke();
   x.fillStyle = skinColor;
@@ -1542,6 +1630,10 @@ function drawPerson(px, py, shirtColor, walkPhase, moving, label, skinColor = '#
     x.fillStyle = OL; x.beginPath(); x.arc(hx + ox + 0.3, hy + 1.7, 1.7, 0, Math.PI * 2); x.fill();
     x.fillStyle = '#fff'; x.beginPath(); x.arc(hx + ox + 0.9, hy + 0.9, 0.7, 0, Math.PI * 2); x.fill();
   });
+  if(characterKind === 'player2'){
+    x.strokeStyle = '#2a1712'; x.lineWidth = 1;
+    [-4.2, 4.2].forEach(ox=>{x.beginPath();x.moveTo(hx+ox-2.4,hy-2.5);x.lineTo(hx+ox,hy-3.2);x.lineTo(hx+ox+2.4,hy-2.5);x.stroke();});
+  }
   x.fillStyle = 'rgba(255,100,120,0.42)';
   x.beginPath(); x.ellipse(hx - 7, hy + 5.5, 2.4, 1.5, 0, 0, Math.PI * 2); x.fill();
   x.beginPath(); x.ellipse(hx + 7, hy + 5.5, 2.4, 1.5, 0, 0, Math.PI * 2); x.fill();
