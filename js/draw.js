@@ -5,6 +5,7 @@ const CONFETTI_COLS = ['#ff4d6d', '#ffd23f', '#4ade80', '#38bdf8', '#c084fc', '#
 let glowSprite = null;
 let heatmapEnabled = false, postcardExporting = false, lastJuiceBuild = -1;
 let vehicleVisualAudit = [];
+let lastWalkDustAt = 0;
 const juiceBursts = [];
 const WORLD_VEHICLES = [
   ['🚕','TAXI'],['⛵','YACHT'],['🛷','SNOW'],['🐎','ROYAL'],['🛸','HOVER'],['🚙','SAFARI']
@@ -16,12 +17,11 @@ function loadWorldArt(folder, filePrefix){
   return WORLD_ART_NAMES.map(world => {
     const image = new Image();
     image.decoding = 'async';
-    image.src = `assets/${folder}/${filePrefix}-${world}.png?v=4.0.4`;
+    image.src = `assets/${folder}/${filePrefix}-${world}.png?v=4.0.5`;
     return image;
   });
 }
 const PLAYER_ART = loadWorldArt('characters', 'player');
-const BED_ART = loadWorldArt('furniture', 'bed');
 
 function downloadPostcard(){
   if(!cv||typeof cv.toDataURL!=='function'||postcardExporting)return false;
@@ -209,10 +209,42 @@ function drawCoin(ctx, cx, cy, r){
   ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(cx, cy, r * 0.62, 0, Math.PI * 2); ctx.stroke();
   ctx.fillStyle = 'rgba(255,255,255,0.65)'; ctx.beginPath(); ctx.ellipse(cx - r * 0.32, cy - r * 0.34, r * 0.28, r * 0.16, -0.6, 0, Math.PI * 2); ctx.fill();
 }
+function getMoneyFlightPoint(coin, targetX, targetY){
+  const progress = cl(coin.t / Math.max(.1, coin.d || .62), 0, 1);
+  const ease = 1 - Math.pow(1 - progress, 3);
+  const startX = W / 2 + (coin.x - camX) * camZoom;
+  const startY = H / 2 + (coin.y - camY) * camZoom;
+  const lift = Math.sin(progress * Math.PI) * Math.min(42, 24 + camZoom * 10);
+  return {
+    x: startX + (targetX - startX) * ease,
+    y: startY + (targetY - startY) * ease - lift,
+    progress
+  };
+}
+function drawMoneyFlights(ctx = x){
+  if(!G || !Array.isArray(G.bl) || !cv || typeof document === 'undefined') return;
+  const hud = $('hudMoney');
+  if(!hud || !hud.getBoundingClientRect) return;
+  const canvasRect = cv.getBoundingClientRect(), targetRect = hud.getBoundingClientRect();
+  const targetX = targetRect.left - canvasRect.left + targetRect.width * .52;
+  const targetY = targetRect.top - canvasRect.top + targetRect.height * .52;
+  G.bl.forEach(coin => {
+    if(coin.t < 0) return;
+    const point = getMoneyFlightPoint(coin, targetX, targetY);
+    ctx.save();
+    ctx.globalAlpha = 1 - point.progress * .18;
+    ctx.globalCompositeOperation = point.progress > .82 ? 'lighter' : 'source-over';
+    drawCoin(ctx, point.x, point.y, Math.max(2.2, (6.5 - point.progress * 3.8) * Math.min(1, camZoom)));
+    ctx.restore();
+  });
+}
 function drawParticle(ctx, pt){
   const a = Math.min(1, pt.t * 2), sz = pt.size;
   ctx.globalAlpha = a;
-  if(pt.kind === 'star'){
+  if(pt.kind === 'dust'){
+    ctx.fillStyle = pt.c || 'rgba(126,91,55,.48)';
+    ctx.beginPath(); ctx.ellipse(pt.x, pt.y, sz * 1.15, sz * .6, pt.rot || 0, 0, Math.PI * 2); ctx.fill();
+  }else if(pt.kind === 'star'){
     ctx.fillStyle = '#ffe14d'; ctx.strokeStyle = '#b45309'; ctx.lineWidth = 1.2;
     drawStarShape(ctx, pt.x, pt.y, sz * 0.95, pt.rot || 0); ctx.fill(); ctx.stroke();
   }else if(pt.kind === 'confetti'){
@@ -484,26 +516,16 @@ function drawLobbySofaC(ctx, sx, sy){
   }
 }
 
-function drawHotelBedC(ctx, cx, cy, worldId, level = 1, isVip = false){
-  const bedArt = BED_ART[worldId];
-  if(bedArt && bedArt.complete && bedArt.naturalWidth > 0){
-    const bedW = isVip ? 124 : 116;
-    const bedH = isVip ? 112 : 104;
-    ctx.fillStyle = 'rgba(20,10,0,.24)';
-    ctx.beginPath(); ctx.ellipse(cx + 3, cy + 34, bedW * .4, 10, 0, 0, Math.PI * 2); ctx.fill();
-    ctx.drawImage(bedArt, cx - bedW / 2, cy - bedH / 2 - 5, bedW, bedH);
-    if(level >= 3 || isVip){
-      const trim = WORLD_THEMES[worldId]?.trim || '#f5b942';
-      ctx.save(); ctx.globalCompositeOperation = worldId === 4 ? 'lighter' : 'source-over';
-      ctx.fillStyle = trim; ctx.strokeStyle = '#402518'; ctx.lineWidth = 1;
-      [-1, 1].forEach(side => {
-        const sx = cx + side * (bedW * .38), sy = cy + bedH * .27;
-        ctx.beginPath(); ctx.arc(sx, sy, 3.4, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-      });
-      ctx.restore();
-    }
-    return;
-  }
+function getBedMotion(occupied, phase = 0, seconds = nowt() / 1000){
+  if(REDUCED_MOTION) return { clothLift: 0, pulse: 1, sheen: .24 };
+  const wave = Math.sin(seconds * 2.6 + phase);
+  return {
+    clothLift: wave * (occupied ? 3.1 : .65),
+    pulse: 1 + wave * (occupied ? .035 : .006),
+    sheen: occupied ? .32 + (Math.sin(seconds * 3 + phase) + 1) * .25 : .12 + (Math.sin(seconds * 3 + phase) + 1) * .11
+  };
+}
+function drawHotelBedC(ctx, cx, cy, worldId, level = 1, isVip = false, occupied = false, phase = 0, motionSeconds = nowt() / 1000){
   const palette = [
     { wood: '#8a4f2d', edge: '#4b281d', sheet: '#fff7e8', blanket: '#a51f32', trim: '#f5b942', rug: '#c9a577' },
     { wood: '#9b6036', edge: '#58351f', sheet: '#fff8dd', blanket: '#3ba890', trim: '#e7c273', rug: '#dfc487' },
@@ -513,34 +535,60 @@ function drawHotelBedC(ctx, cx, cy, worldId, level = 1, isVip = false){
     { wood: '#80502f', edge: '#422919', sheet: '#f5e4c1', blanket: '#9c4c22', trim: '#f5b942', rug: '#ca914a' }
   ][worldId] || { wood: '#8a4f2d', edge: '#4b281d', sheet: '#fff7e8', blanket: '#a51f32', trim: '#f5b942', rug: '#c9a577' };
   const accent = isVip ? palette.trim : palette.blanket;
-  ctx.fillStyle = 'rgba(20,10,0,.2)'; ctx.beginPath(); ctx.ellipse(cx + 2, cy + 16, 43, 10, 0, 0, Math.PI * 2); ctx.fill();
-  rrC(ctx, cx - 43, cy - 35, 86, 73, palette.rug, 8);
-  rrStrokeC(ctx, cx - 43, cy - 35, 86, 73, palette.trim, 1.6, 8);
+  const time = REDUCED_MOTION ? 0 : motionSeconds;
+  const bedMotion = getBedMotion(occupied, phase, time);
+  const clothLift = bedMotion.clothLift;
+  const pulse = bedMotion.pulse;
+  ctx.fillStyle = 'rgba(20,10,0,.28)'; ctx.beginPath(); ctx.ellipse(cx + 4, cy + 24, 49, 11, 0, 0, Math.PI * 2); ctx.fill();
+  rrC(ctx, cx - 50, cy - 42, 100, 88, palette.rug, 10);
+  rrStrokeC(ctx, cx - 50, cy - 42, 100, 88, palette.trim, 2, 10);
+  ctx.strokeStyle = 'rgba(255,255,255,.36)'; ctx.lineWidth = 1;
+  for(let row = 0; row < 3; row++){
+    ctx.beginPath(); ctx.moveTo(cx - 43, cy + 27 + row * 4); ctx.lineTo(cx + 43, cy + 27 + row * 4); ctx.stroke();
+  }
+  ctx.strokeStyle = 'rgba(76,45,22,.38)'; ctx.lineWidth = 1.2;
+  ctx.beginPath(); ctx.moveTo(cx - 42, cy - 29); ctx.quadraticCurveTo(cx, cy - 39, cx + 42, cy - 29); ctx.stroke();
+  if(worldId === 1 || worldId === 5){
+    ctx.strokeStyle = 'rgba(255,248,210,.6)'; ctx.lineWidth = 1;
+    for(let stripe = -1; stripe <= 1; stripe++){
+      ctx.beginPath(); ctx.moveTo(cx - 39, cy + stripe * 5 + 34); ctx.quadraticCurveTo(cx, cy + stripe * 5 + 40, cx + 39, cy + stripe * 5 + 34); ctx.stroke();
+    }
+  }
   for(let i = 0; i < 4; i++){
     ctx.strokeStyle = 'rgba(255,255,255,.34)'; ctx.lineWidth = 1;
     ctx.beginPath(); ctx.moveTo(cx - 37 + i * 20, cy + 31); ctx.lineTo(cx - 33 + i * 20, cy + 35); ctx.stroke();
   }
   if(worldId === 3){
     // Palace suite canopy, mounted on the same bed footprint.
-    ctx.strokeStyle = palette.trim; ctx.lineWidth = 2;
-    ctx.beginPath(); ctx.moveTo(cx - 31, cy - 32); ctx.lineTo(cx - 31, cy - 21); ctx.moveTo(cx + 31, cy - 32); ctx.lineTo(cx + 31, cy - 21); ctx.moveTo(cx - 31, cy - 32); ctx.lineTo(cx + 31, cy - 32); ctx.stroke();
-    ctx.fillStyle = '#ffd700'; ctx.beginPath(); ctx.arc(cx, cy - 34, 2.5, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = palette.trim; ctx.lineWidth = 2.4;
+    ctx.beginPath(); ctx.moveTo(cx - 38, cy - 39); ctx.lineTo(cx - 38, cy - 25); ctx.moveTo(cx + 38, cy - 39); ctx.lineTo(cx + 38, cy - 25); ctx.moveTo(cx - 38, cy - 39); ctx.lineTo(cx + 38, cy - 39); ctx.stroke();
+    ctx.fillStyle = '#ffd700'; ctx.beginPath(); ctx.arc(cx, cy - 41, 3.2, 0, Math.PI * 2); ctx.fill();
+  }
+  ctx.save(); ctx.translate(cx, cy); ctx.scale(1, pulse); ctx.translate(-cx, -cy);
+  if(worldId !== 4){
+    rrC(ctx, cx - 42, cy - 43, 84, 17, palette.wood, 7);
+    rrStrokeC(ctx, cx - 42, cy - 43, 84, 17, palette.edge, 2, 7);
+    rrC(ctx, cx - 34, cy - 40, 68, 8, palette.trim, 4);
+    ctx.strokeStyle = 'rgba(255,255,255,.44)'; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(cx - 30, cy - 37); ctx.lineTo(cx + 30, cy - 37); ctx.stroke();
   }
   if(worldId === 4){
-    rrC(ctx, cx - 39, cy - 31, 78, 61, '#123244', 18);
-    rrStrokeC(ctx, cx - 39, cy - 31, 78, 61, '#00f0ff', 2.4, 18);
+    box25DC(ctx, cx - 42, cy - 32, 84, 64, '#123244', '#09141e', 13, 9, '#07111b');
+    rrStrokeC(ctx, cx - 42, cy - 32, 84, 64, '#00f0ff', 2.4, 13);
     ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.strokeStyle = 'rgba(0,240,255,.5)'; ctx.lineWidth = 5;
-    ctx.beginPath(); ctx.arc(cx, cy - 1, 33, Math.PI, Math.PI * 2); ctx.stroke(); ctx.restore();
+    ctx.beginPath(); ctx.arc(cx, cy - 2, 36, Math.PI, Math.PI * 2); ctx.stroke(); ctx.restore();
   }else{
-    box25DC(ctx, cx - 35, cy - 29, 70, 55, palette.wood, palette.edge, 7, 6, '#2b211b');
+    box25DC(ctx, cx - 40, cy - 34, 80, 65, palette.wood, palette.edge, 8, 7, '#2b211b');
   }
-  rrC(ctx, cx - 29, cy - 24, 58, 44, palette.sheet, 5);
-  rrStrokeC(ctx, cx - 29, cy - 24, 58, 44, palette.edge, 1.1, 5);
+  rrC(ctx, cx - 34, cy - 30, 68, 54, palette.sheet, 7);
+  rrStrokeC(ctx, cx - 34, cy - 30, 68, 54, palette.edge, 1.3, 7);
   // Two outlined pillows sit above the duvet so the bed reads clearly at a glance.
-  rrC(ctx, cx - 24, cy - 22, 21, 13, '#fffdf7', 4); rrStrokeC(ctx, cx - 24, cy - 22, 21, 13, palette.edge, 1.1, 4);
-  rrC(ctx, cx + 3, cy - 22, 21, 13, '#fffdf7', 4); rrStrokeC(ctx, cx + 3, cy - 22, 21, 13, palette.edge, 1.1, 4);
-  rrC(ctx, cx - 29, cy - 7, 58, 26, accent, 4);
-  rrStrokeC(ctx, cx - 29, cy - 7, 58, 26, palette.trim, 1.3, 4);
+  rrC(ctx, cx - 28, cy - 28, 24, 16, '#fffdf7', 5); rrStrokeC(ctx, cx - 28, cy - 28, 24, 16, palette.edge, 1.3, 5);
+  rrC(ctx, cx + 4, cy - 28, 24, 16, '#fffdf7', 5); rrStrokeC(ctx, cx + 4, cy - 28, 24, 16, palette.edge, 1.3, 5);
+  rrC(ctx, cx - 34, cy - 9 + clothLift, 68, 33 + clothLift, accent, 6);
+  rrStrokeC(ctx, cx - 34, cy - 9 + clothLift, 68, 33 + clothLift, palette.trim, 1.6, 6);
+  ctx.strokeStyle = 'rgba(255,255,255,.42)'; ctx.lineWidth = 1.2;
+  ctx.beginPath(); ctx.moveTo(cx - 28, cy - 3 + clothLift); ctx.quadraticCurveTo(cx, cy + clothLift, cx + 28, cy - 3 + clothLift); ctx.stroke();
   if(worldId === 1){
     for(let i = 0; i < 5; i++){
       ctx.fillStyle = i % 2 ? '#f7dc8c' : '#ecfbce';
@@ -563,17 +611,32 @@ function drawHotelBedC(ctx, cx, cy, worldId, level = 1, isVip = false){
   }
   if(level >= 3 || isVip){
     ctx.strokeStyle = palette.trim; ctx.lineWidth = 1.8;
-    ctx.beginPath(); ctx.moveTo(cx - 35, cy - 25); ctx.lineTo(cx - 35, cy + 25); ctx.moveTo(cx + 35, cy - 25); ctx.lineTo(cx + 35, cy + 25); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(cx - 40, cy - 29); ctx.lineTo(cx - 40, cy + 29); ctx.moveTo(cx + 40, cy - 29); ctx.lineTo(cx + 40, cy + 29); ctx.stroke();
   }
+  if(occupied && !REDUCED_MOTION){
+    const sparkleX = cx - 26 + ((time * 30 + phase * 9) % 52);
+    ctx.save(); ctx.globalAlpha = bedMotion.sheen;
+    ctx.globalCompositeOperation = worldId === 4 ? 'lighter' : 'screen';
+    ctx.fillStyle = worldId === 4 ? '#67f7ff' : '#fff6cf';
+    ctx.beginPath(); ctx.ellipse(sparkleX, cy + 7 + clothLift, 5, 1.5, -.2, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+  }else if(!REDUCED_MOTION){
+    const sparkleX = cx - 26 + ((time * 18 + phase * 9) % 52);
+    ctx.save(); ctx.globalAlpha = bedMotion.sheen;
+    ctx.globalCompositeOperation = worldId === 4 ? 'lighter' : 'screen';
+    ctx.fillStyle = worldId === 4 ? '#67f7ff' : '#fff6cf';
+    ctx.beginPath(); ctx.ellipse(sparkleX, cy + 7 + clothLift, 3.4, 1, -.2, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+  }
+  ctx.restore();
 }
 
 function drawBedsideLampC(ctx, cx, cy, worldId){
   const glow = worldId === 4 ? 'rgba(0,240,255,.26)' : worldId === 1 ? 'rgba(255,228,137,.3)' : 'rgba(255,204,98,.32)';
   const light = worldId === 4 ? '#67e8f9' : worldId === 3 ? '#ffe58a' : '#ffd166';
+  const glowPulse = REDUCED_MOTION ? 1 : .88 + (Math.sin(nowt() / 420 + cx) + 1) * .06;
   ctx.fillStyle = 'rgba(20,10,0,.2)'; ctx.beginPath(); ctx.ellipse(cx, cy + 4, 11, 4, 0, 0, Math.PI * 2); ctx.fill();
   box25DC(ctx, cx - 10, cy - 5, 20, 10, worldId === 4 ? '#233f50' : worldId === 3 ? '#aa7c32' : '#7c4d2b', '#36251b', 3, 3, '#2b211b');
   ctx.save(); ctx.globalCompositeOperation = 'lighter';
-  const halo = ctx.createRadialGradient(cx, cy - 13, 1, cx, cy - 13, 21);
+   const halo = ctx.createRadialGradient(cx, cy - 13, 1, cx, cy - 13, 21 * glowPulse);
   halo.addColorStop(0, glow); halo.addColorStop(1, 'rgba(255,220,120,0)');
   ctx.fillStyle = halo; ctx.beginPath(); ctx.arc(cx, cy - 13, 21, 0, Math.PI * 2); ctx.fill(); ctx.restore();
   ctx.strokeStyle = '#4b3626'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(cx, cy - 5); ctx.lineTo(cx, cy - 14); ctx.stroke();
@@ -1207,7 +1270,7 @@ function rebuildStaticBg(){
       c.font = '13px serif'; c.fillText('🛁', rx + 3, ry - hh + 35);
     }
 
-    drawHotelBedC(c, rx - 46, ry - 12, wId, lvl, isVipSuite);
+    drawHotelBedC(c, rx - 46, ry - 12, wId, lvl, isVipSuite, !!(G.rooms[r] && G.rooms[r].st === 1), r);
     drawBedsideLampC(c, rx - 88, ry - 25, wId);
     drawWallArtC(c, rx - 46, ry - hh + 6, lvl >= 3 || isVipSuite);
     drawPlantC(c, rx - hw + 22, ry + hh - 24);
@@ -1257,14 +1320,30 @@ function drawRoomBadge(bx, by, text, bg = 'rgba(15,23,42,0.94)', fg = '#fde047',
 
 function drawPerson(px, py, shirtColor, walkPhase, moving, label, skinColor = '#fcd34d', pantsColor = '#1e293b', hatType = '', carry = {}, actIcon = '', outfitStyle = 0, characterKind = ''){
   const OL = '#1E140A';
-  const bob = moving ? Math.abs(Math.sin(walkPhase)) * 3.5 : 0;
+  const motionTime = REDUCED_MOTION ? 0 : nowt() / 1000 + px * .013;
+  const idleBob = !moving && !REDUCED_MOTION ? Math.sin(motionTime * 2.15) * 2.25 : 0;
+  const bob = moving ? Math.abs(Math.sin(walkPhase)) * 3.5 : idleBob;
   const swing = moving ? Math.sin(walkPhase) * 4.5 : 0;
-  const stretch = moving && !REDUCED_MOTION ? Math.sin(walkPhase * 2) * .035 : 0;
+  const stretch = moving && !REDUCED_MOTION ? Math.sin(walkPhase * 2) * .075 : !REDUCED_MOTION ? Math.sin(motionTime * 2.15) * .02 : 0;
+  const lean = REDUCED_MOTION ? 0 : moving ? Math.sin(walkPhase) * .045 : Math.sin(motionTime * 1.1) * .02;
   const spriteScale = 1.16;
   const world = curWorldId();
   const isPlayer = characterKind === 'player1' || characterKind === 'player2';
   const isStaff = characterKind === 'staff';
   const worldAccent = ['#f5b942', '#38e8d8', '#a3e4ff', '#ffd700', '#00f0ff', '#f59e0b'][world] || '#f5b942';
+  if(isPlayer && moving && !REDUCED_MOTION && typeof spawnSparks === 'function'){
+    const dustNow = nowt();
+    if(dustNow - lastWalkDustAt > 145){
+      lastWalkDustAt = dustNow;
+      spawnSparks(px + (Math.sin(walkPhase) > 0 ? -6 : 6), py + 12, 2, 'dust');
+    }
+  }
+  if(isPlayer && typeof window !== 'undefined'){
+    window.__hotelAnimationAudit = {
+      moving: !!moving, bob, stretch, lean,
+      dustParticles: typeof parts === 'undefined' ? 0 : parts.filter(particle => particle.kind === 'dust').length
+    };
+  }
   if(isPlayer){
     const looks = [
       [['#1e3a8a','#1e293b'],['#047857','#7f1d1d']],
@@ -1279,6 +1358,7 @@ function drawPerson(px, py, shirtColor, walkPhase, moving, label, skinColor = '#
   }
   x.save();
   x.translate(px, py);
+  x.rotate(lean);
   x.scale((1 + stretch) * spriteScale, (1 - stretch) * spriteScale);
   x.translate(-px, -py);
 
@@ -1287,7 +1367,8 @@ function drawPerson(px, py, shirtColor, walkPhase, moving, label, skinColor = '#
   const hairCols = ['#3b2314', '#1f1a17', '#c98a2b', '#8a4b1f', '#d9631e', '#6b2d1a'];
   const hairCol = hairCols[hh % hairCols.length];
 
-  x.fillStyle = 'rgba(20,10,0,.30)'; x.beginPath(); x.ellipse(px, py + 12, 13.5, 5.6, 0, 0, Math.PI * 2); x.fill();
+  const shadowPulse = REDUCED_MOTION ? 1 : 1 + Math.sin(motionTime * 2.15) * .055;
+  x.fillStyle = `rgba(20,10,0,${moving ? .27 : .3})`; x.beginPath(); x.ellipse(px, py + 12, 13.5 * shadowPulse, 5.6 / shadowPulse, 0, 0, Math.PI * 2); x.fill();
   if(isPlayer){
     const ring = characterKind === 'player1' ? ['#00A8FF','#005A8D'] : ['#22C55E','#14532D'];
     x.save(); x.globalCompositeOperation = 'lighter';
@@ -1303,6 +1384,9 @@ function drawPerson(px, py, shirtColor, walkPhase, moving, label, skinColor = '#
     const artWidth = artHeight * (playerArt.naturalWidth / playerArt.naturalHeight);
     const artTop = py - artHeight + 11 - bob;
     x.save();
+    if(characterKind === 'player2'){
+      x.translate(px, 0); x.scale(-1, 1); x.translate(-px, 0);
+    }
     x.drawImage(playerArt, px - artWidth / 2, artTop, artWidth, artHeight);
     x.restore();
 
@@ -2129,12 +2213,6 @@ function draw(dt = 0.016){
     }
   }
 
-  G.bl.forEach(b => {
-    if(b.t < 0) return;
-    const k = cl(b.t / b.d, 0, 1), tp = V('p' + b.p, G.p[b.p]);
-    const bx = b.x + (tp.x - b.x) * k, by = b.y + (tp.y - 16 - b.y) * k - Math.sin(k * Math.PI) * 28;
-    drawCoin(x, bx, by, 6);
-  });
   G.it.forEach(it => {
     const k = cl(it.t / .45, 0, 1);
     const ix = it.x + (it.tx - it.x) * k, iy = it.y + (it.ty - it.y) * k - Math.sin(k * Math.PI) * 24;
@@ -2151,7 +2229,7 @@ function draw(dt = 0.016){
 
   const particleCap=REDUCED_MOTION?0:110;
   for(let i = parts.length - 1; i >= 0; i--){
-    const pt = parts[i]; pt.x += pt.vx * dt; pt.y += pt.vy * dt; pt.vy += 220 * dt; pt.t -= dt;
+    const pt = parts[i]; pt.x += pt.vx * dt; pt.y += pt.vy * dt; pt.vy += (pt.kind === 'dust' ? -8 : 220) * dt; pt.t -= dt;
     if(pt.vrot) pt.rot = (pt.rot || 0) + pt.vrot * dt;
     if(pt.t <= 0){ parts.splice(i, 1); continue; }
     if(parts.length>particleCap){parts.splice(i,1);continue;}
@@ -2179,6 +2257,7 @@ function draw(dt = 0.016){
   x.fillRect(0, 0, WORLD_W, WORLD_H);
   x.restore();
   x.restore();
+  drawMoneyFlights(x);
 
   if(evAct && evAct.type === 'blackout'){
     x.fillStyle = 'rgba(2,6,23,0.22)';
@@ -2216,7 +2295,16 @@ function draw(dt = 0.016){
   }
 
   const mStr = '💵 $' + Math.floor(S.money);
-  if(mStr !== lastHudMoney){ lastHudMoney = mStr; $('hudMoney').textContent = mStr; }
+  if(mStr !== lastHudMoney){
+    const moneyHud = $('hudMoney');
+    if(lastHudMoney && moneyHud){
+      moneyHud.classList.remove('money-pop');
+      void moneyHud.offsetWidth;
+      moneyHud.classList.add('money-pop');
+    }
+    lastHudMoney = mStr;
+    if(moneyHud) moneyHud.textContent = mStr;
+  }
   const rStr = '⭐ ' + S.rate.toFixed(1);
   if(rStr !== lastHudRate){ lastHudRate = rStr; $('hudRate').textContent = rStr; }
   const resDef = getWorld().resource || { icon: '📦' };

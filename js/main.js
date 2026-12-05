@@ -642,7 +642,7 @@ window.addEventListener('load', () => {
   rs();
   draw();
   if('serviceWorker' in navigator){
-    navigator.serviceWorker.register('./sw.js?v=4.0.4').then(registration => {
+    navigator.serviceWorker.register('./sw.js?v=4.0.5').then(registration => {
       registration.update().catch(() => {});
       registration.addEventListener('updatefound', () => {
         const worker = registration.installing;

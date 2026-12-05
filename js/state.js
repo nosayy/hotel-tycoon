@@ -1402,14 +1402,14 @@ function spawnSparks(px, py, count = 10, kind = 'star'){
   if(parts.length > 110) parts.splice(0, count);
   for(let k = 0; k < count; k++){
     const ang = Math.random() * Math.PI * 2;
-    const spdP = kind === 'steam' ? (8 + Math.random() * 18) : kind === 'water' ? (12 + Math.random() * 26) : (40 + Math.random() * 140);
+    const spdP = kind === 'dust' || kind === 'steam' ? (6 + Math.random() * 14) : kind === 'water' ? (12 + Math.random() * 26) : (40 + Math.random() * 140);
     parts.push({
-      x: px + (kind === 'steam' || kind === 'water' ? (Math.random() - .5) * 24 : 0), y: py,
-      vx: kind === 'steam' ? (Math.random() - .5) * 12 : Math.cos(ang) * spdP,
-      vy: kind === 'steam' ? (-22 - Math.random() * 20) : kind === 'water' ? (14 + Math.random() * 28) : (Math.sin(ang) * spdP - 65),
-      t: kind === 'confetti' ? (0.95 + Math.random() * .55) : (.55 + Math.random() * .35),
-      rot: Math.random() * Math.PI * 2, vrot: (Math.random() - .5) * 12, size: 4 + Math.random() * 4, kind,
-      c: kind === 'cash' ? '#22c55e' : kind === 'recycle' ? (k % 2 ? '#4ade80' : '#38bdf8') : kind === 'water' ? '#38bdf8' : kind === 'bubble' ? 'rgba(186,230,253,.95)' : kind === 'steam' ? 'rgba(255,255,255,.78)' : kind === 'star' ? (k % 2 ? '#fde047' : '#facc15') : 'hsl(' + Math.floor(Math.random() * 360) + ',92%,60%)'
+      x: px + (kind === 'steam' || kind === 'water' ? (Math.random() - .5) * 24 : kind === 'dust' ? (Math.random() - .5) * 10 : 0), y: py,
+      vx: kind === 'steam' ? (Math.random() - .5) * 12 : kind === 'dust' ? (Math.random() - .5) * 22 : Math.cos(ang) * spdP,
+      vy: kind === 'steam' || kind === 'dust' ? (-12 - Math.random() * 20) : kind === 'water' ? (14 + Math.random() * 28) : (Math.sin(ang) * spdP - 65),
+      t: kind === 'dust' ? (.24 + Math.random() * .16) : kind === 'confetti' ? (0.95 + Math.random() * .55) : (.55 + Math.random() * .35),
+      rot: Math.random() * Math.PI * 2, vrot: kind === 'dust' ? (Math.random() - .5) * 2 : (Math.random() - .5) * 12, size: kind === 'dust' ? 2.5 + Math.random() * 3.5 : 4 + Math.random() * 4, kind,
+      c: kind === 'dust' ? 'rgba(126,91,55,.46)' : kind === 'cash' ? '#22c55e' : kind === 'recycle' ? (k % 2 ? '#4ade80' : '#38bdf8') : kind === 'water' ? '#38bdf8' : kind === 'bubble' ? 'rgba(186,230,253,.95)' : kind === 'steam' ? 'rgba(255,255,255,.78)' : kind === 'star' ? (k % 2 ? '#fde047' : '#facc15') : 'hsl(' + Math.floor(Math.random() * 360) + ',92%,60%)'
     });
   }
 }

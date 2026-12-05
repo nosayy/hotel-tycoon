@@ -97,7 +97,7 @@ function pick(p, px, py, v, cat = 'rooms'){
   const n = Math.min(8, 2 + Math.floor(v / 60));
   for(let k = 0; k < n; k++){
     if(G.bl.length > 45) G.bl.shift();
-    G.bl.push({ x: px, y: py, p: p.id, t: -k * .05, d: .38 });
+    G.bl.push({ x: px, y: py, p: p.id, t: -k * .05, d: .62 });
   }
   spawnSparks(px, py, 8, 'cash'); snd('cash', px, py);
 }

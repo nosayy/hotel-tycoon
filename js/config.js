@@ -1,7 +1,8 @@
 'use strict';
-const APP_VERSION = 'v4.0.4';
+const APP_VERSION = 'v4.0.5';
 const SAVE_VERSION = 9;
 const CHANGELOG = [
+  { ver: 'v4.0.5', date: '04.12.2026', notes: 'Postele sú znovu kreslené vrstveným Canvasom namiesto vložených PNG; živé izby majú jemný pohyb prikrývky; hráči pri chôdzi a v pokoji dýchajú, pri krokoch sa práši a mince letia k počítadlu peňazí.' },
   { ver: 'v4.0.4', date: '04.12.2026', notes: 'Postavy hráčov a postele majú ilustrované sprite obrázky pre všetkých šesť svetov; úlohy aj udalosti možno samostatne skryť; Co-op synchronizuje finančný prehľad a ceny pri každej snímke.' },
   { ver: 'v4.0.3', date: '04.12.2026', notes: 'Zjednotené palety všetkých šiestich svetov; tematické budovy, izby, postele, recepcia a postavy; opravené zobrazenie check-inu a kufrov hráčovi pri recepcii; doplnený vizuálny a Co-op audit.' },
   { ver: 'v4.0.2', date: '03.12.2026', notes: 'Oddelené sólo a Co-op uloženia s pokračovaním a mazaním; doplnený náborový tutoriál, kalendár denných úloh, výraznejšie kapitoly a plynulejšie pohyby hráčov v Co-ope.' },
