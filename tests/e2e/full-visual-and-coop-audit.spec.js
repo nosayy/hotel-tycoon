@@ -13,6 +13,11 @@ test('mobile menu, vehicle visibility and six biome snapshots', async ({ page })
   page.on('console', message => {
     if(message.type() === 'error') runtimeErrors.push(message.text());
   });
+  // The screenshot audit does not test sound; mute it before the first click
+  // so headless Chromium's missing audio device cannot masquerade as a game error.
+  await page.addInitScript(() => localStorage.setItem('hotel_tycoon_audio', JSON.stringify({
+    mode: 'mute', sfxVol: 0, musVol: 0
+  })));
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/?audit=1');
   await expect(page.locator('#menu')).toBeVisible();
@@ -69,8 +74,8 @@ test('mobile menu, vehicle visibility and six biome snapshots', async ({ page })
   for(let index = 0; index < WORLD_IDS.length; index++){
     const selection = await page.evaluate(worldId => {
       doSelectWorld(worldId, 'visual-audit-world-' + worldId);
-      camX = 580; camY = 680;
-      targetZoom = camZoom = 0.72;
+      camX = 580; camY = 940;
+      targetZoom = camZoom = 0.92;
       G.fx.length = 0; G.bl.length = 0; G.it.length = 0;
       draw(0.016);
       return { worldId: G.S.worldId, theme: document.body.dataset.world };
@@ -165,6 +170,48 @@ test('NPC movement and transient arrays stay bounded under a deterministic simul
   expect(bounded.coins).toBeLessThanOrEqual(100);
   expect(bounded.trails).toBeLessThanOrEqual(100);
   expect(game.errors).toEqual([]);
+});
+
+test('player, occupied bed and cash collection have visible motion', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/?audit=1');
+  await page.locator('#bn').click();
+  if(await page.locator('#confYes').isVisible()) await page.locator('#confYes').click();
+  await expect(page.locator('#menu')).toBeHidden();
+  await page.waitForFunction(() => typeof drawPerson === 'function');
+  const motion = await page.evaluate(() => {
+    lastWalkDustAt = 0;
+    drawPerson(580, 930, '#1e3a8a', .8, true, 'Audit', '#fcd34d', '#1e293b', '', {}, '', 0, 'player1');
+    const walk = window.__hotelAnimationAudit;
+    const bedEarly = getBedMotion(true, 2, .05);
+    const bedLater = getBedMotion(true, 2, .55);
+    const coin = getMoneyFlightPoint({ x: 100, y: 200, t: .62, d: .62 }, 38, 42);
+    return { walk, bedDelta: Math.abs(bedEarly.clothLift - bedLater.clothLift), coin };
+  });
+  expect(motion.walk.moving).toBe(true);
+  expect(Math.abs(motion.walk.stretch)).toBeGreaterThan(.01);
+  expect(motion.walk.dustParticles).toBeGreaterThan(0);
+  expect(motion.bedDelta).toBeGreaterThan(.2);
+  expect(motion.coin.x).toBeCloseTo(38, 5);
+  expect(motion.coin.y).toBeCloseTo(42, 5);
+});
+
+test('HUD task and event toggles work independently and persist', async ({ page }) => {
+  await page.goto('/?mocknet=1');
+  await page.evaluate(() => {
+    document.querySelector('#menu').style.display = 'none';
+    updateTopBarsVisibility();
+  });
+  await page.locator('#hudTasksToggle').click();
+  await expect(page.locator('body')).toHaveClass(/hud-tasks-hidden/);
+  await expect(page.locator('body')).not.toHaveClass(/hud-events-hidden/);
+  await page.locator('#hudEventsToggle').click();
+  await expect(page.locator('body')).toHaveClass(/hud-events-hidden/);
+  await expect(page.locator('#hudTasksToggle')).toHaveAttribute('aria-pressed', 'false');
+  await expect(page.locator('#hudEventsToggle')).toHaveAttribute('aria-pressed', 'false');
+  await page.reload();
+  await expect(page.locator('body')).toHaveClass(/hud-tasks-hidden/);
+  await expect(page.locator('body')).toHaveClass(/hud-events-hidden/);
 });
 
 test.skip('two Co-op clients sync reception prompts, luggage, money and world theme', async () => {
