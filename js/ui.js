@@ -398,9 +398,12 @@ function renderWorldModal(){
 
   const pbtn = document.createElement('button'); pbtn.type = 'button'; pbtn.className = 'item-act gold';
   const confirming = Date.now() < prConfirmUntil;
-  pbtn.textContent = ready ? (confirming ? t('❗ Naozaj? Ťukni znova') : t('🌟 Prestige (+{gain})', { gain })) : t('🔒 Prestige (nedokončené)');
-  pbtn.disabled = !ready;
+  pbtn.textContent = role === 'guest'
+    ? t('Iba hostiteľ môže spustiť Prestige.')
+    : ready ? (confirming ? t('❗ Naozaj? Ťukni znova') : t('🌟 Prestige (+{gain})', { gain })) : t('🔒 Prestige (nedokončené)');
+  pbtn.disabled = !ready || role === 'guest';
   pbtn.onclick = () => {
+    if(role === 'guest') return;
     if(Date.now() < prConfirmUntil){ prConfirmUntil = 0; prestige(); }
     else { prConfirmUntil = Date.now() + 4000; renderWorldModal(); setTimeout(() => { if(Date.now() >= prConfirmUntil && document.body.classList.contains('modal-world')) renderWorldModal(); }, 4100); }
   };
@@ -1432,6 +1435,7 @@ function openShortcutSettings(){
   });
   const help=document.createElement('p');help.textContent=t('Vyber pole a stlač kláves. Pohyb a Escape sú rezervované.');dialog.appendChild(help);
   const close=document.createElement('button');close.textContent=t('Zavrieť');close.onclick=()=>dialog.close();dialog.appendChild(close);
+  dialog.addEventListener('close', () => cv.focus(), { once: true });
   dialog.showModal();
 }
 if($('shortcutsBtn'))$('shortcutsBtn').onclick=openShortcutSettings;

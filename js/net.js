@@ -7,7 +7,9 @@ const COOP_MAX_BUFFERED_BYTES = 64 * 1024;
 const COOP_PROBE_INTERVAL = 2000;
 const COOP_RETRY_INTERVAL = 4500;
 const COOP_MAX_RETRIES = 12;
+const ROOM_CODE_LENGTH = 8;
 let coopRetryCount = 0;
+let peerReconnectCount = 0, peerReconnectTimer = null;
 let lastGuestInputAt = 0;
 const lastCoopReceptionPromptAt = { checkin: null, luggage: null };
 
@@ -133,6 +135,36 @@ function validCoopNumber(value, min, max){
   return Number.isFinite(value) && value >= min && value <= max;
 }
 
+function makeRoomCode(){
+  const range = 90000000;
+  try{
+    if(crypto && typeof crypto.getRandomValues === 'function'){
+      const limit = Math.floor(0x100000000 / range) * range;
+      const value = new Uint32Array(1);
+      do{ crypto.getRandomValues(value); }while(value[0] >= limit);
+      return String(10000000 + value[0] % range);
+    }
+  }catch(_){}
+  return String(10000000 + Math.floor(Math.random() * range));
+}
+
+function schedulePeerReconnect(peerRef){
+  if(peerReconnectTimer || peer !== peerRef || peerRef.destroyed) return;
+  peerReconnectCount++;
+  const delay = Math.min(10000, 700 * (2 ** Math.min(peerReconnectCount - 1, 4)));
+  peerReconnectTimer = setTimeout(() => {
+    peerReconnectTimer = null;
+    if(peer !== peerRef || peerRef.destroyed || peerRef.open) return;
+    if(role === 'host' && peerReconnectCount >= 7 && net){
+      code = makeRoomCode();
+      setMsg(t('Signál sa neobnovil. Nový kód miestnosti: {code}', { code }));
+      startHostPeer();
+      return;
+    }
+    try{ peerRef.reconnect(); }catch(_){ schedulePeerReconnect(peerRef); }
+  }, delay);
+}
+
 function sanitizeGuestCoopState(incoming){
   if(!incoming || typeof incoming !== 'object' || !incoming.S || typeof incoming.S !== 'object') return null;
   if(!Array.isArray(incoming.p) || incoming.p.length < 2) return null;
@@ -242,11 +274,13 @@ function teleportToPartner(){
 }
 
 function setMsg(t){ $('msg').textContent = t; $('msg').style.display = t ? 'block' : 'none'; }
-const connected = () => !!(conn && conn.open && nowt() - lastRx < 6000);
+const connected = () => !!(conn && conn.open && (MOCKNET_MODE || nowt() - lastRx < 6000));
 
 function closeNet(){
   connecting = false; autoRetry = false; gotFirstState = false; netMetaTick = 0;
   coopRetryCount = 0;
+  peerReconnectCount = 0;
+  if(peerReconnectTimer){ clearTimeout(peerReconnectTimer); peerReconnectTimer = null; }
   netRttMs = null; lastNetProbe = 0;
   lastCoopReceptionPromptAt.checkin = null;
   lastCoopReceptionPromptAt.luggage = null;
@@ -313,14 +347,14 @@ function hookConn(c){
     if(d.rp) receiveReceptionPrompt(d.pid, d.rp);
     if(d.em && typeof d.em === 'string'){
       if(claimId(d.aid)){
-        const sPid = (typeof d.pid === 'number') ? d.pid : (role === 'host' ? 1 : 0);
+        const sPid = role === 'host' ? 1 : (typeof d.pid === 'number' ? d.pid : 0);
         pushLocalBubble(sPid, d.em); if(sfx.emote) sfx.emote(); vibe(25);
         if(role === 'host' && G) G.bubbles.push({ pid: sPid, text: d.em, id: d.aid });
       }
     }
     if(d.pin && Array.isArray(d.pin) && d.pin.length === 2){
       if(claimId(d.aid)){
-        const pPid = (typeof d.pid === 'number') ? d.pid : (role === 'host' ? 1 : 0);
+        const pPid = role === 'host' ? 1 : (typeof d.pid === 'number' ? d.pid : 0);
         pushLocalPin(pPid, +d.pin[0] || 580, +d.pin[1] || 960);
         if(sfx.ping) sfx.ping(); vibe([25, 25, 25]);
         if(role === 'host' && G) G.pins.push({ pid: pPid, x: +d.pin[0] || 580, y: +d.pin[1] || 960, id: d.aid });
@@ -338,7 +372,7 @@ function hookConn(c){
         G.p[1].x = nx; G.p[1].y = ny; spawnSparks(nx, ny, 12, 'star');
       }
       if(validCoopNumber(d.worldId, 0, WORLDS.length - 1) && G) doSelectWorld(Math.floor(d.worldId), d.aid);
-      if(validCoopString(d.outfit, 32) && G) doEquipOrBuyOutfit(d.outfit, validCoopNumber(d.pid, 0, 1) ? d.pid : 1, d.aid);
+       if(validCoopString(d.outfit, 32) && G) doEquipOrBuyOutfit(d.outfit, 1, d.aid);
       if(validCoopNumber(d.hqHire, 0, WORLDS.length - 1)) doHQHireManager(Math.floor(d.hqHire), d.aid);
       if(Array.isArray(d.hqLink) && d.hqLink.length === 3 && validCoopNumber(d.hqLink[0], 0, WORLDS.length - 1)
         && validCoopNumber(d.hqLink[1], 0, WORLDS.length - 1) && validCoopString(d.hqLink[2], 32)){
@@ -360,10 +394,10 @@ function hookConn(c){
       }
       if(validCoopString(d.b, 32)) doBuy(d.b, d.aid);
       if(validCoopString(d.h, 32)) doHire(d.h, d.aid);
-      if(d.pg) doPrestige(d.aid);
+      // Prestige resets a shared hotel. Only the host may trigger that reset.
       if(validCoopString(d.ps, 32)) doSkill(d.ps, d.aid);
       if(Array.isArray(d.bu) && d.bu.length === 2 && validCoopString(d.bu[0], 32) && validCoopString(d.bu[1], 32)) doBotUp(d.bu[0], d.bu[1], d.aid);
-      if(d.ci) doClearInv(typeof d.pid === 'number' ? d.pid : 1, d.aid);
+      if(d.ci === 1) doClearInv(1, d.aid);
       if(Array.isArray(d.spc) && d.spc.length === 2 && validCoopString(d.spc[0], 32) && validCoopString(d.spc[1], 32) && typeof doSetPrice === 'function') doSetPrice(d.spc[0], d.spc[1], d.aid);
       if(Array.isArray(d.sz) && d.sz.length === 2 && validCoopString(d.sz[0], 32) && validCoopString(d.sz[1], 32) && typeof doSetStaffZone === 'function') doSetStaffZone(d.sz[0], d.sz[1], d.aid);
       if(validCoopNumber(d.ck, 0, nrooms() - 1)){
@@ -380,18 +414,24 @@ function hookConn(c){
       if(validCoopString(d.shf, 32) && typeof doSetShift === 'function') doSetShift(d.shf, d.aid);
       if(validCoopString(d.ac, 32) && typeof doClaimAchievement === 'function') doClaimAchievement(d.ac, d.aid);
       if(validCoopString(d.thm, 32) && typeof doEquipTheme === 'function') doEquipTheme(d.thm, d.aid);
-      if(validCoopString(d.cr, 32) && typeof doSetCoopRole === 'function') doSetCoopRole(validCoopNumber(d.pid, 0, 1) ? d.pid : 1, d.cr, d.aid);
+       if(validCoopString(d.cr, 32) && typeof doSetCoopRole === 'function') doSetCoopRole(1, d.cr, d.aid);
       if(d.dc === 1 && validCoopString(d.aid, 160)) doClaimDailyChallenge(d.aid);
       if(validCoopNumber(d.claimChapter, 0, WORLDS.length - 1) && validCoopString(d.aid, 160))
         doClaimChapter(Math.floor(d.claimChapter), d.aid);
     }else if(sanitizeGuestCoopState(d.s)){
       const prevWorld = G && G.S ? G.S.worldId : 0;
       const prevBuilt = G ? curBuilt() : 0;
+      const prevMoney = G && G.S ? G.S.money : 0;
+      const prevPrices = G && G.S ? G.S.prices : null;
       const prevReviews = G && Array.isArray(G.reviews) ? G.reviews : [];
       const prevEco = G && G.S && G.S.eco ? G.S.eco : makeDefaultEco();
       const prevRet = G && G.S && Array.isArray(G.S.returning) ? G.S.returning : [];
+      const packetHasMoney = Object.prototype.hasOwnProperty.call(d.s.S, 'money')
+        && Number.isFinite(d.s.S.money) && d.s.S.money >= 0;
       G = d.s;
       if(typeof verifyStateIntegrity === 'function') verifyStateIntegrity(G);
+      if(!packetHasMoney && Number.isFinite(prevMoney)) G.S.money = prevMoney;
+      if(!G.S.prices && prevPrices) G.S.prices = prevPrices;
       if(!Array.isArray(G.reviews)) G.reviews = prevReviews;
       if(!G.S.eco) G.S.eco = prevEco;
       if(!Array.isArray(G.S.returning)) G.S.returning = prevRet;
@@ -443,6 +483,7 @@ function hookConn(c){
 }
 
 function mkPeer(id){
+  if(peerReconnectTimer){ clearTimeout(peerReconnectTimer); peerReconnectTimer = null; }
   if(peer) try{ peer.destroy(); }catch(_){}
   const opts = {
     config: {
@@ -455,18 +496,36 @@ function mkPeer(id){
     }
   };
   peer = id ? new Peer(id, opts) : new Peer(opts);
-  peer.on('error', e => {
+  const peerRef = peer;
+  peerRef.on('open', () => { peerReconnectCount = 0; });
+  peerRef.on('disconnected', () => {
+    if(peer !== peerRef || !net) return;
+    setMsg(t('Prerušené spojenie so signalizačným serverom, obnovujem…'));
+    schedulePeerReconnect(peerRef);
+  });
+  peerRef.on('error', e => {
+    if(peer !== peerRef) return;
     connecting = false;
     if(sfx.error) sfx.error();
     if(e.type === 'peer-unavailable'){
       setMsg('Miestnosť ' + code + ' sa nenašla (skontroluj kód)');
       autoRetry = false;
     }else if(e.type === 'unavailable-id'){
-      setMsg('Kód je obsadený, skús znova');
+      if(role === 'host' && net){
+        code = makeRoomCode();
+        setMsg(t('Kód bol obsadený. Nový kód miestnosti: {code}', { code }));
+        setTimeout(() => { if(role === 'host' && net && peer === peerRef) startHostPeer(); }, 150);
+      }else setMsg(t('Kód je obsadený, skús znova'));
     }else{
       setMsg('Chyba spojenia: ' + e.type);
     }
   });
+  return peerRef;
+}
+
+function startHostPeer(){
+  const hostPeer = mkPeer('mphotel' + code);
+  if(hostPeer) hostPeer.on('connection', hookConn);
 }
 
 function gConnect(){
@@ -491,8 +550,8 @@ function gConnect(){
 }
 
 function startNet(isHost, options = {}){
-  code = isHost ? String(1000 + Math.floor(Math.random() * 9000)) : $('code').value.trim();
-  if(!/^\d{4}$/.test(code)){ if(sfx.error) sfx.error(); setMsg('Zadaj 4-miestny kód'); return; }
+  code = isHost ? makeRoomCode() : $('code').value.trim();
+  if(code.length !== ROOM_CODE_LENGTH || !/^\d{8}$/.test(code)){ if(sfx.error) sfx.error(); setMsg(t('Zadaj 8-miestny kód')); return; }
   if(!MOCKNET_MODE && typeof Peer === 'undefined'){ if(sfx.error) sfx.error(); setMsg('PeerJS sa nenačítal (potrebný internet)'); return; }
   if(isHost && !options.continueSaved){
     const existing=getCoopSaveSlotSummaries()[activeCoopSaveSlot];
@@ -503,13 +562,17 @@ function startNet(isHost, options = {}){
   }
   closeNet();
   role = isHost ? 'host' : 'guest'; myId = isHost ? 0 : 1; net = 1;
-  lastRx = 0; lastTry = 0; userPausedInMenu = false; gotFirstState = false;
+  lastRx = 0; lastTry = 0; userPausedInMenu = isHost; gotFirstState = false;
   lastCoopReceptionPromptAt.checkin = null;
   lastCoopReceptionPromptAt.luggage = null;
   clearClaimedIds(); clearVisualCache(); chatBubbles = []; mapPins = []; gseq = 0;
   G = fresh();
   lastGuestInputAt=nowt();
   if(isHost) loadCoopSaveIntoG(!!options.continueSaved);
+  if(G.S.tutorial){
+    G.S.tutorial.step = 4;
+    G.S.tutorial.skipped = true;
+  }
   G.S.hq.coopBranches[0] = G.S.worldId;
   if(!G.S.unlockedWorlds[G.S.hq.coopBranches[1]]) G.S.hq.coopBranches[1] = G.S.worldId;
   G.p[0] = mk(520, 1020); G.p[1] = mk(640, 1020);
@@ -517,7 +580,7 @@ function startNet(isHost, options = {}){
   $('bd').style.display = '';
   if(isHost){
     if(MOCKNET_MODE) hookConn(createMockConnection(code));
-    else{ mkPeer('mphotel' + code); peer.on('connection', hookConn); }
+    else startHostPeer();
     setMsg('Kód miestnosti: ' + code + ' – čakám na hráča 2…');
     $('cp').style.display = ''; $('cp').onclick = () => { if(navigator.clipboard) navigator.clipboard.writeText(code).catch(() => {}); setMsg('Skopírované: ' + code); };
     $('bs').style.display = ''; $('bs').textContent = '🚀 Spustiť hru';

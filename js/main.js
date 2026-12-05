@@ -629,6 +629,7 @@ refreshCoopSaveButton();
 // This clone is never persisted and is replaced by begin() or startNet().
 if(!G){
   G = fresh();
+  G._menuPreview = true;
   if(sv) loadSavedDataIntoG(JSON.parse(JSON.stringify(sv)));
   syncWorldLayoutGlobals(G.S.worldId || 0);
   clearVisualCache();
@@ -642,29 +643,16 @@ window.addEventListener('load', () => {
   rs();
   draw();
   if('serviceWorker' in navigator){
-    navigator.serviceWorker.register('./sw.js?v=4.0.6').then(registration => {
+    navigator.serviceWorker.register('./sw.js?v=4.0.7').then(registration => {
       registration.update().catch(() => {});
-      registration.addEventListener('updatefound', () => {
-        const worker = registration.installing;
-        if(!worker) return;
-        worker.addEventListener('statechange', () => {
-          if(worker.state === 'activated' && navigator.serviceWorker.controller){
-            if(sessionStorage.getItem('hotel-tycoon-reloaded-v4.0') !== '1'){
-              sessionStorage.setItem('hotel-tycoon-reloaded-v4.0', '1');
-              window.location.reload();
-            }
-          }
-        });
-
-        window.addEventListener('offline', () => {
-          if($('alertToast')) $('alertToast').textContent = '⚠️ Offline mode. Co-op requires an internet connection.';
-        });
-        window.addEventListener('online', () => {
-          if($('alertToast')) $('alertToast').textContent = '✅ Internet connection restored.';
-        });
-      });
     }).catch(() => {});
   }
+  window.addEventListener('offline', () => {
+    if($('alertToast')) $('alertToast').textContent = '⚠️ Offline mode. Co-op requires an internet connection.';
+  });
+  window.addEventListener('online', () => {
+    if($('alertToast')) $('alertToast').textContent = '✅ Internet connection restored.';
+  });
 });
 
 loop0();

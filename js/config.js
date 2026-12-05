@@ -1,7 +1,8 @@
 'use strict';
-const APP_VERSION = 'v4.0.6';
+const APP_VERSION = 'v4.0.7';
 const SAVE_VERSION = 9;
 const CHANGELOG = [
+  { ver: 'v4.0.7', date: '05.12.2026', notes: 'Opravené ukladanie prázdneho menu-preview, obnovenie PeerJS signalizácie a kolízie kódov; Co-op kódy majú 8 číslic, hostiteľ riadi Prestige a hráč 2 upratuje iba svoj inventár; doplnené kapitoly pre všetkých šesť svetov a kompaktnejší mobilný HUD.' },
   { ver: 'v4.0.6', date: '05.12.2026', notes: 'Hráči, hostia a personál sa kreslia vrstveným Canvasom bez postavových PNG; uniformy a doplnky sa menia podľa roly a sveta; všetky postavené budovy dostali jednotné 2.5D rámy a materiálové detaily pre šesť svetov.' },
   { ver: 'v4.0.5', date: '04.12.2026', notes: 'Postele sú znovu kreslené vrstveným Canvasom namiesto vložených PNG; živé izby majú jemný pohyb prikrývky; hráči pri chôdzi a v pokoji dýchajú, pri krokoch sa práši a mince letia k počítadlu peňazí.' },
   { ver: 'v4.0.4', date: '04.12.2026', notes: 'Postavy hráčov a postele majú ilustrované sprite obrázky pre všetkých šesť svetov; úlohy aj udalosti možno samostatne skryť; Co-op synchronizuje finančný prehľad a ceny pri každej snímke.' },
@@ -552,16 +553,22 @@ const WORLD_CHAPTER_DEFS = [
   /* Svet 3: Palác */
   [
     { id: 'palace_1', name: 'Kráľovský dvor', desc: 'Postav prvé 4 komnaty a ubytuj šľachtu.', target: { built: 4, guests: 10 }, reward: 2500, resGain: 20 },
+    { id: 'palace_2', name: 'Kráľovské kúpele', desc: 'Postav bazén a ubytuj 25 hostí.', target: { builtKey: 'pool', guests: 25 }, reward: 7000, resGain: 40 },
+    { id: 'palace_3', name: 'Zlatý bál', desc: 'Dosiahni rating ⭐ 4.3 a postav aspoň 16 budov.', target: { built: 16, stars: 4.3 }, reward: 12000, resGain: 70 },
     { id: 'palace_exam', name: 'Záverečná skúška: Cisársky bál', desc: 'Postav všetky stavby paláca.', target: { built: 28 }, reward: 20000, resGain: 100, final: true }
   ],
   /* Svet 4: Ostrov */
   [
     { id: 'island_1', name: 'Kybernetický uzol', desc: 'Spusti prvé automatizované kapsuly.', target: { built: 4, guests: 12 }, reward: 5000, resGain: 25 },
+    { id: 'island_2', name: 'Neónová lagúna', desc: 'Postav lagúnu a ubytuj 30 hostí.', target: { builtKey: 'pool', guests: 30 }, reward: 14000, resGain: 45 },
+    { id: 'island_3', name: 'Kvantový skok', desc: 'Dosiahni rating ⭐ 4.4 a postav aspoň 16 budov.', target: { built: 16, stars: 4.4 }, reward: 26000, resGain: 75 },
     { id: 'island_exam', name: 'Záverečná skúška: Singularity', desc: 'Postav všetky kybernetické uzly.', target: { built: 28 }, reward: 45000, resGain: 100, final: true }
   ],
   /* Svet 5: Safari */
   [
     { id: 'safari_1', name: 'Prvá expedícia', desc: 'Priprav prvé safari stany.', target: { built: 4, guests: 15 }, reward: 10000, resGain: 30 },
+    { id: 'safari_2', name: 'Vodná diera', desc: 'Postav oázu s bazénom a ubytuj 35 hostí.', target: { builtKey: 'pool', guests: 35 }, reward: 26000, resGain: 55 },
+    { id: 'safari_3', name: 'Kráľ savany', desc: 'Dosiahni rating ⭐ 4.5 a postav aspoň 16 budov.', target: { built: 16, stars: 4.5 }, reward: 50000, resGain: 90 },
     { id: 'safari_exam', name: 'Záverečná skúška: Pán Savany', desc: 'Dokonči všetky safari vily.', target: { built: 28 }, reward: 90000, resGain: 120, final: true }
   ]
 ];

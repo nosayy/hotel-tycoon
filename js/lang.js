@@ -33,6 +33,41 @@ const TRANSLATIONS = {
   'Štatistiky': { en: 'Statistics', cz: 'Statistiky', ru: 'Статистика' },
   'Recenzie': { en: 'Reviews', cz: 'Recenze', ru: 'Отзывы' },
   'Výber hotela': { en: 'Hotel Select', cz: 'Výběr hotelu', ru: 'Выбор отеля' },
+  '8-miestny kód': { en: '8-digit room code', cz: '8místný kód', ru: 'Код из 8 цифр' },
+  'Zadaj 8-miestny kód': { en: 'Enter the 8-digit code', cz: 'Zadej 8místný kód', ru: 'Введите код из 8 цифр' },
+  'Ubytuj prvého hosťa': { en: 'Check in the first guest', cz: 'Ubytuj prvního hosta', ru: 'Заселите первого гостя' },
+  'Kráľovské kúpele': { en: 'Royal Baths', cz: 'Královské lázně', ru: 'Королевские бани' },
+  'Postav bazén a ubytuj 25 hostí.': { en: 'Build the pool and check in 25 guests.', cz: 'Postav bazén a ubytuj 25 hostů.', ru: 'Постройте бассейн и заселите 25 гостей.' },
+  'Zlatý bál': { en: 'Golden Ball', cz: 'Zlatý bál', ru: 'Золотой бал' },
+  'Dosiahni rating ⭐ 4.3 a postav aspoň 16 budov.': { en: 'Reach a 4.3 rating and build at least 16 structures.', cz: 'Dosáhni hodnocení ⭐ 4,3 a postav alespoň 16 budov.', ru: 'Достигните рейтинга 4,3 и постройте не менее 16 зданий.' },
+  'Neónová lagúna': { en: 'Neon Lagoon', cz: 'Neonová laguna', ru: 'Неоновая лагуна' },
+  'Postav lagúnu a ubytuj 30 hostí.': { en: 'Build the lagoon and check in 30 guests.', cz: 'Postav lagunu a ubytuj 30 hostů.', ru: 'Постройте лагуну и заселите 30 гостей.' },
+  'Kvantový skok': { en: 'Quantum Leap', cz: 'Kvantový skok', ru: 'Квантовый скачок' },
+  'Dosiahni rating ⭐ 4.4 a postav aspoň 16 budov.': { en: 'Reach a 4.4 rating and build at least 16 structures.', cz: 'Dosáhni hodnocení ⭐ 4,4 a postav alespoň 16 budov.', ru: 'Достигните рейтинга 4,4 и постройте не менее 16 зданий.' },
+  'Vodná diera': { en: 'Watering Hole', cz: 'Napajedlo', ru: 'Водопой' },
+  'Postav oázu s bazénom a ubytuj 35 hostí.': { en: 'Build the oasis pool and check in 35 guests.', cz: 'Postav oázu s bazénem a ubytuj 35 hostů.', ru: 'Постройте бассейн-оазис и заселите 35 гостей.' },
+  'Kráľ savany': { en: 'King of the Savanna', cz: 'Král savany', ru: 'Король саванны' },
+  'Dosiahni rating ⭐ 4.5 a postav aspoň 16 budov.': { en: 'Reach a 4.5 rating and build at least 16 structures.', cz: 'Dosáhni hodnocení ⭐ 4,5 a postav alespoň 16 budov.', ru: 'Достигните рейтинга 4,5 и постройте не менее 16 зданий.' },
+  'Prerušené spojenie so signalizačným serverom, obnovujem…': {
+    en: 'Signaling server connection lost; reconnecting…',
+    cz: 'Spojení se signalizačním serverem přerušeno, obnovuji…',
+    ru: 'Связь с сервером сигнализации потеряна, переподключаюсь…'
+  },
+  'Kód bol obsadený. Nový kód miestnosti: {code}': {
+    en: 'That code was taken. New room code: {code}',
+    cz: 'Tento kód je obsazený. Nový kód místnosti: {code}',
+    ru: 'Код занят. Новый код комнаты: {code}'
+  },
+  'Signál sa neobnovil. Nový kód miestnosti: {code}': {
+    en: 'Signaling did not recover. New room code: {code}',
+    cz: 'Signál se neobnovil. Nový kód místnosti: {code}',
+    ru: 'Связь не восстановилась. Новый код комнаты: {code}'
+  },
+  'Iba hostiteľ môže spustiť Prestige.': {
+    en: 'Only the host can trigger Prestige.',
+    cz: 'Prestige může spustit pouze hostitel.',
+    ru: 'Только хост может запустить престиж.'
+  },
   'Šatník': { en: 'Wardrobe', cz: 'Šatna', ru: 'Гардероб' },
   'Zvuk': { en: 'Audio', cz: 'Zvuk', ru: 'Звук' },
   'Hlavné menu': { en: 'Main Menu', cz: 'Hlavní menu', ru: 'Главное меню' },
@@ -500,6 +535,11 @@ const TRANSLATIONS = {
 
 // Version keys avoid duplicating the long original changelog paragraphs.
 const CHANGELOG_TRANSLATIONS = {
+  'v4.0.7': [
+    'Fixed empty menu-preview saves, PeerJS signaling recovery and room-code collisions; room codes now use eight digits, the host controls Prestige, and Player 2 can only clear their own inventory. Added four chapters to every world and compacted the mobile HUD.',
+    'Opravené ukládání prázdného náhledu menu, obnovení signalizace PeerJS a kolize kódů; kódy mají osm číslic, Prestige řídí hostitel a hráč 2 maže jen vlastní inventář. Doplněny čtyři kapitoly do každého světa a zmenšen mobilní HUD.',
+    'Исправлены сохранения пустого меню, восстановление сигнализации PeerJS и конфликты кодов; коды теперь из восьми цифр, престиж запускает хост, а игрок 2 очищает только свой инвентарь. В каждом мире теперь четыре главы, мобильный HUD стал компактнее.'
+  ],
   'v4.0.6': [
     'Players, guests, and staff are now layered Canvas drawings with role- and world-specific uniforms; every built structure gets a consistent 2.5D frame and biome materials, without character PNGs.',
     'Hráči, hosté a personál jsou vrstvené kresby Canvasu s uniformami podle role a světa; všechny postavené budovy mají jednotné 2.5D rámy a materiály biomu, bez PNG postav.',
@@ -617,7 +657,7 @@ const PR6_TRANSLATIONS = [
   ['Zobraziť úlohy','Show tasks','Zobrazit úkoly','Показать задания'],
   ['Skryť udalosti','Hide events','Skrýt události','Скрыть события'],
   ['Zobraziť udalosti','Show events','Zobrazit události','Показать события'],
-  ['📜 Novinky v4.0.6', '📜 What’s new v4.0.6', '📜 Novinky v4.0.6', '📜 Что нового v4.0.6'],
+  ['📜 Novinky v4.0.7', '📜 What’s new v4.0.7', '📜 Novinky v4.0.7', '📜 Что нового v4.0.7'],
   ['Živá mapa hotela. Pohyb: WASD alebo šípky. Klávesové skratky: H heatmapa, P pohľadnica, C vysoký kontrast, M ponuka.', 'Live hotel map. Move with WASD or arrow keys. Shortcuts: H heatmap, P postcard, C high contrast, M menu.', 'Živá mapa hotelu. Pohyb: WASD nebo šipky. Zkratky: H tepelná mapa, P pohlednice, C vysoký kontrast, M nabídka.', 'Живая карта отеля. Движение: WASD или стрелки. Клавиши: H тепловая карта, P открытка, C контраст, M меню.'],
   ['Vizuálne oživený 2.5D canvas, ambientné zvuky svetov, tri sloty uloženia, ovládanie gamepadom a klávesnicou, heatmapa, pohľadnica a vylepšená prístupnosť.', 'Juiced-up 2.5D canvas, world ambience, three save slots, gamepad and keyboard controls, heatmap, postcard export and improved accessibility.', 'Oživený 2.5D canvas, ambientní zvuky světů, tři sloty uložení, ovládání gamepadem a klávesnicí, heatmapa, pohlednice a lepší přístupnost.', 'Обновлённый 2.5D canvas, атмосферные звуки миров, три слота сохранений, управление геймпадом и клавиатурой, тепловая карта, открытка и улучшенная доступность.'],
   ['Opravené zameranie kamery v mestskom tutoriáli a rozšíriteľná kapacita personálu podľa dokončených budov.', 'Fixed city tutorial camera focus and added staff capacity as the hotel grows.', 'Opravené zaměření kamery v městském tutoriálu a rozšiřitelná kapacita personálu podle dokončených budov.', 'Исправлен фокус камеры в городском обучении и увеличена вместимость персонала по мере роста отеля.'],

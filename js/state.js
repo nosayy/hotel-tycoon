@@ -645,7 +645,7 @@ function getCoopSaveSlotSummaries(){
 }
 function deleteSaveSlot(slot = activeSaveSlot, isCoop = false){
   const parsed=Number(slot);
-  if(!inMenu() || (G && !userPausedInMenu) || role === 'host' || role === 'guest' || !Number.isInteger(parsed)
+  if(!inMenu() || (G && !userPausedInMenu && G._menuPreview !== true) || role === 'host' || role === 'guest' || !Number.isInteger(parsed)
     || parsed < 0 || parsed >= SAVE_SLOT_COUNT) return false;
   const key=isCoop?coopSaveSlotKey(parsed):saveSlotKey(parsed);
   try{
@@ -787,6 +787,9 @@ function createAutoBackup(saveKey, data, now = Date.now()){
 
 function save(){
   if(!G || (role !== 'solo' && role !== 'host')) return false;
+  // The menu uses a temporary game snapshot to draw the hotel preview.
+  // Closing the page must not turn that preview into a real save slot.
+  if(G._menuPreview === true) return true;
   try{
     const sVer = typeof SAVE_VERSION !== 'undefined' ? SAVE_VERSION : 7;
     const aVer = typeof APP_VERSION !== 'undefined' ? APP_VERSION : 'v3.12.0';
@@ -1581,8 +1584,8 @@ function doPrestige(aid){
 }
 
 function prestige(){
-  if(role === 'guest'){ if(conn && conn.open) conn.send({ pg: 1, aid: 'g_' + sessionTag + '_' + myId + '_' + (++gseq) }); }
-  else doPrestige();
+  if(role === 'guest') return false;
+  return doPrestige();
 }
 
 function skillAvailable(sd){
