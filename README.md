@@ -1,6 +1,14 @@
-# Hotelový reťazec 4.0.6
+# Hotelový reťazec 4.0.7
 
 Hotel Tycoon je prehliadačová manažérska hra pre jedného alebo dvoch hráčov. Buduj hotel, obsluhuj hostí, zarábaj a staraj sa o každodennú prevádzku. Hra ponúka šesť svetov: Mestský Grand Hotel, Plážový Rezort, Horský Ski Rezort, Kráľovský Luxusný Palác, Futuristický Ostrov a Safari Rezort.
+
+## PR 8 – Co-op, uloženia a mobilný HUD
+
+- v4.0.7 zabraňuje uloženiu dočasného náhľadu ako novej hry; Co-op má 8-miestne kódy, obnovuje spojenie so signalizačným serverom a pri kolízii vytvorí nový kód.
+- Hráč 2 v Co-ope nemôže spustiť Prestige ani upratať inventár hostiteľa; chýbajúci finančný údaj v čiastočnom stave zachová poslednú známu hodnotu.
+- Všetkých šesť svetov má štyri kapitoly. Mobilný HUD ukladá prepínače úloh/udalostí a kapitolu do kompaktnejšieho rozloženia.
+- Načítanie novej verzie už automaticky neobnovuje stránku počas hry.
+- Odstránené nepoužívané PNG a duplicitné testovacie spúšťače; funkčné Canvas vykresľovanie ostáva bez zmien.
 
 ## PR 7 – Vizuálne oživenie 2.5D canvasu
 
@@ -20,7 +28,7 @@ Hotel Tycoon je prehliadačová manažérska hra pre jedného alebo dvoch hráč
 - V rýchlej ponuke → **Klávesové skratky** možno zmeniť štyri akcie; nastavenie zostane uložené v prehliadači. Pohybové klávesy a Escape sú rezervované. Duplikované skratky sa neprijmú.
 - Mobilná rýchla ponuka poskytuje kalendár denných úloh s históriou odmien. Odmena po prevzatí zmizne z HUD; kapitola sa zobrazí s popisom a priebehom až po prvom pokroku.
 - Tutoriál začína štartovacím kapitálom, navedie na prvú stavbu a otvorí správnu záložku Nábor AI. Dlhé panely majú pripnuté tlačidlo zatvorenia.
-- Zvuk ani fonty sa nenačítavajú z externého servera. Systémové fonty zlepšujú offline štart a service worker má cache `hotel-tycoon-v4.0.6`.
+- Zvuk ani fonty sa nenačítavajú z externého servera. Systémové fonty zlepšujú offline štart a service worker má cache `hotel-tycoon-v4.0.7`.
 
 ### Parametre testovania a ladenia
 
@@ -128,7 +136,7 @@ Hra nemá minimapu. Na orientáciu môžeš použiť priblíženie, smerové zna
 
 Co-op vyžaduje internetové pripojenie a používa PeerJS.
 
-1. **Hostiteľ** vyberie **👥 Vytvoriť Co-op miestnosť** a pošle druhému hráčovi zobrazený kód.
+1. **Hostiteľ** vyberie **👥 Vytvoriť Co-op miestnosť** a pošle druhému hráčovi zobrazený 8-miestny kód.
 2. **Hráč 2** zadá kód do poľa **Kód** a vyberie **🔗 Pripojiť sa**.
 3. Hostiteľ spustí hru tlačidlom **🚀 Spustiť hru**. Obaja hráči zdieľajú postup hotela a môžu plniť spoločné úlohy.
 

@@ -243,10 +243,27 @@ button {
   #hudTop .hud-group:last-child::-webkit-scrollbar { display: none; }
 
   #hudSubRow { gap: 6px; }
-  #hudLeftCol { max-width: calc(100% - 54px); }
-  #quest { padding: 7px 10px; line-height: 1.25; }
-  #bannersStack { max-width: 100%; }
+  #hudLeftCol {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: start;
+    gap: 4px;
+    max-width: calc(100% - 54px);
+  }
+  #hudVisibilityControls { grid-column: 1; grid-row: 1; gap: 3px; }
+  .hud-visibility-toggle { min-width: 32px; height: 28px; padding-inline: 6px; }
+  #quest { grid-column: 2; grid-row: 1; min-width: 0; padding: 5px 8px; font-size: 11px; line-height: 1.18; }
+  #bannersStack { grid-column: 1 / -1; max-width: 100%; gap: 3px; }
   #bannersStack > div { max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+  #coopTaskBanner, #dailyChallengeBanner, #boostHud, #bonus-banner, #vipBanner, #rushBanner, #feverBanner, #partyBanner, #hygieneBanner, #eventBanner {
+    padding: 3px 8px;
+    font-size: 10px;
+    line-height: 1.15;
+  }
+  #chapterBanner { padding: 6px 8px; gap: 4px; }
+  .chapter-title { font-size: 11px; }
+  .chapter-description { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; font-size: 10px; line-height: 1.2; }
+  .chapter-progress { height: 6px; }
 
   #zoomControls { gap: 6px; }
 

@@ -1,5 +1,5 @@
-const CACHE_NAME = 'hotel-tycoon-v4.0.6';
-const V = '?v=4.0.6';
+const CACHE_NAME = 'hotel-tycoon-v4.0.7';
+const V = '?v=4.0.7';
 const ASSETS = [
   './',
   './index.html',
