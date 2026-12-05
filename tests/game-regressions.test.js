@@ -1076,6 +1076,37 @@ test("co-op guest state requires an object state and two players", () => {
   );
 });
 
+test("Co-op snapshots keep finance totals and prices on every update", () => {
+  const run = createGame();
+  const snapshots = JSON.parse(run(`(() => {
+    G.S.eco.income.rooms = 1234;
+    G.S.eco.expense.wages = 345;
+    G.S.eco.investments = 678;
+    G.S.prices.rest = 'prem';
+    netMetaTick = 0;
+    const packets = [];
+    for(let i = 0; i < 14; i++){
+      const state = packState(G).S;
+      packets.push({
+        hasEco: !!state.eco,
+        roomIncome: state.eco && state.eco.income.rooms,
+        wages: state.eco && state.eco.expense.wages,
+        investments: state.eco && state.eco.investments,
+        restaurantPrice: state.prices && state.prices.rest
+      });
+    }
+    return JSON.stringify(packets);
+  })()`));
+  assert.equal(snapshots.length, 14);
+  snapshots.forEach(snapshot => {
+    assert.equal(snapshot.hasEco, true);
+    assert.equal(snapshot.roomIncome, 1234);
+    assert.equal(snapshot.wages, 345);
+    assert.equal(snapshot.investments, 678);
+    assert.equal(snapshot.restaurantPrice, 'prem');
+  });
+});
+
 test("Co-op reception prompts open for the player who approached", () => {
   const run = createGame();
   const result = JSON.parse(run(`(() => {
