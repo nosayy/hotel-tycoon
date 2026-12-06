@@ -216,14 +216,14 @@ function loop(now){
   window.addEventListener('error', e => {
     const errText = `${e.message} (${e.filename ? e.filename.split('/').pop() : 'inline'}:${e.lineno})`;
     recordError('JS_ERROR', errText);
-     console.error("JS_ERROR:", errText);
-//   });
+    alert('⚠️ CHYBA V HRE:\n' + errText);
+  });
   window.addEventListener('unhandledrejection', e => {
     const errText = e.reason && e.reason.message ? e.reason.message : String(e.reason);
     recordError('PROMISE_ERR', errText);
-     console.error("PROMISE_ERR:", errText);
-//   });
-//   const origConsoleErr = console.error;
+    alert('⚠️ CHYBA (PROMISE):\n' + errText);
+  });
+  const origConsoleErr = console.error;
   console.error = function(...args){
     recordError('CONSOLE_ERR', args.map(a => typeof a === 'object' ? JSON.stringify(a) : String(a)).join(' '));
     origConsoleErr.apply(console, args);
@@ -233,7 +233,7 @@ function loop(now){
     fab.onclick = () => {
       if(typeof jEnd === 'function') jEnd();
       if(dbg.errors.length > 0){
-     console.log("ERRORS:", dbg.errors);
+        alert('CHYBY V HRE:\n\n' + dbg.errors.join('\n\n'));
       }
       panel.classList.toggle('open');
     };
@@ -397,7 +397,6 @@ function loop(now){
         recordError('STATE_NAN', `px=${p.x}, py=${p.y}, money=${S.money}, rate=${S.rate}`);
         verifyStateIntegrity(G);
       }
-      if(!isFinite(S.money)) S.money = 1000;
 
       dbg.lastUpgradeT += dt;
       if(dbg.lastUpgradeT >= 0.75){

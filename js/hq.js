@@ -285,6 +285,9 @@ function renderHQPanel(){
 }
 
 function openHQPanel(){
+  if(inMenu()) { document.getElementById('menu').style.display = 'none'; }
+  const hqEl = document.getElementById('hqPanel') || document.querySelector('.hq-panel') || document.getElementById('hq');
+  if(hqEl) hqEl.style.display = 'flex';
   if(!G) return; if(inMenu()) { document.getElementById('menu').style.display = 'none'; }
   if(typeof ensureTutorial === 'function' && role !== 'guest'){
     ensureTutorial().hqOpened = true;
