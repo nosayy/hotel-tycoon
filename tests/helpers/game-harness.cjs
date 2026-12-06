@@ -42,13 +42,14 @@ function seededRandom(seed){
   };
 }
 
-function createContext2d(){
-  const state = {};
+function createContext2d(canvasElement){
+  const state = {
+    canvas: canvasElement || { width: 1280, height: 720 }
+  };
   return new Proxy(state, {
     get(target, key){
       if(key in target) return target[key];
       if(key === 'measureText') return text => ({ width: String(text).length * 6 });
-      if(key === 'canvas') return { width: 0, height: 0 };
       if(key === 'createLinearGradient' || key === 'createRadialGradient' || key === 'createPattern') return () => ({ addColorStop(){} });
       if(key === 'getImageData') return (x, y, w, h) => ({ data: new Uint8ClampedArray(Math.max(1, w * h * 4)), width: w, height: h });
       return () => {};
@@ -64,7 +65,7 @@ function createElement(tag, id){
   const base = {
     tagName: String(tag || 'div').toUpperCase(), id: id || '', style: {}, dataset: {}, children: [], childNodes: [],
     textContent: '', innerHTML: '', value: '', checked: false, disabled: false, hidden: false, className: '',
-    width: 300, height: 150, clientWidth: 300, clientHeight: 150, offsetWidth: 300, offsetHeight: 150,
+    width: 1280, height: 720, clientWidth: 1280, clientHeight: 720, offsetWidth: 1280, offsetHeight: 720,
     scrollTop: 0, scrollHeight: 0,
     classList: {
       add: (...names) => names.forEach(name => classes.add(name)),
@@ -89,8 +90,8 @@ function createElement(tag, id){
     querySelectorAll: () => [],
     closest: () => null,
     contains: () => false,
-    getContext: () => createContext2d(),
-    getBoundingClientRect: () => ({ left: 0, top: 0, right: 300, bottom: 150, width: 300, height: 150, x: 0, y: 0 }),
+    getContext: () => createContext2d(base),
+    getBoundingClientRect: () => ({ left: 0, top: 0, right: 1280, bottom: 720, width: 1280, height: 720, x: 0, y: 0 }),
     focus(){}, blur(){}, click(){}, scrollIntoView(){},
     toDataURL: () => 'data:image/png;base64,',
     dispatchEvent(){ return true; }
