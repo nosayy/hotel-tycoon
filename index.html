@@ -117,6 +117,7 @@
         </div>
         <div id="quest"></div>
         <div id="bannersStack">
+          <div id="chapterBanner"></div>
           <div id="coopTaskBanner"></div>
           <div id="dailyChallengeBanner"></div>
           <div id="boostHud"></div>
@@ -168,13 +169,13 @@
       <button type="button" data-mobile-action="worldBtn">🌍 <span data-i18n="Výber hotela">Výber hotela</span></button>
       <button type="button" data-mobile-action="wardrobeBtn">👔 <span data-i18n="Šatník">Šatník</span></button>
     </div>
-      <div class="mobile-hud-section">
+    <div class="mobile-hud-section">
       <div class="mobile-hud-section-title" data-i18n="Všeobecné">Všeobecné</div>
       <button type="button" data-mobile-action="mute">🔊 <span data-i18n="Zvuk">Zvuk</span></button>
-        <button type="button" id="heatmapBtn" aria-pressed="false" data-i18n-aria-label="Heatmapa">🌡️ <span data-i18n="Heatmapa">Heatmapa</span></button>
-        <button type="button" id="postcardBtn" data-i18n-aria-label="Stiahnuť pohľadnicu">📸 <span data-i18n="Stiahnuť pohľadnicu">Stiahnuť pohľadnicu</span></button>
-        <button type="button" id="shortcutsBtn" data-i18n-aria-label="Klávesové skratky">⌨️ <span data-i18n="Klávesové skratky">Klávesové skratky</span></button>
-        <button type="button" id="contrastBtn" aria-pressed="false" data-i18n-aria-label="Vysoký kontrast">◐ <span data-i18n="Vysoký kontrast">Vysoký kontrast</span></button>
+      <button type="button" id="heatmapBtn" aria-pressed="false" data-i18n-aria-label="Heatmapa">🌡️ <span data-i18n="Heatmapa">Heatmapa</span></button>
+      <button type="button" id="postcardBtn" data-i18n-aria-label="Stiahnuť pohľadnicu">📸 <span data-i18n="Stiahnuť pohľadnicu">Stiahnuť pohľadnicu</span></button>
+      <button type="button" id="shortcutsBtn" data-i18n-aria-label="Klávesové skratky">⌨️ <span data-i18n="Klávesové skratky">Klávesové skratky</span></button>
+      <button type="button" id="contrastBtn" aria-pressed="false" data-i18n-aria-label="Vysoký kontrast">◐ <span data-i18n="Vysoký kontrast">Vysoký kontrast</span></button>
       <button type="button" data-mobile-action="menuBtn">⚙️ <span data-i18n="Hlavné menu">Hlavné menu</span></button>
     </div>
   </div>
@@ -225,6 +226,17 @@
   <div id="emoteBar"></div>
   <div id="up"></div>
 
+  <div id="tutorialPanel" hidden></div>
+
+  <dialog id="shortcutDialog">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+      <h3 style="margin:0" data-i18n="Klávesové skratky">Klávesové skratky</h3>
+      <button type="button" id="shortcutDialogClose" style="min-height:32px;padding:4px 8px;font-size:14px">✕</button>
+    </div>
+    <p data-i18n="Prispôsobte si ovládanie. Pohyb a Escape sú rezervované.">Prispôsobte si ovládanie. Pohyb a Escape sú rezervované.</p>
+    <div id="shortcutList"></div>
+  </dialog>
+
   <!-- Debug & Auto-Bot Panel (?debug=1) -->
   <button id="dbgFab" type="button" title="Otvoriť/Zatvoriť Debug konzolu" data-i18n-title="Otvoriť/Zatvoriť Debug konzolu">🐛 0</button>
   <div id="dbgPanel">
@@ -247,6 +259,7 @@
       <button id="dbgIntegrityBtn" type="button" style="background:#0284c7" data-i18n="🛡️ Test">🛡️ Test</button>
       <button id="dbgCopyBtn" type="button" style="background:#2563eb" data-i18n="📋 Výpis">📋 Výpis</button>
     </div>
+    <div id="dbgTools"></div>
     <div id="dbgLog"><span class="dbg-ok" data-i18n="✅ Žiadne chyby. Pripravené.">✅ Žiadne chyby. Pripravené.</span></div>
   </div>
 
@@ -413,7 +426,7 @@
     </div>
   </div>
 
-  <script src="vendor/peerjs.min.js?v=1.5.4" defer></script>
+  <script src="vendor/peerjs.min.js?v=1.5.4"></script>
   <script src="js/config.js?v=4.0.7"></script>
   <script src="js/config-layout.js?v=4.0.7"></script>
   <script src="js/config-builds.js?v=4.0.7"></script>
