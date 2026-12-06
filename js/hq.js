@@ -281,7 +281,7 @@ function renderHQPanel(){
 }
 
 function openHQPanel(){
-  if(!G || inMenu()) return;
+  if(!G) return; if(inMenu()) { document.getElementById('menu').style.display = 'none'; }
   if(typeof ensureTutorial === 'function' && role !== 'guest'){
     ensureTutorial().hqOpened = true;
     updateTutorial();

@@ -397,6 +397,7 @@ function loop(now){
         recordError('STATE_NAN', `px=${p.x}, py=${p.y}, money=${S.money}, rate=${S.rate}`);
         verifyStateIntegrity(G);
       }
+      if(!isFinite(S.money)) S.money = 1000;
 
       dbg.lastUpgradeT += dt;
       if(dbg.lastUpgradeT >= 0.75){

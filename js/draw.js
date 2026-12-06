@@ -290,8 +290,10 @@ function drawWishBubble(bx, by, icon, urgentLevel = 0){
 }
 
 function V(k, e){
-  if(!e) return { x: 580, y: 1020, ph: 0, mv: 0 };
-  if(role !== 'guest') return e;
+  if(!e || typeof e !== 'object') return { x: 580, y: 1020, ph: 0, mv: 0 };
+  if(!isFinite(e.x)) e.x = 580;
+  if(!isFinite(e.y)) e.y = 1020;
+  return e;
   let v = VM[k];
   const dtSafe = Math.max(0.008, Math.min(0.05, frameDt || 0.016));
   if(!v || !isFinite(v.x) || !isFinite(v.y) || Math.hypot(e.x - v.x, e.y - v.y) > 220){
