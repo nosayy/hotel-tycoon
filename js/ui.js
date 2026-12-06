@@ -1095,6 +1095,12 @@ function upUI(){
   if(activeGame && typeof checkAchievements === 'function') checkAchievements();
 
   /* Kapitoly sveta HUD */
+  const mStr = activeGame ? ('💵 $' + Math.floor(G.S.money).toLocaleString()) : '💵 $0';
+  if(mStr !== lastHudMoney){
+    lastHudMoney = mStr;
+    const hudM = $('hudMoney');
+    if(hudM) hudM.textContent = mStr;
+  }
   const curCh = activeGame && typeof getCurrentChapter === 'function' ? getCurrentChapter() : null;
   const chProg = activeGame && typeof getChapterObjectiveProgress === 'function' ? getChapterObjectiveProgress() : null;
   const chapterClaimed=!!(curCh && getWorldState().chapterClaimed && getWorldState().chapterClaimed[curCh.id]);
