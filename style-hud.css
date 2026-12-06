@@ -9,6 +9,7 @@
   pointer-events: none;
 }
 body.game-active #hudOverlay { display: flex; }
+body.game-active #menu { display: none !important; }
 
 .mobile-hud-menu-btn,
 .mobile-hud-menu {
