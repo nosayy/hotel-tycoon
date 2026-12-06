@@ -1,74 +1,5 @@
 const RATE_DECAY = 0.012;
 
-/* ===== POMOCNÉ PEŇAŽNÉ A ZÁCHRANNÉ FUNKCIE (zaručujú zápis a pripísanie financií) ===== */
-function moneyCat(amt, x, y, cat = 'events'){
-  if(!Number.isFinite(amt) || amt <= 0) return;
-  const val = Math.round(amt);
-  if(G && G.S){
-    G.S.money = (Number(G.S.money) || 0) + val;
-    if(G.S.stats) G.S.stats.earned = (G.S.stats.earned || 0) + val;
-    if(typeof recordIncome === 'function') recordIncome(cat, val);
-    else if(G.S.eco && G.S.eco.income){
-      G.S.eco.income[cat] = (G.S.eco.income[cat] || 0) + val;
-    }
-    if(typeof progQuest === 'function') progQuest('money', val);
-    if(typeof syncCoopMoney === 'function') syncCoopMoney();
-  }
-  if(typeof fx === 'function') fx(x, y, '+$' + val);
-  if(typeof burst === 'function') burst(x, y);
-  if(typeof snd === 'function') snd('cash', x, y);
-  if(G && Array.isArray(G.bl)){
-    G.bl.push({ x, y, t: 0, d: 0.65, v: val, cat, credited: true });
-  }
-}
-
-function pick(p, x, y, v, cat = 'rooms'){
-  if(!Number.isFinite(v) || v <= 0) return;
-  const val = Math.round(v);
-  if(G && G.S){
-    G.S.money = (Number(G.S.money) || 0) + val;
-    if(G.S.stats) G.S.stats.earned = (G.S.stats.earned || 0) + val;
-    if(typeof recordIncome === 'function') recordIncome(cat, val);
-    else if(G.S.eco && G.S.eco.income){
-      G.S.eco.income[cat] = (G.S.eco.income[cat] || 0) + val;
-    }
-    if(typeof progQuest === 'function') progQuest('money', val);
-    if(typeof syncCoopMoney === 'function') syncCoopMoney();
-  }
-  if(typeof fx === 'function') fx(x, y, '+$' + val);
-  if(typeof burst === 'function') burst(x, y);
-  if(typeof snd === 'function') snd('cash', x, y);
-  if(typeof vibe === 'function') vibe(20);
-  if(G && Array.isArray(G.bl)){
-    G.bl.push({ x, y, t: 0, d: 0.65, v: val, cat, credited: true });
-  }
-}
-
-function catchThiefReward(tx, ty){
-  if(!G || !G.th) return;
-  const recovered = (G.th.stole || 0) + (G.th.walletStole || 0);
-  const reward = 120 + recovered;
-  G.th = null;
-  moneyCat(reward, tx, ty, 'events');
-  if(G.S && G.S.stats) G.S.stats.thieves = (G.S.stats.thieves || 0) + 1;
-  if(typeof fx === 'function') fx(tx, ty - 30, t('🚨 ZLODEJ CHYTENÝ! +${amount}', { amount: reward }));
-}
-
-function getHygieneInspectionReward(){
-  const base = 220 + (G && G.hygiene ? (G.hygiene.streak || 0) * 60 : 0);
-  const mult = typeof getWorld === 'function' && getWorld() ? (getWorld().payMult || 1) : 1;
-  return Math.round(base * mult);
-}
-
-function recordInvestment(pay){
-  if(!G || !G.S || !Number.isFinite(pay) || pay <= 0) return;
-  if(typeof recordCapex === 'function') recordCapex(pay);
-  else if(G.S.eco){
-    if(!G.S.eco.investments) G.S.eco.investments = 0;
-    G.S.eco.investments += pay;
-  }
-}
-
 function spawnTrash(){
   if(!G) return;
   if(!Array.isArray(G.trash)) G.trash = [];
@@ -644,7 +575,7 @@ function sim(dt){
           if(S.stats) S.stats.cleaned = (S.stats.cleaned || 0) + 1;
           progQuest('clean', 1);
           if(typeof progCoopTask === 'function') progCoopTask('clean', 1);
-          if(typeof item === 'function') item(p, st.x, st.y);
+          item(p, st.x, st.y);
           spawnSparks(st.x, st.y, 10, 'star'); snd('clean', st.x, st.y);
         }
       }
@@ -658,13 +589,13 @@ function sim(dt){
           else{
             if(needsTowels && ((p.towels || 0) > 0 || (p.st || 0) > 0)){
               if((p.towels || 0) > 0) p.towels--; else p.st--;
-              S.towels = Math.min(10, (S.towels || 0) + 5); progQuest('wc', 1); if(typeof item === 'function') item(p, sh.x, sh.y); snd('pick');
+              S.towels = Math.min(10, (S.towels || 0) + 5); progQuest('wc', 1); item(p, sh.x, sh.y); snd('pick');
             }
             if(needsMop && ((p.towels || 0) > 0 || (p.st || 0) > 0)){
               if((p.towels || 0) > 0) p.towels--; else p.st--;
               sh.st = 0; if(S.stats) S.stats.cleaned = (S.stats.cleaned || 0) + 1; progQuest('clean', 1);
               if(typeof progCoopTask === 'function') progCoopTask('clean', 1);
-              if(typeof item === 'function') item(p, sh.x, sh.y); spawnSparks(sh.x, sh.y, 12, 'star'); snd('clean', sh.x, sh.y);
+              item(p, sh.x, sh.y); spawnSparks(sh.x, sh.y, 12, 'star'); snd('clean', sh.x, sh.y);
             }
           }
         }
@@ -719,6 +650,7 @@ function sim(dt){
       if(typeof progCoopTask === 'function') progCoopTask('bags', 1);
       spawnSparks(p.x, p.y - 12, 12, 'star');
       fx(p.x, p.y - 46, t('🧳 DORUČENÉ! +${amount}', { amount: rew }));
+      snd('cash', p.x, p.y);
     }
 
     if(handlingEvent){ /* riadené v tryPlayerHandleEvent */ }
@@ -802,7 +734,7 @@ function sim(dt){
             if(S.stats) S.stats.recycled = (S.stats.recycled || 0) + 1;
             S.rate = cl(S.rate + .06, 1, 5); progQuest('recycle', 1);
             if(typeof progCoopTask === 'function') progCoopTask('recycle', 1);
-            if(typeof item === 'function') item(p, RECYCLER_BINS[0], RECYCLER_BINS[1] - 6, 'recycle');
+            item(p, RECYCLER_BINS[0], RECYCLER_BINS[1] - 6, 'recycle');
             fx(RECYCLER_BINS[0], RECYCLER_BINS[1] - 42, bonus > 0 ? '♻️ EKO BONUS +⭐!' : '♻️ +⭐');
             vibe(25); snd('recycle', RECYCLER_BINS[0], RECYCLER_BINS[1] - 6);
           }else if(z === 'off'){ if(i === myId && !manualUpOpen && !upDismissed && !p.botMove){ manualUpOpen = true; renderUpgradesList(); } }
@@ -814,7 +746,7 @@ function sim(dt){
                 : false;
             if(!prompted && i === myId) serve(true);
           }
-          else if(z === 'wc' && (p.st || 0) > 0 && S.wp < 15){ p.st--; S.wp = Math.min(15, S.wp + 5); progQuest('wc', 1); if(typeof item === 'function') item(p, WC_PAPER_RACK[0], WC_PAPER_RACK[1]); snd('clean', WC_PAPER_RACK[0], WC_PAPER_RACK[1]); }
+          else if(z === 'wc' && (p.st || 0) > 0 && S.wp < 15){ p.st--; S.wp = Math.min(15, S.wp + 5); progQuest('wc', 1); item(p, WC_PAPER_RACK[0], WC_PAPER_RACK[1]); snd('clean', WC_PAPER_RACK[0], WC_PAPER_RACK[1]); }
           else if(z[0] === 'r'){
             const k = +z.slice(1), r = G.rooms[k];
             if(r.st === 2 && ((p.towels || 0) > 0 || (p.st || 0) > 0)){
@@ -823,7 +755,7 @@ function sim(dt){
               if(S.stats) S.stats.cleaned = (S.stats.cleaned || 0) + 1;
               progQuest('clean', 1);
               if(typeof progCoopTask === 'function') progCoopTask('clean', 1);
-              if(typeof item === 'function') item(p, getRoomPos(k)[0] - 35, getRoomPos(k)[1]);
+              item(p, getRoomPos(k)[0] - 35, getRoomPos(k)[1]);
               spawnSparks(getRoomPos(k)[0], getRoomPos(k)[1], 14, 'star'); snd('clean', getRoomPos(k)[0], getRoomPos(k)[1]);
             }
           }
@@ -868,20 +800,6 @@ function sim(dt){
   updateStaffSimulation(dt, S, stfAll, OB);
 
   G.fx.forEach(f => f.t += dt); G.fx = G.fx.filter(f => f.t < 1);
-
-  /* Bezpečné dokončenie letu mincí do počítadla */
-  G.bl.forEach(b => {
-    b.t += dt;
-    if(!b.credited && b.t >= (b.d || 0.65)){
-      b.credited = true;
-      if(G.S){
-        const val = Number(b.v) || 0;
-        G.S.money = (Number(G.S.money) || 0) + val;
-        if(G.S.stats) G.S.stats.earned = (G.S.stats.earned || 0) + val;
-        if(typeof recordIncome === 'function') recordIncome(b.cat || 'rooms', val);
-      }
-    }
-  });
-  G.bl = G.bl.filter(b => b.t < (b.d || 0.65));
+  G.bl.forEach(b => b.t += dt); G.bl = G.bl.filter(b => b.t < b.d);
   G.it.forEach(i => i.t += dt); G.it = G.it.filter(i => i.t < .45);
-      }
+}

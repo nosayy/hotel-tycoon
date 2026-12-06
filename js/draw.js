@@ -1165,7 +1165,8 @@ function drawRoomBadge(bx, by, text, bg = 'rgba(15,23,42,0.94)', fg = '#fde047',
 
 /* ===== Vrstva 3: Postavičky hráčov, hostí, personálu a vozidlá ===== */
 function drawPerson(px, py, shirtColor, walkPhase, moving, label, skinColor = '#fcd34d', pantsColor = '#1e293b', hatType = '', carry = {}, actIcon = '', outfitStyle = 0, characterKind = ''){
-  if(!Number.isFinite(px) || !Number.isFinite(py)) return;
+  if(px == null || py == null || !Number.isFinite(Number(px)) || !Number.isFinite(Number(py))) return;
+  px = Number(px); py = Number(py);
   const OL = '#1E140A';
   const motionTime = REDUCED_MOTION ? 0 : nowt() / 1000 + px * .013;
   const idleBob = !moving && !REDUCED_MOTION ? Math.sin(motionTime * 2.15) * 2.25 : 0;
