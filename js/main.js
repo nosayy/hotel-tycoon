@@ -213,17 +213,17 @@ function loop(now){
     if(lines.length) logEl.scrollTop = logEl.scrollHeight;
   }
 
-  window.addEventListener('error', e => {
-    const errText = `${e.message} (${e.filename ? e.filename.split('/').pop() : 'inline'}:${e.lineno})`;
-    recordError('JS_ERROR', errText);
-    alert('⚠️ CHYBA V HRE:\n' + errText);
-  });
-  window.addEventListener('unhandledrejection', e => {
-    const errText = e.reason && e.reason.message ? e.reason.message : String(e.reason);
-    recordError('PROMISE_ERR', errText);
-    alert('⚠️ CHYBA (PROMISE):\n' + errText);
-  });
-  const origConsoleErr = console.error;
+//   window.addEventListener('error', e => {
+//     const errText = `${e.message} (${e.filename ? e.filename.split('/').pop() : 'inline'}:${e.lineno})`;
+//     recordError('JS_ERROR', errText);
+//     alert('⚠️ CHYBA V HRE:\n' + errText);
+//   });
+//   window.addEventListener('unhandledrejection', e => {
+//     const errText = e.reason && e.reason.message ? e.reason.message : String(e.reason);
+//     recordError('PROMISE_ERR', errText);
+//     alert('⚠️ CHYBA (PROMISE):\n' + errText);
+//   });
+//   const origConsoleErr = console.error;
   console.error = function(...args){
     recordError('CONSOLE_ERR', args.map(a => typeof a === 'object' ? JSON.stringify(a) : String(a)).join(' '));
     origConsoleErr.apply(console, args);
@@ -232,9 +232,9 @@ function loop(now){
   if(fab){
     fab.onclick = () => {
       if(typeof jEnd === 'function') jEnd();
-      if(dbg.errors.length > 0){
-        alert('CHYBY V HRE:\n\n' + dbg.errors.join('\n\n'));
-      }
+//       if(dbg.errors.length > 0){
+//         alert('CHYBY V HRE:\n\n' + dbg.errors.join('\n\n'));
+//       }
       panel.classList.toggle('open');
     };
   }
