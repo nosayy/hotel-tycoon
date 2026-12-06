@@ -369,6 +369,7 @@ function moneyCat(v, px, py, cat = 'events'){
   const amt = Math.max(0, Math.round(v * eventMult));
   money(amt, px, py);
   recordIncome(cat, amt);
+  if(G && G.S) G.S.money = (G.S.money || 0) + amt;
   return amt;
 }
 

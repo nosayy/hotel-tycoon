@@ -264,6 +264,10 @@ function hqRenderCoop(content, worlds){
 }
 
 function renderHQPanel(){
+  if(!G) return;
+  if(!G.S) G.S = {};
+  if(!G.S.hq || typeof G.S.hq !== 'object') G.S.hq = typeof makeDefaultHQState === 'function' ? makeDefaultHQState() : { unlockedWorlds: { 0: true } };
+  if(!G || !G.S) return;
   const content = document.getElementById('hqContent');
   if(!content || !G || !G.S) return;
   content.innerHTML = '';
