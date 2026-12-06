@@ -155,3 +155,15 @@ Závislosti a prehliadač Playwright nainštaluj príkazmi `npm ci` a `npx playw
 - `npm test` – regresné testy hernej logiky.
 - `npm run test:e2e` – smoke testy v prehliadači.
 - `npm run test:all` – spustí obe sady testov.
+
+## Štruktúra projektu
+
+- `index.html` – jediná stránka; poradie `<script>` značiek určuje poradie načítania (globálne skripty, bez modulov).
+- `js/config*.js` – verzia, témy, rozloženie máp, stavby, kapitoly a pravidlá svetov.
+- `js/state*.js` – predvolený stav, migrácie, ukladanie, výzvy, personál, Co-op a akcie hráča.
+- `js/sim-*.js`, `js/economy.js`, `js/events.js`, `js/guests.js`, `js/nav.js` – simulácia.
+- `js/draw*.js` – Canvas vykresľovanie (efekty, interiéry, statické pozadie, postavy, hlavná slučka kreslenia).
+- `js/ui*.js`, `js/hq.js`, `js/lang*.js` – rozhranie, panely a preklady.
+- `js/main-loop.js`, `js/bot.js`, `js/main.js` – herná slučka, debug/auto-bot (`?debug=1`, `?bot=1`) a štart.
+- `style*.css`, `touch.css` – štýly; `sw.js` – offline cache (zoznam súborov držať v súlade s `index.html`).
+- `tests/helpers/game-harness.cjs` – simulované prostredie pre unit testy (`createGame`).
