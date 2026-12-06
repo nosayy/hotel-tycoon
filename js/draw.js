@@ -1830,12 +1830,12 @@ function draw(dt = 0.016){
     atr: { col: '#f97316', hat: 'tie', lbl: 'Východné krídlo' },
     plm: { col: '#0284c7', hat: 'cap', lbl: 'Inštalatér' }
   };
-  if(Array.isArray(G.st)){
-    G.st.forEach((n, idx) => {
+  if(Array.isArray(G.npc)){
+    G.npc.forEach((n, idx) => {
       if(!n) return;
-      const vn = V('st_' + (n.id || idx), n);
-      const m = NPC_META[n.type || n.t || n.role] || { col: '#0284c7', hat: 'tie', lbl: n.name || 'Personál' };
-      const carry = { st: n.st || 0, towels: n.towels || 0, food: n.food || 0, trash: n.trash || 0, bagRoom: n.bagRoom };
+      const vn = V('npc_' + (n.k || 'st') + (n.i !== undefined ? n.i : idx), n);
+      const m = NPC_META[n.k] || { col: '#0284c7', hat: 'tie', lbl: 'Personál' };
+      const carry = { st: n.carry || 0, towels: n.towels || 0, food: n.food || 0, trash: n.trash || 0, bagRoom: n.bagRoom };
       ents.push({ y: vn.y, fn: () => drawPerson(vn.x, vn.y, m.col, vn.w || 0, !!(n.mv || n.walk), m.lbl, '#fed7aa', '#1e293b', m.hat, carry, n.act || '', 0, 'staff') });
     });
   }
