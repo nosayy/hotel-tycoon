@@ -133,7 +133,7 @@ function sim(dt){
           ? getScaledFine(110)
           : Math.min(Math.floor(S.money), Math.round(110 * getWorld().payMult));
         S.money -= fine;
-        if(typeof recordExpense === 'function') recordExpense('cleaning', fine);
+        if(typeof recordExpense === 'function') recordExpense('cleaning', fine, true);
         S.rate = cl(S.rate - .18, 1, 5);
         addGuestReview(false);
         snd('alarm');

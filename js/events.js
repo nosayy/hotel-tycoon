@@ -48,7 +48,7 @@ function getEventBannerText(){
 
 function getRepairCostForEvent(ev){
   if(!ev || !G) return 0;
-  const repairCosts = { blackout: 240, water: 210, fire: 420, medical: 180 };
+  const repairCosts = { blackout: 60, water: 55, fire: 100, medical: 45 };
   const repairBase = repairCosts[ev.type] || 220;
   return typeof getScaledFine === 'function'
     ? Math.min(Math.floor(G.S.money), getScaledFine(repairBase))
@@ -68,7 +68,7 @@ function completeDynamicEventSuccess(ev, px, py){
   const actualRepairCost = Math.min(Math.floor(G.S.money), repairCost);
   if(actualRepairCost > 0){
     G.S.money -= actualRepairCost;
-    if(typeof recordExpense === 'function') recordExpense(repairCategory, actualRepairCost);
+    if(typeof recordExpense === 'function') recordExpense(repairCategory, actualRepairCost, true);
   }
   let rew = typeof getScaledTaskReward === 'function'
     ? getScaledTaskReward(ev.reward || 120, 18)
@@ -119,7 +119,7 @@ function failDynamicEvent(ev){
         : ev.type === 'water'
           ? 'water'
           : ev.type === 'fire' ? 'repairs' : 'maint';
-      recordExpense(fineCategory, fine);
+      recordExpense(fineCategory, fine, true);
     }
   }
   G.S.rate = cl(G.S.rate - (ev.repLoss || 0.14), 1, 5);

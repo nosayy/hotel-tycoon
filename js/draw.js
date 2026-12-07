@@ -1861,7 +1861,9 @@ function draw(dt = 0.016){
 
   (G.p || []).forEach((pl, idx) => {
     if(!pl) return;
-    if(idx === 1 && !net && !G.local2) return;
+    if(idx === 1 && role === 'solo') return;
+    const remoteOffline=!!net && idx!==myId && !connected();
+    if(remoteOffline) return;
     const vp = (role === 'guest' && idx !== myId && VM['p' + idx]) ? VM['p' + idx] : pl;
     const pCol = idx === 0 ? '#2563eb' : '#ec4899';
     const pHat = idx === 0 ? 'cap' : 'beanie';

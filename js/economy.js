@@ -12,6 +12,7 @@ function ensureEcoState(){
   else Object.keys(def.expense).forEach(k => { if(!isFinite(G.S.eco.expense[k])) G.S.eco.expense[k] = 0; });
   if(!isFinite(G.S.eco.billTimer)) G.S.eco.billTimer = 25;
   if(!Number.isFinite(G.S.eco.investments) || G.S.eco.investments < 0) G.S.eco.investments = 0;
+  if(!Number.isFinite(G.S.eco.eventCosts) || G.S.eco.eventCosts < 0) G.S.eco.eventCosts = 0;
   return G.S.eco;
 }
 
@@ -352,11 +353,13 @@ function recordIncome(cat, amt){
   eco.income[key] += Math.round(amt);
 }
 
-function recordExpense(cat, amt){
+function recordExpense(cat, amt, isEventCost = false){
   const eco = ensureEcoState();
   if(!eco || !isFinite(amt) || amt <= 0) return;
   const key = (cat in eco.expense) ? cat : 'maint';
   eco.expense[key] += Math.round(amt);
+  /* Opravy a pokuty z udalostí sú mimo prevádzkového výsledku, tak ako odmeny za udalosti. */
+  if(isEventCost) eco.eventCosts = (eco.eventCosts || 0) + Math.round(amt);
 }
 
 function recordInvestment(amount){
@@ -369,7 +372,6 @@ function moneyCat(v, px, py, cat = 'events'){
   const amt = Math.max(0, Math.round(v * eventMult));
   money(amt, px, py);
   recordIncome(cat, amt);
-  if(G && G.S) G.S.money = (G.S.money || 0) + amt;
   return amt;
 }
 
@@ -392,7 +394,7 @@ function getEcoTotals(){
     totalIn: Math.round(totalIn),
     totalOut: Math.round(totalOut),
     netProfit: Math.round(totalIn - totalOut),
-    operatingProfit: Math.round(totalIn - (eco.income.events || 0) - totalOut),
+    operatingProfit: Math.round(totalIn - (eco.income.events || 0) - (totalOut - Math.min(totalOut, eco.eventCosts || 0))),
     investments: Math.round(eco.investments || 0),
     cashFlow: Math.round(totalIn - totalOut - (eco.investments || 0)),
     occPct: getRoomOccupancyPct()

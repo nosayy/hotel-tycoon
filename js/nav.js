@@ -27,7 +27,8 @@ const NAV_NODES = [
   [1850, 1205], /* 58: Cesta k parkovisku východ */
   [1230, 200],  /* 59: Zimná záhrada */
   [1445, 640],  /* 60: Stredová spojovacia chodba do Východného krídla */
-  [1445, 246], [1850, 246], [1445, 467], [1850, 467], [1445, 682], [1850, 682], [1445, 897], [1850, 897] /* 61 - 68: Chodby v medzerách medzi miestnosťami */
+  [1445, 246], [1850, 246], [1445, 467], [1850, 467], [1445, 682], [1850, 682], [1445, 897], [1850, 897], /* 61 - 68: Chodby v medzerách medzi miestnosťami */
+  [1660, 1131] /* 69: Chodba nad južnou stenou pri Kongresovej sále (pred stenou y=1148) */
 ];
 
 const NAV_EDGES = [
@@ -44,10 +45,10 @@ const NAV_EDGES = [
   /* Bezpečné prepojenia Východného krídla (obchádzajú stenu Heliportu) */
   [35,45],[45,59],[59,46],[45,38],[38,47],[39,48],
   [37,60],[60,48],[60,49],               /* Hlavný stredový prechod popri Sky Bare */
-  [44,56],[56,50],[56,57],[57,58],       /* Spodná chodba popod Heliport k parkovisku */
+  [44,56],[56,50],[56,69],[0,57],[57,58],/* Chodba nad stenou k Sále + vonkajšia cesta k parkovisku (hrana 56-57 viedla cez stenu) */
   [46,47],[47,48],[48,49],[49,50],
   [46,61],[61,62],[62,51],[62,52],[47,63],[63,64],[64,52],[64,53],[48,65],[65,66],[66,53],[66,54],[49,67],[67,68],[68,54],[68,55],[61,47],[63,48],[65,49],[67,50],
-  [51,52],[52,53],[53,54],[54,55],[55,58]
+  [51,52],[52,53],[53,54],[54,55]
 ];
 
 const NAV_ADJ = NAV_NODES.map(() => []);

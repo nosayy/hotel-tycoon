@@ -138,18 +138,6 @@ function getGuestExitDestination(g){
     : { entry: [580, 1095], target: [580, 1225] };
 }
 
-function spawnTrash(){
-  if(!Array.isArray(G.trash)) G.trash = [];
-  if(G.trash.length >= 10) return;
-  const cands = TRASH_SPOTS.filter(([tx, ty]) => {
-    if(ty < 480 && nrooms() < 2) return false;
-    return !G.trash.some(t => Math.hypot(t.x - tx, t.y - ty) < 42);
-  });
-  if(!cands.length) return;
-  const spot = cands[Math.floor(Math.random() * cands.length)], kinds = ['can', 'cup', 'box'];
-  G.trash.push({ id: nid++, x: spot[0] + (Math.random() - .5) * 18, y: spot[1] + (Math.random() - .5) * 10, k: kinds[Math.floor(Math.random() * kinds.length)] });
-}
-
 function catchThiefReward(cx, cy){
   if(!G || !G.th) return;
   const rec = Math.max(0, Math.round(G.th.stole || 0));

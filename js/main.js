@@ -393,6 +393,13 @@ function loop(now){
       if(!G || !G.p || !G.p[0]) return;
       const p = G.p[0], S = G.S, ws = getWorldState();
 
+      /* Bot odpovedá na check-in minihru ako šikovný hráč (inak by recepcia bez AI personálu nikdy nefungovala). */
+      if(document.body.classList.contains('modal-checkin') && typeof getCheckinChallenge === 'function'){
+        const ck = getCheckinChallenge();
+        if(ck){ doCheckinAnswer(ck.room, 'bot_ck_' + (++gseq)); }
+        closeCheckinMinigame();
+      }
+
       if(!isFinite(p.x) || !isFinite(p.y) || !isFinite(S.money) || !isFinite(S.rate)){
         recordError('STATE_NAN', `px=${p.x}, py=${p.y}, money=${S.money}, rate=${S.rate}`);
         verifyStateIntegrity(G);
