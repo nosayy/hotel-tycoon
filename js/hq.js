@@ -303,6 +303,9 @@ function openHQPanel(){
 
 function closeHQPanel(){
   document.body.classList.remove('hq-open');
+  /* openHQPanel() nastavuje inline display:flex – bez resetu by panel po zatvorení ostal viditeľný */
+  const hqEl = document.getElementById('hqPanel');
+  if(hqEl) hqEl.style.display = '';
 }
 
 document.getElementById('hqClose').onclick = closeHQPanel;
