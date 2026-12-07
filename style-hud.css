@@ -39,6 +39,7 @@ body.game-active #menu { display: none !important; }
   white-space: nowrap;
 }
 .pill-money { background: linear-gradient(180deg, #7fe85a 0%, #26a31a 100%); color: #fff; border-color: var(--ink); }
+.pill-res   { background: linear-gradient(180deg, #c4b5fd 0%, #7c3aed 100%); color: #fff; }
 .pill-rate  { background: linear-gradient(180deg, #ffe066 0%, #f59e0b 100%); color: #5a2a00; text-shadow: 0 1px 0 rgba(255, 255, 255, 0.5); }
 
 .icon-btn, .zoom-btn {
