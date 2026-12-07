@@ -738,7 +738,7 @@ const sessionTag = Math.random().toString(36).slice(2, 6);
 let connecting = false, autoRetry = false, gotFirstState = false, userPausedInMenu = false;
 let upDismissed = false, manualUpOpen = false, lastWorldSig = '', lastWardrobeSig = '', frameDt = 0.016;
 let mapPins = [], sprintLocal = { active: 0, cd: 0 }, homeLocal = { cd: 0 };
-let lastHudMoney = '', lastHudRate = '', lastHudWorld = '', lastQuestStr = '', lastNetSt = '';
+let lastHudMoney = '', lastHudRate = '', lastHudWorld = '', lastHudRes = '', lastQuestStr = '', lastNetSt = '';
 const VM = {};
 let debugSimSpeed = 1;
 

@@ -862,6 +862,7 @@ $('worldClose').onclick = () => document.body.classList.remove('modal-world');
 $('wardrobeBtn').onclick = () => { if(!G || inMenu()) return; jEnd(); manualUpOpen = false; lastWardrobeSig = ''; renderWardrobeModal(); document.body.classList.add('modal-wardrobe'); };
 $('wardrobeClose').onclick = () => document.body.classList.remove('modal-wardrobe');
 $('reviewsBtn').onclick = () => { if(!G || inMenu()) return; jEnd(); manualUpOpen = false; renderReviewsModal(); document.body.classList.add('modal-reviews'); };
+if($('hudRes')) $('hudRes').onclick = () => { if(!G || inMenu()) return; const wb = $('worldBtn'); if(wb) wb.click(); };
 $('hudRate').onclick = () => { if(!G || inMenu()) return; jEnd(); manualUpOpen = false; renderReviewsModal(); document.body.classList.add('modal-reviews'); };
 $('reviewsClose').onclick = () => document.body.classList.remove('modal-reviews');
 $('statsBtn').onclick = () => { if(!G || inMenu()) return; jEnd(); manualUpOpen = false; renderStatsModal(); document.body.classList.add('modal-stats'); };
@@ -1100,6 +1101,29 @@ function upUI(){
     lastHudMoney = mStr;
     const hudM = $('hudMoney');
     if(hudM) hudM.textContent = mStr;
+  }
+  /* Hodnotenie hotela a ikona aktuálneho sveta v HUD (predtým sa nikdy neaktualizovali a ostali na ⭐ 3.0 / 🏙️) */
+  const rateStr = '⭐ ' + (activeGame && Number.isFinite(G.S.rate) ? G.S.rate.toFixed(1) : '3.0');
+  if(rateStr !== lastHudRate){
+    lastHudRate = rateStr;
+    const hudR = $('hudRate');
+    if(hudR) hudR.textContent = rateStr;
+  }
+  const worldDef = activeGame && typeof getWorld === 'function' ? getWorld() : null;
+  const worldStr = worldDef ? worldDef.icon : '🏙️';
+  if(worldStr !== lastHudWorld){
+    lastHudWorld = worldStr;
+    const hudW = $('hudWorld');
+    if(hudW){ hudW.textContent = worldStr; hudW.title = worldDef ? t(worldDef.name) : ''; }
+  }
+  /* Špeciálna mena aktuálneho sveta (Kontakty, Slnečné body, Energia…) vedľa peňazí */
+  const resDef = worldDef && worldDef.resource ? worldDef.resource : null;
+  const resAmt = activeGame && resDef ? Math.floor(Number(getWorldState().resource) || 0) : 0;
+  const resStr = (resDef ? resDef.icon : '🤝') + ' ' + resAmt.toLocaleString();
+  if(resStr !== lastHudRes){
+    lastHudRes = resStr;
+    const hudRes = $('hudRes');
+    if(hudRes){ hudRes.textContent = resStr; hudRes.title = resDef ? t(resDef.name) : ''; }
   }
   const curCh = activeGame && typeof getCurrentChapter === 'function' ? getCurrentChapter() : null;
   const chProg = activeGame && typeof getChapterObjectiveProgress === 'function' ? getChapterObjectiveProgress() : null;
