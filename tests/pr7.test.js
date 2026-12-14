@@ -127,6 +127,17 @@ test('PR7.2: Co-op smooths player movement and applies host NPC positions on gue
   assert.match(draw,/const remoteOffline=!!net && idx!==myId && !connected\(\)/);
 });
 
+test('PR7.2: remote guest and NPC render positions interpolate smoothly', () => {
+  const game=createGame(), run=game.run;
+  run("clearVisualCache();frameDt=0.016;const entity={x:100,y:200,ph:0,mv:0};V('interpolation-regression',entity)");
+  const first=JSON.parse(run("JSON.stringify(VM['interpolation-regression'])"));
+  assert.deepEqual(first,{x:100,y:200,ph:0,mv:0});
+  run("entity.x=200;entity.y=300;V('interpolation-regression',entity)");
+  const next=JSON.parse(run("JSON.stringify(VM['interpolation-regression'])"));
+  assert.ok(next.x>100&&next.x<200, `expected interpolated x between 100 and 200, got ${next.x}`);
+  assert.ok(next.y>200&&next.y<300, `expected interpolated y between 200 and 300, got ${next.y}`);
+});
+
 test('PR7.2: important new save, tutorial and calendar text is translated in all languages', () => {
   const game=createGame();
   const keys=[
