@@ -3,7 +3,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const { expect, test } = require('@playwright/test');
-const { createGame } = require('./helpers/game-harness.cjs');
+const { createGame } = require('../helpers/game-harness.cjs');
 
 const WORLD_IDS = ['city', 'beach', 'ski', 'palace', 'futuristic', 'safari'];
 
