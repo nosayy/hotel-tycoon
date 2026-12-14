@@ -24,8 +24,8 @@ test("menu, language switching, changelog, and solo game startup work", async ({
     const challenge = getDailyChallenge();
     G.S.stats[challenge.stat] = challenge.baseline + challenge.target;
   });
-  await expect(page.locator(".daily-challenge-claim")).toBeVisible();
-  await page.locator(".daily-challenge-claim").click();
+  await expect(page.locator("#dailyChallengeBanner .daily-challenge-claim")).toBeVisible();
+  await page.locator("#dailyChallengeBanner .daily-challenge-claim").click();
   await expect(page.locator("#dailyChallengeBanner")).toContainText(
     "Daily challenge completed",
   );
