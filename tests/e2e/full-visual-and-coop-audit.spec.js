@@ -115,7 +115,7 @@ test('mobile menu, vehicle visibility and six biome snapshots', async ({ page })
     if(G.bus) G.bus.active = false;
     camX = 580; camY = 1100; targetZoom = camZoom = 1;
     draw(0.016);
-    const metrics = window.__hotelVisualAudit.vehicles[0];
+    const metrics = vehicleVisualAudit[0];
     const rect = cv.getBoundingClientRect(), dpr = cv.width / rect.width;
     const px = (worldX, worldY) => [
       Math.max(0, Math.min(cv.width - 1, Math.round((rect.width / 2 + (worldX - camX) * camZoom) * dpr))),
