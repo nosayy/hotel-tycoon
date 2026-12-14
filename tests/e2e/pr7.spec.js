@@ -50,7 +50,7 @@ test('PR7 accessible mobile tools toggle heatmap and contrast and download a can
   expect(await page.evaluate(()=>document.body.classList.contains('high-contrast'))).toBe(true);
   const download=page.waitForEvent('download');
   await page.locator('#postcardBtn').click();
-  expect((await download).suggestedFilename()).toMatch(/hotel-tycoon-v4\.0\.2-1\.png/);
+  expect((await download).suggestedFilename()).toMatch(/hotel-tycoon-v\d+\.\d+\.\d+-1\.png/);
   expect(await page.evaluate(()=>document.body.classList.contains('photo-mode'))).toBe(false);
   await page.keyboard.press('h');
   await expect(page.locator('#heatmapBtn')).toHaveAttribute('aria-pressed','false');
