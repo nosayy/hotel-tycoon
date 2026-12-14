@@ -86,6 +86,7 @@ test('PR7 shortcut remapping persists and accepts no movement keys',async({page}
   await page.keyboard.press('j');await expect(field).toHaveValue('KeyJ');
   await page.keyboard.press('Escape');
   await expect(page.locator('#shortcutDialog')).not.toBeVisible();
+  await expect(page.locator('#c')).toBeFocused();
   await page.keyboard.press('j');
   expect(await page.evaluate(()=>heatmapEnabled)).toBe(true);
   await page.reload({waitUntil:'domcontentloaded'});
