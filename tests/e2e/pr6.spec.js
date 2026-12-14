@@ -68,9 +68,10 @@ test('PR6 debug buttons operate on mobile and reject guest actions', async ({pag
   const errors=[];page.on('pageerror',e=>errors.push(e.message));
   await boot(page,'?debug=1');
   await page.locator('#dbgFab').click();
+  const startingMoney = await page.evaluate(()=>G.S.money);
   await page.locator('#dbgAmount').fill('100');
   await page.locator('[data-debug-action="money"]').click();
-  expect(await page.evaluate(()=>G.S.money)).toBe(100);
+  expect(await page.evaluate(()=>G.S.money)).toBe(startingMoney + 100);
   await page.locator('[data-debug-action="resources"]').click();
   expect(await page.evaluate(()=>G.S.worlds.map(w=>w.resource))).toEqual([100,100,100,100,100,100]);
   await page.locator('#dbgBranch').selectOption('1');
