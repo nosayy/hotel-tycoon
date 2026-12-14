@@ -80,7 +80,7 @@ const server = http.createServer((request, response) => {
     return;
   }
 
-  const mockNetwork = pathname.match(/^\/__mocknet\/(\d{4})$/);
+  const mockNetwork = pathname.match(/^\/__mocknet\/(\d{8})$/);
   if (mockNetwork) {
     handleMockNetwork(
       request,
