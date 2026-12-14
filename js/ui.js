@@ -1465,7 +1465,7 @@ function openShortcutSettings(){
   });
   const help=document.createElement('p');help.textContent=t('Vyber pole a stlač kláves. Pohyb a Escape sú rezervované.');dialog.appendChild(help);
   const close=document.createElement('button');close.textContent=t('Zavrieť');close.onclick=()=>dialog.close();dialog.appendChild(close);
-  dialog.addEventListener('close', () => cv.focus(), { once: true });
+  dialog.addEventListener('close', () => requestAnimationFrame(() => cv.focus()), { once: true });
   dialog.showModal();
 }
 if($('shortcutsBtn'))$('shortcutsBtn').onclick=openShortcutSettings;
