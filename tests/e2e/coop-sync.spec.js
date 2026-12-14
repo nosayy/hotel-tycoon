@@ -19,7 +19,7 @@ test("mock co-op syncs host purchases across isolated browser contexts", async (
     await host.goto("/?mocknet=1");
     await host.locator("#bh").click();
     await expect(host.locator("#bs")).toBeVisible();
-    const match = (await host.locator("#msg").textContent()).match(/\b\d{4}\b/);
+    const match = (await host.locator("#msg").textContent()).match(/\b\d{8}\b/);
     expect(match).not.toBeNull();
     const roomCode = match[0];
     await host.locator("#bs").click();
