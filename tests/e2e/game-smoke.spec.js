@@ -26,9 +26,9 @@ test("menu, language switching, changelog, and solo game startup work", async ({
   });
   await expect(page.locator("#dailyChallengeBanner .daily-challenge-claim")).toBeVisible();
   await page.locator("#dailyChallengeBanner .daily-challenge-claim").click();
-  await expect(page.locator("#dailyChallengeBanner")).toContainText(
-    "Daily challenge completed",
-  );
+  await expect(page.locator("#dailyChallengeBanner .daily-challenge-claim")).toHaveCount(0);
+  expect(await page.evaluate(() => getDailyChallenge().claimed)).toBe(true);
+  await expect(page.locator("#dailyChallengeBanner")).toBeHidden();
   await page.locator("#reviewsBtn").click();
   await expect(page.locator("#reviewsModal")).toBeVisible();
   await expect(pageErrors).toEqual([]);
