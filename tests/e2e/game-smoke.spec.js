@@ -144,7 +144,7 @@ test("mobile viewport keeps touch controls and management HUD usable", async ({
   await page.locator("#mobileHudMenuBtn").click();
   await expect(page.locator("#mobileHudMenu")).toBeVisible();
   await expect(page.locator(".mobile-hud-title")).toHaveText("Ponuka hotela");
-  await expect(page.locator(".mobile-hud-section-title")).toHaveCount(3);
+  await expect(page.locator(".mobile-hud-section-title")).toHaveCount(4);
   await page.locator("[data-mobile-action='staffBtn']").click();
   await expect(page.locator("#mobileHudMenu")).toBeHidden();
   await expect(page.locator("#staffModal")).toBeVisible();
