@@ -32,8 +32,9 @@ test('PR6 mobile tutorial follows construction, staff, chapter and HQ', async ({
   await page.evaluate(() => { getWorldState().built=1; upUI(); });
   await expect(page.locator('#tutorialPanel')).toContainText('Tutoriál 2/4');
   await page.locator('#tutorialAction').click();
-  await expect(page.locator('#staffModal')).toBeVisible();
-  await page.locator('#staffClose').click();
+  await expect(page.locator('body')).toHaveClass(/up-open/);
+  expect(await page.evaluate(() => activeUpTab)).toBe('hire');
+  await page.locator('#upClose').click();
   await page.evaluate(() => { G.S.staff.rec=1; upUI(); });
   await expect(page.locator('#tutorialPanel')).toContainText('Tutoriál 3/4');
   await page.evaluate(() => {
