@@ -435,3 +435,67 @@ test("co-op guest can hire staff and upgrade AI through the management UI", asyn
   }
 });
 
+test("co-op guest can equip outfits and themes and claim daily and chapter rewards", async ({ browser }) => {
+  const hostContext = await browser.newContext();
+  const clientContext = await browser.newContext();
+  const host = await hostContext.newPage();
+  const client = await clientContext.newPage();
+
+  try {
+    await host.goto("/?mocknet=1");
+    await host.locator("#bh").click();
+    await expect(host.locator("#bs")).toBeVisible();
+    const roomCode = (await host.locator("#msg").textContent()).match(/\b\d{8}\b/)?.[0];
+    expect(roomCode).toBeTruthy();
+    await host.locator("#bs").click();
+    await expect(host.locator("#menu")).toBeHidden();
+
+    await client.goto("/?mocknet=1");
+    await client.locator("#code").fill(roomCode);
+    await client.locator("#bj").click();
+    await expect(client.locator("#st")).toContainText("Co-op", { timeout: 5000 });
+
+    await host.evaluate(() => {
+      G.S.ownedOutfits = ['manager', 'chef'];
+      G.S.achievements.claimed.perfect_hotel = true;
+      G.S.outfit[1] = 'manager';
+      const challenge = getDailyChallenge();
+      G.S.stats[challenge.stat] = Math.max(Number(G.S.stats[challenge.stat]) || 0, Number(challenge.baseline) || 0) + challenge.target;
+      G.S.stats.guests = Math.max(G.S.stats.guests || 0, 8);
+      getDailyChallenge();
+      getWorldState(0).built = 4;
+      upUI();
+    });
+
+    await expect.poll(() => client.evaluate(() => G.S.ownedOutfits.includes('chef'))).toBe(true);
+    await client.locator("#wardrobeBtn").click();
+    const chefRow = client.locator("#wardrobeList .item-row").filter({ hasText: "Šéfkuchár" });
+    const equipChef = chefRow.getByRole("button", { name: "Obliecť" });
+    await expect(equipChef).toBeVisible({ timeout: 5000 });
+    await equipChef.click({ timeout: 5000 });
+    await expect.poll(() => host.evaluate(() => G.S.outfit[1])).toBe("chef");
+    await client.locator("#wardrobeClose").click();
+
+    await client.locator("#achBtn").click();
+    await client.locator("#achTabTheme").click();
+    const goldThemeRow = client.locator("#achBody .item-row").filter({ hasText: "Kráľovské zlato" });
+    const equipGold = goldThemeRow.getByRole("button", { name: "Nastaviť" });
+    await expect(equipGold).toBeVisible({ timeout: 5000 });
+    await equipGold.click({ timeout: 5000 });
+    await expect.poll(() => host.evaluate(() => G.S.theme)).toBe("gold");
+    await client.locator("#achClose").click();
+
+    const dailyClaim = client.locator("#dailyChallengeBanner .daily-challenge-claim");
+    await expect(dailyClaim).toBeVisible({ timeout: 10000 });
+    await dailyClaim.click({ timeout: 5000 });
+    await expect.poll(() => host.evaluate(() => G.S.dailyChallenge.claimed)).toBe(true);
+
+    const chapterClaim = client.locator("#chapterBanner .daily-challenge-claim");
+    await expect(chapterClaim).toBeVisible({ timeout: 10000 });
+    await chapterClaim.click({ timeout: 5000 });
+    await expect.poll(() => host.evaluate(() => getWorldState(0).chapterClaimed.city_1)).toBe(true);
+  } finally {
+    await Promise.all([hostContext.close(), clientContext.close()]);
+  }
+});
+
