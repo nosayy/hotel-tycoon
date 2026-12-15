@@ -653,7 +653,7 @@ test("wedding room checkout records attendance", () => {
     "wedding attendance must be recorded before an optional post-checkout attraction");
   const eventsSource = fs.readFileSync(path.join(__dirname, "..", "js", "events.js"), "utf8");
   assert.match(eventsSource, /type: 'wedding', batchId, total: cnt, served: 0, rem: 180, max: 180/);
-  assert.match(eventsSource, /canStartWedding\(weddingFreeRooms, G\.q\.length, G\.bus \? G\.bus\.state : 'idle'\)/, "wedding eligibility must use the shared capacity and bus-state gate");
+  assert.match(eventsSource, /canStartWedding\(weddingFreeRooms, weddingQueueLength, weddingBusState\)/, "wedding eligibility must use the shared capacity and bus-state gate");
   assert.match(eventsSource, /k < Math\.min\(3, weddingFreeRooms\)/, "wedding batch size must not exceed free room capacity");
 });
 
