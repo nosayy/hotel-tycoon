@@ -126,6 +126,21 @@ test("corridor pathfinding does not invent a route across disconnected nodes", (
   })()`), 0);
 });
 
+test("entity navigation refuses to fabricate a route when corridors are disconnected", () => {
+  const run = createGame();
+  assert.equal(run(`(() => {
+    const original = NAV_ADJ.map(list => list.slice());
+    NAV_ADJ.forEach((list, index) => { NAV_ADJ[index] = []; });
+    clearNavCache();
+    const route = buildEntityPath({ x: NAV_NODES[0][0], y: NAV_NODES[0][1] }, {
+      entry: NAV_NODES[1], door: [600, 900], target: [620, 900], zone: 'r0'
+    });
+    NAV_ADJ.forEach((list, index) => { NAV_ADJ[index] = original[index]; });
+    clearNavCache();
+    return route.length;
+  })()`), 0);
+});
+
 test("corridor navigation edges avoid the active collision geometry", () => {
   const run = createGame();
   const blocked = run(`(() => {
