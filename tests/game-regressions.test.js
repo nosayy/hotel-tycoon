@@ -1583,6 +1583,20 @@ test("co-op stops retrying after the global attempt limit", () => {
   );
 });
 
+test("passive hotel rating decay uses game-minute units", () => {
+  const run = createGame();
+  assert.equal(run("RATE_DECAY"), 0.0002);
+  const afterMinute = run(`(() => {
+    let rating = 4.5;
+    for(let i = 0; i < 1200; i++){
+      const dt = 0.05;
+      rating = Math.max(1, rating - RATE_DECAY * 1.4 * (rating - 1) * dt);
+    }
+    return rating;
+  })()`);
+  assert.ok(afterMinute > 4.4 && afterMinute < 4.5, `rating after one minute: ${afterMinute}`);
+});
+
 test("home teleport cooldown expires as simulation time advances", () => {
   const run = createGame();
   assert.equal(
