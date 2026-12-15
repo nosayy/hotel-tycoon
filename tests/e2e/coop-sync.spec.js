@@ -339,7 +339,7 @@ test("co-op guest HUD actions sync teleport, ping, emote, sprint and inventory t
     await expect(emote).toBeVisible();
     const emoteText = await emote.textContent();
     await emote.click();
-    await expect.poll(() => host.evaluate(text => G.bubbles.some(bubble => bubble.pid === 1 && bubble.text === text), emoteText))
+    await expect.poll(() => host.evaluate(text => chatBubbles.some(bubble => bubble.pid === 1 && bubble.text === text), emoteText))
       .toBe(true);
 
     await client.locator("#sprintBtn").click();
