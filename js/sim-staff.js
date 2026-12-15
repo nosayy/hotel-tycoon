@@ -224,16 +224,16 @@ function updateStaffSimulation(dt, S, stfAll, OB){
       const hasLif = (stf.lif || 0) > 0;
       const needSupply = allowHyg && ((S.wp <= 4) || G.wcStalls.some(s => s.dirty));
       const dirtyWcTask = allowHyg ? chooseStaffTaskCandidate(G.wcStalls
-        .filter(s => s.dirty && free('mai_wc_clean_' + s.id))
+        .filter(s => s.dirty && free('mai_wc_clean_' + s.id) && !staffTaskIsCoolingDown(n, 'mai_wc_clean_' + s.id))
         .map(item => ({ item, value: 1, target: item })), n.x, n.y) : null;
       const dirtyWc = dirtyWcTask ? dirtyWcTask.item : null;
       const dirtyShwTask = (allowHyg && !hasLif && hasT('shw')) ? chooseStaffTaskCandidate(G.showers
-        .filter(s => (s.st === 2 || s.cash > 0) && free('mai_shw_' + s.id))
+        .filter(s => (s.st === 2 || s.cash > 0) && free('mai_shw_' + s.id) && !staffTaskIsCoolingDown(n, 'mai_shw_' + s.id))
         .map(item => ({ item, value: 1, target: item })), n.x, n.y) : null;
       const dirtyShw = dirtyShwTask ? dirtyShwTask.item : null;
       const dirtyRoomTask = allowRooms ? chooseStaffTaskCandidate(G.rooms
         .map((item, index) => ({ item, index, value: 1, target: ROOMX[index] ? { x: ROOMX[index][0] + 20, y: ROOMX[index][1] + 26 } : { x: n.x, y: n.y } }))
-        .filter(task => task.index < nrooms() && (task.item.st === 2 || task.item.cash > 0) && free('mai_rm_' + task.index)), n.x, n.y) : null;
+        .filter(task => task.index < nrooms() && (task.item.st === 2 || task.item.cash > 0) && free('mai_rm_' + task.index) && !staffTaskIsCoolingDown(n, 'mai_rm_' + task.index)), n.x, n.y) : null;
       const dirtyRoomIdx = dirtyRoomTask ? dirtyRoomTask.index : -1;
       const gymCash = (allowAttr && !hasLif && hasT('gym')) ? G.gym.find(g => g.cash > 0 && free('mai_gym_' + g.id)) : null;
       const poolCash = (allowAttr && !hasLif && hasT('pool')) ? G.pool.find(p => p.cash > 0 && free('mai_pool_' + p.id)) : null;
@@ -254,7 +254,7 @@ function updateStaffSimulation(dt, S, stfAll, OB){
         eastDefs.forEach(([kind, items, offset]) => {
           if(!hasT(kind) || !Array.isArray(items)) return;
           items.forEach(item => {
-            if(item && item.cash > 0 && free(`mai_e_${kind}_${item.id}`)){
+            if(item && item.cash > 0 && free(`mai_e_${kind}_${item.id}`) && !staffTaskIsCoolingDown(n, `mai_e_${kind}_${item.id}`)){
               eastCashOptions.push({ kind, item, offset, value: item.cash, urgency: 1 + Math.min(1, item.cash / 150), target: item });
             }
           });
@@ -375,17 +375,17 @@ function updateStaffSimulation(dt, S, stfAll, OB){
         item: tb, index: i, value: 100,
         urgency: 1 + Math.min(1.5, Math.max(0, Number(tb.waitEatT) || 0) / 20),
         target: tb
-      })).filter(task => task.item.guestId && task.item.dish && free('wai_tbl_' + task.index)) : [];
+      })).filter(task => task.item.guestId && task.item.dish && free('wai_tbl_' + task.index) && !staffTaskIsCoolingDown(n, 'wai_tbl_' + task.index)) : [];
       const waiterTask = chooseStaffTaskCandidate(waiterTables, n.x, n.y);
       const hIdx = waiterTask ? waiterTask.index : -1;
       const dirtyTables = hasT('rest') ? (G.tables || []).map((tb, i) => ({
         item: tb, index: i, value: 55,
         urgency: tb.dirty ? 1.25 : 1,
         target: tb
-      })).filter(task => task.item.dirty && free('wai_clean_' + task.index)) : [];
+      })).filter(task => task.item.dirty && free('wai_clean_' + task.index) && !staffTaskIsCoolingDown(n, 'wai_clean_' + task.index)) : [];
       const dirtyTask = chooseStaffTaskCandidate(dirtyTables, n.x, n.y);
       const dirtyIdx = dirtyTask ? dirtyTask.index : -1;
-      const skyCashWai = (n.carry || 0) === 0 && hasT('skybar') && !stf.lou ? G.skybar.find(b => b.cash > 0 && free('wai_sky_' + b.id)) : null;
+      const skyCashWai = (n.carry || 0) === 0 && hasT('skybar') && !stf.lou ? G.skybar.find(b => b.cash > 0 && free('wai_sky_' + b.id) && !staffTaskIsCoolingDown(n, 'wai_sky_' + b.id)) : null;
       if(hasT('rest') && hIdx >= 0){
         const hTbl = G.tables[hIdx];
         if((n.carry || 0) === 0){
