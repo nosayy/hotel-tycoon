@@ -73,10 +73,30 @@ function runScenario(worldId, seed, seconds){
       }
     };
   })())`));
+  const staffActivity = JSON.parse(game.run(`JSON.stringify((() => {
+    const staff = G.S.staff || {};
+    const meta = G.S.staffMeta || {};
+    const keys = ['working','moving','idle','resting','blocked'];
+    const roles = {};
+    const total = Object.fromEntries(keys.map(key => [key, 0]));
+    for(const [role, count] of Object.entries(staff)){
+      const members = [];
+      for(let i = 0; i < (Number(count) || 0); i++){
+        const activity = (meta[role + '_' + i] && meta[role + '_' + i].activity) || {};
+        const row = { worker: i, ...Object.fromEntries(keys.map(key => [key, Number(activity[key]) || 0])) };
+        members.push(row);
+        keys.forEach(key => { total[key] += row[key]; });
+      }
+      if(members.length) roles[role] = members;
+    }
+    const seconds = keys.reduce((sum, key) => sum + total[key], 0);
+    const percentages = Object.fromEntries(keys.map(key => [key, seconds > 0 ? Math.round(total[key] / seconds * 1000) / 10 : 0]));
+    return { seconds: Math.round(seconds * 100) / 100, totals: Object.fromEntries(keys.map(key => [key, Math.round(total[key] * 100) / 100])), percentages, roles };
+  })())`));
   return { worldId, seed, initialCash, seconds: actualSeconds, limitSeconds: seconds, firstProfitSeconds, at300, minOperatingProfitFirst300,
     chapterTimes, completedSeconds: chapterTimes.length === game.run('getWorld().chapters.length')
       ? chapterTimes[chapterTimes.length - 1].seconds : null,
-    ...summary, cash: Math.round(game.run('G.S.money')), finalState, debugGrants: 0,
+    ...summary, cash: Math.round(game.run('G.S.money')), finalState, staffActivity, debugGrants: 0,
     stuckDetections: game.run('window.__debugGetSnapshot().stuckDetections'),
     stuckByTask: JSON.parse(game.run('JSON.stringify(window.__debugGetSnapshot().stuckByTask)')),
     stuckEvents: JSON.parse(game.run('JSON.stringify(window.__debugGetSnapshot().stuckEvents)')) };
@@ -90,7 +110,7 @@ function balanceReport({ seeds = [7, 42, 2026], seconds = 1800, worlds = [0,1,2,
     rows.push(row);
     if(typeof onScenario === 'function') onScenario(row);
   }
-  return { strategy: 'production-bot-v2; fresh branch; starter cash=1200; no prestige, no debug grants; real movement, purchases and simulation at dt=0.05; blocked-route skips and player stuck detections (not successful teleports); UTC 2026-12-03',
+  return { strategy: 'production-bot-v2; fresh branch; starter cash=1200; no prestige, no debug grants; real movement, purchases and simulation at dt=0.05; blocked-route skips and player stuck detections (not successful teleports); generated at runtime',
     definitions: { firstProfit: 'first positive cumulative operating result excluding event/task rewards and investments',
       at300: 'cumulative operating income minus operating costs at 300 game seconds; capex and cash flow separate',
       chapters: 'actual successful claims; null means not completed within limit' }, rows };
