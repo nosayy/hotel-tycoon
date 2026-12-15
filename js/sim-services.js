@@ -44,8 +44,7 @@ function updateServiceOperations(dt, S, pwrOut, wtrOut, inMult, chefPay){
           applyServicePriceSatisfaction(g, 'rest');
           mood(g, 1); recordBusGuestCompleted(g); recordVipGuestCompleted(g);
           if(typeof recordWeddingGuestCompleted === 'function') recordWeddingGuestCompleted(g);
-          finishGuestSatisfaction(g);
-          g.mode = 'leave'; g.navKey = ''; g.wps = [];
+          completeGuestActivity(g);
         }
         tbl.guestId = null;
       }
@@ -66,8 +65,7 @@ function updateServiceOperations(dt, S, pwrOut, wtrOut, inMult, chefPay){
           applyServicePriceSatisfaction(g, 'wellness');
           mood(g, 1); recordBusGuestCompleted(g); recordVipGuestCompleted(g);
           if(typeof recordWeddingGuestCompleted === 'function') recordWeddingGuestCompleted(g);
-          finishGuestSatisfaction(g);
-          g.mode = 'leave'; g.navKey = ''; g.wps = [];
+          completeGuestActivity(g);
         }
       }
     }
@@ -84,8 +82,7 @@ function updateServiceOperations(dt, S, pwrOut, wtrOut, inMult, chefPay){
           adjGuestSat(g, 'f', 14);
           mood(g, 1); recordBusGuestCompleted(g); recordVipGuestCompleted(g);
           if(typeof recordWeddingGuestCompleted === 'function') recordWeddingGuestCompleted(g);
-          finishGuestSatisfaction(g);
-          g.mode = 'leave'; g.navKey = ''; g.wps = [];
+          completeGuestActivity(g);
         }
       }
     }
@@ -104,8 +101,7 @@ function updateServiceOperations(dt, S, pwrOut, wtrOut, inMult, chefPay){
           applyServicePriceSatisfaction(g, 'wellness');
           mood(g, 1); recordBusGuestCompleted(g); recordVipGuestCompleted(g);
           if(typeof recordWeddingGuestCompleted === 'function') recordWeddingGuestCompleted(g);
-          finishGuestSatisfaction(g);
-          g.mode = 'leave'; g.navKey = ''; g.wps = [];
+          completeGuestActivity(g);
         }
       }
     }
@@ -124,8 +120,7 @@ function updateServiceOperations(dt, S, pwrOut, wtrOut, inMult, chefPay){
           applyServicePriceSatisfaction(g, 'wellness');
           mood(g, 1); recordBusGuestCompleted(g); recordVipGuestCompleted(g);
           if(typeof recordWeddingGuestCompleted === 'function') recordWeddingGuestCompleted(g);
-          finishGuestSatisfaction(g);
-          g.mode = 'leave'; g.navKey = ''; g.wps = [];
+          completeGuestActivity(g);
         }
       }
     }
@@ -147,8 +142,7 @@ function updateServiceOperations(dt, S, pwrOut, wtrOut, inMult, chefPay){
           applyServicePriceSatisfaction(g, 'cinema');
           mood(g, 1); recordBusGuestCompleted(g); recordVipGuestCompleted(g);
           if(typeof recordWeddingGuestCompleted === 'function') recordWeddingGuestCompleted(g);
-          finishGuestSatisfaction(g);
-          g.mode = 'leave'; g.navKey = ''; g.wps = [];
+          completeGuestActivity(g);
         }
       }
     }
@@ -170,8 +164,7 @@ function updateServiceOperations(dt, S, pwrOut, wtrOut, inMult, chefPay){
           adjGuestSat(g, 'f', 16);
           mood(g, 1); recordBusGuestCompleted(g); recordVipGuestCompleted(g);
           if(typeof recordWeddingGuestCompleted === 'function') recordWeddingGuestCompleted(g);
-          finishGuestSatisfaction(g);
-          g.mode = 'leave'; g.navKey = ''; g.wps = [];
+          completeGuestActivity(g);
         }
       }
     }
@@ -189,8 +182,7 @@ function updateServiceOperations(dt, S, pwrOut, wtrOut, inMult, chefPay){
           adjGuestSat(g, 'f', 18);
           mood(g, 1); recordBusGuestCompleted(g); recordVipGuestCompleted(g);
           if(typeof recordWeddingGuestCompleted === 'function') recordWeddingGuestCompleted(g);
-          finishGuestSatisfaction(g);
-          g.mode = 'leave'; g.navKey = ''; g.wps = [];
+          completeGuestActivity(g);
         }
       }
     }
@@ -231,8 +223,7 @@ function updateServiceOperations(dt, S, pwrOut, wtrOut, inMult, chefPay){
           adjGuestSat(g, 'f', 18);
           mood(g, 1); recordBusGuestCompleted(g); recordVipGuestCompleted(g);
           if(typeof recordWeddingGuestCompleted === 'function') recordWeddingGuestCompleted(g);
-          finishGuestSatisfaction(g);
-          g.mode = 'leave'; g.navKey = ''; g.wps = [];
+          completeGuestActivity(g);
         }
       }
     }
@@ -251,8 +242,7 @@ function updateServiceOperations(dt, S, pwrOut, wtrOut, inMult, chefPay){
             adjGuestSat(g, satKey, satAmt);
             mood(g, 1); recordBusGuestCompleted(g); recordVipGuestCompleted(g);
             if(typeof recordWeddingGuestCompleted === 'function') recordWeddingGuestCompleted(g);
-            finishGuestSatisfaction(g);
-            g.mode = 'leave'; g.navKey = ''; g.wps = [];
+            completeGuestActivity(g);
           }
         }
       }
