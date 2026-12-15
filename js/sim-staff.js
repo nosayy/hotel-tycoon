@@ -155,7 +155,6 @@ function updateStaffSimulation(dt, S, stfAll, OB){
       const rescueEv = G.dynEv && G.dynEv.active && G.dynEv.active.type === 'pool_rescue' ? G.dynEv.active : null;
       const rescueSpot = rescueEv ? getEventTargetSpot(rescueEv) : null;
       if(rescueEv && rescueSpot && free('lif_rescue_' + rescueEv.guestId) && !staffTaskIsCoolingDown(n, 'lif_rescue_' + rescueEv.guestId)){
-        const node = NAV_NODES[nearestNavNode(rescueSpot[0], rescueSpot[1])];
         setStaffNavTarget(n, 'lif_rescue_' + rescueEv.guestId, { zone: 'pool', entry: [325, 200], target: rescueSpot });
         if(followWaypoints(n, npcSpeed * 1.25, dt)) n.w = (n.w || 0) + dt * 13;
         else{
