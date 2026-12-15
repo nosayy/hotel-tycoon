@@ -1,3 +1,154 @@
+# HOTEL TYCOON 5.0 — MASTER PLAN PRE VEĽKÉ PREPRACOVANIE
+
+**Cieľ:** zmeniť Hotel Tycoon z hry založenej najmä na odomykaní budov, krátkych aktivitách a vyberaní tržieb na živý hotelový manažment, v ktorom hostia majú skutočný pobyt, personál reálne pracuje a každý svet ponúka vlastnú stratégiu.
+
+**Pravidlá realizácie**
+- Najprv pochopiť existujúci systém a jeho dátové kontrakty; nevytvárať paralelné/duplicitné mechaniky.
+- Zachovať existujúce svety, budovy, uložené hry a funkčné systémy. Odstraňovať alebo zlúčiť iba po preukázaní duplicity alebo slepej uličky.
+- Každá etapa musí mať regresné testy, kontrolu mobilného ovládania a merateľné kritériá dokončenia.
+- Po každej väčšej zmene: test → screenshot/overenie UI → oprava → opakovaný test. Používať existujúci rýchly testovací setup, nie zbytočne opakovane inštalovať prehliadač.
+- Pri väčších zmenách aktualizovať tento plán a zapisovať commity, testy, známe obmedzenia a ďalší krok.
+- Nepridávať nové profesie ani ďalšie budovy iba kvôli množstvu obsahu. Najskôr naplno využiť existujúce systémy.
+- Priorita platformy: Android telefóny a tablety; ovládanie musí byť použiteľné dotykom, neskôr aj klávesnicou/myšou.
+- Nevykonávať veľký prepis naraz. Dodávať malé, kompatibilné a overiteľné etapy.
+
+## Auditný základ — 15. 12. 2026
+
+### Výsledky 30-minútového balančného auditu
+- [x] Dokončených 18 scenárov: 6 svetov × 3 seedy; všetky dokončili kapitolu.
+- [x] Priemerná spokojnosť hostí približne 85,0 % (rozsah 82,6–87,4 %).
+- [x] Priemerné hodnotenie približne 4,988 hviezdičky.
+- [x] Nulové nezaplatené účty vo všetkých 18 scenároch.
+- [x] Priemerný čas dokončenia približne 699 sekúnd; jednotlivé svety sa pohybovali približne od 611 do 878 sekúnd.
+- [x] Zaznamenaných 478 úspešných a 30 neúspešných dynamických udalostí; všetkých 30 zlyhaní bolo typu wedding.
+- [x] Zachytených 26 automatizovaným hráčom označených zaseknutí: odpad 11, stavba 8, batožina 2, dynamická udalosť 2, recyklácia 1, upratovanie izby 1, reštauračná obsluha 1. Ide o signály na preskúmanie, nie automaticky potvrdené chyby NPC.
+- [x] CI npm run check a npm run test:e2e úspešné na commite ca0f8e0; GitHub Pages deploy úspešný.
+- [ ] Po budúcich zásadných zmenách opakovať 18-scenárový audit a porovnať výsledky s týmto základom.
+
+### Hlavné nedostatky a príležitosti z auditu
+1. **Pobyt hostí je príliš krátky a plytký.** Súčasný tok je prevažne príchod → izba → jedna aktivita → odchod. Hostia nemajú dostatočne bohatý viac-krokový pobyt.
+2. **Sloboda výstavby je obmedzená.** Budovy sa odomykajú a umiestňujú prevažne podľa predpripraveného zoznamu; hráč nemá dostatočný vplyv na priestorové plánovanie.
+3. **Niektoré atrakcie sú časovače s tržbou.** Potrebujú skutočnú prevádzku, fronty, rezervácie, služby a rozhodnutia hráča.
+4. **Niektoré profesie sú skôr pasívne ekonomické modifikátory.** Kino/Lounge/heliport najmä zbierajú hotovosť; kuchár zrýchľuje zásoby; čašník mal v audite približne 97,4 % nečinnosti. Incidentné roly treba hodnotiť podľa počtu incidentov, nie iba podľa nečinnosti.
+5. **Personál trávi priveľa času cestovaním.** Upratovačka približne 92,5 % a poslíček 84,7 % času v pohybe. Potrebné sú pracovné zóny, lepšie plánovanie trás, zoskupovanie úloh a meranie čakacích radov.
+6. **Svadobné udalosti sú nespoľahlivé.** V 18 scenároch zlyhalo všetkých 30 zaznamenaných svadobných udalostí; ostatné typy udalostí v týchto behoch zlyhanie nemali. Najprv zistiť príčinu a opraviť férovosť/úspešnosť.
+7. **Hodnotenie hotela môže byť príliš štedré.** Pri spokojnosti okolo 85 % je priemer takmer 5 hviezdičiek; preveriť výpočet a väzbu hodnotenia na kvalitu pobytu.
+8. **Neskoršie svety majú slabšiu mechanickú identitu.** Palác, futuristický ostrov a Safari sa nesmú odlišovať iba témou a pasívnymi bonusmi.
+9. **Mobilná orientácia potrebuje zlepšenie.** Chýba minimapa a rýchly prehľad úloh, hostí, zamestnancov a problémov na rozľahlej mape.
+10. **Dlhodobá motivácia je príliš založená na opakovaní.** Denné úlohy a kapitoly sa často vracajú k rovnakým činnostiam; treba viac rôznorodých cieľov, udalostí a strategických rozhodnutí.
+11. **Technické riziká pri rozširovaní.** Globálne Vanilla JS moduly, lokálne uloženia bez cloudovej synchronizácie, neoverené reálne Co-op hranie na dvoch Android zariadeniach a chýbajúce výkonnostné limity pri veľkom počte hostí.
+12. **Nie je dôvod začínať od nuly.** Existuje šesť svetov, budovy, hostia, ekonomika, 14 profesií, udalosti, kapitoly, Prestige, centrála, PWA a základné Co-op systémy. Cieľom je postupná prestavba a prepojenie, nie zahodenie obsahu.
+
+## Poradie realizácie — Hotel Tycoon 5.0
+
+### FÁZA 0 — Stabilizácia, diagnostika a základné merania
+**Priorita: P0 | Dopad: vysoký | Riziko: nízke až stredné**
+- [x] Zaznamenať 18-scenárový audit ako východiskový bod.
+- [ ] Rozobrať príčiny zlyhaní svadobných udalostí a opraviť ich bez zníženia náročnosti na úkor férovosti.
+- [ ] Preskúmať všetkých 26 detekcií zaseknutia podľa konkrétneho tasku; oddeliť falošné pozitíva od skutočne zablokovaných NPC.
+- [ ] Doplniť metriky dĺžky pobytu, počtu aktivít na hosťa, čakacích časov, odmietnutých služieb, opakovaných návštev a príčin odchodu.
+- [ ] Preveriť vzorec hviezdičkového hodnotenia voči spokojnosti, kvalite izieb, službám a incidentom.
+- [ ] Urobiť základný Android výkonový profil: počet hostí, personálu, budov, FPS, čas simulačného kroku a pamäť.
+**Hotovo, keď:** svadby majú reprodukovateľné testy úspechu aj zlyhania; zaseknutia sú klasifikované; máme metriky, podľa ktorých sa dajú porovnať ďalšie fázy.
+
+### FÁZA 1 — Živý pobyt hostí (hlavný herný základ)
+**Priorita: P0 | Dopad: veľmi vysoký | Riziko: vysoké**
+- [ ] Navrhnúť dátový model pobytu: príchod, check-in, izba, denný plán, služby, oddych, check-out, recenzia a možný návrat.
+- [ ] Hostia môžu počas jedného pobytu využiť viacero aktivít a služieb; odstrániť pevný limit jednej aktivity.
+- [ ] Zaviesť potreby a preferencie hostí (komfort, hlad, hygiena, zábava, pokoj, luxus, čas).
+- [ ] Zaviesť segmenty hostí s odlišným rozpočtom a očakávaniami: rodiny, biznis klienti, páry, VIP, športovci a ďalšie podľa existujúcej ekonomiky.
+- [ ] Pridať požiadavky, sťažnosti, čakanie, spokojnosť po jednotlivých službách a dôvody odchodu.
+- [ ] Zaviesť návrat hostí, odporúčania a dlhodobejšiu reputáciu.
+- [ ] Prepojiť rezervácie, recepciu, izby, batožinu, reštauráciu a atrakcie do jedného životného cyklu.
+- [ ] Udržať výkon simulácie pri väčšom počte hostí a kompatibilitu so starými save dátami.
+**Hotovo, keď:** testovací hosť môže počas pobytu absolvovať viac rôznych aktivít, mať požiadavku alebo problém, odísť s odôvodnenou recenziou a prípadne sa vrátiť.
+
+### FÁZA 2 — Hotelové služby, reštaurácia a podujatia
+**Priorita: P1 | Dopad: veľmi vysoký | Riziko: stredné až vysoké**
+- [ ] Prepracovať reštauráciu na objednávky, jedálny lístok, prípravu jedál, zásoby, špičky a čakanie.
+- [ ] Kuchár pripravuje jedlá; čašník preberá objednávku, doručuje ju a stará sa o stoly. Odstrániť samotný abstraktný bonus ako jediný zmysel kuchára.
+- [ ] Izbová služba: objednávky jedla, nápojov, uterákov a ďalších potrieb; rozdeliť doručovanie medzi existujúce roly podľa vhodnosti.
+- [ ] Kino: premietacie programy, vstupenky, kapacita sály, občerstvenie a návštevnícke fronty.
+- [ ] Lounge/skybar: rezervácie, nápoje, VIP hostia, kapacita a kvalita obsluhy.
+- [ ] Heliport: plánované prílety/odlety, VIP transfery, batožina a logistika.
+- [ ] Svadby, konferencie, oslavy a firemné pobyty: plánovanie priestorov, hostí, personálu, zásob a časového harmonogramu.
+- [ ] Udalosti musia mať férové podmienky, jasné upozornenia, prípravnú fázu a možnosť osobnej pomoci hráča.
+**Hotovo, keď:** služby majú odlišné funkcie, reálne obsluhujú hostí a podujatie je strategická príprava, nie náhodný trest.
+
+### FÁZA 3 — Skutočný personálny manažment
+**Priorita: P1 | Dopad: vysoký | Riziko: stredné**
+- [ ] Zachovať 14 existujúcich profesií; nepridávať nové, kým existujúce nemajú plnohodnotnú prácu.
+- [ ] Dokončiť samostatné povinnosti kina, Lounge a heliportu; zrušiť závislosť ich hodnoty iba od vyberania hotovosti.
+- [ ] Rozšíriť úlohy technika o plánovanú údržbu až po zavedení opotrebovania zariadení.
+- [ ] Bezpečnosť: pravidelné hliadky, prevencia, ochrana hostí a riešenie konfliktov/krádeží.
+- [ ] Zdravotník: prevencia, prvá pomoc a zdravotné udalosti podľa dopytu.
+- [ ] Manažér: rozpis zmien, priority, zóny, tréning a výkon tímu.
+- [ ] Pracovné zóny, stanovištia, rezervácie úloh, prioritizácia, odovzdávanie práce a plánovanie trás.
+- [ ] Znížiť zbytočné presuny upratovačiek a poslíčkov; zoskupovať blízke úlohy a vyberať ich podľa naliehavosti/dostupnosti.
+- [ ] Porovnať 1/2/3 pracovníkov podľa čakacích časov, dokončených úloh, spokojnosti a miezd; limity upravovať iba podľa dát.
+**Hotovo, keď:** každá rola má zdokumentované povinnosti, vlastné testy a merateľný prínos; personál nerobí cudzie alebo duplicitné úlohy.
+
+### FÁZA 4 — Slobodnejšia výstavba a plánovanie rezortu
+**Priorita: P1 | Dopad: veľmi vysoký | Riziko: veľmi vysoké**
+- [ ] Najprv navrhnúť kompatibilný stavebný model a migráciu existujúcich máp/save dát.
+- [ ] Umožniť umiestnenie budov na viacerých platných miestach, otáčanie a presúvanie.
+- [ ] Zaviesť chodníky/cesty, prístupové trasy, zóny hostí a personálu.
+- [ ] Pridať dekorácie a terénne úpravy s dopadom na spokojnosť, orientáciu alebo prestíž.
+- [ ] Zlepšiť kolízie, vstupy, dosah, navigáciu a vizuálne hitboxy.
+- [ ] Zachovať špeciálne pevné miesta tam, kde to vyžaduje dizajn mapy alebo postup.
+- [ ] Otestovať dotykové ovládanie stavby na Android telefóne aj tablete.
+**Hotovo, keď:** hráč dokáže vytvoriť viac odlišných, funkčných rozložení hotela bez zablokovania hostí alebo personálu.
+
+### FÁZA 5 — Jedinečná identita všetkých šiestich svetov
+**Priorita: P2 | Dopad: veľmi vysoký | Riziko: vysoké**
+- [ ] Mestský Grand Hotel: biznis klientela, kongresy, dopravné špičky a firemné zmluvy.
+- [ ] Plážový rezort: príliv/odliv, počasie, vodné športy a bezpečnosť pri vode.
+- [ ] Horský rezort: vykurovanie, sneh, lanovky, zimné športy a zásobovanie.
+- [ ] Kráľovský palác: protokol, kráľovské návštevy, súkromné apartmány a prestížne udalosti.
+- [ ] Futuristický ostrov: automatizácia, robotika, energia a výskum.
+- [ ] Safari rezort: expedície, zvieratá, ochrana prírody, sprievodcovia a ekoturistika.
+- [ ] Každý svet musí mať vlastnú rozhodovaciu slučku, nie iba iné dekorácie alebo pasívny bonus.
+**Hotovo, keď:** každý svet má vlastnú mechaniku, ktorú hráč musí aktívne zvládať.
+
+### FÁZA 6 — Ekonomika, výskum a dlhodobá motivácia
+**Priorita: P2 | Dopad: vysoký | Riziko: stredné**
+- [ ] Prepojiť ceny, kvalitu, rozpočet a segment hostí; hráč volí medzi objemom návštevníkov a luxusom.
+- [ ] Zaviesť zmysluplné investície, úvery/záväzky iba ak nebudú vytvárať nefér tresty, zmluvy a konkurenciu.
+- [ ] Rozšíriť výskum o odomykateľné prevádzkové možnosti a strategické špecializácie.
+- [ ] Rotujúce denné/týždenné výzvy s rôznymi cieľmi a odmenami, nie stále tie isté úlohy.
+- [ ] Hotelové značky, prestíž, dlhodobé kontrakty, scenáre a špeciálne výzvy.
+- [ ] Zabezpečiť, aby postup nebol iba čakanie na peniaze alebo opakovanie rovnakých činností.
+**Hotovo, keď:** hráč má viac životaschopných stratégií a dlhodobé ciele aj po dokončení základnej kapitoly.
+
+### FÁZA 7 — Mobilné UX, výkon, uloženia a Co-op
+**Priorita: priebežná P0/P1 | Dopad: vysoký | Riziko: vysoké**
+- [ ] Minimapa pevne dostupná na hlavnej obrazovke, navigácia k úlohám a rýchle zameranie na budovu/hosťa/pracovníka.
+- [ ] Prehľadné panely potrieb hostí, frontov, problémov, personálu a ekonomiky bez preplnenia obrazovky.
+- [ ] Optimalizovať vykresľovanie a simuláciu pre reálne Android telefóny/tablety a veľké počty entít.
+- [ ] Otestovať bezpečné uloženie, migrácie save dát a obnovu po prerušení aplikácie.
+- [ ] Preskúmať cloudové uloženie a synchronizáciu až po stabilizácii dátového modelu.
+- [ ] Co-op: najprv preukázať synchronizáciu dvoch zariadení, spoločný stav, konflikty úprav, reconnect a bezpečné uloženie; neprezentovať základnú implementáciu ako hotový online multiplayer.
+- [ ] Zachovať podporu klávesnice/myši pre tablet/desktopové prostredia bez zhoršenia dotykového ovládania.
+**Hotovo, keď:** hlavné herné slučky sú stabilné na Android zariadeniach a Co-op je overený v reálnom teste dvoch zariadení.
+
+## Čo zatiaľ nerobiť
+- Nepridávať ďalší svet, veľké množstvo nových budov ani nové profesie pred dokončením základných slučiek.
+- Neodstraňovať existujúce atrakcie len preto, že sú jednoduché; najprv im dať skutočnú funkciu.
+- Nezlúčiť profesie kina/Lounge/heliportu bez vyhodnotenia ich novej prevádzky a dopadu na save dáta, bonusy, Prestige a preklady.
+- Nezavádzať povinné minihry pre každú bežnú činnosť.
+- Nevykonávať kompletný prepis technológie alebo dátového modelu bez preukázanej potreby.
+- Neoznačovať nízku nečinnosť incidentných profesií za chybu bez analýzy frekvencie incidentov.
+
+## Prvý pracovný blok — začíname teraz
+1. [ ] Preskúmať konkrétnu príčinu 30 neúspešných svadieb v balančnom audite.
+2. [ ] Opraviť a otestovať svadobný cyklus; doplniť scenáre úspechu, zlyhania, nedostatku personálu a nedostupného priestoru.
+3. [ ] Preskúmať 26 zachytených zaseknutí a označiť skutočné chyby.
+4. [ ] Následne pripraviť technický návrh životného cyklu hostí pred prvou väčšou zmenou simulácie.
+
+**Aktuálny stav:** audit a plán Hotel Tycoon 5.0 zaznamenané; implementácia novej hlavnej hernej slučky ešte nezačala. Ďalší konkrétny krok je oprava svadobných udalostí a potom návrh živého pobytu hostí.
+
+---
+
 # Hotel Tycoon — plán dokončenia
 
 > **Jediný aktívny plán.** Len opravy a overenia potrebné na dokončenie existujúcej hry. Nové nápady, nové svety a rozšírenia sú mimo rozsahu, kým hra nebude pripravená na vydanie.
