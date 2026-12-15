@@ -350,7 +350,7 @@ test("pool rescue incidents target pool guests and belong to the lifeguard", () 
   assert.match(events, /G\.gs\.find\(g => g\.mode === 'pool' && !g\.medLock\)/);
   assert.match(events, /pool_rescue: 0/);
   assert.match(events, /'blackout', 'water', 'fire', 'medical', 'pool_rescue'/);
-  assert.match(lifeguard, /rescueEv\.type === 'pool_rescue'/);
+  assert.match(lifeguard, /G\.dynEv\.active\.type === 'pool_rescue'/);
   assert.match(lifeguard, /completeDynamicEventSuccess\(rescueEv/);
   assert.match(lifeguard, /addStaffXp\('lif'/);
 });
