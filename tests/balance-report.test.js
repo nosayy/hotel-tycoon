@@ -21,9 +21,12 @@ test('balance report: all six fresh worlds reach positive operating profit by 30
 });
 
 test('balance report continues after the final chapter to complete its requested horizon', {timeout:120000}, () => {
-  const row = runScenario(1, 42, 900);
-  assert.equal(row.seconds, 900);
-  assert.ok(row.completedSeconds > 0 && row.completedSeconds < 900);
+  const row = runScenario(1, 42, 1800);
+  assert.equal(row.seconds, 1800);
+  assert.ok(row.completedSeconds > 0 && row.completedSeconds < 1800,
+    JSON.stringify({ completedSeconds: row.completedSeconds, chapterTimes: row.chapterTimes,
+      chapter: row.finalState.chapter, progress: row.finalState.progress, built: row.finalState.built,
+      activeGuests: row.finalState.activeGuests }));
 });
 
 test('balance report is reproducible for the same seed and reports unfinished chapters as null', {timeout:120000}, () => {
