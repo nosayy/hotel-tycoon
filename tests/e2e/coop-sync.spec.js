@@ -49,6 +49,13 @@ test("mock co-op syncs purchases and player movement across isolated browser con
         })),
       )
       .toEqual({ speed: 1, money: 4840 });
+
+    // A guest-originated purchase must be applied by the host and then
+    // replicated back to the guest as authoritative shared state.
+    await client.evaluate(() => buy("cap"));
+    await expect.poll(() => host.evaluate(() => G.S.up.cap)).toBe(1);
+    await expect.poll(() => client.evaluate(() => G.S.up.cap)).toBe(1);
+
     const guestStartX = await host.evaluate(() => G.p[1].x);
     await client.evaluate(() => { jv = [1, 0]; });
     await expect.poll(() => host.evaluate(() => G.p[1].x)).toBeGreaterThan(guestStartX + 2);
