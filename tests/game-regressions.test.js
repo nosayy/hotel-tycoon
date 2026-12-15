@@ -333,6 +333,27 @@ test("staff duties keep lifeguards on pool watch and assign hygiene and facility
   assert.match(attractions, /\['gym', G\.gym/);
 });
 
+test("pool rescue incidents target pool guests and belong to the lifeguard", () => {
+  const run = createGame();
+  assert.equal(run(`(() => {
+    G.gs = [{ id: "pool_guest", mode: "pool", x: 342, y: 228 }];
+    const spot = getEventTargetSpot({ type: "pool_rescue", guestId: "pool_guest" });
+    return spot.join(",");
+  })()`), "342,228");
+
+  const events = fs.readFileSync(path.join(__dirname, "..", "js", "events.js"), "utf8");
+  const staff = fs.readFileSync(path.join(__dirname, "..", "js", "sim-staff.js"), "utf8");
+  const lifeguardStart = staff.indexOf("}else if(n.k === 'lif'){");
+  const maidStart = staff.indexOf("}else if(n.k === 'mai'){", lifeguardStart);
+  const lifeguard = staff.slice(lifeguardStart, maidStart);
+  assert.match(events, /G\.gs\.find\(g => g\.mode === 'pool' && !g\.medLock\)/);
+  assert.match(events, /pool_rescue: 0/);
+  assert.match(events, /'blackout', 'water', 'fire', 'medical', 'pool_rescue'/);
+  assert.match(lifeguard, /rescueEv\.type === 'pool_rescue'/);
+  assert.match(lifeguard, /completeDynamicEventSuccess\(rescueEv/);
+  assert.match(lifeguard, /addStaffXp\('lif'/);
+});
+
 test("staff AI balances task value, urgency, and travel distance", () => {
   const run = createGame();
   assert.equal(
