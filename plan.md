@@ -122,7 +122,7 @@ Pracuje sa po ucelených herných blokoch. Každý blok musí priniesť viditeľ
 
 **Stav: prebieha; hra zatiaľ nie je potvrdená ako plne funkčná.**
 
-- [x] Aktuálny CI na commite `336b140`: úspešný. Výsledok: 125/125 jednotkových testov a 38/38 E2E testov, bez preskočených testov. GitHub Pages deployment tiež úspešný.
+- [x] Aktuálny CI na commite `ea3c9ea`: úspešný. Výsledok: 125/125 jednotkových testov a 40/40 E2E testov, bez preskočených testov. GitHub Pages deployment tiež úspešný.
 - [x] Preverené statické HTML ovládanie: 95 tlačidiel celkovo, z toho 75 s vlastným ID; ďalšie tlačidlá sa vytvárajú dynamicky. Štyri tlačidlá zobrazenia HUD nemajú vlastný JS odkaz podľa ID, pretože používajú spoločný obslužný mechanizmus `data-hud-visibility`. Denná odmena v kalendári dostáva `onclick` pri vykreslení kalendára. `upClose` sa vytvára dynamicky, nejde o chýbajúci prvok.
 - [x] Preverené existujúce vizuálne E2E: mobilné hlavné menu a overflow, šesť svetov a ich farebné palety, tierované budovy a heatmapa vo všetkých svetoch, hráčova chôdza, pohyb postele, vozidlo a screenshoty máp/menu.
 - [x] Preverené existujúce Co-op E2E: hostiteľsky vytvorená miestnosť, pripojenie druhého klienta cez testovací HTTP relay, nákup hostiteľa synchronizovaný ku klientovi, nákup hosťa aplikovaný hostiteľom a vrátený hosťovi, pohyb oboma smermi a obnova po simulovanej strate paketov.
@@ -135,6 +135,8 @@ Pracuje sa po ucelených herných blokoch. Každý blok musí priniesť viditeľ
 
 - [x] Rozšírený dvojklientsky E2E test overuje, že hosť zmení spoločné ceny, pracovnú smenu, zónu upratovania, automatické prestávky, rolu, pridelenie pobočky a vyzdvihnutie úspechu; hostiteľ aj hosť dostanú rovnaký výsledný stav. Testuje aj presun zásob medzi pobočkami.
 - [x] Co-op E2E ovláda skutočné prvky rozhrania hosťa (personál, smena, prestávky, zóna, financie/ceny, rola, úspechy a centrála), nie iba interné funkcie. Opravené okamžité prekreslenie pobočky po odoslaní hosťovskej zmeny.
+- [x] Dvojklientsky HUD E2E overuje hosťov návrat na recepciu, teleport k partnerovi, ping, rýchlu správu, šprint a vyprázdnenie inventára; hostiteľ prijme a aplikuje príslušné akcie.
+- [x] Centrála používa pridelenú pobočku správne pre oboch hráčov aj pri presune zásob; E2E overuje hosťov aj hostiteľov presun zo správnej pobočky.
 - [x] Opravené Co-op ovládanie centrály: hosťov výber pobočky hostiteľa je zakázaný a zoznam pobočiek označuje ako aktívnu skutočne pridelenú pobočku daného hráča, nie iba hostiteľov aktuálny svet.
 - [x] Statický inventár vykresľovania: 22 typov stavieb v definíciách svetov; 20 služieb/typov má samostatnú vetvu vykresľovania podľa typu, izby a sklad sa vykresľujú samostatnými spoločnými vrstvami.
 - [ ] Vizuálne screenshoty stále nepreukazujú pixelovo správne vykreslenie každej jednotlivej stavby, úrovne a interakčného stavu. Testy vykreslenia celej mapy kontrolujú aj všetky stavby, ale neoverujú každý objekt samostatne.
