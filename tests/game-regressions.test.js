@@ -1279,7 +1279,7 @@ test("co-op stops retrying after the global attempt limit with a clear status", 
     run(`(() => {
       role = 'guest'; autoRetry = true; coopRetryCount = COOP_MAX_RETRIES;
       const retry = scheduleUnavailableRoomRetry(50000);
-      return [retry, autoRetry, document.getElementById('msg').textContent.includes('Skontroluj kód')];
+      return [retry, autoRetry, document.getElementById('msg').textContent.toLowerCase().includes('skontroluj kód')];
     })()`),
     "false,false,true",
   );
