@@ -30,8 +30,9 @@ jobs:
           cache: npm
       - run: npm ci
       - name: Run 30-minute simulations for all six worlds
-        run: npm run balance -- --seconds=1800 --json > balance-report.json
+        run: npm run balance -- --seconds=1800 --json --progress > balance-report.json
       - name: Publish balance summary
+        if: always() && hashFiles('balance-report.json') != ''
         run: |
           node - <<'NODE' >> "$GITHUB_STEP_SUMMARY"
           const report = require('./balance-report.json');
@@ -51,6 +52,7 @@ jobs:
           console.log('The report uses a simulated player automation routine; guest and staff AI are not represented by this bot metric.');
           NODE
       - name: Upload detailed report
+        if: always() && hashFiles('balance-report.json') != ''
         uses: actions/upload-artifact@v6
         with:
           name: hotel-tycoon-balance-report
