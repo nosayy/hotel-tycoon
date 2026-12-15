@@ -219,6 +219,13 @@ Pracuje sa po ucelených herných blokoch. Každý blok musí priniesť viditeľ
 - [x] Overenie tejto etapy: `npm run check` a `npm run test:e2e` prešli; GitHub Pages build aj deploy prešli na commite `71502a5`. 30-minútový balance audit novej úpravy ešte prebieha.
 - [ ] Doplniť samostatné bezpečnostné incidenty pri bazéne (napr. záchrana hosťa) – aktuálny systém zatiaľ nemá špecifický bazénový záchranný incident, preto plavčík zatiaľ vykonáva dohľad na stanovišti.
 
+### Rozdelenie reštauračných povinností – druhá etapa
+
+- [x] Čašník je jediná personálna rola, ktorá obsluhuje hostí a rieši špinavé stoly aj hotovosť zo stolov. Rezervácia upratovania stola zostáva zdieľaná, aby naň nešli dvaja pracovníci.
+- [x] Upratovačka už nezasahuje do reštauračných stolov; jej agenda zostáva hygiena, izby, odpad a dopĺňanie hygienických zásob.
+- [x] Šéfkuchár už nečistí stoly. Zostáva v kuchyni a je viditeľne označený pracovnou animáciou; dopĺňanie kuchynských zásob a bonus rýchlosti/kapacity naďalej riadi simulácia kuchyne.
+- [x] Pridaný regresný test, ktorý overuje rozdelenie povinností medzi upratovačku, čašníka a šéfkuchára.
+
 ### Východiskové meranie pred zmenou rozdelenia
 
 - [x] 30-minútový balance audit dokončil všetkých 18 behov (6 svetov × 3 seedy), všetky dosiahli koniec kapitoly. Priemerná spokojnosť hostí bola približne 85,2 %. Report ukázal, že plavčík trávil priemerne 86 % sledovaného času nečinne; ide o východiskové meranie pred oddelením povinností, nie o dôkaz výsledku novej úpravy.
