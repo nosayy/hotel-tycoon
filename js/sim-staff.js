@@ -85,6 +85,7 @@ function updateStaffSimulation(dt, S, stfAll, OB){
       }
       if(meta.energy >= 96){ meta.rest = false; n.navKey = ''; n.wps = []; }
       n.actIcon = '💤';
+      recordStaffActivity(n.k, ni, n, dt);
       return;
     }
 
@@ -132,7 +133,6 @@ function updateStaffSimulation(dt, S, stfAll, OB){
           .map(item => ({ item, value: 1, urgency: 1, target: item }));
         const bagTask = chooseStaffTaskCandidate(bagCandidates, n.x, n.y);
         const bag = bagTask && bagTask.item;
-        if(!bag) return;
         setStaffNavTarget(n, 'bel_pick_' + bag.id, { zone: '', entry: [485, 955], target: [bag.x, bag.y] });
         if(followWaypoints(n, npcSpeed * 1.15, dt)) n.w = (n.w || 0) + dt * 12;
         else{
@@ -599,6 +599,8 @@ function updateStaffSimulation(dt, S, stfAll, OB){
         if(n.chkT >= 1.8){ n.x = 580; n.y = 965; n.inZone = ''; n.wps = []; n.navKey = ''; n.chkX = 580; n.chkY = 965; n.chkT = 0; }
       }else{ n.chkX = n.x; n.chkY = n.y; n.chkT = 0; }
     }else{ n.chkX = n.x; n.chkY = n.y; n.chkT = 0; }
+
+    recordStaffActivity(n.k, ni, n, dt);
   });
 
 }
