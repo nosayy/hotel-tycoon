@@ -176,6 +176,24 @@ test("room bed capacity follows upgrades and suite room design",()=>{
   const result=JSON.parse(run(`(()=>{G.S.worlds[G.S.worldId].built=bl().length;const base=[getRoomBedCapacity(0),getRoomBedCapacity(3),getRoomBedCapacity(7)];G.S.worlds[G.S.worldId].rl[0]=2;return JSON.stringify({base,upgraded:getRoomBedCapacity(0)});})()`));
   assert.deepEqual(result,{base:[1,2,2],upgraded:2});
 });
+test("legacy single-bed room saves migrate their sleeping guest to a bed slot",()=>{
+  const run=createGame();
+  const result=JSON.parse(run(`(()=>{
+    G.S.worlds[G.S.worldId].built=bl().length;
+    G.S.worlds[G.S.worldId].rl[0]=2;
+    const room=G.rooms[0];delete room.occupants;room.st=1;room.t=9;room.hasStayed=false;
+    const guest={id:909,room:0,mode:'sleep'};G.gs=[guest];
+    const occupants=ensureRoomOccupants(0);
+    return JSON.stringify({bedIndex:guest.bedIndex,occupants:occupants.map(item=>({guestId:item.guestId,bedIndex:item.bedIndex,remaining:item.remaining})),hasStayed:room.hasStayed,freeBed:getRoomFreeBedIndex(0)});
+  })()`));
+  assert.deepEqual(result,{
+    bedIndex:0,
+    occupants:[{guestId:909,bedIndex:0,remaining:9}],
+    hasStayed:true,
+    freeBed:1
+  });
+});
+
 test("multiple guests reserve separate beds and room is dirtied after final checkout",()=>{
   const run=createGame();
   const result=JSON.parse(run(`(()=>{
