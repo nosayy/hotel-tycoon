@@ -188,8 +188,10 @@ test("co-op guest UI controls update shared pricing, staff settings, role and HQ
     await host.evaluate(() => {
       G.S.unlockedWorlds[0] = 1;
       G.S.unlockedWorlds[1] = 1;
+      G.S.unlockedWorlds[2] = 1;
       G.S.hq.coopBranches = [0, 0];
       getWorldState(1).resource = 25;
+      getWorldState(2).resource = 31;
       G.S.staff.mai = 1;
       G.S.staffCfg = makeDefaultStaffCfg();
       G.S.prices = makeDefaultPrices();
@@ -275,6 +277,20 @@ test("co-op guest UI controls update shared pricing, staff settings, role and HQ
       imported: 3
     });
     await client.locator("#hqClose").click();
+
+    // Host transfers must also use the host's assigned branch, not merely the currently displayed world.
+    await host.locator("#hqBtn").click();
+    const hostBranchSelectors = host.locator("#hqPanel .hq-coop-row select");
+    await hostBranchSelectors.nth(0).selectOption("2");
+    await expect.poll(() => host.evaluate(() => G.S.hq.coopBranches[0])).toBe(2);
+    await expect(host.locator("#hqPanel .hq-transfer-row span")).toContainText("31");
+    await host.locator("#hqPanel .hq-transfer-row input").fill("4");
+    await host.locator("#hqPanel .hq-transfer-row").getByRole("button", { name: "Presunúť zásobu" }).click();
+    await expect.poll(() => host.evaluate(() => ({
+      source: Math.floor(G.S.worlds[2].resource),
+      imported: G.S.worlds[0].imports[WORLD_DEFS[2].resource.id] || 0
+    }))).toEqual({ source: 27, imported: 4 });
+    await host.locator("#hqClose").click();
   } finally {
     await Promise.all([hostContext.close(), clientContext.close()]);
   }
