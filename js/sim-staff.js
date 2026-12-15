@@ -277,7 +277,7 @@ function updateStaffSimulation(dt, S, stfAll, OB){
       }
     }else if(n.k === 'wai'){
       n.actIcon = '🍸';
-      const hIdx = hasT('rest') ? (G.tables || []).findIndex(tb => tb.guestId && tb.dish) : -1;
+      const hIdx = hasT('rest') ? (G.tables || []).findIndex((tb, i) => tb.guestId && tb.dish && free('wai_tbl_' + i)) : -1;
       const dirtyIdx = hasT('rest') ? (G.tables || []).findIndex((tb, i) => tb.dirty && free('wai_clean_' + i)) : -1;
       const skyCashWai = (n.carry || 0) === 0 && hasT('skybar') && !stf.lou ? G.skybar.find(b => b.cash > 0) : null;
       if(hasT('rest') && hIdx >= 0){
