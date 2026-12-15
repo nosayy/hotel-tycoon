@@ -45,6 +45,9 @@ function sim(dt){
 
   if(!S.clock || typeof S.clock !== 'object') S.clock = { elapsed: 0, dayOffset: 0 };
   S.clock.elapsed = Math.max(0, Number(S.clock.elapsed) || 0) + dt;
+  if(typeof homeLocal !== 'undefined' && homeLocal && Number.isFinite(homeLocal.cd)){
+    homeLocal.cd = Math.max(0, homeLocal.cd - Math.max(0, dt));
+  }
   if(typeof updateTutorial === 'function') updateTutorial();
   if(typeof updateEconomy === 'function') updateEconomy(dt);
   if(typeof updateHQ === 'function') updateHQ(dt);
