@@ -72,7 +72,7 @@
 4. Po checkoute izby a po každej dokončenej aktivite vyberať ďalší krok z existujúceho `pickNextActivityForGuest`; rozhodnutie musí rešpektovať dostupnosť, potreby, preferencie, rozpočet, cenu, počasie, opakovanie a zostávajúci čas pobytu.
 5. Oddeliť úspešné dokončenie pobytu od dokončenia jednotlivej aktivity. Recenzia, návrat hosťa, svadobná/Bus/VIP evidencia a finálne účtovanie sa vykonajú presne raz pri skutočnom odchode alebo inom definovanom ukončení.
 6. Implementovať po etapách: najprv dátový model a jednotkové testy; potom jedna reprezentatívna atrakcia; následne spoločný adaptér pre ostatné atrakcie/služby/WC/reštauráciu; nakoniec meranie a ladenie ekonomiky.
-7. Pred zmenou serializácie preveriť presný save/load kontrakt a migrácie. Neukladať referencie na budovy/spoty ani funkcie; ukladať stabilné identifikátory a obnoviteľný stav. Staré save dáta musia pokračovať bez resetu hostí alebo sveta.
+7. Overený save kontrakt: `save()` ukladá `S`, `quests`, `qi` a `reviews`; aktívne `G.gs` nie sú súčasťou perzistentného save objektu. Preto môže byť `stay` zatiaľ runtime stav hosťa bez zmeny `SAVE_VERSION`. Ak sa neskôr rozhodneme ukladať rozbehnuté pobyty alebo ich prenášať v Co-op snapshot-e, musí sa samostatne doplniť a otestovať explicitná serializácia/migrácia. Neukladať referencie na spoty ani funkcie; používať stabilné identifikátory a obnoviteľný stav.
 
 **Kritické invarianty:** žiadny hosť nesmie držať dve rezervácie naraz; každý spot sa po úspechu, zlyhaní, odchode aj zrušení uvoľní; spokojnosť a recenzia sa uzavrú iba raz; hostia nesmú zostať bez ďalšieho kroku; maximálny počet krokov a čas pobytu musia byť ohraničené; udalosti a odmeny sa nesmú zdvojiť.
 
@@ -168,7 +168,7 @@
 3. [x] Upraviť kalibráciu hviezdičiek a zosúladiť diagnostický report.
 4. [x] Roztriediť watchdog hlásenia: ide o automatizovaného hráča, nie potvrdené zaseknutia NPC.
 5. [ ] Dokončiť opakovaný 18-scenárový audit commitu `d8f9e252`; zatiaľ stále beží a svadobná oprava nie je potvrdená výsledkom.
-6. [x] Pripraviť technický návrh viac-krokového pobytu hostí; pred implementáciou ešte preveriť save/load kontrakt a pripraviť regresné testy.
+6. [x] Pripraviť technický návrh viac-krokového pobytu hostí a overiť save/load kontrakt; regresné testy sú ďalší krok pred implementáciou.
 7. [ ] Po audite implementovať centrálny prechod dokončenia aktivity najprv pre jednu atrakciu, potom rozšíriť na ostatné služby.
 
 **Aktuálny stav:** CI a nasadenie commitu `d8f9e252` sú úspešné. Balančný audit zostáva otvorený. Nasledujúci implementačný blok je bezpečný prototyp viac-krokového pobytu hostí podľa návrhu vo FÁZE 1.
