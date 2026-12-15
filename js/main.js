@@ -569,6 +569,20 @@ function loop(now){
       const navKey = goal.label + '_' + Math.round(goal.target[0]) + '_' + Math.round(goal.target[1]);
       setNavTarget(p, navKey, goal);
 
+      // A blocked route is not movement: skip this task instead of repeatedly
+      // counting a stationary player as stuck and retrying the same impossible path.
+      if(p.navBlocked){
+        dbg.stuckCount++;
+        dbg.stuckT = 0;
+        dbg.skippedTasks[currentTaskKey] = nowMs + 10000;
+        p.wps = []; p.navKey = ''; p.mv = 0;
+        teleportHome();
+        recordWarn(t('Trasa pre úlohu "{task}" je zablokovaná; úloha preskočená na 10s.', { task: goal.label }));
+        dbg.lastPos = { x: p.x, y: p.y };
+        dbg.lastTaskKey = currentTaskKey; dbg.taskFailStreak = 0;
+        return;
+      }
+
       if(p.wps && p.wps.length > 0 && sprintLocal.cd <= 0){
         const remD = Math.hypot(goal.target[0] - p.x, goal.target[1] - p.y);
         if(remD > 160) triggerSprint();
@@ -580,8 +594,9 @@ function loop(now){
           dbg.stuckT += dt;
           if(dbg.stuckT > 2.5){
             dbg.stuckT = 0; dbg.stuckCount++;
+            dbg.skippedTasks[currentTaskKey] = nowMs + 10000;
             teleportHome();
-            recordWarn(t('Reset pozície pri "{task}"', { task: goal.label }));
+            recordWarn(t('Reset pozície pri "{task}"; úloha preskočená na 10s.', { task: goal.label }));
           }
         }else{
           dbg.stuckT = 0; dbg.lastPos = { x: p.x, y: p.y };
@@ -629,7 +644,7 @@ function loop(now){
       if($('dbgRes')) $('dbgRes').textContent = `🧻${G.S.wp} | 🧺${lClean} | 🗑️${G.trash ? G.trash.length : 0}`;
     }
   };
-  window.__debugGetSnapshot = () => ({ simSec: dbg.simSec, errors: dbg.errors.slice(), homeRecoveries: dbg.stuckCount });
+  window.__debugGetSnapshot = () => ({ simSec: dbg.simSec, errors: dbg.errors.slice(), stuckDetections: dbg.stuckCount, homeRecoveries: dbg.stuckCount });
 })();
 
 /* ---------- ŠTART HRY & OFFLINE PWA ---------- */
