@@ -126,8 +126,13 @@ function updateStaffSimulation(dt, S, stfAll, OB){
             snd('cash', n.x, n.y); addStaffXp('bel', ni, 6, n.x, n.y);
           }
         }
-      }else if(Array.isArray(G.luggage) && G.luggage.some(b => free('bel_pick_' + b.id))){
-        const bag = G.luggage.find(b => free('bel_pick_' + b.id));
+      }else if(Array.isArray(G.luggage) && G.luggage.some(b => free('bel_pick_' + b.id) && !staffTaskIsCoolingDown(n, 'bel_pick_' + b.id))){
+        const bagCandidates = G.luggage
+          .filter(b => free('bel_pick_' + b.id) && !staffTaskIsCoolingDown(n, 'bel_pick_' + b.id))
+          .map(item => ({ item, value: 1, urgency: 1, target: item }));
+        const bagTask = chooseStaffTaskCandidate(bagCandidates, n.x, n.y);
+        const bag = bagTask && bagTask.item;
+        if(!bag) return;
         setStaffNavTarget(n, 'bel_pick_' + bag.id, { zone: '', entry: [485, 955], target: [bag.x, bag.y] });
         if(followWaypoints(n, npcSpeed * 1.15, dt)) n.w = (n.w || 0) + dt * 12;
         else{
