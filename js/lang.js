@@ -23,6 +23,12 @@ const TRANSLATIONS = {
   'Kancelária vylepšení': { en: 'Upgrade Office', cz: 'Kancelář vylepšení', ru: 'Офис улучшений' },
   'Centrála hotelov': { en: 'Hotel HQ', cz: 'Centrála hotelů', ru: 'Штаб-квартира' },
   'Manažment personálu': { en: 'Staff Management', cz: 'Správa personálu', ru: 'Персонал' },
+  'Čas personálu': { en: 'Staff time', cz: 'Čas personálu', ru: 'Время персонала' },
+  'Práca': { en: 'Working', cz: 'Práce', ru: 'Работа' },
+  'Presun': { en: 'Moving', cz: 'Přesun', ru: 'Перемещение' },
+  'Čakanie': { en: 'Waiting', cz: 'Čekání', ru: 'Ожидание' },
+  'Prestávka': { en: 'Break', cz: 'Přestávka', ru: 'Перерыв' },
+  'Zablokované': { en: 'Blocked', cz: 'Zablokováno', ru: 'Заблокировано' },
   'Každých 6 budov pridá jeden slot personálu (max. +3). Hotové: {built} · extra sloty: +{slots}': {
     en: 'Every 6 buildings add one staff slot (up to +3). Built: {built} · extra slots: +{slots}',
     cz: 'Každých 6 budov přidá jeden slot personálu (max. +3). Hotovo: {built} · extra sloty: +{slots}',
