@@ -215,7 +215,7 @@ test('PR7: static layer stays offscreen and reduced-motion limits animated parti
   assert.match(draw,/function downloadPostcard/);
   assert.match(css,/@media\(prefers-reduced-motion:reduce\)/);
   assert.doesNotMatch(css,/@import[^;]*googleapis/i);
-  assert.match(html,/js\/audio\.js\?v=4\.0\.7/);
+  assert.match(html,/js\/audio\.js\?v=4\.0\.8/);
   assert.match(html,/data-save-slot="0"/);
 });
 
@@ -268,9 +268,9 @@ test('PR7: app, package and service-worker versions agree on 4.0.8', () => {
   assert.equal(JSON.parse(fs.readFileSync(path.join(__dirname,'../package.json'))).version,'4.0.8');
   const sw=fs.readFileSync(path.join(__dirname,'../sw.js'),'utf8');
   const index=fs.readFileSync(path.join(__dirname,'../index.html'),'utf8');
-  assert.match(sw,/hotel-tycoon-v4\.0\.7/);
-  assert.match(sw,/\?v=4\.0\.7/);
-  assert.match(index,/js\/main\.js\?v=4\.0\.7/);
+  assert.match(sw,/hotel-tycoon-v4\.0\.8/);
+  assert.match(sw,/\?v=4\.0\.8/);
+  assert.match(index,/js\/main\.js\?v=4\.0\.8/);
 });
 
 test('PR7: characters and all built structures use world-aware Canvas art', () => {
