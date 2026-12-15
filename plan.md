@@ -159,8 +159,11 @@ Pracuje sa po ucelených herných blokoch. Každý blok musí priniesť viditeľ
 - [x] Rozšíriteľné ostávajú roly s viacerými nezávislými cieľmi: upratovačky, poslíčkovia, čašníci a hostitelia atrakcií.
 - [x] Pridaný test, že pevné roly nedostávajú všeobecné sloty a flexibilné roly ich naďalej môžu dostať.
 - [x] Aktualizovaný starší test rastu hotela, ktorý predtým očakával až štyroch recepčných; teraz overuje limit 1.
-- [ ] CI musí potvrdiť nové limity. Predchádzajúci CI na audite personálu zlyhal: regresný test volal UI závislú funkciu `doHire` bez render stubu a starší test stále očakával štyroch recepčných. Obe príčiny boli opravené.
-- [ ] Ďalší krok: pridať simulačné metriky výkonu pre jednotlivé role a porovnať 1/2/3/4 pracovníkov v šiestich svetoch. Až podľa dát rozhodnúť, či zlúčiť kino/Lounge/heliport do univerzálnej obsluhy atrakcií.
+- [x] CI potvrdilo opravy limitov personálu, automatických zón a regresných testov: `npm run check` aj `npm run test:e2e` prešli na commite `fae39d4`.
+- [x] Pridané časové metriky práce, pohybu, nečinnosti, odpočinku a blokovania pre každého pracovníka; zobrazujú sa v paneli personálu. Základné regresné testy a preklady doplnené.
+- [x] Pridaný režim automatického rozdelenia zón upratovačiek; globálne nastavenie sa uplatní aj na ďalších pracovníkov bez individuálneho override.
+- [x] Poslíček vyberá najbližší voľný kufor a ignoruje ciele v cooldown-e po zablokovanej trase.
+- [ ] Ďalej doplniť počítadlo dokončených úloh a porovnať výkon 1/2/3 pracovníkov podľa reálnych dát; zlúčenie obsluhy atrakcií odložiť.
 
 ## Audit AI personálu — 15. 12. 2026
 
@@ -171,9 +174,9 @@ Pracuje sa po ucelených herných blokoch. Každý blok musí priniesť viditeľ
 - [x] Recepčný (`rec`): obsluhuje jediný recepčný pult a volá spoločnú funkciu check-in. Viac recepčných nemá samostatné pracoviská ani rezerváciu pultu. Základný limit 1 bol obchádzaný všeobecným bonusom +1 miesta za každých 6 budov (až +3). Opravené: recepcia má pevný limit 1.
 - [x] Zjednotená validácia počtu zamestnancov: kontrola uloženého stavu používala `STAFF[k].max + 1`, zatiaľ čo nábor a `npcSync` používali dynamický `staffMax(k)`. Po novom validácia používa rovnaký limit ako nábor a simulácia.
 - [ ] Upratovačka (`mai`): najširšia rola – izby, WC, sprchy, uteráky, odpad, recyklácia a výber hotovosti z viacerých atrakcií. Má zónové nastavenia, výber úloh podľa hodnoty/vzdialenosti a rezervácie cieľov. Potrebný je test rozdelenia práce medzi 2–4 upratovačky; súčasné maximum po rozšíreniach môže byť až 8 vrátane prestige bonusu.
-- [ ] Poslíček (`bel`): zbiera a doručuje batožinu, odmena zvyšuje spokojnosť. Viacerí si rozdeľujú kufre cez rezervácie; výber kufra je však podľa poradia v zozname, nie podľa vzdialenosti. Odporúčanie: základ 1, druhý až pri preukázanom hromadení batožiny; odstrániť všeobecné sloty navyše.
+- [ ] Poslíček (`bel`): zbiera a doručuje batožinu, odmena zvyšuje spokojnosť. Viacerí si rozdeľujú kufre cez rezervácie; výber je teraz podľa vzdialenosti a preskakuje ciele s dočasne zablokovanou trasou. Odporúčanie: základ 1, druhý až pri preukázanom hromadení batožiny.
 - [ ] Plavčík & wellness (`lif`): vyberá tržby z bazéna, sauny, posilňovne a aquaparku, dopĺňa uteráky a čistí sprchy. Prekrýva sa s upratovačkou pri časti hygieny a tržieb. Odporúčanie: 1 pracovník; druhý iba po meraní dlhých čakacích radov na servis.
-- [ ] Čašník & barman (`wai`): zásobuje stoly jedlom, doručuje objednávky, čistí stoly a v prípade potreby vyberá tržby zo skybaru. Rezervácie umožňujú rozdeliť stoly medzi viacerých. Odporúčanie: 1 na začiatok, druhý len pri väčšej reštaurácii a preukázanom čakaní.
+- [ ] Čašník & barman (`wai`): zásobuje stoly jedlom, doručuje objednávky, čistí stoly a v prípade potreby vyberá tržby zo skybaru. Rezervácie umožňujú rozdeliť stoly medzi viacerých; objednávky sa skórujú podľa dĺžky čakania a vzdialenosti. Odporúčanie: 1 na začiatok, druhý len pri väčšej reštaurácii a preukázanom čakaní.
 - [ ] Bezpečnosť (`sec`): chytá zlodeja a hasí požiar, keď nie je dostupný technik. Keďže ide o jednu aktívnu udalosť/zlodeja, viac pracovníkov spravidla nemá samostatnú prácu. Odporúčanie: pevne 1.
 - [ ] Obsluha kina (`cin`), Lounge (`lou`) a heliportu (`hel`): ich hlavná práca je vyberať hotovosť z príslušnej atrakcie. Pri chýbajúcej špecializovanej obsluhe časť úloh preberá upratovačka; skybar navyše vie obslúžiť čašník. Odporúčanie: najviac 1 na postavenú atrakciu, bez všeobecných dodatočných slotov; neskôr zvážiť zlúčenie do jednej roly „Obsluha atrakcií“.
 - [ ] Technik (`tec`): rieši blackout, vodu a požiar. Simulácia má jednu aktívnu dynamickú udalosť, preto druhý technik nemá súbežný samostatný incident. Odporúčanie: pevne 1, kým hra nepodporuje súčasné havárie alebo plánovanú údržbu.
@@ -200,13 +203,12 @@ Pracuje sa po ucelených herných blokoch. Každý blok musí priniesť viditeľ
 
 ### Testovacie medzery
 
-- [ ] Pridať meranie úloh dokončených za minútu pre každú rolu a každého zamestnanca, času v pohybe/nečinnosti/oddychu, zlyhaných trás, rezervácií a čakacích radov.
+- [x] Zobraziť čas v práci, pohybe, nečinnosti, oddychu a blokovaní pre každého zamestnanca. Zostáva doplniť počet dokončených úloh za minútu a meranie čakacích radov.
 - [ ] Simulovať 1 vs. 2 vs. 3 upratovačky, poslíčkov, čašníkov a hostiteľov v každom svete; porovnať spokojnosť, čakacie časy, zostávajúci odpad a mzdy.
 - [ ] Overiť, že špecializované roly neberú úlohy, ktoré má efektívnejšie vykonať iná rola, a že pri odchode/oddychu sa úloha uvoľní.
 - [ ] Samostatne otestovať každú rolu pri zablokovanej trase, nízkej energii, chýbajúcej budove a súbehu viacerých cieľov.
 
-**Commity:** `1fd0ffc` (pevný limit recepcie a jednotná validácia uloženého počtu), `fb3f3b1` (regresný test). CI výsledok sa ešte overuje.
+**Commity:** `1fd0ffc` (pevný limit recepcie a jednotná validácia uloženého počtu), `9d09cb0` (pevné limity rolí), `b49c3ce` (výber batožiny podľa vzdialenosti), `f3ec414`/`df9f5e5`/`70e2cb5` (metriky personálu), `bd274cd` (automatické zóny). CI na `fae39d4`: `npm run check` a `npm run test:e2e` úspešné; GitHub Pages build úspešný.
 
-**Ďalší krok:** uzavrieť len zostávajúce konkrétne overenia a potom sa vrátiť k dokončovaniu herného jadra. Neotvárať ďalšie všeobecné testovacie kolá bez konkrétneho podozrenia alebo nájdenej chyby.
- dokončiť cielené testy zostávajúcich Co-op akcií a následne sa vrátiť k dokončovaniu herného jadra. Neotvárať ďalšie všeobecné testovacie kolá bez konkrétneho podozrenia alebo nájdenej chyby.
+**Ďalší krok:** doplniť počítadlá dokončených úloh a cielené testy priority upratovania; potom vyhodnotiť, či treba meniť ďalšie role. Nepridávať novú rolu bez existujúcej samostatnej hernej mechaniky.
 
