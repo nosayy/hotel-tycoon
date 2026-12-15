@@ -607,12 +607,26 @@ test("co-op host skips snapshots when the data channel is congested", () => {
   );
   assert.equal(
     run(`(() => {
-    conn.dataChannel.bufferedAmount = 64 * 1024;
+    conn.dataChannel.bufferedAmount = 32 * 1024;
     return shouldSendCoopState(1000, 900);
   })()`),
     true,
   );
   assert.equal(run("shouldSendCoopState(974, 900)"), false);
+  assert.equal(
+    run(`(() => {
+    conn.dataChannel.bufferedAmount = 6 * 1024 + 1;
+    return shouldSendCoopState(1200, 900);
+  })()`),
+    false,
+  );
+  assert.equal(
+    run(`(() => {
+    conn.dataChannel.bufferedAmount = 12 * 1024 + 1;
+    return shouldSendCoopState(1400, 900);
+  })()`),
+    false,
+  );
 });
 
 test("Prestige progression unlocks each world in order", () => {
