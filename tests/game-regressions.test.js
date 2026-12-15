@@ -307,6 +307,7 @@ test("staff duties keep lifeguards on pool watch and assign hygiene and facility
   assert.doesNotMatch(lifeguard, /G\.showers|G\.laundry|money\(/);
   assert.match(source.slice(maidStart, attractionStart), /G\.showers/);
   assert.match(source.slice(maidStart, attractionStart), /mai_gym_/);
+  assert.equal((source.slice(maidStart, attractionStart).match(/else if\\(gymCash\\)/g) || []).length, 1);
   assert.doesNotMatch(source.slice(maidStart, attractionStart), /hasLif/);
   assert.match(attractions, /\['pool', G\.pool/);
   assert.match(attractions, /\['sauna', G\.sauna/);
