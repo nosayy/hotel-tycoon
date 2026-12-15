@@ -586,6 +586,19 @@ test("guests receive varied appearance profiles and rating trend is readable", (
   );
 });
 
+test("hotel star target maps 85 percent guest satisfaction to 4.4 stars", () => {
+  const run = createGame();
+  const result = run(`(() => {
+    G.S.ratingSamples = [85, 85, 85];
+    G.S.rate = 3;
+    const guest = { x: 580, y: 900, prof: { t: 'standard', nm: 'Guest', b: 1, pat: 30, stay: 1, pick: 1, ret: false,
+      sat: { c: 85, k: 85, s: 85, f: 85, p: 85 } } };
+    finishGuestSatisfaction(guest);
+    return G.S.rate;
+  })()`);
+  assert.ok(Math.abs(result - 3.168) < 0.0001, `expected smoothed rating toward 4.4 stars, got ${result}`);
+});
+
 test("hygiene inspection outcomes are counted independently", () => {
   const run = createGame();
   assert.deepEqual(
