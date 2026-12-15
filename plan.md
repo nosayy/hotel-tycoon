@@ -519,3 +519,11 @@ Pracuje sa po ucelených herných blokoch. Každý blok musí priniesť viditeľ
 - [x] GitHub CI na commite `e9594dd0` úspešne dokončil `npm run check` aj `npm run test:e2e`.
 - [x] GitHub Pages nasadenie pre commit `e9594dd0` úspešne dokončené.
 - [ ] 30-minútový balančný audit 6 svetov × 3 seedy stále beží na commite `91f24510`; výsledky zatiaľ nie sú k dispozícii. Až po reporte potvrdiť, či delegovanie núdzových udalostí zlepšilo vyťaženosť personálu.
+
+
+### Oprava spúšťania balančného auditu pri zmenách metrík — 15. 12. 2026
+
+- [x] Overené: CI na commite `768ff98e` dokončilo `npm run check` aj `npm run test:e2e`; GitHub Pages deploy na rovnakom commite úspešný.
+- [x] Odhalená medzera v `.github/workflows/balance-audit.yml`: zoznam sledovaných ciest neobsahoval `js/state.js`, hoci práve tam sa upravuje klasifikácia práce/nečinnosti recepcie a kuchyne.
+- [x] Doplnená cesta `js/state.js` do spúšťacích podmienok auditu. Ďalšia zmena personálnej telemetrie tak automaticky vyvolá 18-scenárový audit.
+- [ ] Overiť nový audit po dokončení aktuálneho staršieho behu; ten beží na commite `91f24510` a jeho report zatiaľ nie je dostupný. Nové metriky nemožno spätne vyhodnotiť z tohto staršieho behu.
