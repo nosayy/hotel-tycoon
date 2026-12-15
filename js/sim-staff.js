@@ -508,13 +508,19 @@ function updateStaffSimulation(dt, S, stfAll, OB){
       n.w = 0; wantToMove = false; atTarget = true;
     }
 
-    if(!atTarget){
+    if(n.navBlocked){
+      n.w = 0;
+      wantToMove = false;
+      atTarget = false;
+    }
+
+    if(!n.navBlocked && !atTarget){
       const drainRate = 1.25 * shiftDef.fatigue * (hasMgr ? 0.75 : 1.0);
       meta.energy = Math.max(0, meta.energy - drainRate * dt);
       if(autoBreak && meta.energy <= 12 && (n.bagRoom === undefined || n.bagRoom < 0)){
         meta.rest = true; n.navKey = ''; n.wps = [];
       }
-    }else{
+    }else if(!n.navBlocked){
       meta.energy = Math.min(100, meta.energy + 3.5 * dt);
     }
 
