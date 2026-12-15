@@ -1125,9 +1125,13 @@ function getStaffEffMult(k, i = 0){
   return lvlMult * shift.speed * mgrMult * tiredMult;
 }
 
-function getMaidZone(i = 0){
+function getMaidZoneSetting(i = 0){
   const zones = G && G.S && G.S.staffCfg && G.S.staffCfg.zones ? G.S.staffCfg.zones : {};
-  const z = zones['mai_' + i] || zones.mai_0 || 'all';
+  return zones['mai_' + i] || zones.mai_0 || 'all';
+}
+
+function getMaidZone(i = 0){
+  const z = getMaidZoneSetting(i);
   if(z === 'auto'){
     const count = Math.max(1, Number(G && G.S && G.S.staff && G.S.staff.mai) || 1);
     if(count <= 1) return 'all';
