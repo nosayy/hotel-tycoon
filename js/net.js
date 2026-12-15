@@ -356,6 +356,19 @@ function hookConn(c){
         G.p[index].y=position.y;
         if(Number.isFinite(position.ph))G.p[index].ph=position.ph;
         if(Number.isFinite(position.mv))G.p[index].mv=cl(position.mv,0,1);
+        const visualKey='p'+index;
+        const visual=VM[visualKey]||(VM[visualKey]={...G.p[index]});
+        if(index===myId){
+          // Keep local prediction responsive while gently reconciling against
+          // the host-authoritative position to prevent long-term drift.
+          visual.x+=cl((position.x-visual.x)*0.18,-5,5);
+          visual.y+=cl((position.y-visual.y)*0.18,-5,5);
+        }else{
+          visual.x=position.x;
+          visual.y=position.y;
+          if(Number.isFinite(position.ph))visual.ph=position.ph;
+          if(Number.isFinite(position.mv))visual.mv=cl(position.mv,0,1);
+        }
       });
     }
     if(d.rp) receiveReceptionPrompt(d.pid, d.rp);
