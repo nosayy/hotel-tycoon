@@ -108,8 +108,8 @@ test('PR7.2: daily calendar archives completed and missed days deterministically
 
 test('PR7.2: Co-op smooths player movement and applies host NPC positions on guests', () => {
   const game=createGame({bot:true}),run=game.run;
-  assert.equal(run('COOP_PLAYER_STATE_INTERVAL'),40);
-  assert.equal(run('COOP_STATE_INTERVAL'),100);
+  assert.equal(run('COOP_PLAYER_STATE_INTERVAL'),50);
+  assert.equal(run('COOP_STATE_INTERVAL'),250);
   run("role='guest';myId=1;G=fresh();VM.p1={...G.p[1]};jv=[1,0];predictGuestPlayer(0.1)");
   assert.ok(run('VM.p1.x')>run('G.p[1].x'));
   const remoteGuestPosition=run(`(() => {
