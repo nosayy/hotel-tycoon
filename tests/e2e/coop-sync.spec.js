@@ -8,7 +8,11 @@ test("mock co-op syncs host purchases across isolated browser contexts", async (
   const host = await hostContext.newPage();
   const client = await clientContext.newPage();
   const runtimeErrors = [];
+  let mockHttpRequests = 0;
   for (const page of [host, client]) {
+    page.on("request", (request) => {
+      if (request.url().includes("/__mocknet/")) mockHttpRequests += 1;
+    });
     page.on("pageerror", (error) => runtimeErrors.push(error.message));
     page.on("console", (message) => {
       if (message.type() === "error") runtimeErrors.push(message.text());
@@ -46,6 +50,9 @@ test("mock co-op syncs host purchases across isolated browser contexts", async (
       )
       .toEqual({ speed: 1, money: 4840 });
     expect(runtimeErrors).toEqual([]);
+    // Chromium supports BroadcastChannel, so the mock transport must not
+    // also flood the test server with redundant HTTP polling.
+    expect(mockHttpRequests).toBe(0);
   } finally {
     await Promise.all([hostContext.close(), clientContext.close()]);
   }
