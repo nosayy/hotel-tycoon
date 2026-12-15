@@ -322,7 +322,7 @@ function sim(dt){
   if(hasT('rest')){
     if(G.kitchen.stock < maxKit){
       G.kitchen.timer += dt * chefWrk;
-      if(G.kitchen.timer >= 2.6){ G.kitchen.timer = 0; G.kitchen.stock++; if(hasChef) addStaffXp('chf', 0, 2); }
+      if(G.kitchen.timer >= 2.6){ G.kitchen.timer = 0; G.kitchen.stock++; if(hasChef) addStaffXp('chf', 0, 2, undefined, undefined, 'food_preparation'); }
     }else G.kitchen.timer = 0;
   }
 
