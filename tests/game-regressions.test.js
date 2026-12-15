@@ -138,7 +138,14 @@ test("corridor navigation edges avoid the active collision geometry", () => {
       for(let step = 0; step <= steps; step++) {
         const t = step / steps;
         if(!isFreePoint(from[0] + (to[0] - from[0]) * t, from[1] + (to[1] - from[1]) * t, OB, 8)) {
-          bad.push(edgeIndex);
+          const x = from[0] + (to[0] - from[0]) * t;
+          const y = from[1] + (to[1] - from[1]) * t;
+          const obstacle = OB.find(([a, b, w, h]) => {
+            const cx = Math.max(a, Math.min(x, a + w));
+            const cy = Math.max(b, Math.min(y, b + h));
+            return Math.hypot(x - cx, y - cy) < 9;
+          });
+          bad.push({ edgeIndex, x, y, obstacle });
           break;
         }
       }
