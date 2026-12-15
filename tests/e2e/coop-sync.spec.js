@@ -49,6 +49,16 @@ test("mock co-op syncs host purchases across isolated browser contexts", async (
         })),
       )
       .toEqual({ speed: 1, money: 4840 });
+    const guestStartX = await host.evaluate(() => G.p[1].x);
+    await client.evaluate(() => { jv = [1, 0]; });
+    await expect.poll(() => host.evaluate(() => G.p[1].x)).toBeGreaterThan(guestStartX + 2);
+    await client.evaluate(() => { jv = [0, 0]; });
+
+    const hostStartX = await host.evaluate(() => G.p[0].x);
+    await host.evaluate(() => { G.p[0].x += 40; });
+    await expect.poll(() => client.evaluate(() => VM.p0 && VM.p0.x))
+      .toBeGreaterThan(hostStartX + 20);
+
     expect(runtimeErrors).toEqual([]);
     // Chromium supports BroadcastChannel, so the mock transport must not
     // also flood the test server with redundant HTTP polling.
