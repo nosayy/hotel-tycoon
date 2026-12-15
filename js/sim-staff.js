@@ -192,11 +192,23 @@ function updateStaffSimulation(dt, S, stfAll, OB){
       const heliCash = (allowAttr && hasT('heli') && !stf.hel) ? G.heli.find(h => h.cash > 0 && free('mai_heli_' + h.id)) : null;
       const dirtyTbl = (allowAttr && hasT('rest')) ? (G.tables || []).find((tb, ti) => (tb.dirty || tb.cash > 0) && free('mai_tbl_' + ti)) : null;
 
-      const eastCashCandidate = allowAttr ? [
-        ['garden', G.garden, 25], ['massage', G.massage, 30], ['kids', G.kids, 30], ['bowling', G.bowling, 30],
-        ['congress', G.congress, 35], ['boutique', G.boutique, 28], ['nightclub', G.nightclub, 32],
-        ['rooftop', G.rooftop, 30], ['vipwing', G.vipwing, 45], ['parking', G.parking, 25]
-      ].find(([k, arr]) => hasT(k) && Array.isArray(arr) && arr.some(sp => sp.cash > 0 && free(`mai_e_${k}_${sp.id}`))) : null;
+      const eastCashOptions = [];
+      if(allowAttr){
+        const eastDefs = [
+          ['garden', G.garden, 25], ['massage', G.massage, 30], ['kids', G.kids, 30], ['bowling', G.bowling, 30],
+          ['congress', G.congress, 35], ['boutique', G.boutique, 28], ['nightclub', G.nightclub, 32],
+          ['rooftop', G.rooftop, 30], ['vipwing', G.vipwing, 45], ['parking', G.parking, 25]
+        ];
+        eastDefs.forEach(([kind, items, offset]) => {
+          if(!hasT(kind) || !Array.isArray(items)) return;
+          items.forEach(item => {
+            if(item && item.cash > 0 && free(`mai_e_${kind}_${item.id}`)){
+              eastCashOptions.push({ kind, item, offset, value: item.cash, urgency: 1 + Math.min(1, item.cash / 150), target: item });
+            }
+          });
+        });
+      }
+      const eastCashCandidate = chooseStaffTaskCandidate(eastCashOptions, n.x, n.y);
 
       const floorTrash = allowCommon ? (G.trash.find(t => free('mai_tr_' + t.id)) || null) : null;
       const urgent = dirtyWc || dirtyShw || dirtyRoomIdx >= 0 || (allowHyg && S.wp <= 4) || (allowHyg && !hasLif && hasT('shw') && (S.towels || 0) <= 4);
@@ -258,13 +270,10 @@ function updateStaffSimulation(dt, S, stfAll, OB){
         if(followWaypoints(n, npcSpeed, dt)) n.w = (n.w || 0) + dt * 11;
         else{ n.w = 0; wantToMove = false; if(n.t <= 0){ n.t = 1.8 / u; const r = G.rooms[dirtyRoomIdx]; if(r.cash > 0){ money(r.cash, n.x, n.y, 'rooms'); r.cash = 0; snd('cash', n.x, n.y); } if(r.st === 2){ r.st = 0; r.dirtyLinen = false; if((n.towels || 0) > 0) n.towels--; if(S.stats) S.stats.cleaned = (S.stats.cleaned || 0) + 1; spawnSparks(rx, ry, 12, 'star'); snd('clean', rx, ry); addStaffXp('mai', ni, 6, n.x, n.y); } n.navKey = ''; } }
       }else if(eastCashCandidate){
-        const [kName, spotList, oy] = eastCashCandidate;
-        const targetSpot = spotList.find(sp => sp.cash > 0 && free(`mai_e_${kName}_${sp.id}`));
-        if(targetSpot){
-          setNavTarget(n, `mai_e_${kName}_${targetSpot.id}`, { zone: kName, entry: [targetSpot.x, targetSpot.y + oy], target: [targetSpot.x, targetSpot.y + oy] });
-          if(followWaypoints(n, npcSpeed * 1.1, dt)) n.w = (n.w || 0) + dt * 11;
-          else{ n.w = 0; wantToMove = false; if(n.t <= 0){ n.t = 0.25 / u; money(targetSpot.cash, n.x, n.y, 'east'); targetSpot.cash = 0; snd('cash', n.x, n.y); addStaffXp('mai', ni, 4, n.x, n.y); n.navKey = ''; } }
-        }
+        const { kind: kName, item: targetSpot, offset: oy } = eastCashCandidate;
+        setNavTarget(n, `mai_e_${kName}_${targetSpot.id}`, { zone: kName, entry: [targetSpot.x, targetSpot.y + oy], target: [targetSpot.x, targetSpot.y + oy] });
+        if(followWaypoints(n, npcSpeed * 1.1, dt)) n.w = (n.w || 0) + dt * 11;
+        else{ n.w = 0; wantToMove = false; if(n.t <= 0){ n.t = 0.25 / u; money(targetSpot.cash, n.x, n.y, 'east'); targetSpot.cash = 0; snd('cash', n.x, n.y); addStaffXp('mai', ni, 4, n.x, n.y); n.navKey = ''; } }
       }else if(heliCash){
         setNavTarget(n, 'mai_heli_' + heliCash.id, { zone: 'heli', entry: [1125, 1015], door: [1145, 1015], target: [heliCash.x, heliCash.y + 42] });
         if(followWaypoints(n, npcSpeed, dt)) n.w = (n.w || 0) + dt * 11;
