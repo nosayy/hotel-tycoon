@@ -1055,6 +1055,14 @@ test("single-station and incident staff do not gain generic expansion slots", ()
   assert.deepEqual(result, { fixed: true, flexible: true });
 });
 
+test("staff activity labels are translated in all supported languages", () => {
+  const run = createGame();
+  assert.equal(run(`['en','cz','ru'].every(lang =>
+    ['Čas personálu','Práca','Presun','Čakanie','Prestávka','Zablokované']
+      .every(key => TRANSLATIONS[key] && TRANSLATIONS[key][lang])
+  )`), true);
+});
+
 test("all staff AI roles remain active in simulation", () => {
   const run = createGame();
   assert.deepEqual(
