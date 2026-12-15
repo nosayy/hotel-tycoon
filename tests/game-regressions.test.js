@@ -2219,7 +2219,7 @@ test("operational reward bonuses do not directly inflate hotel stars", () => {
     "js/state.js"
   ];
   const guestSource = fs.readFileSync(path.join(__dirname, "..", "js/guests.js"), "utf8");
-  assert.doesNotMatch(guestSource, /G\\.S\\.rate = cl\\(G\\.S\\.rate \\+ 0\\.18/, "celebrity reward must not grant fixed stars outside review scoring");
+  assert.equal(guestSource.includes("G.S.rate = cl(G.S.rate + 0.18"), false, "celebrity reward must not grant fixed stars outside review scoring");
   for (const file of ratingWriters) {
     const source = fs.readFileSync(path.join(__dirname, "..", file), "utf8");
     assert.doesNotMatch(
