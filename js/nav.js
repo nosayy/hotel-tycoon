@@ -87,6 +87,10 @@ function findCorridorPath(sx, sy, tx, ty){
       if(!vis[v]){ vis[v] = 1; prev[v] = u; q.push(v); }
     }
   }
+  if(!vis[goal]) {
+    PATH_CACHE.set(cKey, []);
+    return [];
+  }
   const path = [];
   for(let cur = goal; cur !== -1; cur = prev[cur]){
     path.push(NAV_NODES[cur]);
