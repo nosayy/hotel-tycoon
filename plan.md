@@ -742,18 +742,23 @@ Toto je záväzný postup pre ďalší vývoj Hotel Tycoon. Priorita je dokončo
 
 ### Kapacita izieb podľa lôžok — 15. 12. 2026
 
-- [ ] VIP apartmány/suity (izby 4 a 8) majú dve samostatné lôžka od začiatku; ostatné izby majú jedno.
-- [ ] Vylepšenie bežnej izby na úroveň 2 pridá druhé lôžko; každé lôžko má vlastného hosťa a vlastný čas pobytu.
-- [ ] Izba sa zmení na špinavú až po odchode posledného hosťa; upratovanie uvoľní všetky lôžka.
-- [ ] Check-in, kapacita, obsadenosť, svadby a vizuál postelí používajú rovnaký výpočet.
-- [ ] Zachovať staré uložené hry a Co-op stav; pridať regresné testy na kapacitu, rezerváciu a posledný checkout.
+- [x] VIP apartmány/suity (izby 4 a 8) majú dve samostatné lôžka od začiatku; bežné izby majú jedno.
+- [x] Vylepšenie bežnej izby na úroveň 2 pridá druhé lôžko. Každý hosť má vlastný index lôžka a vlastný čas pobytu.
+- [x] Izba sa zmení na špinavú až po odchode posledného hosťa; upratovanie personálom aj hráčom vyčistí a uvoľní všetky lôžka.
+- [x] Check-in, výber izby, výpočet obsadenosti, svadobná kapacita, recepčná diagnostika a vykreslenie postelí používajú spoločný výpočet kapacity.
+- [x] Staré uloženia sa migrujú pri prvom použití obsadenosti; Co-op snapshot prenáša celý objekt izieb vrátane rezervácií lôžok.
+- [x] Regresné testy pokrývajú kapacitu, rezerváciu dvoch lôžok, nezávislé časovače, checkout posledného hosťa a migráciu starého uloženia.
+- [x] Commit implementácie `d7e40221`; CI a Browser E2E prešli na commite `60ccbbc6` (run `49617020800`); Pages deploy úspešný (run `49617017498`).
+- [x] Šesťsvetový 30-minútový audit `49616433833` úspešný: všetkých 6 svetov dokončilo finálnu kapitolu; 2 458 pobytov, 1 231 viac-aktivitových pobytov, 155 úspešných dynamických udalostí, 0 zlyhaní a 21 úspešných svadieb.
+- [x] Audit potvrdil, že obsadenosť a voľná kapacita sa počítajú po lôžkach; pri odchodoch z recepcie bolo priemerne 2,25–3,40 lôžka a 0,22–0,41 voľného lôžka v čase timeoutu podľa sveta.
+- [x] Úloha kapacity izieb uzavretá. Nevykonával sa plný 18-scenárový audit; vykonaný bol šesťsvetový 30-minútový audit.
 
-Diagnostika odchodov z recepcie — 15. 12. 2026
+### Diagnostika odchodov z recepcie — 15. 12. 2026
 
-- [ ] Zmerať pri každom odchode z radu počet voľných, obsadených a špinavých izieb, dĺžku fronty, pozíciu hosťa a dostupnosť recepčnej.
-- [ ] Rozlíšiť odchod pri nulovej kapacite izieb od odchodu napriek voľnej izbe a prítomnej recepčnej.
-- [ ] Auditovať šesť svetov; podľa dát vybrať jednu príčinu a až potom navrhovať zmenu správania.
-- [ ] Zmena je iba diagnostická; nemení odbavovanie hostí, časy, kapacitu ani ekonomiku.
+- [x] Pri každom odchode z radu sa zaznamenáva voľná kapacita po lôžkach, obsadené/špinavé izby, dĺžka fronty, pozícia hosťa a dostupnosť recepčného personálu.
+- [ ] Ešte treba krížovo rozlíšiť odchody s voľným lôžkom podľa toho, či bola recepčná súčasne prítomná na pulte; aktuálne metriky tieto dve podmienky nespočítavajú v jednej kategórii.
+- [x] Šesťsvetový audit: 284 odchodov z recepcie; 66 (23,2 %) pri aspoň jednom voľnom lôžku a 218 bez voľného lôžka. Priemerná dĺžka fronty pri timeoutoch bola 5,13–5,48 hostí.
+- [x] Zatiaľ sa nemenilo správanie recepcie, čakacie limity, kapacita ani ekonomika. Ďalšia zmena sa vyberie až po doplnení krížovej diagnostiky.
 
 ### Meranie dĺžky pobytu a dôvodov odchodu — 15. 12. 2026
 
