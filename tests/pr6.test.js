@@ -46,6 +46,7 @@ test('PR6: caught thief reconciles wallet refunds and recovered receivables', ()
   game.run("G.S.money=900; recordIncome('rooms',1000); recordExpense('thief',100); G.th={stole:150,walletStole:100}; catchThiefReward(580,900)");
   assert.equal(game.run('getEcoTotals().cashFlow'), game.run('G.S.money'));
   assert.equal(game.run('G.S.eco.expense.thief'), 0);
+  assert.equal(game.run('G.S.eco.paidExpense.thief'), 0);
 });
 
 test('PR6: date-seeded challenges are deterministic and have multiple variants', () => {
