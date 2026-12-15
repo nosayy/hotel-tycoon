@@ -120,27 +120,21 @@ Pracuje sa po ucelených herných blokoch. Každý blok musí priniesť viditeľ
 
 ## Audit funkčnosti a vizuálu — 15. 12. 2026
 
-**Stav: prebieha; hra zatiaľ nie je potvrdená ako plne funkčná.**
+**Stav: základná kontrola prešla; úplná funkčnosť hry ani reálne internetové Co-op ešte nie sú potvrdené.**
 
-- [x] Aktuálny CI na commite `ea3c9ea`: úspešný. Výsledok: 125/125 jednotkových testov a 40/40 E2E testov, bez preskočených testov. GitHub Pages deployment tiež úspešný.
-- [x] Preverené statické HTML ovládanie: 95 tlačidiel celkovo, z toho 75 s vlastným ID; ďalšie tlačidlá sa vytvárajú dynamicky. Štyri tlačidlá zobrazenia HUD nemajú vlastný JS odkaz podľa ID, pretože používajú spoločný obslužný mechanizmus `data-hud-visibility`. Denná odmena v kalendári dostáva `onclick` pri vykreslení kalendára. `upClose` sa vytvára dynamicky, nejde o chýbajúci prvok.
-- [x] Preverené existujúce vizuálne E2E: mobilné hlavné menu a overflow, šesť svetov a ich farebné palety, tierované budovy a heatmapa vo všetkých svetoch, hráčova chôdza, pohyb postele, vozidlo a screenshoty máp/menu.
-- [x] Preverené existujúce Co-op E2E: hostiteľsky vytvorená miestnosť, pripojenie druhého klienta cez testovací HTTP relay, nákup hostiteľa synchronizovaný ku klientovi, nákup hosťa aplikovaný hostiteľom a vrátený hosťovi, pohyb oboma smermi a obnova po simulovanej strate paketov.
-- [ ] Vizuálne ešte nie je pokryté samostatným dôkazom každé jednotlivé zariadenie/budova, všetky typy hostí a zamestnancov, všetky stavy služieb a minihier, efekty udalostí a všetky vrstvy máp. Aktuálne testy dokazujú len vybrané reprezentatívne scény.
-- [ ] Nie je E2E overené každé tlačidlo a každá akcia v dynamických paneloch (HQ, nábor, vylepšenia AI, financie/ceny, smeny/zóny, úspechy, vzhľady, kapitoly a denné odmeny).
-- [ ] Co-op test nepokrýva všetky vzdialené akcie. Sieťový prijímač obsahuje spracovanie nákupov, náboru, vylepšení, cien, zón a zmien smien, úspechov, tém, rolí, denných odmien, kapitol, HQ operácií, check-inu a batožiny, ale väčšina týchto ciest ešte nemá samostatný dvojklientsky E2E dôkaz.
-- [x] Samostatný dvojklientsky E2E test recepcie a batožiny v `tests/e2e/coop-sync.spec.js` je aktívny a prešiel: prompt sa otvorí hosťovi, odpoveď hosťa sa aplikuje na autoritatívny stav hostiteľa. Nezamieňať ho s pokrytím všetkých ďalších Co-op akcií.
-- [ ] Reálne spojenie PeerJS cez internet na dvoch Android zariadeniach nie je potvrdené automatickým mock testom.
+- [x] CI na commite `f08824b`: 125/125 unit testov a 41/41 E2E testov, 0 zlyhaní, 0 preskočených testov. GitHub Pages deployment úspešný.
+- [x] Statický inventár: 95 tlačidiel v hlavnom HTML (75 s vlastným ID); ďalšie ovládacie prvky vznikajú dynamicky. HUD prepínače používajú spoločný `data-hud-visibility` handler a kalendár priraďuje akcie pri vykreslení.
+- [x] Vizuálny inventár zdrojového kódu: 6 svetov, 22 typov stavieb, 6 archetypov hostí a 15 rolí postáv personálu. Všetky typy stavieb majú render cestu (20 špecializovaných vetiev; izby a sklad používajú spoločné vrstvy). Nový E2E test overuje, že všetkých 6 hostí a 15 rolí personálu skutočne prejde cez renderer postáv.
+- [x] Existujúce vizuálne E2E kontroluje mobilné menu a overflow, palety všetkých 6 svetov, tierované budovy a heatmapu, chôdzu hráča, animáciu postele a vozidlo.
+- [x] Dvojklientsky mock-relay Co-op overuje vytvorenie/pripojenie miestnosti, nákup hostiteľa aj hosťa, obojsmerný pohyb a obnovu po strate paketov; samostatný test overuje recepciu, check-in a batožinu.
+- [x] Co-op UI testy overujú ceny, smeny, prestávky, pracovné zóny, roly, úspechy, nábor zamestnancov a vylepšenia AI.
+- [x] Co-op HUD testuje návrat na recepciu, teleport k partnerovi, ping, emotikony, šprint a vyprázdnenie inventára.
+- [x] Co-op centrála testuje pridelenie pobočiek, synergie a presun zásob z pridelenej pobočky hosťa aj hostiteľa.
+- [x] Opravené chyby centrály: hosť už nemôže meniť pobočku hostiteľa; aktívna pobočka sa zobrazuje podľa pridelenia hráča; otvorený panel sa obnovuje po autoritatívnej zmene; presun zásob používa správnu pridelenú pobočku pre oboch hráčov.
+- [ ] Vizuálne ešte nie je pixelovo overený každý samostatný objekt, úroveň budovy, stav služby, animácia udalosti a všetky minihry. Render cesta existuje, ale to samo osebe nedokazuje správny výsledný vzhľad.
+- [ ] Co-op ešte nemá samostatné E2E dôkazy pre vzhľady/oblečenie, témy, prestige vylepšenia, denné a kapitolové odmeny, prijatie manažéra, nomináciu na výstavu a akvizíciu konkurenta.
+- [ ] Mock relay nie je skutočné PeerJS spojenie cez internet; hranie na dvoch samostatných Android zariadeniach zostáva neoverené.
 
-
-- [x] Rozšírený dvojklientsky E2E test overuje, že hosť zmení spoločné ceny, pracovnú smenu, zónu upratovania, automatické prestávky, rolu, pridelenie pobočky a vyzdvihnutie úspechu; hostiteľ aj hosť dostanú rovnaký výsledný stav. Testuje aj presun zásob medzi pobočkami.
-- [x] Co-op E2E ovláda skutočné prvky rozhrania hosťa (personál, smena, prestávky, zóna, financie/ceny, rola, úspechy a centrála), nie iba interné funkcie. Opravené okamžité prekreslenie pobočky po odoslaní hosťovskej zmeny.
-- [x] Dvojklientsky HUD E2E overuje hosťov návrat na recepciu, teleport k partnerovi, ping, rýchlu správu, šprint a vyprázdnenie inventára; hostiteľ prijme a aplikuje príslušné akcie.
-- [x] Centrála používa pridelenú pobočku správne pre oboch hráčov aj pri presune zásob; E2E overuje hosťov aj hostiteľov presun zo správnej pobočky.
-- [x] Opravené Co-op ovládanie centrály: hosťov výber pobočky hostiteľa je zakázaný a zoznam pobočiek označuje ako aktívnu skutočne pridelenú pobočku daného hráča, nie iba hostiteľov aktuálny svet.
-- [x] Statický inventár vykresľovania: 22 typov stavieb v definíciách svetov; 20 služieb/typov má samostatnú vetvu vykresľovania podľa typu, izby a sklad sa vykresľujú samostatnými spoločnými vrstvami.
-- [ ] Vizuálne screenshoty stále nepreukazujú pixelovo správne vykreslenie každej jednotlivej stavby, úrovne a interakčného stavu. Testy vykreslenia celej mapy kontrolujú aj všetky stavby, ale neoverujú každý objekt samostatne.
-- [ ] Co-op vzdialené akcie sú pokryté reprezentatívne, nie úplne: stále treba dvojklientsky overiť nábor zamestnancov, vylepšenia AI, prestíž, vzhľady/témy, denné a kapitolové odmeny, nominácie/synergie/akvizície centrály a všetky okrajové prípady.
-
-**Ďalší krok:** vytvoriť úplnú maticu ovládacích prvkov (solo / hostiteľ / hosť / očakávaný výsledok), doplniť cielené testy pre nepokryté akcie a až potom označiť konkrétne ovládanie za funkčné alebo opraviť preukázané chyby. Vizuálny inventár musí prejsť všetky budovy a stavy, nielen farebné palety.
+**Ďalší krok:** dokončiť cielené testy zostávajúcich Co-op akcií a následne sa vrátiť k dokončovaniu herného jadra. Neotvárať ďalšie všeobecné testovacie kolá bez konkrétneho podozrenia alebo nájdenej chyby.
+ vytvoriť úplnú maticu ovládacích prvkov (solo / hostiteľ / hosť / očakávaný výsledok), doplniť cielené testy pre nepokryté akcie a až potom označiť konkrétne ovládanie za funkčné alebo opraviť preukázané chyby. Vizuálny inventár musí prejsť všetky budovy a stavy, nielen farebné palety.
 
