@@ -991,6 +991,24 @@ test("all hotel worlds simulate with finite finances and guest progression", () 
   }
 });
 
+test("reception staffing stays capped at one after hotel expansion", () => {
+  const run = createGame();
+  const result = JSON.parse(run(`(() => {
+    G = fresh();
+    G.S.worlds[0].built = WORLD_BUILDS[0].length;
+    G.S.money = 100000;
+    G.S.staff.rec = 0;
+    const max = staffMax('rec');
+    doHire('rec', 'audit_reception_first');
+    doHire('rec', 'audit_reception_second');
+    const hired = G.S.staff.rec;
+    G.S.staff.rec = 4;
+    verifyStateIntegrity(G);
+    return JSON.stringify({ max, hired, normalized: G.S.staff.rec });
+  })()`));
+  assert.deepEqual(result, { max: 1, hired: 1, normalized: 1 });
+});
+
 test("all staff AI roles remain active in simulation", () => {
   const run = createGame();
   assert.deepEqual(
