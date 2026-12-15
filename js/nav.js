@@ -8,7 +8,7 @@ const NAV_NODES = [
   [1045, 895], [960, 775],  [325, 200], [835, 200], [580, 415],
   [485, 955],  [310, 415],  [310, 200], [580, 200], [850, 415],
   [850, 200],  [1125, 415], [1125, 640],[1125, 320],[1125, 545],
-  [1125, 775], [1125, 1015],[485, 845], [655, 1122],[785, 1122],
+  [1125, 775], [1125, 1015],[485, 845], [655, 1122],[785, 1112],
 
   /* 45 - 60: Uzly Východného krídla s bezpečnou obchádzkou Heliportu */
   [1125, 200],  /* 45: Spojovací koridor severovýchod */
@@ -193,7 +193,9 @@ function buildEntityPath(entity, dest){
   }
   if(!actualZone || !isSameZoneGroup(actualZone, dest.zone)){
     const entryX = dest.entry[0], entryY = dest.entry[1];
-    findCorridorPath(startX, startY, entryX, entryY).forEach(pt => {
+    const corridorPath = findCorridorPath(startX, startY, entryX, entryY);
+    if(!corridorPath.length) return [];
+    corridorPath.forEach(pt => {
       if(!wps.length || Math.hypot(pt[0] - wps[wps.length - 1].x, pt[1] - wps[wps.length - 1].y) > 8){
         wps.push({ x: pt[0], y: pt[1] });
       }
