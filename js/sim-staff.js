@@ -397,9 +397,9 @@ function updateStaffSimulation(dt, S, stfAll, OB){
       if(hasT('rest') && hIdx >= 0){
         const hTbl = G.tables[hIdx];
         if((n.carry || 0) === 0){
-          setStaffNavTarget(n, 'wai_kit', { zone: 'rest_k', entry: [785, 855], door: [815, 855], target: [960, 765] });
+          setStaffNavTarget(n, 'wai_tbl_' + hIdx, { zone: 'rest_k', entry: [785, 855], door: [815, 855], target: [960, 765] });
           if(followWaypoints(n, npcSpeed, dt)) n.w = (n.w || 0) + dt * 11;
-          else{ n.w = 0; wantToMove = false; atTarget = true; if(n.t <= 0 && G.kitchen && G.kitchen.stock > 0){ n.t = 1.3 / u; G.kitchen.stock--; n.carry = 1; snd('pick'); } }
+          else{ n.w = 0; wantToMove = false; atTarget = true; if(n.t <= 0 && G.kitchen && G.kitchen.stock > 0){ n.t = 1.3 / u; G.kitchen.stock--; n.carry = 1; n.wps = []; snd('pick'); } }
         }else{
           setStaffNavTarget(n, 'wai_tbl_' + hIdx, { zone: 'rest_t' + hIdx, entry: [785, 855], door: [815, 855], target: [hTbl.x, hTbl.y + 28] });
           if(followWaypoints(n, npcSpeed, dt)) n.w = (n.w || 0) + dt * 11;
