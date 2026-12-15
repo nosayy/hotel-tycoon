@@ -1615,6 +1615,18 @@ test("operating bills accrue in full and unpaid balances are settled later", () 
   assert.ok(result.secondCash >= 20);
 });
 
+test("existing liabilities can be paid even when the current invoice is zero", () => {
+  const run = createGame();
+  assert.equal(run(`(() => {
+    G.S.worlds[0].built = 0;
+    G.S.clock.elapsed = 1000;
+    G.S.money = 100;
+    ensureEcoState().liabilities.wages = 20;
+    updateEconomy(25);
+    return [G.S.money, getEcoTotals().outstandingBills, getEcoTotals().paidOut].join('|');
+  })()`), "80|0|20");
+});
+
 test("legacy finance ledgers migrate without inventing old debt", () => {
   const run = createGame();
   const result = JSON.parse(run(`(() => {
