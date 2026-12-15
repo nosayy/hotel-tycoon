@@ -165,7 +165,7 @@ test("co-op routes reception check-in and luggage prompts to the guest and appli
   }
 });
 
-test("co-op guest actions update shared pricing, staff settings, role and HQ branch resources", async ({ browser }) => {
+test("co-op guest UI controls update shared pricing, staff settings, role and HQ branch resources", async ({ browser }) => {
   const hostContext = await browser.newContext();
   const clientContext = await browser.newContext();
   const host = await hostContext.newPage();
@@ -190,11 +190,14 @@ test("co-op guest actions update shared pricing, staff settings, role and HQ bra
       G.S.unlockedWorlds[1] = 1;
       G.S.hq.coopBranches = [0, 0];
       getWorldState(1).resource = 25;
+      G.S.staff.mai = 1;
       G.S.staffCfg = makeDefaultStaffCfg();
       G.S.prices = makeDefaultPrices();
       G.S.achievements.unlocked.first_10k = true;
     });
     await expect.poll(() => client.evaluate(() => G.S.unlockedWorlds[1])).toBe(1);
+    await expect.poll(() => client.evaluate(() => G.S.staff.mai)).toBe(1);
+
     await client.locator("#hqBtn").click();
     const branchSelectors = client.locator("#hqPanel .hq-coop-row select");
     await expect(branchSelectors).toHaveCount(2);
@@ -202,16 +205,38 @@ test("co-op guest actions update shared pricing, staff settings, role and HQ bra
     await expect(branchSelectors.nth(1)).toBeEnabled();
     await client.locator("#hqClose").click();
 
-    await client.evaluate(() => {
-      setPrice("roomStd", "lux");
-      setShift("intense");
-      setStaffZone("mai_0", "rooms");
-      toggleAutoBreak();
-      cycleCoopRole();
-      hqAssignBranch(1, 1);
-      claimAchievement("first_10k");
-    });
+    // Exercise the real guest-facing controls, not only their helper functions.
+    await client.locator("#staffBtn").click();
+    await client.locator("#staffControls .seg-row").first()
+      .getByRole("button", { name: /Intenzívna/ }).click();
+    await client.locator("#staffControls .item-act").click();
+    await client.locator("#staffList .fin-card .seg-row").first()
+      .getByRole("button", { name: /Izby/ }).click();
+    await client.locator("#staffClose").click();
 
+    await client.locator("#finBtn").click();
+    await client.locator("#finTabPrice").click();
+    await client.locator("#financeBody .fin-card").first()
+      .getByRole("button", { name: "Luxusná" }).click();
+    await client.locator("#finClose").click();
+
+    await expect(client.locator("#coopRoleBtn")).toBeVisible();
+    await client.locator("#coopRoleBtn").click();
+
+    await client.locator("#achBtn").click();
+    await client.locator("#achBody").getByRole("button", { name: /Prevziať/ }).click();
+    await client.locator("#achClose").click();
+
+    await client.locator("#hqBtn").click();
+    await client.locator("#hqPanel .hq-coop-row select").nth(1).selectOption("1");
+    await expect.poll(() => host.evaluate(() => G.S.hq.coopBranches[1])).toBe(1);
+    await expect.poll(() => client.evaluate(() => G.S.hq.coopBranches[1])).toBe(1);
+
+    const assignedBranchCard = client.locator("#hqPanel .hq-branch-card").nth(1);
+    await expect(assignedBranchCard.getByRole("button", { name: "Prepnúť na pobočku" })).toHaveCount(0);
+
+    await client.locator("#hqPanel .hq-transfer-row input").fill("3");
+    await client.locator("#hqPanel .hq-transfer-row").getByRole("button", { name: "Presunúť zásobu" }).click();
     await expect.poll(() => host.evaluate(() => ({
       price: G.S.prices.roomStd,
       shift: G.S.staffCfg.shift,
@@ -219,7 +244,9 @@ test("co-op guest actions update shared pricing, staff settings, role and HQ bra
       autoBreak: G.S.staffCfg.autoBreak,
       role: G.S.coopRoles[1],
       branch: G.S.hq.coopBranches[1],
-      achievementClaimed: !!G.S.achievements.claimed.first_10k
+      achievementClaimed: !!G.S.achievements.claimed.first_10k,
+      source: Math.floor(G.S.worlds[1].resource),
+      imported: G.S.worlds[0].imports[WORLD_DEFS[1].resource.id] || 0
     }))).toEqual({
       price: "lux",
       shift: "intense",
@@ -227,19 +254,10 @@ test("co-op guest actions update shared pricing, staff settings, role and HQ bra
       autoBreak: false,
       role: "front",
       branch: 1,
-      achievementClaimed: true
+      achievementClaimed: true,
+      source: 22,
+      imported: 3
     });
-
-    await expect.poll(() => client.evaluate(() => G.S.hq.coopBranches[1])).toBe(1);
-    await client.locator("#hqBtn").click();
-    const assignedBranchCard = client.locator("#hqPanel .hq-branch-card").nth(1);
-    await expect(assignedBranchCard.getByRole("button", { name: "Prepnúť na pobočku" })).toHaveCount(0);
-    await client.locator("#hqClose").click();
-    await client.evaluate(() => hqTransferResource(0, 3));
-    await expect.poll(() => host.evaluate(() => ({
-      source: Math.floor(G.S.worlds[1].resource),
-      imported: G.S.worlds[0].imports[WORLD_DEFS[1].resource.id] || 0
-    }))).toEqual({ source: 22, imported: 3 });
 
     await expect.poll(() => client.evaluate(() => ({
       price: G.S.prices.roomStd,
@@ -256,8 +274,8 @@ test("co-op guest actions update shared pricing, staff settings, role and HQ bra
       branch: 1,
       imported: 3
     });
+    await client.locator("#hqClose").click();
   } finally {
     await Promise.all([hostContext.close(), clientContext.close()]);
   }
 });
-
