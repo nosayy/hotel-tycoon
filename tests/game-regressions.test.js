@@ -604,7 +604,7 @@ test("host stops the guest movement immediately when the co-op data connection c
     G.p[1].j = [1, -1];
     const handlers = {};
     const fakeConn = {
-      open: true,
+      open: false,
       on(name, callback){ handlers[name] = callback; },
       close(){},
     };
