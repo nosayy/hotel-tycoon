@@ -527,3 +527,19 @@ Pracuje sa po ucelených herných blokoch. Každý blok musí priniesť viditeľ
 - [x] Odhalená medzera v `.github/workflows/balance-audit.yml`: zoznam sledovaných ciest neobsahoval `js/state.js`, hoci práve tam sa upravuje klasifikácia práce/nečinnosti recepcie a kuchyne.
 - [x] Doplnená cesta `js/state.js` do spúšťacích podmienok auditu. Ďalšia zmena personálnej telemetrie tak automaticky vyvolá 18-scenárový audit.
 - [ ] Overiť nový audit po dokončení aktuálneho staršieho behu; ten beží na commite `91f24510` a jeho report zatiaľ nie je dostupný. Nové metriky nemožno spätne vyhodnotiť z tohto staršieho behu.
+
+
+### Paralelná práca počas čakania na balančný audit — 15. 12. 2026
+
+**Pravidlo práce:** CI a 18-scenárový balančný audit necháme dobehnúť na aktuálnom commite. Čakanie využijeme na samostatnú kontrolu personálnych úloh; nebudeme počas bežiaceho auditu meniť jeho vstupný kód ani výsledky.
+
+- [ ] Prejsť každú z 14 profesií a presne označiť body, v ktorých sa práca skutočne dokončí (nie iba pridelenie cieľa, pohyb, získanie XP alebo státie na pracovisku).
+- [ ] Navrhnúť jednotné, ale jednoznačné počítadlá dokončených úloh podľa roly; započítať úspech iba raz a nezapočítavať zrušené, prerušené ani opakované pokusy.
+- [ ] Rozlíšiť bežné úlohy, pohotovostné zásahy, hliadkovanie a pasívne prevádzkové bonusy, aby sa incidentné roly nehodnotili podľa nesprávnej metriky.
+- [ ] Pri každej roli zdokumentovať: čo spúšťa jej prácu, komu/čomu slúži, aký výsledok vytvára, od čoho závisí a aké má náklady (mzda, čas, presun).
+- [ ] Skontrolovať, či sa úlohy neprideľujú duplicitne, či sa rezervácie uvoľňujú pri odchode/oddychu/zablokovaní a či pracovník vie po dokončení pokračovať ďalšou vhodnou úlohou.
+- [ ] Pripraviť porovnanie prínosu a nákladov: dokončené služby/ zásahy, čakacie časy, neobslúžený dopyt, spokojnosť hostí a mzdy. Samotné percento nečinnosti nebude dôvodom na zrušenie roly.
+- [ ] Doplniť regresné testy pre počítadlá a ich presné body dokončenia; potom spustiť rýchle testy CI.
+- [ ] Až po získaní nového balančného reportu spojiť čerstvé výsledky simulácie s auditom kódu a rozhodnúť, ktoré roly potrebujú viac práce, iné limity alebo úpravu dopytu.
+
+**Rozsah tejto paralelnej etapy:** diagnostika a meranie existujúcich profesií, nie pridávanie nových profesií ani unáhlené zmeny miezd. Ak sa počas kontroly nájde bezpečná izolovaná oprava chyby v prideľovaní práce, najprv ju pokryť regresným testom a vykonať mimo vstupov práve bežiaceho auditu.
