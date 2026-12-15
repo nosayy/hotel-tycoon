@@ -77,6 +77,9 @@ function createMockConnection(room){
       if(event === 'open' && this.open) callback();
     },
     send(data){
+      // Test-only packet loss switch for exercising recovery after transient
+      // network congestion; the mock transport is only enabled with ?mocknet=1.
+      if(window.__mocknetDrop) return;
       const message = { id: `${localId}_${++sequence}`, from: localId, data };
       if(channel){
         channel.postMessage(message);
