@@ -39,6 +39,14 @@ function spawnTrash(){
   G.trash.push({ id: nid++, x: Math.round(tx), y: Math.round(ty), k, kind: k });
 }
 
+function recordHygieneInspectionResult(success){
+  if(!G || !G.hygiene) return;
+  if(!Number.isFinite(G.hygiene.successCount)) G.hygiene.successCount = 0;
+  if(!Number.isFinite(G.hygiene.failureCount)) G.hygiene.failureCount = 0;
+  if(success) G.hygiene.successCount++;
+  else G.hygiene.failureCount++;
+}
+
 function sim(dt){
   const S = G.S, OB = obs(), ws = getWorldState();
   const stfAll = S.staff || {};
@@ -124,8 +132,10 @@ function sim(dt){
     if(G.party.rem <= 0) G.party.active = false;
   }
 
-  if(!G.hygiene) G.hygiene = { active: false, timer: 140, rem: 0, streak: 0 };
+  if(!G.hygiene) G.hygiene = { active: false, timer: 140, rem: 0, streak: 0, successCount: 0, failureCount: 0 };
   if(!isFinite(G.hygiene.streak)) G.hygiene.streak = 0;
+  if(!Number.isFinite(G.hygiene.successCount)) G.hygiene.successCount = 0;
+  if(!Number.isFinite(G.hygiene.failureCount)) G.hygiene.failureCount = 0;
   if(!G.hygiene.active){
     G.hygiene.timer -= dt;
     if(G.hygiene.timer <= 0 && curBuilt() >= 2){
@@ -141,6 +151,7 @@ function sim(dt){
       const dirtyRm = G.rooms.filter((r, i) => i < nrooms() && r.st === 2).length;
       const trashCnt = (G.trash || []).length;
       if(dirtyWc === 0 && dirtyShw === 0 && S.wp > 0 && trashCnt <= 2 && dirtyRm <= 1){
+        recordHygieneInspectionResult(true);
         G.hygiene.streak = Math.min(5, (G.hygiene.streak || 0) + 1);
         const bonus = getHygieneInspectionReward();
         S.rate = cl(S.rate + .20, 1, 5);
@@ -149,6 +160,7 @@ function sim(dt){
         burst(580, 930); snd('boost', 580, 930);
         fx(580, 895, t('🧼 KONTROLA OK! +${amount} & +0.2 ⭐', { amount: bonus }));
       }else{
+        recordHygieneInspectionResult(false);
         G.hygiene.streak = 0;
         const fine = typeof getScaledFine === 'function'
           ? getScaledFine(110)
