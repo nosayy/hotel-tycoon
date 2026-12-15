@@ -724,3 +724,13 @@ Toto je záväzný postup pre ďalší vývoj Hotel Tycoon. Priorita je dokončo
 - [x] Balance report zobrazuje priemer aktivít na pobyt, podiel pobytov s aspoň dvoma aktivitami, mieru dokončenia a počet aktuálne aktívnych hostí s journey.
 - [x] Pridaný regresný test proti dvojitému započítaniu a test dátovej integrity reportu.
 - [ ] Čaká na `npm run check`, E2E a šesťsvetový simulačný audit; podľa výsledkov rozhodnúť o ďalšej jednej úprave životného cyklu hostí.
+
+
+### Korekcia metrík viac-krokových pobytov — 15. 12. 2026
+
+- [x] Šesťsvetový audit 49595696059 úspešne dokončený na commite ab5eaacc; všetkých šesť svetov dosiahlo finálnu kapitolu.
+- [x] Audit ukázal 56,5–64,6 % pobytov s aspoň dvoma vybranými dodatočnými aktivitami; priemer 1,81–1,98 dodatočnej aktivity na pobyt.
+- [x] Diagnostická chyba potvrdená: completedActivities počítalo aj prvú aktivitu pobytu, zatiaľ čo selectedActivities počítalo iba dodatočne vybrané aktivity. Preto vznikali hodnoty dokončenia nad 100 %.
+- [x] Opravené počítanie: samostatné completedSelectedActivities eviduje iba dokončené dodatočné aktivity; pôvodné completedActivities ostáva počtom všetkých dokončení v rámci hosťovho journey.
+- [x] Reportované completedActivities, incompleteActivities a activityCompletionPct teraz porovnávajú rovnakú množinu vybraných dodatočných aktivít.
+- [ ] Čaká na regresné testy, CI/E2E, nový šesťsvetový audit a kontrolu reportu. Herné pravdepodobnosti ani pravidlá výberu sa nemenili.

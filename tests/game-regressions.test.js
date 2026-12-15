@@ -133,7 +133,7 @@ test("guest journey outcomes are aggregated once at finalization", () => {
   const run = createGame();
   const result = run(`(() => {
     G.guestJourneyStats = null;
-    const guest = { journey: { selectedActivities: 3, completedActivities: 2 } };
+    const guest = { journey: { selectedActivities: 3, completedActivities: 4, completedSelectedActivities: 2 } };
     recordGuestJourneyOutcome(guest, "blocked route");
     recordGuestJourneyOutcome(guest, "duplicate finish");
     return JSON.stringify(G.guestJourneyStats);
@@ -147,6 +147,24 @@ test("guest journey outcomes are aggregated once at finalization", () => {
     reasonedFinishes: 1,
     activityCounts: { 0: 0, 1: 0, 2: 0, 3: 1 }
   });
+});
+test("guest journey counts only completed selected follow-up activities", () => {
+  const run = createGame();
+  const result = run(`(() => {
+    const original = continueGuestStay;
+    continueGuestStay = () => false;
+    const first = {};
+    completeGuestActivity(first);
+    const followUp = { journey: { selectedActivities: 1, completedActivities: 1, completedSelectedActivities: 0 } };
+    completeGuestActivity(followUp);
+    continueGuestStay = original;
+    return JSON.stringify({ first: first.journey, followUp: followUp.journey });
+  })()`);
+  const data = JSON.parse(result);
+  assert.equal(data.first.completedActivities, 1);
+  assert.equal(data.first.completedSelectedActivities || 0, 0);
+  assert.equal(data.followUp.completedActivities, 2);
+  assert.equal(data.followUp.completedSelectedActivities, 1);
 });
 test("corridor navigation graph keeps every waypoint reachable", () => {
   const run = createGame();

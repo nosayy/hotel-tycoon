@@ -307,6 +307,10 @@ function completeGuestActivity(g, reason = ''){
   if(!g.journey || typeof g.journey !== 'object'){
     g.journey = { selectedActivities: 0, completedActivities: 0 };
   }
+  const selectedCompleted = Math.max(0, Number(g.journey.completedSelectedActivities) || 0);
+  if((Number(g.journey.selectedActivities) || 0) > selectedCompleted){
+    g.journey.completedSelectedActivities = selectedCompleted + 1;
+  }
   g.journey.completedActivities = (g.journey.completedActivities || 0) + 1;
   if(continueGuestStay(g)) return true;
   if(reason && !g.ratedDone) finishGuestSatisfaction(g, reason);
@@ -394,7 +398,7 @@ function recordGuestJourneyOutcome(g, reason = ''){
   if(!G || !g || !g.journey || typeof g.journey !== 'object' || g.journey.statsRecorded) return;
   g.journey.statsRecorded = true;
   const selected = Math.max(0, Math.floor(Number(g.journey.selectedActivities) || 0));
-  const completed = Math.max(0, Math.floor(Number(g.journey.completedActivities) || 0));
+  const completed = Math.max(0, Math.floor(Number(g.journey.completedSelectedActivities) || 0));
   if(!G.guestJourneyStats || typeof G.guestJourneyStats !== 'object'){
     G.guestJourneyStats = {
       stays: 0, selectedActivities: 0, completedActivities: 0,
