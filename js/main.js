@@ -1,5 +1,5 @@
 const TURBO_MODE = typeof URLSearchParams !== 'undefined' && new URLSearchParams(window.location.search).get('turbo') === '1';
-let lastFrame = nowt(), lastNetSend = 0, lastPlayerStateSend = 0, lastUiTick = 0, lastTurboDraw = 0, loopRunning = false;
+let lastFrame = nowt(), lastStateSnapshotSend = 0, lastGuestInputSend = 0, lastPlayerStateSend = 0, lastUiTick = 0, lastTurboDraw = 0, loopRunning = false;
 let gamepadButtons = [];
 
 function predictGuestPlayer(dt){
@@ -87,10 +87,10 @@ function loop(now){
             lastPlayerStateSend=now;
           }catch(_){}
         }
-        if(shouldSendCoopState(now,lastNetSend)){
+        if(shouldSendCoopState(now,lastStateSnapshotSend)){
           try{
             conn.send({s:packState(G)});
-            lastNetSend=now;
+            lastStateSnapshotSend=now;
             G.ev=[];G.bubbles=[];G.pins=[];
           }catch(_){
             // Keep transient events until a snapshot is accepted by the channel.
@@ -99,10 +99,10 @@ function loop(now){
       }
     }else if(role === 'guest'){
       predictGuestPlayer(dt);
-      if(connected() && now - lastNetSend >= COOP_PLAYER_STATE_INTERVAL){
+      if(connected() && now - lastGuestInputSend >= COOP_PLAYER_STATE_INTERVAL){
         const buffered=conn && conn.dataChannel && conn.dataChannel.bufferedAmount;
         if(!Number.isFinite(buffered)||buffered<=COOP_BACKPRESSURE_BYTES){
-          try{ conn.send({ j: jv }); lastNetSend = now; }catch(_){}
+          try{ conn.send({ j: jv }); lastGuestInputSend = now; }catch(_){}
         }
       }
       if(shouldRetryCoop(now)) gConnect();
