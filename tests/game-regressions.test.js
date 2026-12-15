@@ -294,6 +294,24 @@ test("emergency staff reservations assign one responder per incident", () => {
   );
 });
 
+test("staff duties keep lifeguards on pool watch and assign hygiene and facility cash elsewhere", () => {
+  const source = fs.readFileSync(path.join(__dirname, "..", "js", "sim-staff.js"), "utf8");
+  const lifeguardStart = source.indexOf("}else if(n.k === 'lif'){");
+  const maidStart = source.indexOf("}else if(n.k === 'mai'){", lifeguardStart);
+  const attractionStart = source.indexOf("}else if(n.k === 'atr'){");
+  const technicianStart = source.indexOf("}else if(n.k === 'tec'){", attractionStart);
+  assert.ok(lifeguardStart >= 0 && maidStart > lifeguardStart && attractionStart > maidStart && technicianStart > attractionStart);
+  const lifeguard = source.slice(lifeguardStart, maidStart);
+  const attractions = source.slice(attractionStart, technicianStart);
+  assert.match(lifeguard, /lif_watch_pool/);
+  assert.doesNotMatch(lifeguard, /G\.showers|G\.laundry|money\(/);
+  assert.match(source.slice(maidStart, attractionStart), /G\.showers/);
+  assert.doesNotMatch(source.slice(maidStart, attractionStart), /hasLif/);
+  assert.match(attractions, /\['pool', G\.pool/);
+  assert.match(attractions, /\['sauna', G\.sauna/);
+  assert.match(attractions, /\['gym', G\.gym/);
+});
+
 test("staff AI balances task value, urgency, and travel distance", () => {
   const run = createGame();
   assert.equal(
