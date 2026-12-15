@@ -74,8 +74,16 @@ function releaseRoomBed(roomIndex,guestId){
   return true;
 }
 function releaseGuestRoom(g){
-  if(!g||!Number.isInteger(g.room)||!Number.isInteger(g.bedIndex)||g.bedIndex<0)return false;
-  const released=releaseRoomBed(g.room,g.id);g.bedIndex=-1;return released;
+  if(!g||!Number.isInteger(g.room))return false;
+  const roomIndex=g.room,room=G&&G.rooms&&G.rooms[roomIndex];
+  if(!room)return false;
+  // Mark the guest's slot as released before legacy-save migration can rebuild it.
+  g.bedIndex=-1;
+  const released=releaseRoomBed(roomIndex,g.id);
+  if(!released&&room.st===1&&room.t===-1&&(!Array.isArray(room.occupants)||room.occupants.length===0)){
+    room.st=0;room.t=0;room.hasStayed=false;
+  }
+  return released;
 }
 const hasFreeBuiltRoom=()=>!!G&&Array.from({length:nrooms()},(_,i)=>i).some(i=>getRoomFreeBedIndex(i)>=0);
 const hasDirtyBuiltRoom=()=>!!G&&G.rooms.some((r,i)=>i<nrooms()&&r.st===2);

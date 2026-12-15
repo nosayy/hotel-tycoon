@@ -510,7 +510,7 @@ function sim(dt){
         r.cash += Number.isFinite(Number(guest.pay)) ? Number(guest.pay) : Math.round(pr());
         guest.navKey='';guest.wps=[];
         if(typeof recordWeddingGuestCompleted==='function')recordWeddingGuestCompleted(guest);
-        guest.mode='checkout';releaseGuestRoom(guest);continueGuestStay(guest);
+        releaseGuestRoom(guest);continueGuestStay(guest);
       }else releaseRoomBed(i,occupant.guestId);
     });
     if(r.st===1){
