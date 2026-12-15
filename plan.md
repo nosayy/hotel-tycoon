@@ -273,3 +273,13 @@ Pracuje sa po ucelených herných blokoch. Každý blok musí priniesť viditeľ
 - [x] Ak už čašník jedlo nesie, rezervácia obsluhovaného stola zostáva platná aj pri nulovom stave skladu.
 - [x] Pridaný regresný test: pri nulovom sklade sa vyberie úloha čistenia iného stola, nie nedostupná objednávka.
 - [ ] Ďalej preveriť, či čašník a kuchyňa správne reagujú na špičku návštevnosti a či zásoba jedla spôsobuje reálne čakanie hostí.
+
+
+### Plavčík – záchrana hosťa pri bazéne — 15. 12. 2026
+
+- [x] Pridaná samostatná dynamická udalosť `pool_rescue`, ktorá sa môže spustiť iba pri postavenom bazéne, prítomnom plavčíkovi a hosťovi, ktorý sa práve kúpe.
+- [x] Udalosť uzamkne konkrétneho hosťa, zobrazí varovanie a nasmeruje plavčíka priamo k nemu; po úspechu hosť pokračuje v pobyte, plavčík získa XP a hotel reputáciu/odmenu.
+- [x] Plavčík pri bežnej prevádzke naďalej hliadkuje medzi stanovišťami. Záchrana má prednosť pred hliadkou; upratovačka ani zdravotník túto úlohu nepreberajú.
+- [x] Hráč môže pri incidente pomôcť aj osobne. Neúspešná záchrana má samostatný postih a hosť odíde.
+- [x] Pridaný regresný test cieľa udalosti, priradenia plavčíkovi a nulových nákladov na opravu.
+- [ ] Overiť celý záchranný cyklus v CI a 30-minútovom audite; následne skontrolovať frekvenciu udalostí a či sa hosť po zásahu správne vráti do simulácie.
