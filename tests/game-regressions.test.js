@@ -1583,6 +1583,76 @@ test("co-op stops retrying after the global attempt limit", () => {
   );
 });
 
+test("operating bills accrue in full and unpaid balances are settled later", () => {
+  const run = createGame();
+  const result = JSON.parse(run(`(() => {
+    G.S.worlds[0].built = 8;
+    G.S.clock.elapsed = 1000;
+    G.S.money = 25;
+    updateEconomy(25);
+    const first = getEcoTotals();
+    const firstCash = G.S.money;
+    G.S.money = 1000;
+    updateEconomy(25);
+    const second = getEcoTotals();
+    return JSON.stringify({
+      firstCash,
+      firstExpense: first.totalOut,
+      firstPaid: first.paidOut,
+      firstDebt: first.outstandingBills,
+      secondExpense: second.totalOut,
+      secondPaid: second.paidOut,
+      secondDebt: second.outstandingBills,
+      secondCash: G.S.money
+    });
+  })()`));
+  assert.equal(result.firstCash, 20);
+  assert.ok(result.firstExpense > result.firstPaid);
+  assert.equal(result.firstDebt, result.firstExpense - result.firstPaid);
+  assert.ok(result.secondExpense > result.firstExpense);
+  assert.equal(result.secondDebt, 0);
+  assert.equal(result.secondPaid, result.secondExpense);
+  assert.ok(result.secondCash >= 20);
+});
+
+test("legacy finance ledgers migrate without inventing old debt", () => {
+  const run = createGame();
+  const result = JSON.parse(run(`(() => {
+    G.S.eco = {
+      income: { rooms: 250 },
+      expense: { wages: 120 },
+      billTimer: 25
+    };
+    const totals = getEcoTotals();
+    return JSON.stringify({
+      paidWages: G.S.eco.paidExpense.wages,
+      wageDebt: G.S.eco.liabilities.wages,
+      totalOut: totals.totalOut,
+      paidOut: totals.paidOut,
+      debt: totals.outstandingBills,
+      cashFlow: totals.cashFlow
+    });
+  })()`));
+  assert.deepEqual(result, {
+    paidWages: 120,
+    wageDebt: 0,
+    totalOut: 120,
+    paidOut: 120,
+    debt: 0,
+    cashFlow: 130
+  });
+});
+
+test("one-off event expenses are recorded as paid cash costs", () => {
+  const run = createGame();
+  assert.equal(run(`(() => {
+    G.S.money = 500;
+    recordExpense('repairs', 75, true);
+    const totals = getEcoTotals();
+    return [totals.totalOut, totals.paidOut, totals.outstandingBills, G.S.eco.eventCosts].join('|');
+  })()`), "75|75|0|75");
+});
+
 test("passive hotel rating decay uses game-minute units", () => {
   const run = createGame();
   assert.equal(run("RATE_DECAY"), 0.0002);
