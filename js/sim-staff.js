@@ -402,7 +402,10 @@ function updateStaffSimulation(dt, S, stfAll, OB){
     }else if(n.k === 'cin' || n.k === 'lou' || n.k === 'hel'){
       n.actIcon = n.k === 'cin' ? '🎬' : n.k === 'lou' ? '🥂' : '🚁';
       const A = ATTEND[n.k], spots = G[A.arr] || [], built = hasT(A.type);
-      const spot = built ? spots.find(sp => sp.cash > 0 && free(A.key + sp.id)) : null;
+      const spotTask = built ? chooseStaffTaskCandidate(spots
+        .filter(sp => sp && sp.cash > 0 && free(A.key + sp.id))
+        .map(item => ({ item, value: item.cash, urgency: 1 + Math.min(1, item.cash / 150), target: item })), n.x, n.y) : null;
+      const spot = spotTask ? spotTask.item : null;
       if(spot){
         setStaffNavTarget(n, A.key + spot.id, { zone: A.type === 'skybar' ? 'skybar' : A.type, entry: A.entry, door: A.door, target: [spot.x, spot.y + A.dy] });
         if(followWaypoints(n, npcSpeed * 1.1, dt)) n.w = (n.w || 0) + dt * 12;
