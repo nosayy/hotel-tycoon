@@ -543,3 +543,27 @@ Pracuje sa po ucelených herných blokoch. Každý blok musí priniesť viditeľ
 - [ ] Až po získaní nového balančného reportu spojiť čerstvé výsledky simulácie s auditom kódu a rozhodnúť, ktoré roly potrebujú viac práce, iné limity alebo úpravu dopytu.
 
 **Rozsah tejto paralelnej etapy:** diagnostika a meranie existujúcich profesií, nie pridávanie nových profesií ani unáhlené zmeny miezd. Ak sa počas kontroly nájde bezpečná izolovaná oprava chyby v prideľovaní práce, najprv ju pokryť regresným testom a vykonať mimo vstupov práve bežiaceho auditu.
+
+
+### Výsledok nového balančného auditu a paralelný audit personálu — 15. 12. 2026
+
+**Balančný audit**
+- [x] Audit 49567945868 na commite e39a923e003d3ade3d1ff536401f8221f7960203 úspešne dokončil všetkých 18 scenárov (6 svetov × 3 seedy); všetky kapitoly boli dokončené.
+- [x] Priemerný čas dokončenia: približne 856 s; rozsah 568–1 361 s. Oproti pôvodnému základu približne 699 s je progres pomalší, ale všetky scenáre sa zmestili do 30-minútového horizontu.
+- [x] Nezaplatené účty: 0 vo všetkých 18 scenároch.
+- [x] Priemerná spokojnosť hostí: 86,05 % (rozsah 84,58–87,77 %).
+- [x] Priemerné konečné hodnotenie: približne 4,92 hviezdičky; priemerný cieľ podľa kalibrovaného vzorca 4,40.
+- [x] Dynamické udalosti: 485 úspešných, 0 neúspešných; z toho 23 úspešných bazénových záchran. Delegovanie udalostí na kvalifikovaný personál teda v tomto audite nevyvolalo zaznamenané zlyhania.
+- [ ] Svadby: startedByType.wedding zostalo vo všetkých 18 reportovaných stavoch prázdne. Svadby sa teda v tomto audite vôbec nespustili; nejde o potvrdenie úspešnej opravy. Treba zmerať, či ich blokuje nedostatok voľných izieb/fronta/stav autobusu, alebo iba náhodný výber udalostí z poolu.
+- [ ] Viac-krokový pobyt predĺžil priemerný progres oproti pôvodnému základu. Ďalšie ladenie limitu aktivít a dĺžky pobytu robiť až po kontrole rozdelenia časov podľa sveta a počtu aktivít na hosťa.
+
+**Personál – čerstvé metriky z toho istého auditu**
+- [x] Report obsahuje všetkých 14 profesií a rozlišuje prácu, presun, nečinnosť, oddych a blokovanie.
+- [x] Upratovačka: približne 92,8 % presunov; poslíček: 81,4 % presunov; obsluha atrakcií: 77,5 % presunov. Ide o výrazné cestovné náklady, ktoré treba porovnať s množstvom a hodnotou vybavených úloh.
+- [x] Recepcia: približne 21,5 % aktívnej práce a 78,4 % nečinnosti. Čašník: 93,5 % nečinnosti. Šéfkuchár: 94,6 % nečinnosti.
+- [x] Obsluha kina: 98,0 % nečinnosti; Lounge: 97,9 %; heliport: 98,7 %. Technik: 97,7 %; zdravotník: 97,5 %; bezpečnosť: 99,5 %. Pri incidentných rolách treba zohľadniť pohotovostnú hodnotu a frekvenciu udalostí.
+- [x] Plavčík: 44,5 % aktívnej práce a 52,2 % pohybu, čo zahŕňa hliadkovanie a zásahy; nemožno ho hodnotiť iba cez počet XP.
+- [ ] Metrika xpAwards stále nie je počtom dokončených úloh. Kontrola kódu našla aj pravidelné XP odmeny každých 8 sekúnd pri čakaní na idle stanovišti pre obsluhu atrakcií (atr) a vedúceho prevádzky (mgr). Tieto odmeny skresľujú XP aj staré počítadlo tasks; treba ich oddeliť od skutočne dokončenej práce a rozhodnúť, či XP za nečinnosť odstrániť.
+- [ ] Ďalšia implementačná etapa: pridať samostatné completedTasks a počítadlá podľa typu práce iba v skutočných bodoch dokončenia (obsluha hosťa, upratanie, doručenie batožiny, doplnenie zásob, výber tržby, oprava/incident, hliadka/záchrana). Idle XP tick nesmie vytvárať dokončenú úlohu.
+- [ ] Upraviť report tak, aby vedľa xpAwards zobrazoval skutočné dokončené úlohy a ich typy; potom porovnať výkon a mzdy podľa rolí.
+- [ ] Svadobný event pool doplniť o diagnostiku dôvodov, prečo sa svadba nedostala do výberu, a o počítadlo pokusov/spustení. Nemeníť podmienky naslepo.
