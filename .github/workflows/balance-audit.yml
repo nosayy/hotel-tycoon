@@ -1,0 +1,58 @@
+name: Balance audit
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "scripts/balance-report.cjs"
+      - "js/economy.js"
+      - "js/config.js"
+      - "tests/helpers/game-harness.cjs"
+      - ".github/workflows/balance-audit.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: hotel-tycoon-balance-audit
+  cancel-in-progress: false
+
+jobs:
+  balance:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Run 30-minute simulations for all six worlds
+        run: npm run balance -- --seconds=1800 --json > balance-report.json
+      - name: Publish balance summary
+        run: |
+          node - <<'NODE' >> "$GITHUB_STEP_SUMMARY"
+          const report = require('./balance-report.json');
+          const rows = report.rows;
+          const fmt = value => value == null ? '—' : Math.round(value).toLocaleString('en-US');
+          const failures = rows.filter(row => row.firstProfitSeconds == null || row.minOperatingProfitFirst300 < 0);
+          console.log('# Hotel Tycoon – 30-minute balance audit');
+          console.log('');
+          console.log('| World | Seed | First profit (s) | Profit at 300s | Cash flow at 300s | End cash | Operating result | Chapters | Recoveries |');
+          console.log('|---:|---:|---:|---:|---:|---:|---:|---:|---:|');
+          for (const row of rows) {
+            console.log(`| ${row.worldId + 1} | ${row.seed} | ${fmt(row.firstProfitSeconds)} | ${fmt(row.at300?.operatingProfit)} | ${fmt(row.at300?.cashFlow)} | ${fmt(row.cash)} | ${fmt(row.operatingProfit)} | ${row.chapterTimes.length} | ${row.homeRecoveries} |`);
+          }
+          console.log('');
+          console.log(`**Scenarios:** ${rows.length}; **failed start-profit checks:** ${failures.length}.`);
+          console.log('');
+          console.log('The report uses a simulated player automation routine; guest and staff AI are not represented by this bot metric.');
+          NODE
+      - name: Upload detailed report
+        uses: actions/upload-artifact@v6
+        with:
+          name: hotel-tycoon-balance-report
+          path: balance-report.json
+          retention-days: 30
