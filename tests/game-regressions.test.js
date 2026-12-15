@@ -135,8 +135,12 @@ test("reception timeout diagnostics distinguish room capacity from desk availabi
     G.q = [10, 11];
     G.gs = [{ id: 10, mode: 'q' }, { id: 11, mode: 'q' }];
     G.npc = [{ k: 'rec', x: 545, y: 845, navBlocked: false }];
-    G.rooms.forEach(room => { room.st = 1; });
-    G.rooms[0].st = 0;
+    G.S.worlds[G.S.worldId].built=8;
+    G.rooms.forEach((room,index)=>{
+      room.st=1;
+      room.occupants=Array.from({length:getRoomBedCapacity(index)},(_,bedIndex)=>({guestId:1000+index*10+bedIndex,bedIndex,remaining:5,started:true}));
+    });
+    G.rooms[0].st=0;G.rooms[0].occupants=[];
     recordReceptionTimeoutDiagnostics(G.gs[1]);
     G.rooms[0].st = 2;
     recordReceptionTimeoutDiagnostics(G.gs[0]);
@@ -151,6 +155,26 @@ test("reception timeout diagnostics distinguish room capacity from desk availabi
   assert.equal(stats.receptionistsTotal, 2);
   assert.equal(stats.receptionistsAtDeskTotal, 2);
   assert.equal(stats.receptionistsBlockedTotal, 0);
+});
+
+test("room bed capacity follows upgrades and suite room design",()=>{
+  const run=createGame();
+  const result=JSON.parse(run(`(()=>{G.S.worlds[G.S.worldId].built=bl().length;const base=[getRoomBedCapacity(0),getRoomBedCapacity(3),getRoomBedCapacity(7)];G.S.worlds[G.S.worldId].rl[0]=2;return JSON.stringify({base,upgraded:getRoomBedCapacity(0)});})()`));
+  assert.deepEqual(result,{base:[1,2,2],upgraded:2});
+});
+test("multiple guests reserve separate beds and room is dirtied after final checkout",()=>{
+  const run=createGame();
+  const result=JSON.parse(run(`(()=>{
+    G.S.worlds[G.S.worldId].built=bl().length;G.S.worlds[G.S.worldId].rl[0]=2;
+    const room=G.rooms[0];room.st=0;room.t=0;room.occupants=[];room.hasStayed=false;G.laundry.dirty=0;
+    const first={id:901,mode:'q'},second={id:902,mode:'q'};G.gs=[first,second];
+    const firstReserved=reserveGuestRoom(first,0),secondReserved=reserveGuestRoom(second,0),slots=[first.bedIndex,second.bedIndex];
+    room.hasStayed=true;first.mode='checkout';releaseGuestRoom(first);
+    const afterFirst={state:room.st,occupants:room.occupants.length,dirty:G.laundry.dirty};
+    second.mode='checkout';releaseGuestRoom(second);
+    return JSON.stringify({firstReserved,secondReserved,slots,afterFirst,final:{state:room.st,occupants:room.occupants.length,dirty:G.laundry.dirty,linen:room.dirtyLinen}});
+  })()`));
+  assert.deepEqual(result,{firstReserved:true,secondReserved:true,slots:[0,1],afterFirst:{state:1,occupants:1,dirty:0},final:{state:2,occupants:0,dirty:1,linen:true}});
 });
 
 test("guest journey outcomes are aggregated once at finalization", () => {

@@ -674,7 +674,7 @@ function openCheckinMinigame(){
   });
   const choices = [];
   for(let room = 0; room < nrooms(); room++){
-    if(G.rooms[room].st === 0) choices.push(room);
+    if(getRoomFreeBedIndex(room) >= 0) choices.push(room);
   }
   if(!choices.length) return;
   choices.sort((a, b) => a - b);

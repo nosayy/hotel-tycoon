@@ -358,28 +358,37 @@ function sim(dt){
       return;
     }
     if(g.mode === 'go'){
-      const validRoomIdx = typeof g.room === 'number' && Number.isInteger(g.room) && g.room >= 0 && g.room < nrooms();
-      let rm = validRoomIdx ? G.rooms[g.room] : null;
-      if(!rm || rm.st !== 1){
-        const fi = G.rooms.findIndex((r, i) => i < nrooms() && r.st === 0);
-        if(fi >= 0){ g.room = fi; rm = G.rooms[fi]; rm.st = 1; rm.t = -1; g.navKey = ''; g.wps = []; }
-        else{ finishGuestSatisfaction(g); g.mode = 'leave'; g.navKey = ''; g.wps = []; return; }
+      const validRoomIdx=Number.isInteger(g.room)&&g.room>=0&&g.room<nrooms();
+      let rm=validRoomIdx?G.rooms[g.room]:null;
+      let occupant=validRoomIdx?ensureRoomOccupants(g.room).find(item=>item&&item.guestId===g.id):null;
+      if(!rm||!occupant){
+        releaseGuestRoom(g);
+        let freeRoom=-1;for(let index=0;index<nrooms();index++)if(getRoomFreeBedIndex(index)>=0){freeRoom=index;break;}
+        if(freeRoom>=0&&reserveGuestRoom(g,freeRoom)){
+          rm=G.rooms[freeRoom];occupant=ensureRoomOccupants(freeRoom).find(item=>item&&item.guestId===g.id);g.navKey='';g.wps=[];
+        }else{finishGuestSatisfaction(g,'nedostupné lôžko');g.mode='leave';g.navKey='';g.wps=[];return;}
       }
-      setNavTarget(g, 'go_' + g.room, { zone: 'r' + g.room, entry: ROOM_ENTRY(g.room), door: ROOM_DOOR(g.room), target: BED_SPOT(g.room) });
-      if(followGuestWaypoints(g, 142, dt)) g.w = (g.w || 0) + dt * 11;
+      const bedSpot=ROOM_BED_SPOT(g.room,g.bedIndex||0);
+      setNavTarget(g,'go_'+g.room+'_'+(g.bedIndex||0),{zone:'r'+g.room,entry:ROOM_ENTRY(g.room),door:ROOM_DOOR(g.room),target:bedSpot});
+      if(followGuestWaypoints(g,142,dt))g.w=(g.w||0)+dt*11;
       else{
-        const [bx, by] = BED_SPOT(g.room); g.x = bx; g.y = by; g.inZone = 'r' + g.room; g.mode = 'sleep'; g.w = 0; g.wantIcon = '💤';
-        const stayM = (g.prof && g.prof.stay) ? g.prof.stay : 1;
-        const baseSleep = g.vip ? 10 : g.bus ? 11 : 15;
-        if(rm){ rm.st = 1; rm.t = rm.m = Math.max(6, Math.round(baseSleep * stayM)); }
+        const [bx,by]=bedSpot;g.x=bx;g.y=by;g.inZone='r'+g.room;g.mode='sleep';g.w=0;g.wantIcon='💤';
+        const stayM=(g.prof&&g.prof.stay)?g.prof.stay:1,baseSleep=g.vip?10:g.bus?11:15;
+        occupant.started=true;occupant.remaining=Math.max(6,Math.round(baseSleep*stayM));
+        rm.hasStayed=true;rm.st=1;
+        const active=ensureRoomOccupants(g.room).filter(item=>Number(item.remaining)>=0).map(item=>Number(item.remaining));
+        rm.t=rm.m=active.length?Math.max(...active):occupant.remaining;
       }
       return;
     }
     if(g.mode === 'sleep'){
-      if(g.room !== undefined && G.rooms[g.room] && G.rooms[g.room].st === 1){ const [bx, by] = BED_SPOT(g.room); g.x = bx; g.y = by; }
-      else{
-        if(g.room !== undefined && G.rooms[g.room] && typeof recordWeddingGuestCompleted === 'function') recordWeddingGuestCompleted(g);
-        finishGuestSatisfaction(g); g.mode = 'leave'; g.navKey = ''; g.wps = [];
+      const occupants=Number.isInteger(g.room)?ensureRoomOccupants(g.room):[];
+      const occupant=occupants.find(item=>item&&item.guestId===g.id);
+      if(g.room!==undefined&&G.rooms[g.room]&&G.rooms[g.room].st===1&&occupant){
+        const [bx,by]=ROOM_BED_SPOT(g.room,g.bedIndex||0);g.x=bx;g.y=by;
+      }else{
+        if(g.room!==undefined&&G.rooms[g.room]&&typeof recordWeddingGuestCompleted==='function')recordWeddingGuestCompleted(g);
+        finishGuestSatisfaction(g);g.mode='leave';g.navKey='';g.wps=[];
       }
       return;
     }
@@ -457,7 +466,7 @@ function sim(dt){
       }
       return;
     }
-    if(g.room !== undefined && G.rooms[g.room] && G.rooms[g.room].st === 1 && G.rooms[g.room].t === -1){ G.rooms[g.room].st = 0; G.rooms[g.room].t = 0; }
+    releaseGuestRoom(g);
     if(!g.ratedDone) finishGuestSatisfaction(g);
     const exit = getGuestExitDestination(g);
     setNavTarget(g, 'leave_' + g.entrance, { zone: '', entry: exit.entry, target: exit.target });
@@ -490,22 +499,22 @@ function sim(dt){
   clearEastDead(G.rooftop,  'rooftop');
   clearEastDead(G.vipwing,  'vipwing');
 
-  G.rooms.forEach((r, i) => {
-    if(r.st === 1 && r.t >= 0){
-      r.t -= dt;
-      if(r.t <= 0){
-        r.st = 2; r.dirtyLinen = true;
-        if(G.laundry) G.laundry.dirty = Math.min(10, (G.laundry.dirty || 0) + 1);
-        const g = G.gs.find(a => a.room === i && (a.mode === 'sleep' || a.mode === 'go'));
-        r.cash += g ? g.pay : Math.round(pr());
-        if(g){
-          g.navKey = ''; g.wps = [];
-          // A wedding guest completes the hotel stay at room checkout, even
-          // when they continue to an attraction before leaving the hotel.
-          if(typeof recordWeddingGuestCompleted === 'function') recordWeddingGuestCompleted(g);
-          continueGuestStay(g);
-        }
-      }
+  G.rooms.forEach((r,i)=>{
+    const occupants=ensureRoomOccupants(i).slice();
+    occupants.forEach(occupant=>{
+      if(!occupant||Number(occupant.remaining)<0)return;
+      occupant.remaining=Math.max(0,Number(occupant.remaining)-dt);
+      if(occupant.remaining>0)return;
+      const guest=G.gs.find(item=>item&&item.id===occupant.guestId);
+      if(guest&&(guest.mode==='sleep'||guest.mode==='go')){
+        r.cash+=Number(guest.pay)||Math.round(pr());guest.navKey='';guest.wps=[];
+        if(typeof recordWeddingGuestCompleted==='function')recordWeddingGuestCompleted(guest);
+        guest.mode='checkout';releaseGuestRoom(guest);continueGuestStay(guest);
+      }else releaseRoomBed(i,occupant.guestId);
+    });
+    if(r.st===1){
+      const active=ensureRoomOccupants(i).filter(item=>Number(item.remaining)>=0).map(item=>Number(item.remaining));
+      r.t=active.length?Math.max(...active):-1;
     }
   });
 

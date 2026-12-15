@@ -6,15 +6,86 @@ function getFrontReadyGuest(){
   return (!g || g.y > 1060) ? null : g;
 }
 const hasValidWaitingGuest = () => !!getFrontReadyGuest();
-const hasFreeBuiltRoom = () => !!G && G.rooms.some((r, i) => i < nrooms() && r.st === 0);
-const hasDirtyBuiltRoom = () => !!G && G.rooms.some((r, i) => i < nrooms() && r.st === 2);
+
+function getRoomBedCapacity(roomIndex){
+  if(!Number.isInteger(roomIndex) || roomIndex < 0 || roomIndex >= nrooms()) return 0;
+  return roomIndex === 3 || roomIndex === 7 || (curRl()[roomIndex] || 1) >= 2 ? 2 : 1;
+}
+function ensureRoomOccupants(roomIndex){
+  const room = G && G.rooms && G.rooms[roomIndex];
+  if(!room) return [];
+  if(!Array.isArray(room.occupants)) room.occupants = [];
+  (Array.isArray(G.gs) ? G.gs : []).forEach(guest => {
+    if(!guest || guest.room !== roomIndex || guest.bedIndex === -1 || !['go','sleep'].includes(guest.mode)) return;
+    if(room.occupants.some(item => item && item.guestId === guest.id)) return;
+    const used = new Set(room.occupants.map(item => item && item.bedIndex).filter(Number.isInteger));
+    let bedIndex = Number.isInteger(guest.bedIndex) && guest.bedIndex >= 0 && guest.bedIndex < getRoomBedCapacity(roomIndex) && !used.has(guest.bedIndex) ? guest.bedIndex : -1;
+    if(bedIndex < 0) for(let index=0;index<getRoomBedCapacity(roomIndex);index++) if(!used.has(index)){bedIndex=index;break;}
+    if(bedIndex < 0) return;
+    guest.bedIndex=bedIndex;
+    room.occupants.push({guestId:guest.id,bedIndex,remaining:guest.mode==='sleep'?Math.max(0,Number(room.t)||0):-1,started:guest.mode==='sleep'});
+    if(guest.mode==='sleep') room.hasStayed=true;
+  });
+  if(room.st===1 && room.occupants.length===0 && Number(room.t)>=0){
+    room.occupants.push({guestId:null,bedIndex:0,remaining:Math.max(0,Number(room.t)||0),started:true});
+    room.hasStayed=true;
+  }
+  if(room.occupants.length && room.st!==2) room.st=1;
+  return room.occupants;
+}
+function getRoomFreeBedIndex(roomIndex){
+  const room=G&&G.rooms&&G.rooms[roomIndex];
+  if(!room||room.st===2)return -1;
+  const used=new Set(ensureRoomOccupants(roomIndex).map(item=>item&&item.bedIndex).filter(Number.isInteger));
+  for(let i=0;i<getRoomBedCapacity(roomIndex);i++)if(!used.has(i))return i;
+  return -1;
+}
+function getRoomFreeBedCount(roomIndex){
+  return getRoomFreeBedIndex(roomIndex)<0?0:getRoomBedCapacity(roomIndex)-ensureRoomOccupants(roomIndex).length;
+}
+function getFreeBuiltBedCount(){
+  let total=0;for(let i=0;i<nrooms();i++)total+=getRoomFreeBedCount(i);return total;
+}
+function reserveGuestRoom(g,roomIndex){
+  if(!g||!Number.isInteger(roomIndex)||roomIndex<0||roomIndex>=nrooms())return false;
+  const room=G.rooms[roomIndex],occupants=ensureRoomOccupants(roomIndex);
+  const existing=occupants.find(item=>item&&item.guestId===g.id);
+  if(existing){g.room=roomIndex;g.bedIndex=existing.bedIndex;return true;}
+  const bedIndex=getRoomFreeBedIndex(roomIndex);
+  if(bedIndex<0)return false;
+  occupants.push({guestId:g.id,bedIndex,remaining:-1,started:false});
+  room.st=1;room.t=-1;g.room=roomIndex;g.bedIndex=bedIndex;return true;
+}
+function releaseRoomBed(roomIndex,guestId){
+  const room=G&&G.rooms&&G.rooms[roomIndex];if(!room)return false;
+  const occupants=ensureRoomOccupants(roomIndex),index=occupants.findIndex(item=>item&&item.guestId===guestId);
+  if(index<0)return false;
+  const [released]=occupants.splice(index,1);
+  if(occupants.length){
+    room.st=1;
+    const active=occupants.filter(item=>Number(item.remaining)>=0).map(item=>Number(item.remaining));
+    room.t=active.length?Math.max(...active):-1;
+  }else if(room.hasStayed||(released&&released.started)){
+    room.st=2;room.t=0;room.dirtyLinen=true;room.hasStayed=true;
+    if(G.laundry)G.laundry.dirty=Math.min(10,(G.laundry.dirty||0)+1);
+  }else{room.st=0;room.t=0;room.hasStayed=false;}
+  return true;
+}
+function releaseGuestRoom(g){
+  if(!g||!Number.isInteger(g.room)||!Number.isInteger(g.bedIndex)||g.bedIndex<0)return false;
+  const released=releaseRoomBed(g.room,g.id);g.bedIndex=-1;return released;
+}
+const hasFreeBuiltRoom=()=>!!G&&Array.from({length:nrooms()},(_,i)=>i).some(i=>getRoomFreeBedIndex(i)>=0);
+const hasDirtyBuiltRoom=()=>!!G&&G.rooms.some((r,i)=>i<nrooms()&&r.st===2);
 
 // Capture the actual hotel capacity and desk state when a guest abandons the
 // reception queue. This is diagnostic only; it never changes queue behavior.
 function recordReceptionTimeoutDiagnostics(g){
   if(!G || !g) return;
   const rooms = (G.rooms || []).slice(0, nrooms());
-  const freeRooms = rooms.filter(room => room.st === 0).length;
+  const freeRooms = rooms.filter((room,index)=>getRoomFreeBedIndex(index)>=0).length;
+  const freeBeds = rooms.reduce((sum,room,index)=>sum+getRoomFreeBedCount(index),0);
+  const totalBeds = rooms.reduce((sum,room,index)=>sum+getRoomBedCapacity(index),0);
   const occupiedRooms = rooms.filter(room => room.st === 1).length;
   const dirtyRooms = rooms.filter(room => room.st === 2).length;
   const receptionists = (G.npc || []).filter(worker => worker && worker.k === 'rec');
@@ -24,15 +95,20 @@ function recordReceptionTimeoutDiagnostics(g){
   const stats = G.receptionTimeoutStats || (G.receptionTimeoutStats = {
     timeouts: 0, withFreeRoom: 0, withoutFreeRoom: 0,
     queueLengthTotal: 0, queuePositionTotal: 0,
-    freeRoomsTotal: 0, occupiedRoomsTotal: 0, dirtyRoomsTotal: 0,
+    freeRoomsTotal: 0, freeBedsTotal: 0, totalBedsTotal: 0,
+    occupiedRoomsTotal: 0, dirtyRoomsTotal: 0,
     receptionistsTotal: 0, receptionistsAtDeskTotal: 0, receptionistsBlockedTotal: 0
   });
+  stats.freeBedsTotal = Number(stats.freeBedsTotal) || 0;
+  stats.totalBedsTotal = Number(stats.totalBedsTotal) || 0;
   stats.timeouts++;
   if(freeRooms > 0) stats.withFreeRoom++;
   else stats.withoutFreeRoom++;
   stats.queueLengthTotal += (G.q || []).length;
   stats.queuePositionTotal += position;
   stats.freeRoomsTotal += freeRooms;
+  stats.freeBedsTotal += freeBeds;
+  stats.totalBedsTotal += totalBeds;
   stats.occupiedRoomsTotal += occupiedRooms;
   stats.dirtyRoomsTotal += dirtyRooms;
   stats.receptionistsTotal += receptionists.length;
@@ -45,7 +121,7 @@ function pickBestFreeRoomForGuest(g){
   const rl = curRl();
   let bestIdx = -1, bestScore = -1;
   for(let i = 0; i < nrooms(); i++){
-    if(G.rooms[i].st !== 0) continue;
+    if(getRoomFreeBedIndex(i) < 0) continue;
     const isVipSuite = (i === 3 || i === 7);
     let score = (rl[i] || 1) * 2 + (isVipSuite ? 1 : 0);
     if((prof.t === 'business' || prof.t === 'millionaire' || g.vip || g.celeb) && isVipSuite) score += 20;
@@ -57,12 +133,10 @@ function pickBestFreeRoomForGuest(g){
 function serve(byPlayer = false, chosenRoom = -1){
   const S = G.S, g = getFrontReadyGuest();
   if(!g) return false;
-  const ri = (Number.isInteger(chosenRoom) && chosenRoom >= 0 && chosenRoom < nrooms() && G.rooms[chosenRoom].st === 0)
-    ? chosenRoom
-    : pickBestFreeRoomForGuest(g);
-  if(ri < 0) return false;
-  G.rooms[ri].st = 1; G.rooms[ri].t = -1;
-  g.room = ri; g.mode = 'go'; g.navKey = ''; g.wps = []; g.wantIcon = '🛏️';
+  const ri=(Number.isInteger(chosenRoom)&&chosenRoom>=0&&chosenRoom<nrooms()&&getRoomFreeBedIndex(chosenRoom)>=0)
+    ?chosenRoom:pickBestFreeRoomForGuest(g);
+  if(ri<0||!reserveGuestRoom(g,ri))return false;
+  g.mode='go';g.navKey='';g.wps=[];g.wantIcon='🛏️';
   G.q.shift();
 
   applyCheckinSatisfaction(g, ri);

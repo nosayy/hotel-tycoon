@@ -403,12 +403,9 @@ function moneyCat(v, px, py, cat = 'events'){
 
 function getRoomOccupancyPct(){
   if(!G || !Array.isArray(G.rooms)) return 0;
-  const tot = Math.max(1, nrooms());
-  let occ = 0;
-  for(let i = 0; i < tot; i++){
-    if(G.rooms[i] && G.rooms[i].st === 1) occ++;
-  }
-  return Math.round((occ / tot) * 100);
+  let totalBeds=0,occupiedBeds=0;
+  for(let i=0;i<nrooms();i++){totalBeds+=getRoomBedCapacity(i);occupiedBeds+=ensureRoomOccupants(i).length;}
+  return totalBeds?Math.round(occupiedBeds/totalBeds*100):0;
 }
 
 function getEcoTotals(){

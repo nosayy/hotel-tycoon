@@ -740,7 +740,15 @@ Toto je záväzný postup pre ďalší vývoj Hotel Tycoon. Priorita je dokončo
 - [x] Úloha uzavretá. Obmedzenie merania: započítava iba hostí, ktorí majú vytvorený objekt journey; nejde o meranie dĺžky pobytu. Herné pravdepodobnosti ani pravidlá výberu sa nemenili.
 
 
-### Diagnostika odchodov z recepcie — 15. 12. 2026
+### Kapacita izieb podľa lôžok — 15. 12. 2026
+
+- [ ] VIP apartmány/suity (izby 4 a 8) majú dve samostatné lôžka od začiatku; ostatné izby majú jedno.
+- [ ] Vylepšenie bežnej izby na úroveň 2 pridá druhé lôžko; každé lôžko má vlastného hosťa a vlastný čas pobytu.
+- [ ] Izba sa zmení na špinavú až po odchode posledného hosťa; upratovanie uvoľní všetky lôžka.
+- [ ] Check-in, kapacita, obsadenosť, svadby a vizuál postelí používajú rovnaký výpočet.
+- [ ] Zachovať staré uložené hry a Co-op stav; pridať regresné testy na kapacitu, rezerváciu a posledný checkout.
+
+Diagnostika odchodov z recepcie — 15. 12. 2026
 
 - [ ] Zmerať pri každom odchode z radu počet voľných, obsadených a špinavých izieb, dĺžku fronty, pozíciu hosťa a dostupnosť recepčnej.
 - [ ] Rozlíšiť odchod pri nulovej kapacite izieb od odchodu napriek voľnej izbe a prítomnej recepčnej.

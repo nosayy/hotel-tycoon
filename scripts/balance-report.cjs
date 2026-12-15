@@ -58,6 +58,8 @@ function runScenario(worldId, seed, seconds){
           averageQueueLength: average('queueLengthTotal'),
           averageQueuePosition: average('queuePositionTotal'),
           averageFreeRooms: average('freeRoomsTotal'),
+          averageFreeBeds: average('freeBedsTotal'),
+          averageTotalBeds: average('totalBedsTotal'),
           averageOccupiedRooms: average('occupiedRoomsTotal'),
           averageDirtyRooms: average('dirtyRoomsTotal'),
           averageReceptionists: average('receptionistsTotal'),

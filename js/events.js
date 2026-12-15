@@ -179,7 +179,7 @@ function triggerDynamicEvent(forcedType, debugRequest = false){
   if(built >= 2 && G.gs.some(g => g.mode !== 'leave' && !g.vip)) pool.push('medical');
   if(built >= 2 && hasT('pool') && (G.S.staff.lif || 0) > 0 && G.gs.some(g => g.mode === 'pool' && !g.medLock)) pool.push('pool_rescue');
   if(hasT('rest') || built >= 3) pool.push('fire');
-  const weddingFreeRooms = G.rooms.reduce((count, room, index) => count + (index < nrooms() && room.st === 0 ? 1 : 0), 0);
+  const weddingFreeRooms = getFreeBuiltBedCount();
   const weddingQueueLength = G.q.length;
   const weddingBusState = G.bus ? G.bus.state : 'idle';
   if(built >= 3){

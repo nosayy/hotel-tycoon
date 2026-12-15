@@ -1113,13 +1113,20 @@ function rebuildStaticBg(){
     drawRoomBathroomC(c, rx + 36, ry - hh + 12, hw - 48, 56, wId, isVipSuite);
     box25DC(c, rx + 28, ry - hh + 12, 10, 56, wallTop, wallFront, 5, 2, '#1e293b');
 
-    drawHotelBedC(c, rx - 46, ry - 12, wId, lvl, isVipSuite, !!(G.rooms[r] && G.rooms[r].st === 1), r);
-    drawBedsideLampC(c, rx - 88, ry - 25, wId);
+    const roomOccupants=G.rooms[r]&&Array.isArray(G.rooms[r].occupants)?G.rooms[r].occupants:[];
+    const firstBedOccupied=roomOccupants.some(item=>item&&item.bedIndex===0&&G.gs.some(guest=>guest.id===item.guestId&&guest.mode==='sleep'));
+    drawHotelBedC(c,rx-46,ry-12,wId,lvl,isVipSuite,firstBedOccupied,r*2);
+    if(getRoomBedCapacity(r)>=2){
+      const secondBedOccupied=roomOccupants.some(item=>item&&item.bedIndex===1&&G.gs.some(guest=>guest.id===item.guestId&&guest.mode==='sleep'));
+      c.save();c.translate(rx+55,ry+20);c.scale(.76,.76);
+      drawHotelBedC(c,0,0,wId,lvl,isVipSuite,secondBedOccupied,r*2+1);c.restore();
+    }
+    drawBedsideLampC(c,rx-88,ry-25,wId);
     drawWallArtC(c, rx - 46, ry - hh + 6, lvl >= 3 || isVipSuite);
     drawWardrobeC(c, rx - hw + 34, ry + hh - 34, wId, lvl);
     drawRoomTvStandC(c, rx - 44, ry + hh - 20, wId, lvl);
     drawPlantC(c, rx + hw - 24, ry + hh - 24);
-    if(lvl >= 2) drawLobbySofaC(c, rx + 50, ry - 4);
+    if(lvl >= 2 && getRoomBedCapacity(r) < 2) drawLobbySofaC(c, rx + 50, ry - 4);
 
     rrC(c, rx - 48, ry - hh - 8, 96, 16, isVipSuite ? '#7e22ce' : '#1e293b', 6);
     c.fillStyle = '#fde047'; c.font = '900 9.5px "Nunito",sans-serif'; c.textAlign = 'center';
@@ -1579,7 +1586,15 @@ function draw(dt = 0.016){
   const wId = curWorldId();
   detectBuildingJuice(dt,wId);
   if(G.S.settings) heatmapEnabled=G.S.settings.heatmap===true;
-  const occSig = (G.rooms || []).slice(0, nrooms()).map(r => r && r.st === 0 ? 1 : 0).join('');
+  const occSig=(G.rooms||[]).slice(0,nrooms()).map((room,index)=>{
+    const occupants=ensureRoomOccupants(index);
+    const beds=Array.from({length:getRoomBedCapacity(index)},(_,bedIndex)=>{
+      const occupant=occupants.find(item=>item&&item.bedIndex===bedIndex);
+      const guest=occupant&&G.gs.find(item=>item.id===occupant.guestId);
+      return guest&&guest.mode==='sleep'?'s':occupant?'r':'f';
+    }).join('');
+    return String(room.st)+':'+beds;
+  }).join('|');
   const bgSig = `${wId}_${curBuilt()}_${curRl().join(',')}_${(G.S && G.S.theme) || 'default'}_${occSig}`;
   if(!bgCanvas || bgDirty || bgSig !== lastBgSig){
     lastBgSig = bgSig;

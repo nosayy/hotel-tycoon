@@ -126,7 +126,7 @@ function fresh(){
       ratingSamples: []
     },
     p: [mk(520, 1020), mk(640, 1020)],
-    rooms: ROOMX.map(() => ({ st: 0, t: 0, m: 15, cash: 0, dirtyLinen: false })),
+    rooms: ROOMX.map(() => ({ st: 0, t: 0, m: 15, cash: 0, dirtyLinen: false, occupants: [], hasStayed: false })),
     wcStalls: makeWcStalls(),
     showers: makeShowers(0), gym: makeGymMachines(0),
     pool: makePoolSpots(0), sauna: makeSaunaSpots(0),
@@ -441,7 +441,7 @@ function verifyStateIntegrity(g = G){
   ensureSpots('garden', makeGardenSpots);
 
   if(!Array.isArray(g.rooms) || g.rooms.length !== ROOMX.length){
-    g.rooms = ROOMX.map(() => ({ st: 0, t: 0, m: 15, cash: 0, dirtyLinen: false })); fixes++;
+    g.rooms = ROOMX.map(() => ({ st: 0, t: 0, m: 15, cash: 0, dirtyLinen: false, occupants: [], hasStayed: false })); fixes++;
   }else{
     g.rooms.forEach(r => {
       if(![0,1,2].includes(r.st)){ r.st = 0; fixes++; }
