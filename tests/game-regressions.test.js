@@ -129,6 +129,25 @@ test("guest stay has a hard activity limit", () => {
   })()`), "false:0:1:leave");
 });
 
+test("guest journey outcomes are aggregated once at finalization", () => {
+  const run = createGame();
+  const result = run(`(() => {
+    G.guestJourneyStats = null;
+    const guest = { journey: { selectedActivities: 3, completedActivities: 2 } };
+    recordGuestJourneyOutcome(guest, "blocked route");
+    recordGuestJourneyOutcome(guest, "duplicate finish");
+    return JSON.stringify(G.guestJourneyStats);
+  })()`);
+  assert.deepEqual(JSON.parse(result), {
+    stays: 1,
+    selectedActivities: 3,
+    completedActivities: 2,
+    multiActivityStays: 1,
+    incompleteActivities: 1,
+    reasonedFinishes: 1,
+    activityCounts: { 0: 0, 1: 0, 2: 0, 3: 1 }
+  });
+});
 test("corridor navigation graph keeps every waypoint reachable", () => {
   const run = createGame();
   assert.equal(run(`(() => {

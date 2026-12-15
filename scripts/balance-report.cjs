@@ -49,6 +49,23 @@ function runScenario(worldId, seed, seconds){
       chapter: getCurrentChapter().id, progress: getChapterObjectiveProgress(),
       ratingSamples: samples, ratingSampleAverage: average(samples), targetRating,
       activeGuests: guestAverages.length, guestSatisfactionAverage: average(guestAverages),
+      guestJourney: (() => {
+        const stats = G.guestJourneyStats || {
+          stays: 0, selectedActivities: 0, completedActivities: 0,
+          multiActivityStays: 0, incompleteActivities: 0, reasonedFinishes: 0,
+          activityCounts: { 0: 0, 1: 0, 2: 0, 3: 0 }
+        };
+        const stays = Number(stats.stays) || 0;
+        const selected = Number(stats.selectedActivities) || 0;
+        return {
+          ...stats,
+          activityCounts: { ...(stats.activityCounts || {}) },
+          averageActivitiesPerStay: stays ? Math.round(selected / stays * 100) / 100 : 0,
+          multiActivityRatePct: stays ? Math.round((Number(stats.multiActivityStays) || 0) / stays * 1000) / 10 : 0,
+          activityCompletionPct: selected ? Math.round((Number(stats.completedActivities) || 0) / selected * 1000) / 10 : 0,
+          activeGuestsWithJourney: (G.gs || []).filter(g => !g.dead && g.mode !== 'leave' && g.journey).length
+        };
+      })(),
       trash: (G.trash || []).length,
       dirtyWc: (G.wcStalls || []).filter(item => item.dirty).length,
       frozenPipes: !!(ws.env && ws.env.frozenPipes),

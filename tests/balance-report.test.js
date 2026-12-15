@@ -23,6 +23,12 @@ test('balance report: all six fresh worlds reach positive operating profit by 30
 test('balance report continues after the final chapter to complete its requested horizon', {timeout:120000}, () => {
   const row = runScenario(1, 42, 1800);
   assert.equal(row.seconds, 1800);
+  const journey = row.finalState.guestJourney;
+  assert.ok(journey.stays > 0, "completed guest journeys must be measured");
+  assert.equal(Object.values(journey.activityCounts).reduce((sum, count) => sum + count, 0), journey.stays);
+  assert.ok(journey.averageActivitiesPerStay >= 0 && journey.averageActivitiesPerStay <= 3);
+  assert.ok(journey.multiActivityRatePct >= 0 && journey.multiActivityRatePct <= 100);
+  assert.ok(journey.activityCompletionPct >= 0 && journey.activityCompletionPct <= 100);
   assert.ok(row.completedSeconds > 0 && row.completedSeconds < 1800,
     JSON.stringify({ completedSeconds: row.completedSeconds, chapterTimes: row.chapterTimes,
       chapter: row.finalState.chapter, progress: row.finalState.progress, built: row.finalState.built,

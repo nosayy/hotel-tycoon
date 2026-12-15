@@ -390,9 +390,32 @@ function getRatingTrend(){
   };
 }
 
+function recordGuestJourneyOutcome(g, reason = ''){
+  if(!G || !g || !g.journey || typeof g.journey !== 'object' || g.journey.statsRecorded) return;
+  g.journey.statsRecorded = true;
+  const selected = Math.max(0, Math.floor(Number(g.journey.selectedActivities) || 0));
+  const completed = Math.max(0, Math.floor(Number(g.journey.completedActivities) || 0));
+  if(!G.guestJourneyStats || typeof G.guestJourneyStats !== 'object'){
+    G.guestJourneyStats = {
+      stays: 0, selectedActivities: 0, completedActivities: 0,
+      multiActivityStays: 0, incompleteActivities: 0, reasonedFinishes: 0,
+      activityCounts: { 0: 0, 1: 0, 2: 0, 3: 0 }
+    };
+  }
+  const stats = G.guestJourneyStats;
+  const bucket = String(Math.min(MAX_GUEST_STAY_ACTIVITIES, selected));
+  stats.stays++;
+  stats.selectedActivities += selected;
+  stats.completedActivities += completed;
+  stats.activityCounts[bucket] = (stats.activityCounts[bucket] || 0) + 1;
+  if(selected >= 2) stats.multiActivityStays++;
+  stats.incompleteActivities += Math.max(0, selected - completed);
+  if(reason) stats.reasonedFinishes++;
+}
 function finishGuestSatisfaction(g, reason = ''){
   if(!g || g.ratedDone) return;
   g.ratedDone = true;
+  recordGuestJourneyOutcome(g, reason);
   g.wantIcon = '👋';
   const prof = ensureGuestProfile(g);
   const avg = getGuestSatAvg(g);

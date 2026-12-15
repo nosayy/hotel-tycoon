@@ -169,16 +169,13 @@
 - Neoznačovať nízku nečinnosť incidentných profesií za chybu bez analýzy frekvencie incidentov.
 
 ## Aktuálny pracovný stav — 15. 12. 2026
-1. [x] Zistiť a opraviť nezapočítaný checkout svadobných hostí; pridať ochranu pred dvojitým započítaním.
-2. [x] Upraviť svadobnú dostupnosť podľa voľných izieb a frontu recepcie; pridať regresné testy.
-3. [x] Upraviť kalibráciu hviezdičiek a zosúladiť diagnostický report.
-4. [x] Roztriediť watchdog hlásenia: ide o automatizovaného hráča, nie potvrdené zaseknutia NPC.
-5. [ ] Dokončiť opakovaný 18-scenárový audit commitu `d8f9e252`; zatiaľ stále beží a svadobná oprava nie je potvrdená výsledkom.
-6. [x] Pripraviť technický návrh viac-krokového pobytu hostí a overiť save/load kontrakt; regresné testy sú ďalší krok pred implementáciou.
-7. [ ] Po audite implementovať centrálny prechod dokončenia aktivity najprv pre jednu atrakciu, potom rozšíriť na ostatné služby.
+1. [x] Opraviť a overiť svadobný checkout a životný cyklus udalostí.
+2. [x] Zjednotiť hotelové hviezdičky s recenziami hostí; kompletný audit 18 scenárov `49593166330` potvrdil všetkých 18 dokončených kapitol, 0 nezaplatených účtov a 26 úspešných svadieb.
+3. [x] Potvrdiť CI/E2E a GitHub Pages deploy na dokumentačnom commite `75b11fd`.
+4. [ ] FÁZA 1 — doplniť meranie skutočnej dĺžky a počtu aktivít na pobyt; až podľa výsledkov upravovať výber ďalšej aktivity.
+5. [ ] Následne riešiť konkrétne prekážky viac-krokového pobytu s regresnými testami a opakovaným simulačným auditom.
 
-**Aktuálny stav:** CI a nasadenie commitu `d8f9e252` sú úspešné. Balančný audit zostáva otvorený. Nasledujúci implementačný blok je bezpečný prototyp viac-krokového pobytu hostí podľa návrhu vo FÁZE 1.
-
+**Aktuálna úloha:** diagnostika viac-krokového pobytu. Do hry sa zatiaľ nemení pravdepodobnosť výberu atrakcií ani limit troch aktivít; najprv potrebujeme dôkaz, koľko aktivít hostia reálne vyberú a dokončia.
 ---
 
 # Starší plán dokončenia — zachovaný ako historický kontrolný zoznam
@@ -719,3 +716,11 @@ Toto je záväzný postup pre ďalší vývoj Hotel Tycoon. Priorita je dokončo
 - [x] Kompletný audit `49593166330` dokončený so záverom `success`; report artifact `16904009948` bol stiahnutý a vyhodnotený.
 - [x] Zaznamenaných 23 watchdog detekcií automatizovaného hráča naprieč 18 scenármi. Sú to diagnostické signály preskočených/zablokovaných úloh, nie automaticky potvrdené chyby hostí alebo personálu; ostávajú samostatnou diagnostickou témou.
 - [x] Úloha zjednotenia hodnotenia je uzavretá. Ďalšia práca má pokračovať ďalšou samostatnou prioritou v pláne, bez opätovného otvárania ratingu bez nového reprodukovateľného dôkazu.
+
+### Diagnostika viac-krokového pobytu hostí — 15. 12. 2026
+
+- [x] Pridaná runtime evidencia ukončených pobytov, počtu vybraných a dokončených aktivít, rozdelenia pobytov s 0/1/2/3 aktivitami, viac-aktivitových pobytov, nedokončených aktivít a ukončení s dôvodom.
+- [x] Evidencia sa zapisuje iba raz pri finálnom hodnotení hosťa; hostia bez vytvoreného journey objektu sa do tejto metriky nezapočítajú.
+- [x] Balance report zobrazuje priemer aktivít na pobyt, podiel pobytov s aspoň dvoma aktivitami, mieru dokončenia a počet aktuálne aktívnych hostí s journey.
+- [x] Pridaný regresný test proti dvojitému započítaniu a test dátovej integrity reportu.
+- [ ] Čaká na `npm run check`, E2E a šesťsvetový simulačný audit; podľa výsledkov rozhodnúť o ďalšej jednej úprave životného cyklu hostí.
