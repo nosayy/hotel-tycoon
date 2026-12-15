@@ -36,7 +36,8 @@ function runScenario(worldId, seed, seconds){
   return { worldId, seed, initialCash, seconds: actualSeconds, limitSeconds: seconds, firstProfitSeconds, at300, minOperatingProfitFirst300,
     chapterTimes, completedSeconds: chapterTimes.length === game.run('getWorld().chapters.length')
       ? chapterTimes[chapterTimes.length - 1].seconds : null,
-    ...summary, finalState, debugGrants: 0, stuckDetections: game.run('window.__debugGetSnapshot().stuckDetections') };
+    ...summary, cash: Math.round(game.run('G.S.money')), finalState, debugGrants: 0,
+    stuckDetections: game.run('window.__debugGetSnapshot().stuckDetections') };
 }
 
 function balanceReport({ seeds = [7, 42, 2026], seconds = 1800, onScenario } = {}){
