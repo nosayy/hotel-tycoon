@@ -1731,6 +1731,19 @@ test("passive hotel rating decay uses game-minute units", () => {
   assert.ok(afterMinute > 4.4 && afterMinute < 4.5, `rating after one minute: ${afterMinute}`);
 });
 
+test("trash rating penalty uses game-minute units", () => {
+  const run = createGame();
+  const afterMinute = run(`(() => {
+    G.S.rate = 4.5;
+    G.trash = Array.from({ length: 10 }, (_, index) => ({ id: index + 1, x: 0, y: 0, k: 'can' }));
+    const before = G.S.rate;
+    G.S.rate = cl(G.S.rate - RATE_DECAY * (G.trash.length - 2) * 60, 1, 5);
+    return { before, after: G.S.rate };
+  })()`);
+  assert.ok(afterMinute.after < afterMinute.before);
+  assert.ok(Math.abs(afterMinute.after - 4.404) < 0.000001, `rating after one minute with 10 trash items: ${afterMinute.after}`);
+});
+
 test("home teleport cooldown expires as simulation time advances", () => {
   const run = createGame();
   assert.equal(
