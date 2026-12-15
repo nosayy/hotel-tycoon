@@ -326,6 +326,20 @@ test("waiter cleanup selection chooses the nearest available dirty table", () =>
   })()`), "1");
 });
 
+test("east wing staff skips attraction targets in navigation cooldown", () => {
+  const run = createGame();
+  assert.equal(run(`(() => {
+    G.S.clock.elapsed = 40;
+    const worker = { blockedNavKey: 'atr_bowling_2', blockedNavUntil: 55 };
+    const tasks = [
+      { id: 2, key: 'atr_bowling_2', value: 300, target: { x: 10, y: 0 } },
+      { id: 3, key: 'atr_bowling_3', value: 80, target: { x: 50, y: 0 } }
+    ];
+    const available = tasks.filter(task => !staffTaskIsCoolingDown(worker, task.key));
+    return String(chooseStaffTaskCandidate(available, 0, 0).id);
+  })()`), "3");
+});
+
 test("east wing attraction task selection weighs cash value and travel distance", () => {
   const run = createGame();
   assert.equal(run(`(() => {
