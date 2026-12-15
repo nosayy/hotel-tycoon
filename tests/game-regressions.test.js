@@ -161,6 +161,19 @@ test("guests abandon unreachable activities instead of getting stuck or falsely 
   );
 });
 
+test("staff skips a task target during its navigation cooldown", () => {
+  const run = createGame();
+  assert.equal(run(`(() => {
+    G.S.clock.elapsed = 100;
+    const maid = { blockedNavKey: 'mai_tr_7', blockedNavUntil: 110 };
+    const blocked = staffTaskIsCoolingDown(maid, 'mai_tr_7');
+    const otherTask = staffTaskIsCoolingDown(maid, 'mai_tr_8');
+    G.S.clock.elapsed = 110;
+    const expired = staffTaskIsCoolingDown(maid, 'mai_tr_7');
+    return [blocked, otherTask, expired].join(':');
+  })()`), "true:false:false");
+});
+
 test("staff navigation marks unreachable destinations blocked instead of arriving", () => {
   const run = createGame();
   assert.equal(
