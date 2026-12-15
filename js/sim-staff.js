@@ -312,8 +312,18 @@ function updateStaffSimulation(dt, S, stfAll, OB){
       }
     }else if(n.k === 'wai'){
       n.actIcon = '🍸';
-      const hIdx = hasT('rest') ? (G.tables || []).findIndex((tb, i) => tb.guestId && tb.dish && free('wai_tbl_' + i)) : -1;
-      const dirtyIdx = hasT('rest') ? (G.tables || []).findIndex((tb, i) => tb.dirty && free('wai_clean_' + i)) : -1;
+      const waiterTables = hasT('rest') ? (G.tables || []).map((tb, i) => ({
+        item: tb, index: i, value: 100,
+        urgency: 1 + Math.min(1.5, Math.max(0, Number(tb.waitEatT) || 0) / 20),
+        target: tb
+      })).filter(task => task.item.guestId && task.item.dish && free('wai_tbl_' + task.index)) : [];
+      const waiterTask = chooseStaffTaskCandidate(waiterTables, n.x, n.y);
+      const hIdx = waiterTask ? waiterTask.index : -1;
+      const dirtyTables = hasT('rest') ? (G.tables || []).map((tb, i) => ({
+        item: tb, index: i, value: 55, urgency: 1, target: tb
+      })).filter(task => task.item.dirty && free('wai_clean_' + task.index)) : [];
+      const dirtyTask = chooseStaffTaskCandidate(dirtyTables, n.x, n.y);
+      const dirtyIdx = dirtyTask ? dirtyTask.index : -1;
       const skyCashWai = (n.carry || 0) === 0 && hasT('skybar') && !stf.lou ? G.skybar.find(b => b.cash > 0 && free('wai_sky_' + b.id)) : null;
       if(hasT('rest') && hIdx >= 0){
         const hTbl = G.tables[hIdx];
