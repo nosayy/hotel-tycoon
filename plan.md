@@ -25,7 +25,9 @@
 - [x] Preskúmanie životného cyklu: výber aktivity sa dnes vykonáva pri checkoute izby, ale po dokončení väčšiny atrakcií a služieb sa volá `finishGuestSatisfaction` a hosť sa posiela do režimu `leave`. Viac-krokový pobyt preto vyžaduje spoločný bod dokončenia aktivity, nie iba ďalšie úpravy váh výberu.
 - [ ] Viac-krokový pobyt – prvá implementačná vrstva: spoločné `continueGuestStay` / `completeGuestActivity`, limit troch rezervovaných aktivít na pobyt a napojenie úspešných dokončení služieb/atrakcií; čaká na CI a regresné testy.
 - [x] Prvá vrstva viac-krokového pobytu zapojená do úspešných dokončení 10 služieb/atrakcií a check-outu izby; WC úspešné dokončenie je teraz tiež súčasťou spoločného prechodu.
-- [ ] CI oprava: test svadobného check-outu zosúladený s centrálnym `continueGuestStay`; test dokončenia kapitoly dostal 900-sekundový limit na overenie dlhšieho pobytu (čaká na výsledok).
+- [x] CI oprava: test svadobného check-outu zosúladený s centrálnym `continueGuestStay`; úspešné WC dokončenie je napojené na viac-krokový pobyt.
+- [ ] Dĺžka progresu: seed `world=1, seed=42` nedokončil kapitoly ani do 900 s po zavedení viacerých aktivít; diagnostický test teraz meria celý 1 800 s horizont a vypíše stav kapitoly, ak sa nedokončí.
+- [ ] Svadby: kapacitná brána uvoľnená z prázdnej fronty na maximálne 4 čakajúcich hostí, pri zachovaní aspoň 2 voľných izieb; čaká na nový audit.
 - [ ] Svadby: audit `d8f9e252` potvrdil 0 spustení v 18 scenároch (nie 0 úspešných/veľa zlyhaní); treba doplniť diagnostiku podmienok spustenia a až potom upraviť kapacitnú bránu.
  
 ### Výsledky 30-minútového balančného auditu
