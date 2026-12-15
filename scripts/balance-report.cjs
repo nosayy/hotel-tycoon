@@ -34,7 +34,25 @@ function runScenario(worldId, seed, seconds){
     if(elapsed >= 300 && chapterTimes.length === row.allChapters){ actualSeconds = elapsed; break; }
   }
   const summary = JSON.parse(game.run('JSON.stringify(getEcoTotals())'));
-  const finalState = JSON.parse(game.run('JSON.stringify({built:curBuilt(),stars:G.S.rate,resource:getWorldState().resource,chapter:getCurrentChapter().id,progress:getChapterObjectiveProgress()})'));
+  const finalState = JSON.parse(game.run(`JSON.stringify((() => {
+    const ws = getWorldState();
+    const samples = Array.isArray(G.S.ratingSamples) ? G.S.ratingSamples.slice(-12) : [];
+    const guestAverages = (G.gs || []).filter(g => !g.dead && g.mode !== 'leave').map(g => getGuestSatAvg(g));
+    const average = values => values.length ? values.reduce((sum, value) => sum + value, 0) / values.length : null;
+    const targetRating = samples.length ? 1 + average(samples) / 20 : null;
+    return {
+      built: curBuilt(), stars: G.S.rate, resource: ws.resource,
+      chapter: getCurrentChapter().id, progress: getChapterObjectiveProgress(),
+      ratingSamples: samples, ratingSampleAverage: average(samples), targetRating,
+      activeGuests: guestAverages.length, guestSatisfactionAverage: average(guestAverages),
+      trash: (G.trash || []).length,
+      dirtyWc: (G.wcStalls || []).filter(item => item.dirty).length,
+      frozenPipes: !!(ws.env && ws.env.frozenPipes),
+      heatLevel: ws.env && ws.env.heatLevel,
+      powerOut: typeof isPowerOut === 'function' ? !!isPowerOut() : null,
+      waterOut: typeof isWaterOut === 'function' ? !!isWaterOut() : null
+    };
+  })())`));
   return { worldId, seed, initialCash, seconds: actualSeconds, limitSeconds: seconds, firstProfitSeconds, at300, minOperatingProfitFirst300,
     chapterTimes, completedSeconds: chapterTimes.length === game.run('getWorld().chapters.length')
       ? chapterTimes[chapterTimes.length - 1].seconds : null,
