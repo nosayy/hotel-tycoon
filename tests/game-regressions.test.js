@@ -530,6 +530,8 @@ test("wedding room checkout records attendance", () => {
   const sleepBlock = source.match(/if\(g\.mode === 'sleep'\)[\s\S]*?\n {4}}/);
   assert.ok(sleepBlock);
   assert.match(sleepBlock[0], /recordWeddingGuestCompleted\(g\)/);
+  const eventsSource = fs.readFileSync(path.join(__dirname, "..", "js", "events.js"), "utf8");
+  assert.match(eventsSource, /type: 'wedding', batchId, total: cnt, served: 0, rem: 180, max: 180/);
 });
 
 test("incomplete wedding fails instead of paying a success reward", () => {
