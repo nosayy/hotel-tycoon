@@ -107,8 +107,14 @@ function updateStaffSimulation(dt, S, stfAll, OB){
         n.w = 0; wantToMove = false; atTarget = true;
         if(n.t <= 0){
           n.t = 3.5 / u;
-          if(serve(false)){ addStaffXp('rec', ni, 4, n.x, n.y); }
-          else if(G.desk > 0){ money(G.desk, n.x, n.y, 'rooms'); G.desk = 0; snd('cash', n.x, n.y); addStaffXp('rec', ni, 2, n.x, n.y); }
+          if(serve(false)){
+            n.workUntil = (Number(G.S.clock && G.S.clock.elapsed) || 0) + 3.5 / u;
+            addStaffXp('rec', ni, 4, n.x, n.y);
+          }else if(G.desk > 0){
+            money(G.desk, n.x, n.y, 'rooms'); G.desk = 0; snd('cash', n.x, n.y);
+            n.workUntil = (Number(G.S.clock && G.S.clock.elapsed) || 0) + 0.25 / u;
+            addStaffXp('rec', ni, 2, n.x, n.y);
+          }
         }
       }
     }else if(n.k === 'bel'){
