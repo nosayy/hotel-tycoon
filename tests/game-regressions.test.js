@@ -196,6 +196,21 @@ test("guests abandon unreachable activities instead of getting stuck or falsely 
   );
 });
 
+test("staff activity metrics distinguish duty stations from real work", () => {
+  const run = createGame();
+  assert.equal(run(`G.S.clock.elapsed = 100; staffHasActiveWork('rec', { navKey: 'rec_desk', workUntil: 99 })`), false);
+  assert.equal(run(`staffHasActiveWork('rec', { navKey: 'rec_desk', workUntil: 101 })`), true);
+  assert.equal(run(`staffHasActiveWork('chf', { navKey: 'chf_kit' })`), false);
+  assert.equal(run(`G.kitchen.stock = 4; G.S.staff.chf = 1; G.built.rest = true; staffHasActiveWork('chf', { navKey: 'chf_kit' })`), true);
+  assert.equal(run(`staffHasActiveWork('wai', { navKey: 'wai_idle' })`), false);
+  assert.equal(run(`staffHasActiveWork('wai', { navKey: 'wai_tbl_0' })`), true);
+  run(`G.S.staffMeta = {}; G.S.clock.elapsed = 100;`);
+  run(`recordStaffActivity('rec', 0, { navKey: 'rec_desk', workUntil: 99 }, 2);`);
+  assert.equal(run(`G.S.staffMeta.rec_0.activity.idle`), 2);
+  run(`recordStaffActivity('rec', 0, { navKey: 'rec_desk', workUntil: 101 }, 3);`);
+  assert.equal(run(`G.S.staffMeta.rec_0.activity.working`), 3);
+});
+
 test("automated player defers emergencies to qualified hired staff", () => {
   const run = createGame();
   assert.equal(run("staffCanHandleDynamicEvent('medical', { med: 1 })"), true);
