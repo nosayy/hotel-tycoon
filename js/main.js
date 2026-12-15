@@ -155,6 +155,7 @@ function loop(now){
     avgPerMin: 0,
     stuckCount: 0,
     stuckByTask: {},
+    stuckEvents: [],
     errors: [],
     warnings: [],
     infos: [],
@@ -393,6 +394,7 @@ function loop(now){
         dbg.lastEarned = dbg.startEarned;
         dbg.stuckCount = 0;
         dbg.stuckByTask = {};
+        dbg.stuckEvents = [];
         return;
       }
 
@@ -447,6 +449,15 @@ function loop(now){
       const totalCap = cap(0);
       let goal = null;
       let holdAtTarget = false;
+      const noteStuck = reason => {
+        dbg.stuckEvents.push({
+          task: currentTaskKey, reason,
+          player: [Math.round(p.x), Math.round(p.y)],
+          target: goal && goal.target ? goal.target.map(Math.round) : null,
+          navBlocked: !!p.navBlocked, zone: p.inZone || ''
+        });
+        if(dbg.stuckEvents.length > 40) dbg.stuckEvents.shift();
+      };
 
       const evAct = G.dynEv && G.dynEv.active;
       if(evAct && ['blackout','water','fire','medical'].includes(evAct.type) && !isTaskSkipped('dyn_ev', nowMs)){
@@ -581,6 +592,7 @@ function loop(now){
       if(p.navBlocked){
         dbg.stuckCount++;
         dbg.stuckByTask[currentTaskKey] = (dbg.stuckByTask[currentTaskKey] || 0) + 1;
+        noteStuck('blocked-route');
         dbg.stuckT = 0;
         dbg.skippedTasks[currentTaskKey] = nowMs + 10000;
         p.wps = []; p.navKey = ''; p.mv = 0;
@@ -603,6 +615,7 @@ function loop(now){
           if(dbg.stuckT > 2.5){
             dbg.stuckT = 0; dbg.stuckCount++;
             dbg.stuckByTask[currentTaskKey] = (dbg.stuckByTask[currentTaskKey] || 0) + 1;
+            noteStuck('stationary-watchdog');
             dbg.skippedTasks[currentTaskKey] = nowMs + 10000;
             teleportHome();
             recordWarn(t('Reset pozície pri "{task}"; úloha preskočená na 10s.', { task: goal.label }));
@@ -653,7 +666,7 @@ function loop(now){
       if($('dbgRes')) $('dbgRes').textContent = `🧻${G.S.wp} | 🧺${lClean} | 🗑️${G.trash ? G.trash.length : 0}`;
     }
   };
-  window.__debugGetSnapshot = () => ({ simSec: dbg.simSec, errors: dbg.errors.slice(), stuckDetections: dbg.stuckCount, stuckByTask: { ...dbg.stuckByTask }, homeRecoveries: dbg.stuckCount });
+  window.__debugGetSnapshot = () => ({ simSec: dbg.simSec, errors: dbg.errors.slice(), stuckDetections: dbg.stuckCount, stuckByTask: { ...dbg.stuckByTask }, stuckEvents: dbg.stuckEvents.slice(-20), homeRecoveries: dbg.stuckCount });
 })();
 
 /* ---------- ŠTART HRY & OFFLINE PWA ---------- */
