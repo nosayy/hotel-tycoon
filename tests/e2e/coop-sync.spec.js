@@ -190,6 +190,8 @@ test("co-op guest UI controls update shared pricing, staff settings, role and HQ
       G.S.unlockedWorlds[1] = 1;
       G.S.unlockedWorlds[2] = 1;
       G.S.hq.coopBranches = [0, 0];
+      G.S.money = 100000;
+      G.S.hq.expo.active = true;
       getWorldState(1).resource = 25;
       getWorldState(2).resource = 31;
       G.S.staff.mai = 1;
@@ -205,6 +207,12 @@ test("co-op guest UI controls update shared pricing, staff settings, role and HQ
     await expect(branchSelectors).toHaveCount(2);
     await expect(branchSelectors.nth(0)).toBeDisabled();
     await expect(branchSelectors.nth(1)).toBeEnabled();
+    const firstBranchCard = client.locator("#hqPanel .hq-branch-card").first();
+    await firstBranchCard.getByRole("button", { name: /Prijať manažéra/ }).click();
+    await expect.poll(() => host.evaluate(() => G.S.worlds[0].manager)).toBe(true);
+    const expoSection = client.locator("#hqPanel .hq-section").filter({ hasText: "Hotelová výstava" });
+    await expoSection.getByRole("button", { name: "Nominovať pobočku" }).click();
+    await expect.poll(() => host.evaluate(() => G.S.hq.expo.nominee)).toEqual({ worldId: 0, discipline: "luxury" });
     await client.locator("#hqClose").click();
 
     // Exercise the real guest-facing controls, not only their helper functions.
@@ -297,6 +305,22 @@ test("co-op guest UI controls update shared pricing, staff settings, role and HQ
       imported: G.S.worlds[0].imports[WORLD_DEFS[2].resource.id] || 0
     }))).toEqual({ source: 27, imported: 4 });
     await host.locator("#hqClose").click();
+
+    // Exercise the acquisition control once every world and its required resources are available.
+    await host.evaluate(() => {
+      G.S.unlockedWorlds = [1, 1, 1, 1, 1, 1];
+      G.S.money = 100000;
+      getWorldState(0).resource = 50;
+      getWorldState(2).resource = 50;
+      getWorldState(4).resource = 50;
+    });
+    await expect.poll(() => client.evaluate(() => G.S.unlockedWorlds.filter(Boolean).length)).toBe(6);
+    await client.locator("#hqBtn").click();
+    const rivalSection = client.locator("#hqPanel .hq-section").filter({ hasText: "Hotelová sieť" });
+    await rivalSection.getByRole("button", { name: "Získať" }).first().click();
+    await expect.poll(() => host.evaluate(() => G.S.hq.rivals[0].owned)).toBe(true);
+    await expect(client.locator("#hqPanel .hq-rival-row").first()).toContainText("Získaný");
+    await client.locator("#hqClose").click();
   } finally {
     await Promise.all([hostContext.close(), clientContext.close()]);
   }
