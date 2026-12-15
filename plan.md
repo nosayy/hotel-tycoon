@@ -22,6 +22,7 @@ Rozsah: existujúcich 6 svetov, budovy a služby, hostia a personál, ekonomika,
 - [x] CI `npm run check` a `npm run test:e2e` prešli po oprave časovej jednotky aj po pridaní regresného testu.
 - [x] Nový 1 800-sekundový audit všetkých 18 kombinácií (6 svetov × 3 seedy) úspešne dokončený bez debug grantov; všetky štyri kapitoly boli dokončené v každom behu (471–942 s), všetky záväzky na konci boli 0 a hodnotenie skončilo na 4,819–5,000 hviezdy. Priemerná spokojnosť aktívnych hostí bola 76,5–86,7/100. Zvyškový odpad zostal v 3/18 behoch; Safari seed 2026 skončil s 10 kusmi odpadu a spokojnosťou 76,5/100, preto ďalšia priorita je preveriť tok upratovania a odpad v Safari. 32 watchdog udalostí sa týka automatizovaného hráča, nie automaticky AI personálu.
 - [x] Upratovačka teraz vyberá najbližší voľný kus odpadu namiesto prvého v zozname; znižuje sa zbytočné kríženie mapy. Doplnený regresný test poradia podľa vzdialenosti; výsledok CI sa ešte overuje.
+- [x] Upratovačka preskakuje aj cieľ, ktorého navigácia zlyhala a cooldown ešte nevypršal; po uplynutí cooldownu ho môže znovu skúsiť. Doplnený regresný test pre blokovaný cieľ, iný cieľ a expiráciu cooldownu. CI sa ešte overuje.
 - [x] Balančný test teraz beží celých 1 800 sekúnd aj po dokončení kapitol; CI aj E2E prešli na commite 61daa86.
 
 **Obmedzenia dôkazov:** simulácia pokrýva 6 svetov a 3 seedy, nie všetky možné herné situácie. Automatizovaný hráč nie je testom kvality rozhodovania hostí/personálu. Mock Co-op nie je dôkazom reálneho spojenia dvoch Android zariadení.
