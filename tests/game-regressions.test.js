@@ -1062,6 +1062,53 @@ test("waiter clears dirty restaurant tables when maids are assigned elsewhere", 
   );
 });
 
+test("blocked staff routes release reservations and retry after cooldown", () => {
+  const run = createGame();
+  assert.deepEqual(
+    JSON.parse(run(`(() => {
+      G = fresh();
+      G.S.staff.mai = 1;
+      resetWorldEntities();
+      npcSync();
+      const maid = G.npc.find(n => n.k === 'mai');
+      const originalSetNavTarget = setNavTarget;
+      let attempts = 0;
+      setNavTarget = (entity, key) => {
+        attempts++;
+        entity.navKey = key;
+        entity.wps = [];
+        entity.navBlocked = true;
+      };
+      const dest = { zone: '', entry: NAV_NODES[1], target: [600, 900] };
+      setStaffNavTarget(maid, 'maid_blocked_test', dest);
+      const first = { blocked: maid.navBlocked, reservation: maid.navKey, key: maid.blockedNavKey };
+      setStaffNavTarget(maid, 'maid_blocked_test', dest);
+      const attemptsDuringCooldown = attempts;
+      G.S.clock.elapsed = maid.blockedNavUntil + 0.1;
+      setNavTarget = (entity, key) => {
+        attempts++;
+        entity.navKey = key;
+        entity.wps = [{ x: 600, y: 900 }];
+        entity.navBlocked = false;
+      };
+      setStaffNavTarget(maid, 'maid_blocked_test', dest);
+      setNavTarget = originalSetNavTarget;
+      return JSON.stringify({ first, attemptsDuringCooldown, attempts,
+        blocked: maid.navBlocked, reservation: maid.navKey,
+        blockedKey: maid.blockedNavKey, blockedUntil: maid.blockedNavUntil });
+    })()`)),
+    {
+      first: { blocked: true, reservation: "", key: "maid_blocked_test" },
+      attemptsDuringCooldown: 1,
+      attempts: 2,
+      blocked: false,
+      reservation: "maid_blocked_test",
+      blockedKey: "",
+      blockedUntil: 0,
+    },
+  );
+});
+
 test("staff leave rest mode when their break destination is unreachable", () => {
   const run = createGame();
   assert.equal(
