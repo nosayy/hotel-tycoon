@@ -1084,6 +1084,20 @@ function getStaffMeta(k, i = 0){
   return m;
 }
 
+function staffHasActiveWork(k, npc){
+  if(!npc) return false;
+  const navKey = String(npc.navKey || '');
+  if(!navKey || navKey.includes('idle')) return false;
+  if(k === 'rec' && navKey === 'rec_desk'){
+    const now = Math.max(0, Number(G && G.S && G.S.clock && G.S.clock.elapsed) || 0);
+    return (Number(npc.workUntil) || 0) > now;
+  }
+  if(k === 'chf' && navKey === 'chf_kit'){
+    return !!(G && G.kitchen && G.kitchen.stock < 10 && G.S && G.S.staff && G.S.staff.chf > 0 && typeof hasT === 'function' && hasT('rest'));
+  }
+  return true;
+}
+
 function recordStaffActivity(k, i = 0, npc, dt = 0){
   if(!npc || !Number.isFinite(dt) || dt <= 0) return;
   const meta = getStaffMeta(k, i);
@@ -1091,7 +1105,10 @@ function recordStaffActivity(k, i = 0, npc, dt = 0){
   let key = 'idle';
   if(npc.actIcon === '💤') key = 'resting';
   else if(npc.navBlocked) key = 'blocked';
-  else if(npc.navKey && !String(npc.navKey).includes('idle')) key = (npc.w || 0) > 0 ? 'moving' : 'working';
+  else if(npc.navKey && !String(npc.navKey).includes('idle')){
+    if((npc.w || 0) > 0) key = 'moving';
+    else if(staffHasActiveWork(k, npc)) key = 'working';
+  }
   activity[key] = (activity[key] || 0) + dt;
 }
 
