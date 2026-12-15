@@ -101,7 +101,7 @@ test("co-op routes reception check-in and luggage prompts to the guest and appli
     await host.goto("/?mocknet=1");
     await host.locator("#bh").click();
     await expect(host.locator("#bs")).toBeVisible();
-    const roomCode = (await host.locator("#msg").textContent()).match(/\\b\\d{8}\\b/)?.[0];
+    const roomCode = (await host.locator("#msg").textContent()).match(/\b\d{8}\b/)?.[0];
     expect(roomCode).toBeTruthy();
     await host.locator("#bs").click();
     await expect(host.locator("#menu")).toBeHidden();
