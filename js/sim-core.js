@@ -504,6 +504,9 @@ function sim(dt){
         r.cash += g ? g.pay : Math.round(pr());
         if(g){
           g.navKey = ''; g.wps = [];
+          // A wedding guest completes the hotel stay at room checkout, even
+          // when they continue to an attraction before leaving the hotel.
+          if(typeof recordWeddingGuestCompleted === 'function') recordWeddingGuestCompleted(g);
           if(!pickNextActivityForGuest(g)){
             recordBusGuestCompleted(g); recordVipGuestCompleted(g);
             if(typeof recordWeddingGuestCompleted === 'function') recordWeddingGuestCompleted(g);
