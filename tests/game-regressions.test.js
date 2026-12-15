@@ -1627,6 +1627,31 @@ test("existing liabilities can be paid even when the current invoice is zero", (
   })()`), "80|0|20");
 });
 
+test("event rewards do not generate operating overhead", () => {
+  const run = createGame();
+  const result = JSON.parse(run(`(() => {
+    G.S.worlds[0].built = 3;
+    G.S.clock.elapsed = 1000;
+    G.S.money = 1000000;
+    const eco = ensureEcoState();
+    eco.income.events = 1000000;
+    updateEconomy(25);
+    const afterBaseline = eco.expense.maint;
+    eco.income.events += 10000;
+    updateEconomy(25);
+    const afterEventReward = eco.expense.maint;
+    eco.income.rooms += 10000;
+    updateEconomy(25);
+    const afterRoomRevenue = eco.expense.maint;
+    return JSON.stringify({
+      eventOverhead: afterEventReward - afterBaseline,
+      operatingOverhead: afterRoomRevenue - afterEventReward
+    });
+  })()`));
+  assert.equal(result.eventOverhead, 4);
+  assert.ok(result.operatingOverhead > result.eventOverhead);
+});
+
 test("legacy finance ledgers migrate without inventing old debt", () => {
   const run = createGame();
   const result = JSON.parse(run(`(() => {
