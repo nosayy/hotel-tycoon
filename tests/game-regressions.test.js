@@ -572,7 +572,7 @@ test("wedding room checkout records attendance", () => {
     "wedding attendance must be recorded before an optional post-checkout attraction");
   const eventsSource = fs.readFileSync(path.join(__dirname, "..", "js", "events.js"), "utf8");
   assert.match(eventsSource, /type: 'wedding', batchId, total: cnt, served: 0, rem: 180, max: 180/);
-  assert.match(eventsSource, /weddingFreeRooms >= 2 && G\.q\.length === 0/, "weddings must only start with enough free rooms and no guests ahead in the queue");
+  assert.match(eventsSource, /weddingFreeRooms >= 2 && G\.q\.length <= 4/, "weddings may start with a small queue while preserving room capacity");
   assert.match(eventsSource, /k < Math\.min\(3, weddingFreeRooms\)/, "wedding batch size must not exceed free room capacity");
 });
 
