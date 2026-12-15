@@ -87,6 +87,8 @@ function makeDefaultEco(){
   return {
     income: { rooms: 0, rest: 0, wellness: 0, gym: 0, cinema: 0, casino: 0, skybar: 0, heli: 0, east: 0, tips: 0, events: 0, recycle: 0 },
     expense: { wages: 0, power: 0, water: 0, food: 0, linen: 0, cleaning: 0, repairs: 0, maint: 0, thief: 0 },
+    paidExpense: { wages: 0, power: 0, water: 0, food: 0, linen: 0, cleaning: 0, repairs: 0, maint: 0, thief: 0 },
+    liabilities: { wages: 0, power: 0, water: 0, food: 0, linen: 0, cleaning: 0, repairs: 0, maint: 0, thief: 0 },
     billTimer: 25
   };
 }
