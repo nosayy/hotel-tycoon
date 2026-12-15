@@ -166,6 +166,7 @@ Pracuje sa po ucelených herných blokoch. Každý blok musí priniesť viditeľ
 - [x] Upratovačka pri výbere WC, sprchy a izby teraz vyberá najbližší dostupný cieľ namiesto prvého v zozname; výber používa rovnaké skórovanie vzdialenosti ako existujúci výber odpadu. Ochrana pre chýbajúce súradnice izby je zahrnutá. CI overenie tejto zmeny čaká.
 - [x] Čašník už pri obsluhe objednávok uprednostňuje dlhšie čakajúcich hostí; pri upratovaní stolov teraz vyberá najbližší dostupný špinavý stôl namiesto prvého v zozname. Pridaný samostatný regresný test výberu najbližšieho stola.
 - [x] Personál východného krídla už neprechádza atrakcie v pevnom poradí. Zhromaždí všetky dostupné úlohy a vyberie ich podľa hodnoty hotovosti, naliehavosti a vzdialenosti; pridaný regresný test skórovania výberu atrakcie.
+- [x] Personál východného krídla pri výbere úloh preskakuje aj ciele v navigačnom cooldown-e, aby sa opakovane nepokúšal dostať na nedostupné miesto; pridaný regresný test.
 - [x] Poslíček vyberá najbližší voľný kufor a ignoruje ciele v cooldown-e po zablokovanej trase.
 - [ ] Ďalej doplniť počítadlo dokončených úloh a porovnať výkon 1/2/3 pracovníkov podľa reálnych dát; zlúčenie obsluhy atrakcií odložiť.
 
