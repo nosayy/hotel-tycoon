@@ -803,7 +803,7 @@ function sim(dt){
             const k = +z.slice(1), r = G.rooms[k];
             if(r.st === 2 && ((p.towels || 0) > 0 || (p.st || 0) > 0)){
               if((p.towels || 0) > 0) p.towels--; else p.st--;
-              r.st = 0; r.dirtyLinen = false;
+              r.st = 0; r.t = 0; r.dirtyLinen = false; r.hasStayed = false; r.occupants = [];
               if(S.stats) S.stats.cleaned = (S.stats.cleaned || 0) + 1;
               progQuest('clean', 1);
               if(typeof progCoopTask === 'function') progCoopTask('clean', 1);
