@@ -140,6 +140,7 @@ test("co-op routes reception check-in and luggage prompts to the guest and appli
       G.luggage = [{ id: 8801, room: occupiedRoom, reward: 90, ttl: 60 }];
     });
     await expect.poll(() => client.evaluate(() => !!getLuggageChallenge()), { timeout: 8000 }).toBe(true);
+    const luggageRoom = await client.evaluate(() => getLuggageChallenge().room);
     await host.evaluate(() => {
       if (!requestReceptionPrompt(1, "luggage")) throw new Error("Luggage prompt was not sent");
     });
@@ -156,7 +157,7 @@ test("co-op routes reception check-in and luggage prompts to the guest and appli
       wins: G.S.stats.luggageWins || 0,
       remaining: G.luggage.length,
       bagRoom: G.p[1].bagRoom
-    }))).toEqual({ wins: 1, remaining: 0, bagRoom: await host.evaluate(() => G.luggage[0]?.room ?? 0) });
+    }))).toEqual({ wins: 1, remaining: 0, bagRoom: luggageRoom });
 
     expect(runtimeErrors).toEqual([]);
   } finally {
