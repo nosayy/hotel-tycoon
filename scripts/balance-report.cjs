@@ -69,6 +69,7 @@ function runScenario(worldId, seed, seconds){
         failures: G.dynEv && G.dynEv.failureCount || 0,
         successByType: { ...(G.dynEv && G.dynEv.successByType || {}) },
         failureByType: { ...(G.dynEv && G.dynEv.failureByType || {}) },
+        startedByType: { ...(G.dynEv && G.dynEv.startedByType || {}) },
         active: G.dynEv && G.dynEv.active ? G.dynEv.active.type : null
       }
     };
