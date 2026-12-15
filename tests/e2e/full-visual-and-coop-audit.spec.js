@@ -221,3 +221,71 @@ test('HUD task and event toggles work independently and persist', async ({ page 
   await expect(page.locator('body')).toHaveClass(/hud-events-hidden/);
 });
 
+test('all guest archetypes and staff roles reach the character renderer', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('hotel_tycoon_audio', JSON.stringify({
+    mode: 'mute', sfxVol: 0, musVol: 0
+  })));
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/?audit=1');
+  await page.locator('#bn').click();
+  if(await page.locator('#confYes').isVisible()) await page.locator('#confYes').click();
+  await expect(page.locator('#menu')).toBeHidden();
+
+  const rendered = await page.evaluate(() => {
+    if(G?.S?.tutorial) G.S.tutorial.skipped = true;
+    const guestTypes = Object.keys(GUEST_TYPES);
+    const staffTypes = [...Object.keys(STAFF), 'plm'];
+    G.gs = guestTypes.map((type, index) => ({
+      id: 7000 + index,
+      x: 180 + index * 260,
+      y: 900,
+      mode: 'q',
+      rich: false,
+      vip: false,
+      bus: false,
+      wt: 0,
+      inZone: '',
+      wps: [],
+      navKey: '',
+      wantIcon: '',
+      prof: { t: type, nm: 'Audit Guest', appearance: null }
+    }));
+    G.npc = staffTypes.map((type, index) => ({
+      k: type,
+      i: index,
+      x: 160 + index * 145,
+      y: 1080,
+      w: 0,
+      mv: 0,
+      walk: false,
+      act: '',
+      carry: 0
+    }));
+
+    const original = drawPerson;
+    const renderedKinds = [];
+    drawPerson = function(...args) {
+      renderedKinds.push(args[12]);
+      return original.apply(this, args);
+    };
+    try {
+      draw(0.016);
+    } finally {
+      drawPerson = original;
+    }
+    return {
+      guestTypes,
+      staffTypes,
+      guestDrawCalls: renderedKinds.filter(kind => kind === 'guest').length,
+      staffDrawCalls: renderedKinds.filter(kind => kind === 'staff').length,
+      canvasBytes: cv.toDataURL('image/png').length
+    };
+  });
+
+  expect(rendered.guestTypes).toHaveLength(6);
+  expect(rendered.staffTypes).toHaveLength(15);
+  expect(rendered.guestDrawCalls).toBe(6);
+  expect(rendered.staffDrawCalls).toBe(15);
+  expect(rendered.canvasBytes).toBeGreaterThan(10000);
+});
+
