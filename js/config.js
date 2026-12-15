@@ -534,21 +534,21 @@ const WORLD_CHAPTER_DEFS = [
     { id: 'city_1', name: 'Rozbeh metropoly', desc: 'Postav aspoň 4 budovy a ubytuj 8 hostí.', target: { built: 4, guests: 8 }, reward: 400, resGain: 15 },
     { id: 'city_2', name: 'Biznis centrum', desc: 'Postav Kongresovú sálu a nazbieraj 35 kontaktov.', target: { builtKey: 'congress', resource: 35 }, reward: 1200, resGain: 25 },
     { id: 'city_3', name: 'Dopravná špička', desc: 'Dosiahni rating ⭐ 4.2 a ubytuj 25 biznis hostí.', target: { stars: 4.2, guests: 25 }, reward: 2500, resGain: 40 },
-    { id: 'city_exam', name: 'Záverečná skúška: IT Summit', desc: 'Dokonči aspoň 18 stavieb, získaj 80 kontaktov a ⭐ 4.5.', target: { built: 18, resource: 80, stars: 4.5 }, reward: 6000, resGain: 60, final: true }
+    { id: 'city_exam', name: 'Záverečná skúška: IT Summit', desc: 'Dokonči aspoň 18 stavieb, získaj 80 kontaktov a ⭐ 4.2.', target: { built: 18, resource: 80, stars: 4.2 }, reward: 6000, resGain: 60, final: true }
   ],
   /* Svet 1: Pláž */
   [
     { id: 'beach_1', name: 'Prvý príliv', desc: 'Postav Plážový bar a nazbieraj 20 slnečných bodov.', target: { builtKey: 'rest', resource: 20 }, reward: 600, resGain: 20 },
     { id: 'beach_2', name: 'Pobrežná hliadka', desc: 'Postav Záchranársku vežu a obslúž 15 hostí.', target: { builtKey: 'aquapark', guests: 15 }, reward: 1600, resGain: 35 },
     { id: 'beach_3', name: 'Letná Beach Party', desc: 'Dosiahni rating ⭐ 4.3 a nazbieraj 60 slnečných bodov.', target: { stars: 4.3, resource: 60 }, reward: 3200, resGain: 50 },
-    { id: 'beach_exam', name: 'Záverečná skúška: Kráľ lagúny', desc: 'Dokonči aspoň 18 stavieb, nazbieraj 100 slnečných bodov a ⭐ 4.6.', target: { built: 18, resource: 100, stars: 4.6 }, reward: 8500, resGain: 80, final: true }
+    { id: 'beach_exam', name: 'Záverečná skúška: Kráľ lagúny', desc: 'Dokonči aspoň 18 stavieb, nazbieraj 100 slnečných bodov a ⭐ 4.2.', target: { built: 18, resource: 100, stars: 4.2 }, reward: 8500, resGain: 80, final: true }
   ],
   /* Svet 2: Hory */
   [
     { id: 'mtn_1', name: 'Prvý sneh', desc: 'Postav Požičovňu lyží a nazbieraj 25 Energie.', target: { builtKey: 'cinema', resource: 25 }, reward: 900, resGain: 25 },
     { id: 'mtn_2', name: 'Tepelný okruh', desc: 'Spusti Geotermálnu elektráreň a ubytuj 20 hostí.', target: { builtKey: 'congress', guests: 20 }, reward: 2400, resGain: 45 },
     { id: 'mtn_3', name: 'Snehová kalamita', desc: 'Prekonaj mrazy, dosiahni rating ⭐ 4.4 a 70 Energie.', target: { stars: 4.4, resource: 70 }, reward: 4800, resGain: 60 },
-    { id: 'mtn_exam', name: 'Záverečná skúška: Alpský vládca', desc: 'Dokonči aspoň 18 stavieb, získaj 120 Energie a ⭐ 4.7.', target: { built: 18, resource: 120, stars: 4.7 }, reward: 12000, resGain: 100, final: true }
+    { id: 'mtn_exam', name: 'Záverečná skúška: Alpský vládca', desc: 'Dokonči aspoň 18 stavieb, získaj 120 Energie a ⭐ 4.4.', target: { built: 18, resource: 120, stars: 4.4 }, reward: 12000, resGain: 100, final: true }
   ],
   /* Svet 3: Palác */
   [

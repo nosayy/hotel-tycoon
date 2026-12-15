@@ -690,3 +690,12 @@ Toto je záväzný postup pre ďalší vývoj Hotel Tycoon. Priorita je dokončo
 - [x] Texty odmien upravené tak, aby už nesľubovali hviezdičky, ktoré sa nepripisujú.
 - [x] Pridaná regresná poistka: mimo centrálneho hodnotenia pobytu nesmie iný modul priamo zvyšovať hviezdičky.
 - [ ] Čaká na CI a E2E; následne spustiť 18-scenárový audit a porovnať finálne hviezdičky s priemerom vzoriek recenzií. Až potom uzavrieť úlohu.
+
+
+### Zosúladenie záverečných skúšok s hodnotením recenzií — 15. 12. 2026
+
+- [x] CI odhalilo, že odstránenie umelých hviezdičkových bonusov správne znížilo rating, ale tri záverečné skúšky stále vyžadovali 4.5–4.7 hviezdičky. Reálny šesťsvetový audit ukázal hodnotenie približne 4.27–4.50 v prvých troch svetoch, preto sa skúšky nedali dokončiť v 1 800 sekundách.
+- [x] Záverečné skúšky mesta, pláže a hôr upravené na 4.2, 4.2 a 4.4 hviezdičky; ich náročnosť ďalej tvoria požiadavky na stavby a suroviny.
+- [x] Odstránený aj samostatný pevný bonus +0.18 za spokojného VIP/celebrity hosťa; finančná odmena zostáva.
+- [x] Regresné očakávanie svadobnej odmeny aktualizované tak, aby úspešná udalosť nepridávala hviezdičky.
+- [ ] Čaká na nové CI, E2E a šesťsvetový audit; následne overiť aj 18 scenárov.

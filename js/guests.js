@@ -424,8 +424,7 @@ function finishGuestSatisfaction(g, reason = ''){
       : Math.round(320 * getWorld().payMult);
     if(typeof moneyCat === 'function') moneyCat(celebBon, g.x, g.y - 54, 'events');
     else money(celebBon, g.x, g.y - 54);
-    G.S.rate = cl(G.S.rate + 0.18, 1, 5);
-    fx(g.x, g.y - 72, t('🌟 CELEBRITA NADŠENÁ! +${amount}', { amount: celebBon }));
+    fx(g.x, g.y - 72, t('🌟 CELEBRITA NADŠENÁ!'));
   }
 
   if(avg >= 72 || G.S.rate >= 4.5){

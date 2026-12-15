@@ -653,7 +653,7 @@ test("wedding guests count a completed room stay once even without an attraction
     recordWeddingGuestCompleted(guest);`);
   assert.equal(run("G.dynEv.active"), null);
   assert.equal(run("G.S.money"), 400);
-  assert.equal(run("G.S.rate"), 3.18);
+  assert.equal(run("G.S.rate"), 3);
 });
 
 test("wedding room checkout records attendance", () => {
@@ -2218,6 +2218,8 @@ test("operational reward bonuses do not directly inflate hotel stars", () => {
     "js/sim-staff.js",
     "js/state.js"
   ];
+  const guestSource = fs.readFileSync(path.join(__dirname, "..", "js/guests.js"), "utf8");
+  assert.doesNotMatch(guestSource, /G\\.S\\.rate = cl\\(G\\.S\\.rate \\+ 0\\.18/, "celebrity reward must not grant fixed stars outside review scoring");
   for (const file of ratingWriters) {
     const source = fs.readFileSync(path.join(__dirname, "..", file), "utf8");
     assert.doesNotMatch(
