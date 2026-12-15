@@ -193,7 +193,9 @@ function buildEntityPath(entity, dest){
   }
   if(!actualZone || !isSameZoneGroup(actualZone, dest.zone)){
     const entryX = dest.entry[0], entryY = dest.entry[1];
-    findCorridorPath(startX, startY, entryX, entryY).forEach(pt => {
+    const corridor = findCorridorPath(startX, startY, entryX, entryY);
+    if(!corridor.length) return [];
+    corridor.forEach(pt => {
       if(!wps.length || Math.hypot(pt[0] - wps[wps.length - 1].x, pt[1] - wps[wps.length - 1].y) > 8){
         wps.push({ x: pt[0], y: pt[1] });
       }
