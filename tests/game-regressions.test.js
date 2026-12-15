@@ -168,13 +168,16 @@ test("multiple guests reserve separate beds and room is dirtied after final chec
     G.S.worlds[G.S.worldId].built=bl().length;G.S.worlds[G.S.worldId].rl[0]=2;
     const room=G.rooms[0];room.st=0;room.t=0;room.occupants=[];room.hasStayed=false;G.laundry.dirty=0;
     const first={id:901,mode:'q'},second={id:902,mode:'q'};G.gs=[first,second];
-    const firstReserved=reserveGuestRoom(first,0),secondReserved=reserveGuestRoom(second,0),slots=[first.bedIndex,second.bedIndex];
+    const firstReserved=reserveGuestRoom(first,0);
+    const secondDeniedAtLevel1=reserveGuestRoom(second,0);
+    G.S.worlds[G.S.worldId].rl[0]=2;
+    const secondReserved=reserveGuestRoom(second,0),slots=[first.bedIndex,second.bedIndex];
     room.hasStayed=true;first.mode='checkout';releaseGuestRoom(first);
     const afterFirst={state:room.st,occupants:room.occupants.length,dirty:G.laundry.dirty};
     second.mode='checkout';releaseGuestRoom(second);
-    return JSON.stringify({firstReserved,secondReserved,slots,afterFirst,final:{state:room.st,occupants:room.occupants.length,dirty:G.laundry.dirty,linen:room.dirtyLinen}});
+    return JSON.stringify({firstReserved,secondDeniedAtLevel1,secondReserved,slots,afterFirst,final:{state:room.st,occupants:room.occupants.length,dirty:G.laundry.dirty,linen:room.dirtyLinen}});
   })()`));
-  assert.deepEqual(result,{firstReserved:true,secondReserved:true,slots:[0,1],afterFirst:{state:1,occupants:1,dirty:0},final:{state:2,occupants:0,dirty:1,linen:true}});
+  assert.deepEqual(result,{firstReserved:true,secondDeniedAtLevel1:false,secondReserved:true,slots:[0,1],afterFirst:{state:1,occupants:1,dirty:0},final:{state:2,occupants:0,dirty:1,linen:true}});
 });
 
 test("guest journey outcomes are aggregated once at finalization", () => {
@@ -751,10 +754,9 @@ test("wedding room checkout records attendance", () => {
   const sleepBlock = source.match(/if\(g\.mode === 'sleep'\)[\s\S]*?\n {4}}/);
   assert.ok(sleepBlock);
   assert.match(sleepBlock[0], /recordWeddingGuestCompleted\(g\)/);
-  const roomCheckout = source.match(/G\.rooms\.forEach\(\(r, i\) => \{[\s\S]*?if\(r\.t <= 0\)[\s\S]*?\n {4}}\);/);
-  assert.ok(roomCheckout, "room checkout loop must exist");
-  assert.match(roomCheckout[0], /recordWeddingGuestCompleted\(g\)/);
-  assert.ok(roomCheckout[0].indexOf("recordWeddingGuestCompleted(g)") < roomCheckout[0].indexOf("continueGuestStay(g)"),
+  const roomCheckout = source.match(/G\.rooms\.forEach\(\(r,i\)=>\{[\s\S]*?recordWeddingGuestCompleted\(guest\)[\s\S]*?continueGuestStay\(guest\)[\s\S]*?\n  \}\);/);
+  assert.ok(roomCheckout, "per-bed room checkout loop must exist");
+  assert.ok(roomCheckout[0].indexOf("recordWeddingGuestCompleted(guest)") < roomCheckout[0].indexOf("continueGuestStay(guest)"),
     "wedding attendance must be recorded before an optional post-checkout attraction");
   const eventsSource = fs.readFileSync(path.join(__dirname, "..", "js", "events.js"), "utf8");
   assert.match(eventsSource, /type: 'wedding', batchId, total: cnt, served: 0, rem: 300, max: 300/);

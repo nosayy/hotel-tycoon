@@ -507,7 +507,8 @@ function sim(dt){
       if(occupant.remaining>0)return;
       const guest=G.gs.find(item=>item&&item.id===occupant.guestId);
       if(guest&&(guest.mode==='sleep'||guest.mode==='go')){
-        r.cash+=Number(guest.pay)||Math.round(pr());guest.navKey='';guest.wps=[];
+        r.cash += Number.isFinite(Number(guest.pay)) ? Number(guest.pay) : Math.round(pr());
+        guest.navKey='';guest.wps=[];
         if(typeof recordWeddingGuestCompleted==='function')recordWeddingGuestCompleted(guest);
         guest.mode='checkout';releaseGuestRoom(guest);continueGuestStay(guest);
       }else releaseRoomBed(i,occupant.guestId);
