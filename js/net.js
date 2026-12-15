@@ -49,9 +49,9 @@ function createMockConnection(room){
   const endpoint = `/__mocknet/${encodeURIComponent(room)}`;
   let sequence = 0, lastMessageId = 0, pollTimer = 0;
   let closed = false;
-  const channel = typeof BroadcastChannel === 'function'
-    ? new BroadcastChannel(`hotel-tycoon-mocknet-${room}`)
-    : null;
+  // Playwright's isolated browser contexts do not share BroadcastChannel.
+  // Keep the mock transport on its HTTP relay so the two test clients can talk.
+  const channel = null;
   const emit = (event, value) => (listeners[event] || []).forEach(callback => callback(value));
   const receive = message => {
     if(!message || message.from === localId || !message.id || seen.has(message.id)) return;
