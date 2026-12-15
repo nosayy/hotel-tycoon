@@ -454,8 +454,9 @@ function updateStaffSimulation(dt, S, stfAll, OB){
       for(const [zone, spots, room, entry] of eastAreas){
         if(!Array.isArray(spots)) continue;
         for(const spot of spots){
+          if(!spot || (spot.cash || 0) <= 0) continue;
           const taskKey = 'atr_' + zone + '_' + spot.id;
-          if(!spot || (spot.cash || 0) <= 0 || !free(taskKey) || staffTaskIsCoolingDown(n, taskKey)) continue;
+          if(!free(taskKey) || staffTaskIsCoolingDown(n, taskKey)) continue;
           attractionTasks.push({
             zone, spot, room, entry,
             value: spot.cash,
