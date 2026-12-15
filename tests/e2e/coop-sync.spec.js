@@ -231,6 +231,10 @@ test("co-op guest actions update shared pricing, staff settings, role and HQ bra
     });
 
     await expect.poll(() => client.evaluate(() => G.S.hq.coopBranches[1])).toBe(1);
+    await client.locator("#hqBtn").click();
+    const assignedBranchCard = client.locator("#hqPanel .hq-branch-card").nth(1);
+    await expect(assignedBranchCard.getByRole("button", { name: "Prepnúť na pobočku" })).toHaveCount(0);
+    await client.locator("#hqClose").click();
     await client.evaluate(() => hqTransferResource(0, 3));
     await expect.poll(() => host.evaluate(() => ({
       source: Math.floor(G.S.worlds[1].resource),
