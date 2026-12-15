@@ -568,7 +568,7 @@ test("wedding room checkout records attendance", () => {
   const roomCheckout = source.match(/G\.rooms\.forEach\(\(r, i\) => \{[\s\S]*?if\(r\.t <= 0\)[\s\S]*?\n {4}}\);/);
   assert.ok(roomCheckout, "room checkout loop must exist");
   assert.match(roomCheckout[0], /recordWeddingGuestCompleted\(g\)/);
-  assert.ok(roomCheckout[0].indexOf("recordWeddingGuestCompleted(g)") < roomCheckout[0].indexOf("pickNextActivityForGuest(g)"),
+  assert.ok(roomCheckout[0].indexOf("recordWeddingGuestCompleted(g)") < roomCheckout[0].indexOf("continueGuestStay(g)"),
     "wedding attendance must be recorded before an optional post-checkout attraction");
   const eventsSource = fs.readFileSync(path.join(__dirname, "..", "js", "events.js"), "utf8");
   assert.match(eventsSource, /type: 'wedding', batchId, total: cnt, served: 0, rem: 180, max: 180/);
