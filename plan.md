@@ -128,7 +128,7 @@ Pracuje sa po ucelených herných blokoch. Každý blok musí priniesť viditeľ
 - [x] Vizuálny inventár: 6 svetov, 22 typov stavieb, 6 archetypov hostí a 15 rolí postáv personálu. Všetky typy stavieb majú render cestu (20 špecializovaných vetiev; izby a sklad používajú spoločné vrstvy). E2E overuje vykresľovaciu cestu všetkých hostí a rolí personálu.
 - [x] Vizuálne E2E kontroluje mobilné menu a overflow, palety všetkých 6 svetov, tierované budovy a heatmapu, chôdzu hráča, animáciu postele a vozidlo.
 - [x] Dvojklientsky mock-relay Co-op overuje miestnosť, pripojenie, nákup hostiteľa aj hosťa, obojsmerný pohyb, stratu a obnovu paketov, recepciu, check-in a batožinu.
-- [x] Co-op UI testy overujú ceny, smeny, prestávky, pracovné zóny, roly, úspechy, nábor zamestnancov, vylepšenia AI, oblečenie, témy, prestige schopnosť, denné a kapitolové odmeny.
+- [x] Co-op UI testy overujú ceny, smeny, prestávky, pracovné zóny, roly, úspechy, nábor zamestnancov, vylepšenia AI, oblečenie, témy, nákup prestige schopnosti, denné a kapitolové odmeny.
 - [x] Co-op HUD testuje návrat na recepciu, teleport k partnerovi, ping, emotikony, šprint a vyprázdnenie inventára.
 - [x] Co-op centrála testuje pridelenie pobočiek, nábor manažéra, synergie, nomináciu na výstavu, akvizíciu konkurenta a presun zásob z pridelenej pobočky hosťa aj hostiteľa.
 - [x] Opravené chyby centrály: hosť už nemôže meniť pobočku hostiteľa; aktívna pobočka sa zobrazuje podľa pridelenia hráča; otvorený panel sa obnovuje po autoritatívnej zmene; presun zásob používa správnu pridelenú pobočku pre oboch hráčov.
