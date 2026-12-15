@@ -186,7 +186,8 @@ function sanitizeGuestCoopState(incoming){
 }
 
 function tickNetworkProbe(now){
-  if(!connected() || now - lastNetProbe < COOP_PROBE_INTERVAL) return;
+  // Keep the room alive while either player is still in the co-op menu.
+  if(!conn || !conn.open || now - lastNetProbe < COOP_PROBE_INTERVAL) return;
   const bufferedAmount = conn && conn.dataChannel && conn.dataChannel.bufferedAmount;
   if(Number.isFinite(bufferedAmount) && bufferedAmount > COOP_MAX_BUFFERED_BYTES) return;
   lastNetProbe = now;
