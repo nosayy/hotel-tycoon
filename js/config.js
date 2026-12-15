@@ -548,7 +548,7 @@ const WORLD_CHAPTER_DEFS = [
     { id: 'mtn_1', name: 'Prvý sneh', desc: 'Postav Požičovňu lyží a nazbieraj 25 Energie.', target: { builtKey: 'cinema', resource: 25 }, reward: 900, resGain: 25 },
     { id: 'mtn_2', name: 'Tepelný okruh', desc: 'Spusti Geotermálnu elektráreň a ubytuj 20 hostí.', target: { builtKey: 'congress', guests: 20 }, reward: 2400, resGain: 45 },
     { id: 'mtn_3', name: 'Snehová kalamita', desc: 'Prekonaj mrazy, dosiahni rating ⭐ 4.4 a 70 Energie.', target: { stars: 4.4, resource: 70 }, reward: 4800, resGain: 60 },
-    { id: 'mtn_exam', name: 'Záverečná skúška: Alpský vládca', desc: 'Dokonči aspoň 18 stavieb, získaj 120 Energie a ⭐ 4.4.', target: { built: 18, resource: 120, stars: 4.4 }, reward: 12000, resGain: 100, final: true }
+    { id: 'mtn_exam', name: 'Záverečná skúška: Alpský vládca', desc: 'Dokonči aspoň 18 stavieb, získaj 120 Energie a ⭐ 4.2.', target: { built: 18, resource: 120, stars: 4.2 }, reward: 12000, resGain: 100, final: true }
   ],
   /* Svet 3: Palác */
   [

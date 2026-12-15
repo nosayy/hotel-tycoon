@@ -121,6 +121,7 @@ test('Každý svet 0, 1 a 2 má 4 kapitoly vrátane záverečnej skúšky', () =
     const chapters = env.WORLD_DEFS[wId].chapters;
     assert.equal(chapters.length, 4);
     assert.equal(chapters[3].final, true);
+    assert.ok(chapters[3].target.stars <= 4.2, `world ${wId} final rating target must remain achievable from guest reviews`);
   });
 });
 

@@ -699,3 +699,11 @@ Toto je záväzný postup pre ďalší vývoj Hotel Tycoon. Priorita je dokončo
 - [x] Odstránený aj samostatný pevný bonus +0.18 za spokojného VIP/celebrity hosťa; finančná odmena zostáva.
 - [x] Regresné očakávanie svadobnej odmeny aktualizované tak, aby úspešná udalosť nepridávala hviezdičky.
 - [ ] Čaká na nové CI, E2E a šesťsvetový audit; následne overiť aj 18 scenárov.
+
+
+### Korekcia horskej záverečnej skúšky podľa auditu — 15. 12. 2026
+
+- [x] Šesťsvetový audit na commite `6fa4393e`: päť svetov dokončilo finálnu kapitolu; horský svet skončil na 67 %, pretože po predchádzajúcej kapitole rating prirodzene klesol na 4.29 a finálna skúška stále vyžadovala 4.4.
+- [x] Horská finálna požiadavka znížená na 4.2; náročnosť skúšky zostáva v požiadavkách 18 stavieb a 120 energie.
+- [x] Pridaná regresná kontrola, ktorá stráži dosiahnuteľnosť ratingovej hranice vo finálnych skúškach prvých troch svetov.
+- [ ] Čaká na opakovaný šesťsvetový audit, CI/E2E a nasadenie; potom porovnať ratingy a dokončenie všetkých svetov.
