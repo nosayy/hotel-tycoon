@@ -165,7 +165,7 @@ test("room bed capacity follows upgrades and suite room design",()=>{
 test("multiple guests reserve separate beds and room is dirtied after final checkout",()=>{
   const run=createGame();
   const result=JSON.parse(run(`(()=>{
-    G.S.worlds[G.S.worldId].built=bl().length;G.S.worlds[G.S.worldId].rl[0]=2;
+    G.S.worlds[G.S.worldId].built=bl().length;G.S.worlds[G.S.worldId].rl[0]=1;
     const room=G.rooms[0];room.st=0;room.t=0;room.occupants=[];room.hasStayed=false;G.laundry.dirty=0;
     const first={id:901,mode:'q'},second={id:902,mode:'q'};G.gs=[first,second];
     const firstReserved=reserveGuestRoom(first,0);
