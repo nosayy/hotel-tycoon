@@ -89,7 +89,7 @@ function updateStaffSimulation(dt, S, stfAll, OB){
       return;
     }
 
-    const free = key => staffTaskIsFree(G.npc, n, key);
+    const free = key => staffTaskIsFree(G.npc, n, key) && !staffTaskIsCoolingDown(n, key);
 
     if(n.k === 'rec'){
       n.actIcon = '🛎️';
