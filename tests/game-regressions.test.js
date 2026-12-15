@@ -1130,6 +1130,20 @@ test("co-op guest state requires an object state and two players", () => {
   );
 });
 
+test("Co-op snapshots omit pathfinding internals while preserving entity state", () => {
+  const run = createGame();
+  const result = JSON.parse(run(`(() => {
+    G.gs = [{ id: 7, x: 120, y: 240, wps: [[1, 2], [3, 4]], navKey: 'guest-route' }];
+    G.npc = [{ id: 8, x: 320, y: 440, wps: [[5, 6]], chkX: 9, chkY: 10, chkT: 11, k: 'mai' }];
+    G.th = { x: 520, y: 640, wps: [[7, 8]], navKey: 'th-route' };
+    const snapshot = packState(G);
+    return JSON.stringify({ guest: snapshot.gs[0], npc: snapshot.npc[0], thief: snapshot.th });
+  })()`));
+  assert.deepEqual(result.guest, { id: 7, x: 120, y: 240 });
+  assert.deepEqual(result.npc, { id: 8, x: 320, y: 440, k: 'mai' });
+  assert.deepEqual(result.thief, { x: 520, y: 640 });
+});
+
 test("Co-op snapshots keep finance totals and prices on every update", () => {
   const run = createGame();
   const snapshots = JSON.parse(run(`(() => {
