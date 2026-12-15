@@ -1627,6 +1627,18 @@ test("existing liabilities can be paid even when the current invoice is zero", (
   })()`), "80|0|20");
 });
 
+test("dynamic event outcomes are counted by type for diagnostics", () => {
+  const run = createGame();
+  run(`G.S.money = 10000;
+    G.dynEv.active = { type: 'water', rem: 1, fine: 70, repLoss: 0.12 };
+    failDynamicEvent(G.dynEv.active);
+    G.dynEv.active = { type: 'fire', reward: 120, repGain: 0.1 };
+    completeDynamicEventSuccess(G.dynEv.active, 580, 900);`);
+  assert.deepEqual(JSON.parse(run("JSON.stringify({successes:G.dynEv.successCount,failures:G.dynEv.failureCount,successByType:G.dynEv.successByType,failureByType:G.dynEv.failureByType})")), {
+    successes: 1, failures: 1, successByType: { fire: 1 }, failureByType: { water: 1 }
+  });
+});
+
 test("event rewards do not generate operating overhead", () => {
   const run = createGame();
   const result = JSON.parse(run(`(() => {
