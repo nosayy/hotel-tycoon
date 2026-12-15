@@ -212,7 +212,7 @@ Pracuje sa po ucelených herných blokoch. Každý blok musí priniesť viditeľ
 
 ### Nové meranie vyťaženia personálu
 
-- [x] Rozšírený `scripts/balance-report.cjs` o súhrn času každej profesie a každého pracovníka: práca, pohyb, nečinnosť, oddych a zablokovanie, vrátane percentuálneho rozdelenia. Výstup teraz umožní porovnať vyťaženosť profesií v šiestich svetoch a troch seedoch.
+- [x] Rozšírený `scripts/balance-report.cjs` o súhrn času každej profesie a každého pracovníka: práca, pohyb, nečinnosť, oddych a zablokovanie, vrátane percentuálneho rozdelenia. Výstup teraz umožní porovnať vyťaženosť profesií v šiestich svetoch a troch seedoch. Doplnil som aj samostatné súčty, percentá a počet pracovníkov pre každú profesiu, aby bolo možné porovnať roly bez skreslenia počtom zamestnancov.
 - [ ] Spustiť nový 30-minútový audit s týmito metrikami a až podľa jeho čerstvých výsledkov upraviť počty pracovníkov.
 - [ ] Starší report (audit z 3. decembra 2026) potvrdil dokončenie všetkých 18 behov, ale neobsahoval personálnu telemetriu; preto sa jeho ekonomické výsledky nesmú zamieňať za dôkaz optimálneho počtu pracovníkov.
 
