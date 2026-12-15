@@ -811,6 +811,34 @@ test("all staff AI roles remain active in simulation", () => {
   );
 });
 
+test("multiple waiters reserve different occupied restaurant tables", () => {
+  const run = createGame();
+  const result = JSON.parse(run(`(() => {
+    G = fresh();
+    G.S.worlds[0].built = WORLD_BUILDS[0].length;
+    G.S.money = 1000000;
+    G.S.staff.wai = 2;
+    resetWorldEntities();
+    npcSync();
+    G.tt = { t: 100000, car: 100000, trash: 100000 };
+    G.cars = [];
+    G.bus.timer = G.vip.timer = G.rush.timer = G.party.timer = G.hygiene.timer = 100000;
+    G.gs = [];
+    G.q = [];
+    G.kitchen.stock = 10;
+    G.tables.forEach((table, i) => {
+      table.guestId = i < 2 ? 700 + i : 0;
+      table.dish = i < 2;
+      table.dirty = false;
+    });
+    sim(0.05);
+    return JSON.stringify(G.npc.filter(n => n.k === 'wai').map(n => n.navKey));
+  })()`));
+  assert.equal(result.length, 2);
+  assert.notEqual(result[0], result[1]);
+  assert.ok(result.every(key => /^wai_tbl_[01]$/.test(key)));
+});
+
 test("waiter clears dirty restaurant tables when maids are assigned elsewhere", () => {
   const run = createGame();
   assert.equal(
