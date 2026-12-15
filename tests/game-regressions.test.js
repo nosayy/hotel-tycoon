@@ -548,6 +548,16 @@ test("guest activity choices prioritize unmet needs and reduce repetitive visits
   assert.ok(result.consecutive < result.repeated);
 });
 
+test("weddings may start while bus guests are staying, but not during bus unloading", () => {
+  const run = createGame();
+  assert.equal(run("canStartWedding(2, 4, 'idle')"), true);
+  assert.equal(run("canStartWedding(2, 4, 'leave')"), true);
+  assert.equal(run("canStartWedding(2, 4, 'arrive')"), false);
+  assert.equal(run("canStartWedding(2, 4, 'drop')"), false);
+  assert.equal(run("canStartWedding(1, 0, 'idle')"), false);
+  assert.equal(run("canStartWedding(2, 5, 'idle')"), false);
+});
+
 test("wedding guests count a completed room stay once even without an attraction visit", () => {
   const run = createGame();
   run(`G.S.money = 0; G.S.rate = 3;
