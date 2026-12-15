@@ -467,3 +467,13 @@ Pracuje sa po ucelených herných blokoch. Každý blok musí priniesť viditeľ
 - [x] Hráč môže pri incidente pomôcť aj osobne. Neúspešná záchrana má samostatný postih a hosť odíde.
 - [x] Pridaný regresný test cieľa udalosti, priradenia plavčíkovi a nulových nákladov na opravu.
 - [ ] Overiť celý záchranný cyklus v CI a 30-minútovom audite; následne skontrolovať frekvenciu udalostí a či sa hosť po zásahu správne vráti do simulácie.
+
+
+### Svadobné udalosti – audit a oprava podmienky spustenia — 15. 12. 2026
+
+- [x] Nový 30-minútový audit na commite `9477d35f` dokončil všetkých 18 scenárov; kapitoly dokončené v priemere za 868 sekúnd, bez nezaplatených účtov a bez zlyhaní zaznamenaných dynamických udalostí.
+- [x] Audit však zaznamenal iba 1 úspešnú svadbu v 18 scenároch. Kontrola odhalila, že podmienka `!G.bus.active` blokovala svadby počas celého pobytu autobusovej skupiny, nielen počas príchodu a vykladania autobusu.
+- [x] Opravené: svadba sa teraz môže spustiť aj počas pobytu autobusových hostí, ak má hotel aspoň 2 voľné izby a recepčná rada má najviac 4 hostí. Blokuje sa iba stav autobusu `arrive` a `drop`, aby sa nekolidovali príchody.
+- [x] Pridaný regresný test pre stavy autobusu, voľné izby a dĺžku radu.
+- [x] Balance report teraz zaznamenáva aj počet spustených udalostí podľa typu, aby ďalší audit odlíšil „svadba sa nespustila“ od „svadba zlyhala“.
+- [ ] Po CI spustiť nový 30-minútový audit všetkých 6 svetov × 3 seedy. Opravu nepovažovať za vyváženú, kým sa nepotvrdí primeraný počet svadieb a nulové zlyhania.
