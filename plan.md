@@ -676,3 +676,10 @@ Toto je záväzný postup pre ďalší vývoj Hotel Tycoon. Priorita je dokončo
 - [ ] Šesťsvetový 1 800-sekundový audit ešte beží; výsledok svadobného cyklu nie je potvrdený.
 - [ ] Po oprave testu spustiť CI a vyhodnotiť audit. Svadby uzavrieť až po dôkaze, že skupina vznikne, hostia sa ubytujú a udalosť sa úspešne dokončí.
 - [ ] Kým toto nie je hotové, nezačínať ďalšiu novinku ani všeobecný refaktor.
+
+
+### Oprava presnosti regexov svadobného regresného testu — 15. 12. 2026
+
+- [x] Preskúmaný zdrojový kód: herná brána je správne deklarovaná ako canStartWedding(queueLength, busState) a používa sa s weddingQueueLength a weddingBusState.
+- [x] Príčina CI zlyhania bola v regresnom teste: regexy neescapovali doslovné zátvorky pri volaní canStartWedding a pri limite veľkosti skupiny. Opravené iba testovacie regexy; herný runtime sa nemenil.
+- [ ] Čaká na nový CI beh a vyhodnotenie šesťsvetového auditu.

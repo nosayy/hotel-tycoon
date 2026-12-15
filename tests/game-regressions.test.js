@@ -668,8 +668,8 @@ test("wedding room checkout records attendance", () => {
     "wedding attendance must be recorded before an optional post-checkout attraction");
   const eventsSource = fs.readFileSync(path.join(__dirname, "..", "js", "events.js"), "utf8");
   assert.match(eventsSource, /type: 'wedding', batchId, total: cnt, served: 0, rem: 300, max: 300/);
-  assert.match(eventsSource, /canStartWedding(weddingQueueLength, weddingBusState)/, "wedding eligibility must use the shared capacity and bus-state gate");
-  assert.match(eventsSource, /k < Math.min(3, Math.max(2, weddingFreeRooms))/, "wedding batch size must be at least two and never exceed three guests");
+  assert.match(eventsSource, /canStartWedding\(weddingQueueLength, weddingBusState\)/, "wedding eligibility must use the shared capacity and bus-state gate");
+  assert.match(eventsSource, /k < Math.min\(3, Math.max\(2, weddingFreeRooms\)\)/, "wedding batch size must be at least two and never exceed three guests");
 });
 
 test("incomplete wedding fails instead of paying a success reward", () => {
