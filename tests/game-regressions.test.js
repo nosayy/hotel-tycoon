@@ -294,6 +294,25 @@ test("emergency staff reservations assign one responder per incident", () => {
   );
 });
 
+test("restaurant staff duties are separated by profession", () => {
+  const source = fs.readFileSync(path.join(__dirname, "..", "js", "sim-staff.js"), "utf8");
+  const maidStart = source.indexOf("}else if(n.k === 'mai'){");
+  const waiterStart = source.indexOf("}else if(n.k === 'wai'){", maidStart);
+  const chefStart = source.indexOf("}else if(n.k === 'chf'){", waiterStart);
+  const managerStart = source.indexOf("}else if(n.k === 'mgr'){", chefStart);
+  assert.ok(maidStart >= 0 && waiterStart > maidStart && chefStart > waiterStart && managerStart > chefStart);
+  const maid = source.slice(maidStart, waiterStart);
+  const waiter = source.slice(waiterStart, source.indexOf("}else if(n.k === 'cin' || n.k === 'lou' || n.k === 'hel'){", waiterStart));
+  const chef = source.slice(chefStart, managerStart);
+  assert.doesNotMatch(maid, /G\.tables|mai_tbl_cash_|rest_tbl_clean_/);
+  assert.match(waiter, /task\.item\.dirty \|\| task\.item\.cash > 0/);
+  assert.match(waiter, /rest_tbl_clean_/);
+  assert.match(waiter, /wai_tbl_cash_/);
+  assert.doesNotMatch(chef, /G\.tables|rest_tbl_clean_/);
+  assert.match(chef, /chf_kit/);
+  assert.match(chef, /n\.actIcon = '🍳'/);
+});
+
 test("staff duties keep lifeguards on pool watch and assign hygiene and facility cash elsewhere", () => {
   const source = fs.readFileSync(path.join(__dirname, "..", "js", "sim-staff.js"), "utf8");
   const lifeguardStart = source.indexOf("}else if(n.k === 'lif'){");
