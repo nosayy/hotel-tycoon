@@ -670,16 +670,11 @@ Toto je záväzný postup pre ďalší vývoj Hotel Tycoon. Priorita je dokončo
 7. **Plán a dôkazy.** Každý commit musí aktualizovať tento plán: čo sa zmenilo, prečo, testy a presný výsledok. Neoznačovať položku ako dokončenú, ak nie je overená.
 8. **Transparentný stav.** V každom odovzdaní uviesť commit, testy, čo prešlo, čo zlyhalo a ďalší jediný krok. Nehlásiť úspech na základe rozbehnutého workflow.
 
-### Aktuálny blokátor — svadobná udalosť
+### Uzavretie svadobnej udalosti — 15. 12. 2026
 
-- [ ] Svadobná mechanika nie je uzavretá; CI na commite 82bd0e66 zlyhalo: 158/159 unit/regression testov prešlo, E2E prešlo. Jediný neúspech je starý test „wedding room checkout records attendance“, ktorý stále očakáva pôvodné volanie canStartWedding(weddingQueueLength, weddingBusState) v tele funkcie. Treba aktualizovať test na nový kontrakt, nie meniť herný kód naslepo.
-- [ ] Šesťsvetový 1 800-sekundový audit ešte beží; výsledok svadobného cyklu nie je potvrdený.
-- [ ] Po oprave testu spustiť CI a vyhodnotiť audit. Svadby uzavrieť až po dôkaze, že skupina vznikne, hostia sa ubytujú a udalosť sa úspešne dokončí.
-- [ ] Kým toto nie je hotové, nezačínať ďalšiu novinku ani všeobecný refaktor.
-
-
-### Oprava presnosti regexov svadobného regresného testu — 15. 12. 2026
-
-- [x] Preskúmaný zdrojový kód: herná brána je správne deklarovaná ako canStartWedding(queueLength, busState) a používa sa s weddingQueueLength a weddingBusState.
-- [x] Príčina CI zlyhania bola v regresnom teste: regexy neescapovali doslovné zátvorky pri volaní canStartWedding a pri limite veľkosti skupiny. Opravené iba testovacie regexy; herný runtime sa nemenil.
-- [ ] Čaká na nový CI beh a vyhodnotenie šesťsvetového auditu.
+- [x] Opravené regresné regexy: doslovné zátvorky pri `canStartWedding(...)` a limite veľkosti skupiny sú správne escapované. Zmena sa týka iba testov; herný runtime sa nemenil.
+- [x] CI na commite `2463d9751b266fd7c76ad71e695d687f098d8b7e`: `npm run check` úspešný; `npm run test:e2e` úspešný.
+- [x] GitHub Pages deploy na rovnakom commite úspešný.
+- [x] Šesťsvetový audit `49582725567` (seed 42, 1 800 simulačných sekúnd na svet): všetkých 6 svetov dokončilo finálnu kapitolu; 7 svadieb sa úspešne dokončilo, 0 svadieb zlyhalo. Diagnostika zaznamenala 70 oprávnených a ponúknutých svadieb, 7 výberov/spustení a 14 vytvorených svadobných hostí.
+- [x] Svadobná udalosť uzavretá podľa simulačných dôkazov a zeleného CI/deploy. Pôvodný CI problém bol chybný regex v regresnom teste, nie chyba runtime.
+- [x] Ďalší krok: pokračovať v samostatnej úlohe podľa poradia plánu; svadobný systém už neotvárať bez nového reprodukovateľného dôkazu o chybe.
