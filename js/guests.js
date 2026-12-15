@@ -184,6 +184,23 @@ function applyCheckinSatisfaction(g, roomIdx){
   }
 }
 
+/* Guest decision model: choose activities that address current needs while avoiding repetitive behavior. */
+function getGuestActivityNeedMult(g, typeKey){
+  const prof = ensureGuestProfile(g);
+  const sat = prof && prof.sat ? prof.sat : { c: 75, k: 75, s: 75, f: 75, p: 75 };
+  const cleanActivities = ['wc', 'shower'];
+  const comfortActivities = ['rest', 'sauna', 'massage', 'garden', 'pool', 'aquapark'];
+  const funActivities = ['heli', 'skybar', 'casino', 'cinema', 'gym', 'aquapark', 'garden', 'massage', 'kids', 'bowling', 'congress', 'boutique', 'nightclub', 'rooftop', 'vipwing'];
+  let mult = 1;
+  if(cleanActivities.includes(typeKey)) mult *= 1 + cl((72 - sat.c) / 55, 0, 0.9);
+  if(comfortActivities.includes(typeKey)) mult *= 1 + cl((70 - sat.k) / 60, 0, 0.75);
+  if(funActivities.includes(typeKey)) mult *= 1 + cl((72 - sat.f) / 55, 0, 0.85);
+  const history = g && g.activityHistory && Number(g.activityHistory[typeKey]) || 0;
+  mult *= Math.max(0.55, 1 - history * 0.12);
+  if(g && g.lastActivity === typeKey) mult *= 0.72;
+  return cl(mult, 0.4, 2.4);
+}
+
 /* Výber ďalšej aktivity vrátane VŠETKÝCH nových budov Východného krídla */
 function pickNextActivityForGuest(g){
   const def = getGuestTypeDef(g);
@@ -205,7 +222,9 @@ function pickNextActivityForGuest(g){
       if(typeKey === 'pool' || typeKey === 'aquapark') w *= 0.3;
       else if(['cinema', 'casino', 'rest', 'sauna', 'skybar', 'bowling', 'nightclub', 'kids', 'massage'].includes(typeKey)) w *= 1.7;
     }
+    w *= getGuestActivityNeedMult(g, typeKey);
     fn.w = w;
+    fn.activityType = typeKey;
     opts.push(fn);
   };
 
@@ -247,6 +266,12 @@ function pickNextActivityForGuest(g){
     let roll = Math.random() * total, chosen = opts[opts.length - 1];
     for(const o of opts){ roll -= (o.w || 1); if(roll <= 0){ chosen = o; break; } }
     chosen();
+    const chosenType = chosen.activityType;
+    if(chosenType){
+      if(!g.activityHistory || typeof g.activityHistory !== 'object') g.activityHistory = {};
+      g.activityHistory[chosenType] = (g.activityHistory[chosenType] || 0) + 1;
+      g.lastActivity = chosenType;
+    }
     return true;
   }
   g.wantIcon = '👋';
