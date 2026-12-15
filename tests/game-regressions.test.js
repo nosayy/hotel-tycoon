@@ -619,13 +619,14 @@ test("wedding event diagnostics count attempts blocked before the event unlocks"
   assert.equal(run("G.dynEv.weddingDiagnostics.offered"), 0);
 });
 
-test("weddings may start while bus guests are staying, but not during bus unloading", () => {
+test("weddings adapt to one free room and remain blocked during bus unloading or long queues", () => {
   const run = createGame();
-  assert.equal(run("canStartWedding(2, 4, 'idle')"), true);
+  assert.equal(run("canStartWedding(3, 4, 'idle')"), true);
   assert.equal(run("canStartWedding(2, 4, 'leave')"), true);
+  assert.equal(run("canStartWedding(1, 4, 'idle')"), true);
+  assert.equal(run("canStartWedding(0, 0, 'idle')"), false);
   assert.equal(run("canStartWedding(2, 4, 'arrive')"), false);
   assert.equal(run("canStartWedding(2, 4, 'drop')"), false);
-  assert.equal(run("canStartWedding(1, 0, 'idle')"), false);
   assert.equal(run("canStartWedding(2, 5, 'idle')"), false);
 });
 

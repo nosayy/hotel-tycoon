@@ -158,8 +158,9 @@ function failDynamicEvent(ev){
 }
 
 function canStartWedding(freeRooms, queueLength, busState){
+  // One free room is enough to host a small wedding; the guest batch scales to available capacity.
   // Bus guests may remain in the hotel; only block while the bus is unloading.
-  return freeRooms >= 2 && queueLength <= 4 && busState !== 'arrive' && busState !== 'drop';
+  return freeRooms >= 1 && queueLength <= 4 && busState !== 'arrive' && busState !== 'drop';
 }
 
 function triggerDynamicEvent(forcedType, debugRequest = false){
@@ -182,7 +183,7 @@ function triggerDynamicEvent(forcedType, debugRequest = false){
   const weddingQueueLength = G.q.length;
   const weddingBusState = G.bus ? G.bus.state : 'idle';
   if(built >= 3){
-    if(weddingFreeRooms < 2) weddingDiagnostics.blockedByRooms++;
+    if(weddingFreeRooms < 1) weddingDiagnostics.blockedByRooms++;
     if(weddingQueueLength > 4) weddingDiagnostics.blockedByQueue++;
     if(weddingBusState === 'arrive' || weddingBusState === 'drop') weddingDiagnostics.blockedByBus++;
     if(canStartWedding(weddingFreeRooms, weddingQueueLength, weddingBusState)){

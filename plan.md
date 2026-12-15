@@ -611,3 +611,12 @@ Pracuje sa po ucelených herných blokoch. Každý blok musí priniesť viditeľ
 - [x] Pridané počítadlá pokusov, blokovania podľa odomknutia/voľných izieb/fronty/autobusu, oprávnenosti, zaradenia do poolu, výberu a vytvorenia svadobnej skupiny.
 - [x] Balance report bude ukladať diagnostiku pre každý svet a seed; pridaný regresný test pre pokusy blokované pred odomknutím svadieb.
 - [ ] Overiť CI a E2E; po nasadení spustiť nový 18-scenárový audit a podľa skutočných počtov rozhodnúť, či treba meniť podmienky svadby.
+
+
+### Úprava kapacitnej brány svadieb podľa diagnostiky — 15. 12. 2026
+
+- [x] Vyhodnotený nový rýchly audit na commite `4836cd9f`: vo všetkých 6 svetoch sa svadba nedostala do stavu oprávnenosti. V každom svete prebehli iba 4 kontroly za 300 sekúnd; v 5 svetoch boli 2 kontroly blokované nedostatkom voľných izieb a 1 kontrola frontou. Autobus nebol blokujúcou podmienkou.
+- [x] Potvrdené, že `nrooms()` začína jednou izbou a rastie až po dokončení ďalších stavieb typu izba. Pôvodná požiadavka 2 voľných izieb tak v praxi vylučovala svadby v počiatočnej fáze a pri bežnej obsadenosti.
+- [x] Kapacitná brána znížená na minimálne 1 voľnú izbu; počet svadobných hostí sa už aj predtým bezpečne prispôsoboval dostupným izbám cez `Math.min(3, weddingFreeRooms)`. Fronta najviac 4 a zákaz počas vykladania autobusu zostávajú zachované.
+- [x] Regresný test pokrýva 1 voľnú izbu, nulovú kapacitu, limit fronty a stavy príchodu/vykladania autobusu.
+- [ ] Po commite overiť CI, rýchly audit všetkých 6 svetov a následne opakovať kompletný 18-scenárový audit. Opravu zatiaľ nepovažovať za potvrdenú, kým report neukáže oprávnenosť, výber a spustenie svadieb.
