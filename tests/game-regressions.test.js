@@ -376,6 +376,18 @@ test("waiter cleanup selection chooses the nearest available dirty table", () =>
   })()`), "1");
 });
 
+test("maid attraction cash selection weighs value and travel distance", () => {
+  const run = createGame();
+  assert.equal(run(`(() => {
+    const tasks = [
+      { id: 'far-rich', value: 220, urgency: 1 + Math.min(1, 220 / 150), target: { x: 900, y: 0 } },
+      { id: 'near-small', value: 35, urgency: 1 + Math.min(1, 35 / 150), target: { x: 25, y: 0 } },
+      { id: 'near-rich', value: 160, urgency: 1 + Math.min(1, 160 / 150), target: { x: 80, y: 0 } }
+    ];
+    return chooseStaffTaskCandidate(tasks, 0, 0).id;
+  })()`), "near-rich");
+});
+
 test("east wing staff skips attraction targets in navigation cooldown", () => {
   const run = createGame();
   assert.equal(run(`(() => {
