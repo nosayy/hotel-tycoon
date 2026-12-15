@@ -279,3 +279,60 @@ test("co-op guest UI controls update shared pricing, staff settings, role and HQ
     await Promise.all([hostContext.close(), clientContext.close()]);
   }
 });
+
+test("co-op guest HUD actions sync teleport, ping, emote, sprint and inventory to host", async ({ browser }) => {
+  const hostContext = await browser.newContext();
+  const clientContext = await browser.newContext();
+  const host = await hostContext.newPage();
+  const client = await clientContext.newPage();
+
+  try {
+    await host.goto("/?mocknet=1");
+    await host.locator("#bh").click();
+    await expect(host.locator("#bs")).toBeVisible();
+    const roomCode = (await host.locator("#msg").textContent()).match(/\b\d{8}\b/)?.[0];
+    expect(roomCode).toBeTruthy();
+    await host.locator("#bs").click();
+    await expect(host.locator("#menu")).toBeHidden();
+
+    await client.goto("/?mocknet=1");
+    await client.locator("#code").fill(roomCode);
+    await client.locator("#bj").click();
+    await expect(client.locator("#st")).toContainText("Co-op", { timeout: 5000 });
+
+    await host.evaluate(() => {
+      G.p[1].x = 780;
+      G.p[1].y = 1120;
+      G.p[1].st = 1;
+    });
+    await expect.poll(() => client.evaluate(() => G.p[1].st)).toBe(1);
+    await expect(client.locator("#clearInvBtn")).toBeVisible();
+
+    await client.locator("#homeBtn").click();
+    await expect.poll(() => host.evaluate(() => [G.p[1].x, G.p[1].y])).toEqual([580, 965]);
+
+    await client.locator("#tpBtn").click();
+    await expect.poll(() => host.evaluate(() => Math.hypot(G.p[1].x - G.p[0].x, G.p[1].y - G.p[0].y)))
+      .toBeLessThan(80);
+
+    await client.locator("#pingBtn").click();
+    await expect.poll(() => host.evaluate(() => G.pins.filter(pin => pin.pid === 1).length)).toBeGreaterThan(0);
+
+    await client.locator("#emoteBtn").click();
+    const emote = client.locator("#emoteBar button").first();
+    await expect(emote).toBeVisible();
+    const emoteText = await emote.textContent();
+    await emote.click();
+    await expect.poll(() => host.evaluate(text => G.bubbles.some(bubble => bubble.pid === 1 && bubble.text === text), emoteText))
+      .toBe(true);
+
+    await client.locator("#sprintBtn").click();
+    await expect.poll(() => host.evaluate(() => G.p[1].sprint)).toBeGreaterThan(0);
+
+    await client.locator("#clearInvBtn").click();
+    await expect.poll(() => host.evaluate(() => G.p[1].st)).toBe(0);
+  } finally {
+    await Promise.all([hostContext.close(), clientContext.close()]);
+  }
+});
+
