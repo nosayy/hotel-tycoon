@@ -831,7 +831,10 @@ test("multiple waiters reserve different occupied restaurant tables", () => {
       table.dish = i < 2;
       table.dirty = false;
     });
-    updateStaffSimulation(0.05, G.S, G.S.staff, obs());
+    G.npc.filter(n => n.k === 'wai').forEach(n => {
+      n.x = 960; n.y = 765; n.t = 0; n.navKey = ''; n.wps = [];
+    });
+    for(let tick = 0; tick < 5; tick++) updateStaffSimulation(0.05, G.S, G.S.staff, obs());
     return JSON.stringify(G.npc.filter(n => n.k === 'wai').map(n => n.navKey));
   })()`));
   assert.equal(result.length, 2);
