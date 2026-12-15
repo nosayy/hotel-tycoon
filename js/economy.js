@@ -439,11 +439,14 @@ function updateEconomy(dt){
   if(eco.billTimer > 0) return;
   eco.billTimer = 25;
 
-  /* Provízie, dane a údržba rastú s tržbami: 10 % príjmu za posledných 25 s */
-  const inNow = Object.values(eco.income).reduce((a, b) => a + (Number(b) || 0), 0);
-  const inPrev = isFinite(eco.lastIn) ? eco.lastIn : inNow;
-  eco.lastIn = inNow;
-  const overhead = Math.round(Math.max(0, inNow - inPrev) * 0.10 * worldRule().bill);
+  /* Overhead follows operating revenue only; one-off event rewards are excluded
+     from operating profit below and must not create operating costs here. */
+  const operatingInNow = Object.entries(eco.income)
+    .filter(([category]) => category !== 'events')
+    .reduce((sum, [, amount]) => sum + (Number(amount) || 0), 0);
+  const operatingInPrev = Number.isFinite(eco.lastOperatingIn) ? eco.lastOperatingIn : operatingInNow;
+  eco.lastOperatingIn = operatingInNow;
+  const overhead = Math.round(Math.max(0, operatingInNow - operatingInPrev) * 0.10 * worldRule().bill);
 
   const S = G.S;
   const built = curBuilt();
