@@ -9,6 +9,10 @@ function ensureDynEvents(){
   }
   if(!isFinite(G.dynEv.timer)) G.dynEv.timer = 55;
   if(!isFinite(G.dynEv.weather)) G.dynEv.weather = 0;
+  if(!G.dynEv.successByType || typeof G.dynEv.successByType !== 'object') G.dynEv.successByType = {};
+  if(!G.dynEv.failureByType || typeof G.dynEv.failureByType !== 'object') G.dynEv.failureByType = {};
+  if(!Number.isFinite(G.dynEv.successCount)) G.dynEv.successCount = 0;
+  if(!Number.isFinite(G.dynEv.failureCount)) G.dynEv.failureCount = 0;
   return G.dynEv;
 }
 
@@ -102,6 +106,8 @@ function completeDynamicEventSuccess(ev, px, py){
   }
 
   d.history = (d.history || 0) + 1;
+  d.successCount++;
+  d.successByType[ev.type] = (d.successByType[ev.type] || 0) + 1;
   d.active = null;
 }
 
@@ -123,6 +129,8 @@ function failDynamicEvent(ev){
     }
   }
   G.S.rate = cl(G.S.rate - (ev.repLoss || 0.14), 1, 5);
+  d.failureCount++;
+  d.failureByType[ev.type] = (d.failureByType[ev.type] || 0) + 1;
   snd('alarm');
 
   if(ev.type === 'medical'){
