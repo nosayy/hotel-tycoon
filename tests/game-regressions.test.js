@@ -754,7 +754,7 @@ test("wedding room checkout records attendance", () => {
   const sleepBlock = source.match(/if\(g\.mode === 'sleep'\)[\s\S]*?\n {4}}/);
   assert.ok(sleepBlock);
   assert.match(sleepBlock[0], /recordWeddingGuestCompleted\(g\)/);
-  const roomCheckout = source.match(/G\.rooms\.forEach\(\(r,i\)=>\{[\s\S]*?recordWeddingGuestCompleted\(guest\)[\s\S]*?continueGuestStay\(guest\)[\s\S]*?\n  \}\);/);
+  const roomCheckout = source.match(/G\.rooms\.forEach\(\(r,i\)=>\{[\s\S]*?recordWeddingGuestCompleted\(guest\)[\s\S]*?continueGuestStay\(guest\)[\s\S]*?\n {2}\}\);/);
   assert.ok(roomCheckout, "per-bed room checkout loop must exist");
   assert.ok(roomCheckout[0].indexOf("recordWeddingGuestCompleted(guest)") < roomCheckout[0].indexOf("continueGuestStay(guest)"),
     "wedding attendance must be recorded before an optional post-checkout attraction");
