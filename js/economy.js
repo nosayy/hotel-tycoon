@@ -483,7 +483,8 @@ function updateEconomy(dt){
     * Math.max(0, 1 - getWorldSynergyBonus(curWorldId(), 'energy-cost'));
   parts.forEach(part => { part[1] = Math.round(part[1] * billMult); });
   const rawTotal = parts.reduce((a, p) => a + p[1], 0);
-  if(rawTotal <= 0) return;
+  const existingDebt = Object.values(eco.liabilities).reduce((sum, amount) => sum + (Number(amount) || 0), 0);
+  if(rawTotal <= 0 && existingDebt <= 0) return;
 
   // Accrue the complete invoice first. Unpaid amounts remain liabilities
   // and are settled from future cash instead of silently disappearing.
