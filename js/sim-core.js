@@ -517,6 +517,10 @@ function sim(dt){
           th.walletStole = (th.walletStole || 0) + walletLoss;
           if(!S.eco.expense.thief) S.eco.expense.thief = 0;
           S.eco.expense.thief += walletLoss;
+          if(typeof ensureEcoState === 'function'){
+            const eco = ensureEcoState();
+            eco.paidExpense.thief = (eco.paidExpense.thief || 0) + walletLoss;
+          }
           fx(th.x, th.y - 35, t('🚨 Krádež -${amount}!', { amount: stolen }));
         }
       }
