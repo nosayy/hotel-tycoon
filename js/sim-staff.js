@@ -47,6 +47,16 @@ function updateStaffSimulation(dt, S, stfAll, OB){
       if(followWaypoints(n, npcSpeed * 1.1, dt)) n.w = (n.w || 0) + dt * 11;
       else{ n.w = 0; wantToMove = false; atTarget = true; }
       meta.energy = Math.min(100, meta.energy + (hasMgr ? 26 : 20) * (1 + 0.20 * sk('bot_rest')) * dt);
+      if(n.navBlocked){
+        // A failed route to the break point must not trap this employee in rest mode.
+        meta.rest = false;
+        n.navBlocked = false;
+        n.navKey = '';
+        n.wps = [];
+        n.t = Math.max(n.t || 0, 1);
+        n.actIcon = '';
+        return;
+      }
       if(meta.energy >= 96){ meta.rest = false; n.navKey = ''; n.wps = []; }
       n.actIcon = '💤';
       return;
