@@ -112,6 +112,21 @@ test('PR7.2: Co-op smooths player movement and applies host NPC positions on gue
   assert.equal(run('COOP_STATE_INTERVAL'),250);
   run("role='guest';myId=1;G=fresh();VM.p1={...G.p[1]};jv=[1,0];predictGuestPlayer(0.1)");
   assert.ok(run('VM.p1.x')>run('G.p[1].x'));
+  const guestPlayerTargets=run(`(() => {
+    G=fresh();role='guest';myId=1;VM.p1={...G.p[1]};
+    const handlers={},fake={open:false,on(name,callback){handlers[name]=callback;},close(){}};
+    hookConn(fake);
+    handlers.data({pm:[
+      {x:700,y:800,ph:1.5,mv:1},
+      {x:G.p[1].x+20,y:G.p[1].y,ph:0.5,mv:1}
+    ]});
+    return JSON.stringify({remote:VM.p0,local:VM.p1,authoritative:G.p[1]});
+  })()`);
+  const targets=JSON.parse(guestPlayerTargets);
+  assert.equal(targets.remote.x,700);
+  assert.ok(targets.local.x>targets.authoritative.x);
+  const draw=readScripts('draw.js');
+  assert.match(draw,/const vpPlus = V\('p_' \+ idx, vp\)/);
   const remoteGuestPosition=run(`(() => {
     const incoming=fresh(),local=fresh();
     incoming.gs=[{id:919,x:900,y:1100,mode:'q',entrance:'front',inZone:'',pt:0,wt:0,wps:[],navKey:'',prof:{t:'tourist'}}];
