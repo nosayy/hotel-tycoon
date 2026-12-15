@@ -1737,7 +1737,7 @@ test("trash rating penalty uses game-minute units", () => {
     G.S.rate = 4.5;
     G.trash = Array.from({ length: 10 }, (_, index) => ({ id: index + 1, x: 0, y: 0, k: 'can' }));
     const before = G.S.rate;
-    G.S.rate = cl(G.S.rate - RATE_DECAY * (G.trash.length - 2) * 60, 1, 5);
+    applyTrashRatingPenalty(60);
     return { before, after: G.S.rate };
   })()`);
   assert.ok(afterMinute.after < afterMinute.before);
