@@ -487,7 +487,7 @@ function updateStaffSimulation(dt, S, stfAll, OB){
       n.actIcon = '🔧';
       const ev = G.dynEv && G.dynEv.active;
       const fixable = ev && (ev.type === 'blackout' || ev.type === 'water' || ev.type === 'fire');
-      if(fixable && free('tec_' + ev.type)){
+      if(fixable && free('tec_' + ev.type) && !staffTaskIsCoolingDown(n, 'tec_' + ev.type)){
         const spot = getEventTargetSpot(ev);
         const node = NAV_NODES[nearestNavNode(spot[0], spot[1])];
         setStaffNavTarget(n, 'tec_' + ev.type, { zone: '', entry: node, target: [spot[0], spot[1]] });
@@ -534,7 +534,7 @@ function updateStaffSimulation(dt, S, stfAll, OB){
     }else if(n.k === 'med'){
       n.actIcon = '🩺';
       const ev = G.dynEv && G.dynEv.active;
-      if(ev && ev.type === 'medical' && free('med_help_' + ev.guestId)){
+      if(ev && ev.type === 'medical' && free('med_help_' + ev.guestId) && !staffTaskIsCoolingDown(n, 'med_help_' + ev.guestId)){
         const spot = getEventTargetSpot(ev);
         const node = NAV_NODES[nearestNavNode(spot[0], spot[1])];
         setStaffNavTarget(n, 'med_help_' + ev.guestId, { zone: '', entry: node, target: [spot[0], spot[1]] });
@@ -580,7 +580,7 @@ function updateStaffSimulation(dt, S, stfAll, OB){
             addStaffXp('sec', ni, 8, n.x, n.y);
           }
         }
-      }else if(evFire && !(stf.tec > 0)){
+      }else if(evFire && !(stf.tec > 0) && !staffTaskIsCoolingDown(n, 'sec_fire')){
         setStaffNavTarget(n, 'sec_fire', { zone: '', entry: [785, 855], target: [FIRE_SPOT[0], FIRE_SPOT[1]] });
         if(followWaypoints(n, npcSpeed * 1.2, dt)) n.w = (n.w || 0) + dt * 12;
         else{
