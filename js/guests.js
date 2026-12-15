@@ -266,6 +266,8 @@ function pickNextActivityForGuest(g){
     let roll = Math.random() * total, chosen = opts[opts.length - 1];
     for(const o of opts){ roll -= (o.w || 1); if(roll <= 0){ chosen = o; break; } }
     chosen();
+    if(!g.journey || typeof g.journey !== 'object') g.journey = { selectedActivities: 0, completedActivities: 0 };
+    g.journey.selectedActivities = (g.journey.selectedActivities || 0) + 1;
     const chosenType = chosen.activityType;
     if(chosenType){
       if(!g.activityHistory || typeof g.activityHistory !== 'object') g.activityHistory = {};
@@ -275,6 +277,37 @@ function pickNextActivityForGuest(g){
     return true;
   }
   g.wantIcon = '👋';
+  return false;
+}
+
+const MAX_GUEST_STAY_ACTIVITIES = 3;
+
+function continueGuestStay(g){
+  if(!g || g.ratedDone) return false;
+  if(!g.journey || typeof g.journey !== 'object'){
+    g.journey = { selectedActivities: 0, completedActivities: 0 };
+  }
+  if(g.journey.selectedActivities >= MAX_GUEST_STAY_ACTIVITIES || !pickNextActivityForGuest(g)){
+    recordBusGuestCompleted(g);
+    recordVipGuestCompleted(g);
+    if(typeof recordWeddingGuestCompleted === 'function') recordWeddingGuestCompleted(g);
+    finishGuestSatisfaction(g);
+    g.mode = 'leave';
+    g.navKey = '';
+    g.wps = [];
+    return false;
+  }
+  return true;
+}
+
+function completeGuestActivity(g, reason = ''){
+  if(!g || g.ratedDone) return false;
+  if(!g.journey || typeof g.journey !== 'object'){
+    g.journey = { selectedActivities: 0, completedActivities: 0 };
+  }
+  g.journey.completedActivities = (g.journey.completedActivities || 0) + 1;
+  if(continueGuestStay(g)) return true;
+  if(reason && !g.ratedDone) finishGuestSatisfaction(g, reason);
   return false;
 }
 
