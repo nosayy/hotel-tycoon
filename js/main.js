@@ -81,25 +81,29 @@ function loop(now){
       sim(dt);
       if(connected()){
         const buffered=conn && conn.dataChannel && conn.dataChannel.bufferedAmount;
-        if((!Number.isFinite(buffered)||buffered<=COOP_MAX_BUFFERED_BYTES) && now-lastPlayerStateSend>=COOP_PLAYER_STATE_INTERVAL){
+        if((!Number.isFinite(buffered)||buffered<=COOP_BACKPRESSURE_BYTES) && now-lastPlayerStateSend>=COOP_PLAYER_STATE_INTERVAL){
           try{
             conn.send({pm:G.p.map(p=>({x:p.x,y:p.y,ph:p.ph||0,mv:p.mv||0}))});
             lastPlayerStateSend=now;
           }catch(_){}
         }
         if(shouldSendCoopState(now,lastNetSend)){
-          lastNetSend=now;
-          try{conn.send({s:packState(G)});}catch(_){}
-          G.ev=[];G.bubbles=[];G.pins=[];
-        }else if(Number.isFinite(buffered)&&buffered>COOP_MAX_BUFFERED_BYTES){
-          G.ev=[];
+          try{
+            conn.send({s:packState(G)});
+            lastNetSend=now;
+            G.ev=[];G.bubbles=[];G.pins=[];
+          }catch(_){
+            // Keep transient events until a snapshot is accepted by the channel.
+          }
         }
       }
     }else if(role === 'guest'){
       predictGuestPlayer(dt);
-      if(connected() && now - lastNetSend >= 45){
-        lastNetSend = now;
-        try{ conn.send({ j: jv }); }catch(_){}
+      if(connected() && now - lastNetSend >= COOP_PLAYER_STATE_INTERVAL){
+        const buffered=conn && conn.dataChannel && conn.dataChannel.bufferedAmount;
+        if(!Number.isFinite(buffered)||buffered<=COOP_BACKPRESSURE_BYTES){
+          try{ conn.send({ j: jv }); lastNetSend = now; }catch(_){}
+        }
       }
       if(shouldRetryCoop(now)) gConnect();
     }
