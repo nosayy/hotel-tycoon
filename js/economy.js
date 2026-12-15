@@ -275,7 +275,12 @@ function hqAssignBranch(playerId, worldId){
   if(role === 'guest' && playerId !== myId) return false;
   const aid = makeHQActionId('hqassign');
   if(role === 'guest'){
-    if(conn && conn.open) conn.send({ hqAssign: [playerId, worldId], aid });
+    if(conn && conn.open){
+      conn.send({ hqAssign: [playerId, worldId], aid });
+      // Keep the guest's HQ panel responsive until the authoritative snapshot arrives.
+      G.S.hq.coopBranches[playerId] = worldId;
+      return true;
+    }
     return false;
   }
   return doHQAssignBranch(playerId, worldId, aid);
