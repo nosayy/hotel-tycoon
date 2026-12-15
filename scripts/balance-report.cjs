@@ -59,7 +59,14 @@ function runScenario(worldId, seed, seconds){
       expenseBreakdown: { ...G.S.eco.expense },
       paidExpenseBreakdown: { ...G.S.eco.paidExpense },
       liabilities: { ...G.S.eco.liabilities },
-      eventCosts: G.S.eco.eventCosts || 0
+      eventCosts: G.S.eco.eventCosts || 0,
+      dynamicEvents: {
+        successes: G.dynEv && G.dynEv.successCount || 0,
+        failures: G.dynEv && G.dynEv.failureCount || 0,
+        successByType: { ...(G.dynEv && G.dynEv.successByType || {}) },
+        failureByType: { ...(G.dynEv && G.dynEv.failureByType || {}) },
+        active: G.dynEv && G.dynEv.active ? G.dynEv.active.type : null
+      }
     };
   })())`));
   return { worldId, seed, initialCash, seconds: actualSeconds, limitSeconds: seconds, firstProfitSeconds, at300, minOperatingProfitFirst300,
