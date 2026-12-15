@@ -222,6 +222,7 @@ Pracuje sa po ucelených herných blokoch. Každý blok musí priniesť viditeľ
 - [ ] Simulovať 1 vs. 2 vs. 3 upratovačky, poslíčkov, čašníkov a hostiteľov v každom svete; porovnať spokojnosť, čakacie časy, zostávajúci odpad a mzdy.
 - [x] Upratovačka teraz pri výbere hotovosti z bazéna, sauny, posilňovne, kina, kasína, skybaru, heliportu a reštauračných stolov vyberá dostupný cieľ podľa hodnoty a vzdialenosti namiesto prvého cieľa v zozname. Pridaný regresný test hodnoty/vzdialenosti. Commity `9f94adc`, `473ffdf`.
 - [x] Čašník si rezervuje konkrétny stôl už pri ceste do kuchyne po jedlo a tú istú rezerváciu drží pri následnej ceste k hosťovi. Predtým sa rezervoval iba spoločný kuchynský bod, čo umožňovalo súbežné pridelenie rovnakého stola. Existujúci regresný test kontroluje odlišné rezervácie dvoch čašníkov. Commit `a7642c4`.
+- [x] Čistenie reštauračných stolov má spoločné rezervácie medzi upratovačkou, čašníkom a kuchárom. Rezervácia je viazaná na konkrétny špinavý stôl naprieč profesiami; hotovosť na čistom stole ostáva samostatnou úlohou upratovačky. Kuchár pri náhradnom čistení vyberá dostupný stôl podľa vzdialenosti. Pridaný regresný test zdieľania rezervácie. Commity `763c47b`, `18c1428`.
 - [ ] Overiť, že špecializované roly neberú úlohy, ktoré má efektívnejšie vykonať iná rola, a že pri odchode/oddychu sa úloha uvoľní.
 - [ ] Samostatne otestovať každú rolu pri zablokovanej trase, nízkej energii, chýbajúcej budove a súbehu viacerých cieľov.
 
