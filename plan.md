@@ -117,3 +117,20 @@ Pracuje sa po ucelených herných blokoch. Každý blok musí priniesť viditeľ
 8. Po dokončení bloku aktualizovať tento plán; dokončené položky presunúť do stručného overeného stavu.
 
 **Pravidlo dokončenia:** radšej jeden celý spoľahlivý herný tok než desať čiastkových opráv a ďalší nekonečný report.
+
+## Audit funkčnosti a vizuálu — 15. 12. 2026
+
+**Stav: prebieha; hra zatiaľ nie je potvrdená ako plne funkčná.**
+
+- [x] Aktuálny CI na commite `ed0b2f6`: úspešný; samostatné Pages nasadenie: úspešné.
+- [x] Preverené statické HTML ovládanie: 95 tlačidiel v hlavnom HTML; časť ďalších tlačidiel sa vytvára až pri otvorení panelov. Dynamické `upClose` je vytvorené v JavaScripte, nejde o chýbajúci HTML prvok.
+- [x] Preverené existujúce vizuálne E2E: mobilné hlavné menu a overflow, šesť svetov a ich farebné palety, tierované budovy a heatmapa vo všetkých svetoch, hráčova chôdza, pohyb postele, vozidlo a screenshoty máp/menu.
+- [x] Preverené existujúce Co-op E2E: hostiteľsky vytvorená miestnosť, pripojenie druhého klienta cez testovací HTTP relay, nákup hostiteľa synchronizovaný ku klientovi, nákup hosťa aplikovaný hostiteľom a vrátený hosťovi, pohyb oboma smermi a obnova po simulovanej strate paketov.
+- [ ] Vizuálne ešte nie je pokryté samostatným dôkazom každé jednotlivé zariadenie/budova, všetky typy hostí a zamestnancov, všetky stavy služieb a minihier, efekty udalostí a všetky vrstvy máp. Aktuálne testy dokazujú len vybrané reprezentatívne scény.
+- [ ] Nie je E2E overené každé tlačidlo a každá akcia v dynamických paneloch (HQ, nábor, vylepšenia AI, financie/ceny, smeny/zóny, úspechy, vzhľady, kapitoly a denné odmeny).
+- [ ] Co-op test nepokrýva všetky vzdialené akcie. Sieťový prijímač obsahuje spracovanie nákupov, náboru, vylepšení, cien, zón a zmien smien, úspechov, tém, rolí, denných odmien, kapitol, HQ operácií, check-inu a batožiny, ale väčšina týchto ciest ešte nemá samostatný dvojklientsky E2E dôkaz.
+- [ ] Dvojklientsky check-in/batožinový test vo vizuálnom audite je preskočený; samostatné sólo testy minihier nenahrádzajú Co-op test.
+- [ ] Reálne spojenie PeerJS cez internet na dvoch Android zariadeniach nie je potvrdené automatickým mock testom.
+
+**Ďalší krok:** vytvoriť úplnú maticu ovládacích prvkov (solo / hostiteľ / hosť / očakávaný výsledok), doplniť cielené testy pre nepokryté akcie a až potom označiť konkrétne ovládanie za funkčné alebo opraviť preukázané chyby. Vizuálny inventár musí prejsť všetky budovy a stavy, nielen farebné palety.
+
