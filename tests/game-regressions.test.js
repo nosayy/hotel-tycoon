@@ -141,6 +141,26 @@ test("entity navigation refuses to fabricate a route when corridors are disconne
   })()`), 0);
 });
 
+test("guests abandon unreachable activities instead of getting stuck or falsely arriving", () => {
+  const run = createGame();
+  assert.equal(
+    run(`(() => {
+      const oldSat = adjGuestSat, oldFinish = finishGuestSatisfaction;
+      adjGuestSat = () => {};
+      finishGuestSatisfaction = () => {};
+      const guest = { mode: 'gym', navBlocked: true, navKey: 'gym_0', wps: [] };
+      const treatedAsMoving = followGuestWaypoints(guest, 138, 0.1);
+      const activityState = [guest.mode, guest.navBlocked, guest.navKey, treatedAsMoving].join(':');
+      const exitingGuest = { mode: 'leave', navBlocked: true, navKey: 'leave_0', wps: [] };
+      followGuestWaypoints(exitingGuest, 144, 0.1);
+      adjGuestSat = oldSat;
+      finishGuestSatisfaction = oldFinish;
+      return activityState + '|' + exitingGuest.dead;
+    })()`),
+    'leave:false::true|1',
+  );
+});
+
 test("staff navigation marks unreachable destinations blocked instead of arriving", () => {
   const run = createGame();
   assert.equal(
