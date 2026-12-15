@@ -120,20 +120,22 @@ Pracuje sa po ucelených herných blokoch. Každý blok musí priniesť viditeľ
 
 ## Audit funkčnosti a vizuálu — 15. 12. 2026
 
-**Stav: základná kontrola prešla; úplná funkčnosť hry ani reálne internetové Co-op ešte nie sú potvrdené.**
+**Stav: automatizovaná kontrola prešla; úplná funkčnosť hry ani reálne internetové Co-op ešte nie sú potvrdené.**
 
-- [x] CI na commite `f08824b`: 125/125 unit testov a 41/41 E2E testov, 0 zlyhaní, 0 preskočených testov. GitHub Pages deployment úspešný.
+- [x] CI na commite `1490cf4`: 125/125 unit testov a 42/42 E2E testov, 0 zlyhaní, 0 preskočených testov. GitHub Pages deployment úspešný.
+- [x] CI používa Node.js 24 a `actions/cache@v5`; Playwright Chromium sa sťahuje iba pri cache miss. Systémové knižnice sa inštalujú pre každý nový runner.
 - [x] Statický inventár: 95 tlačidiel v hlavnom HTML (75 s vlastným ID); ďalšie ovládacie prvky vznikajú dynamicky. HUD prepínače používajú spoločný `data-hud-visibility` handler a kalendár priraďuje akcie pri vykreslení.
-- [x] Vizuálny inventár zdrojového kódu: 6 svetov, 22 typov stavieb, 6 archetypov hostí a 15 rolí postáv personálu. Všetky typy stavieb majú render cestu (20 špecializovaných vetiev; izby a sklad používajú spoločné vrstvy). Nový E2E test overuje, že všetkých 6 hostí a 15 rolí personálu skutočne prejde cez renderer postáv.
-- [x] Existujúce vizuálne E2E kontroluje mobilné menu a overflow, palety všetkých 6 svetov, tierované budovy a heatmapu, chôdzu hráča, animáciu postele a vozidlo.
-- [x] Dvojklientsky mock-relay Co-op overuje vytvorenie/pripojenie miestnosti, nákup hostiteľa aj hosťa, obojsmerný pohyb a obnovu po strate paketov; samostatný test overuje recepciu, check-in a batožinu.
-- [x] Co-op UI testy overujú ceny, smeny, prestávky, pracovné zóny, roly, úspechy, nábor zamestnancov a vylepšenia AI.
+- [x] Vizuálny inventár: 6 svetov, 22 typov stavieb, 6 archetypov hostí a 15 rolí postáv personálu. Všetky typy stavieb majú render cestu (20 špecializovaných vetiev; izby a sklad používajú spoločné vrstvy). E2E overuje vykresľovaciu cestu všetkých hostí a rolí personálu.
+- [x] Vizuálne E2E kontroluje mobilné menu a overflow, palety všetkých 6 svetov, tierované budovy a heatmapu, chôdzu hráča, animáciu postele a vozidlo.
+- [x] Dvojklientsky mock-relay Co-op overuje miestnosť, pripojenie, nákup hostiteľa aj hosťa, obojsmerný pohyb, stratu a obnovu paketov, recepciu, check-in a batožinu.
+- [x] Co-op UI testy overujú ceny, smeny, prestávky, pracovné zóny, roly, úspechy, nábor zamestnancov, vylepšenia AI, oblečenie, témy, prestige schopnosť, denné a kapitolové odmeny.
 - [x] Co-op HUD testuje návrat na recepciu, teleport k partnerovi, ping, emotikony, šprint a vyprázdnenie inventára.
-- [x] Co-op centrála testuje pridelenie pobočiek, synergie a presun zásob z pridelenej pobočky hosťa aj hostiteľa.
+- [x] Co-op centrála testuje pridelenie pobočiek, nábor manažéra, synergie, nomináciu na výstavu, akvizíciu konkurenta a presun zásob z pridelenej pobočky hosťa aj hostiteľa.
 - [x] Opravené chyby centrály: hosť už nemôže meniť pobočku hostiteľa; aktívna pobočka sa zobrazuje podľa pridelenia hráča; otvorený panel sa obnovuje po autoritatívnej zmene; presun zásob používa správnu pridelenú pobočku pre oboch hráčov.
+- [ ] Nie všetkých 95 statických tlačidiel a všetky dynamické ovládacie prvky boli samostatne kliknuté v každej role. Kritické herné a Co-op cesty majú E2E pokrytie, no úplná matica každého tlačidla ešte nie.
 - [ ] Vizuálne ešte nie je pixelovo overený každý samostatný objekt, úroveň budovy, stav služby, animácia udalosti a všetky minihry. Render cesta existuje, ale to samo osebe nedokazuje správny výsledný vzhľad.
-- [ ] Co-op ešte nemá samostatné E2E dôkazy pre vzhľady/oblečenie, témy, prestige vylepšenia, denné a kapitolové odmeny, prijatie manažéra, nomináciu na výstavu a akvizíciu konkurenta.
 - [ ] Mock relay nie je skutočné PeerJS spojenie cez internet; hranie na dvoch samostatných Android zariadeniach zostáva neoverené.
 
-**Ďalší krok:** dokončiť cielené testy zostávajúcich Co-op akcií a následne sa vrátiť k dokončovaniu herného jadra. Neotvárať ďalšie všeobecné testovacie kolá bez konkrétneho podozrenia alebo nájdenej chyby.
+**Ďalší krok:** uzavrieť len zostávajúce konkrétne overenia a potom sa vrátiť k dokončovaniu herného jadra. Neotvárať ďalšie všeobecné testovacie kolá bez konkrétneho podozrenia alebo nájdenej chyby.
+ dokončiť cielené testy zostávajúcich Co-op akcií a následne sa vrátiť k dokončovaniu herného jadra. Neotvárať ďalšie všeobecné testovacie kolá bez konkrétneho podozrenia alebo nájdenej chyby.
 
