@@ -216,6 +216,7 @@ Pracuje sa po ucelených herných blokoch. Každý blok musí priniesť viditeľ
 - [x] Upratovačka preberá hygienu spŕch a dopĺňanie uterákov bez ohľadu na to, či je plavčík zamestnaný.
 - [x] Obsluha atrakcií preberá výber hotovosti z bazéna, sauny a posilňovne spolu s aquaparkom a atrakciami Východného krídla. Ak obsluha atrakcií ešte nie je zamestnaná, bazénové, saunové a fitness tržby zostávajú v záložnej agende upratovačky.
 - [x] Názvy a preklady rolí boli upravené: „Plavčík“ a „Obsluha atrakcií“. Pridaný regresný test, ktorý kontroluje oddelenie povinností.
+- [x] Overenie tejto etapy: `npm run check` a `npm run test:e2e` prešli; GitHub Pages build aj deploy prešli na commite `71502a5`. 30-minútový balance audit novej úpravy ešte prebieha.
 - [ ] Doplniť samostatné bezpečnostné incidenty pri bazéne (napr. záchrana hosťa) – aktuálny systém zatiaľ nemá špecifický bazénový záchranný incident, preto plavčík zatiaľ vykonáva dohľad na stanovišti.
 
 ### Východiskové meranie pred zmenou rozdelenia
