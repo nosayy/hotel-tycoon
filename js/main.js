@@ -551,10 +551,15 @@ function loop(now){
         goal = { label: t('Staviam: {building}', { building: t(b[0]) }), zone: '', entry: NAV_NODES[nearestNavNode(tx, ty)], target: [tx, ty] };
       }
 
-      if(!goal && !isTaskSkipped('collect_cash', nowMs)){
-        const cg = pickCashGoal();
-        if(cg){ currentTaskKey = 'collect_cash'; goal = cg; }
-        else{ currentTaskKey = 'idle'; goal = { label: t('Čakám v lobby'), zone: '', entry: [580, 965], target: [580, 965] }; }
+      if(!goal){
+        if(!isTaskSkipped('collect_cash', nowMs)){
+          const cg = pickCashGoal();
+          if(cg){ currentTaskKey = 'collect_cash'; goal = cg; }
+          else{ currentTaskKey = 'idle'; goal = { label: t('Čakám v lobby'), zone: '', entry: [580, 965], target: [580, 965] }; }
+        }else{
+          currentTaskKey = 'idle';
+          goal = { label: t('Čakám v lobby'), zone: '', entry: [580, 965], target: [580, 965] };
+        }
       }
 
       if($('dbgState')) $('dbgState').textContent = goal.label;
