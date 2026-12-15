@@ -16,7 +16,7 @@ Rozsah: existujúcich 6 svetov, budovy a služby, hostia a personál, ekonomika,
 - [x] GitHub Actions používa Node 24.
 - [x] CI na commite `040b7ee`: `npm run check` aj `npm run test:e2e` prešli.
 - [x] Balančný beh po oprave hodnotenia: všetkých 18 kombinácií (6 svetov × 3 seedy) dokončilo všetky 4 kapitoly; neboli použité debug granty.
-- [x] V týchto 18 behoch zaznamenaných 20 zaseknutí automatizovaného hráča; najčastejšie zber odpadu (7), stavba (6), obsluha odpočinkovej služby (3), recyklácia (2), ostatné úlohy (2).
+- [x] V týchto 18 behoch zaznamenaných 18 zaseknutí automatizovaného hráča; najčastejšie zber odpadu (6), stavba (5), obsluha odpočinkovej služby (3), recyklácia (2), ostatné úlohy (2).
 
 **Čo výsledok ešte NEZNAMENÁ:** simulácia končí po dokončení kapitol (508–1 279 s), nejde o súvislý 30-minútový test. Dokončenie kapitol neznamená, že je vyvážené hodnotenie alebo ekonomika. V niektorých behoch bolo konečné hodnotenie len 4,05–4,40. Automatizovaný hráč nie je testom kvality hostí/personálu. Mock Co-op nie je dôkazom reálneho spojenia dvoch Android zariadení.
 
@@ -48,7 +48,7 @@ Rozsah: existujúcich 6 svetov, budovy a služby, hostia a personál, ekonomika,
 - [ ] Testovať fronty, čakanie, odmietnutie služby, platby, spokojnosť, odchod a uvoľnenie rezervácií.
 - [ ] Pre každú rolu personálu otestovať výber úlohy, prioritu, navigáciu, rezerváciu, dokončenie/zrušenie, energiu a prestávky.
 - [ ] Overiť, že rezervácie sa uvoľnia pri zrušení úlohy, odchode NPC alebo nedostupnej trase.
-- [ ] Oddeliť chyby automatizovaného hráča od chýb NPC; vyriešiť 20 zaznamenaných zaseknutí podľa úloh, najmä odpad, stavbu a obsluhu služby.
+- [ ] Oddeliť chyby automatizovaného hráča od chýb NPC; vyriešiť 18 zaznamenaných zaseknutí podľa úloh, najmä odpad, stavbu a obsluhu služby.
 - [ ] Spustiť dlhé simulácie s plným hotelom a zaznamenať nekonečné slučky, hromadenie NPC a úlohy, ktoré sa nikdy nedokončia.
 
 **Hotovo, keď:** hlavné správanie každej roly má test a dlhé simulácie neukazujú opakované zaseknutia ani neukončené úlohy.
