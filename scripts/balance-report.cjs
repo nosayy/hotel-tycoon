@@ -84,7 +84,8 @@ function runScenario(worldId, seed, seconds){
       const roleTotal = Object.fromEntries(keys.map(key => [key, 0]));
       for(let i = 0; i < (Number(count) || 0); i++){
         const activity = (meta[role + '_' + i] && meta[role + '_' + i].activity) || {};
-        const row = { worker: i, ...Object.fromEntries(keys.map(key => [key, Number(activity[key]) || 0])) };
+        const completedTasks = Number((meta[role + '_' + i] && meta[role + '_' + i].tasks) || 0);
+        const row = { worker: i, completedTasks, ...Object.fromEntries(keys.map(key => [key, Number(activity[key]) || 0])) };
         members.push(row);
         keys.forEach(key => { roleTotal[key] += row[key]; total[key] += row[key]; });
       }
@@ -92,6 +93,8 @@ function runScenario(worldId, seed, seconds){
         const roleSeconds = keys.reduce((sum, key) => sum + roleTotal[key], 0);
         roles[role] = {
           workers: members.length,
+          completedTasks: members.reduce((sum, member) => sum + member.completedTasks, 0),
+          tasksPerWorkerMinute: roleSeconds > 0 ? Math.round(members.reduce((sum, member) => sum + member.completedTasks, 0) / (roleSeconds / 60) * 100) / 100 : 0,
           seconds: Math.round(roleSeconds * 100) / 100,
           percentages: Object.fromEntries(keys.map(key => [key, roleSeconds > 0 ? Math.round(roleTotal[key] / roleSeconds * 1000) / 10 : 0])),
           totals: Object.fromEntries(keys.map(key => [key, Math.round(roleTotal[key] * 100) / 100])),
