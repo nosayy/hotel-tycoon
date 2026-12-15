@@ -221,6 +221,3 @@ test('HUD task and event toggles work independently and persist', async ({ page 
   await expect(page.locator('body')).toHaveClass(/hud-events-hidden/);
 });
 
-test.skip('two Co-op clients sync reception prompts, luggage, money and world theme', async () => {
-  test.skip(true, 'The headless mock-network browser stops responding after the host starts; the routing and assignment regressions are covered by unit tests.');
-});
