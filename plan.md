@@ -23,6 +23,8 @@
 - [ ] Opakovaný 18-scenárový audit na `d8f9e252` je spustený, ale simulácia zatiaľ nedokončila krok 30-minútových behov. Výsledok svadobnej opravy preto ešte nie je potvrdený.
 - [x] Preskúmanie watchdog hlásení: ide o automatizovaného hráča, ktorý preskakuje zablokovanú úlohu/trasu a vracia sa na bezpečnú pozíciu; nejde o priamy dôkaz zaseknutia hostí alebo personálu.
 - [x] Preskúmanie životného cyklu: výber aktivity sa dnes vykonáva pri checkoute izby, ale po dokončení väčšiny atrakcií a služieb sa volá `finishGuestSatisfaction` a hosť sa posiela do režimu `leave`. Viac-krokový pobyt preto vyžaduje spoločný bod dokončenia aktivity, nie iba ďalšie úpravy váh výberu.
+- [ ] Viac-krokový pobyt – prvá implementačná vrstva: spoločné `continueGuestStay` / `completeGuestActivity`, limit troch rezervovaných aktivít na pobyt a napojenie úspešných dokončení služieb/atrakcií; čaká na CI a regresné testy.
+- [ ] Svadby: audit `d8f9e252` potvrdil 0 spustení v 18 scenároch (nie 0 úspešných/veľa zlyhaní); treba doplniť diagnostiku podmienok spustenia a až potom upraviť kapacitnú bránu.
  
 ### Výsledky 30-minútového balančného auditu
 - [x] Dokončených 18 scenárov: 6 svetov × 3 seedy; všetky dokončili kapitolu.
