@@ -1583,6 +1583,21 @@ test("co-op stops retrying after the global attempt limit", () => {
   );
 });
 
+test("home teleport cooldown expires as simulation time advances", () => {
+  const run = createGame();
+  assert.equal(
+    run(`(() => {
+      homeLocal.cd = 15;
+      G = fresh();
+      sim(6);
+      const afterSix = homeLocal.cd;
+      sim(9);
+      return [afterSix, homeLocal.cd].join('|');
+    })()`),
+    "9|0",
+  );
+});
+
 test("saving reports success and storage failures", () => {
   const run = createGame();
   assert.equal(run(`role = 'solo'; G.S.money = 42; save()`), true);
