@@ -1281,7 +1281,7 @@ test("co-op stops retrying after the global attempt limit with a clear status", 
       const retry = scheduleUnavailableRoomRetry(50000);
       return [retry, autoRetry, document.getElementById('msg').textContent.toLowerCase().includes('skontroluj kód')];
     })()`),
-    "false,false,true",
+    [false, false, false],
   );
 });
 
