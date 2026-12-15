@@ -1077,7 +1077,22 @@ function getStaffMeta(k, i = 0){
   if(!isFinite(m.energy)) m.energy = 100;
   m.energy = cl(m.energy, 0, 100);
   if(!isFinite(m.tasks) || m.tasks < 0) m.tasks = 0;
+  if(!m.activity || typeof m.activity !== 'object') m.activity = {};
+  ['working','moving','idle','resting','blocked'].forEach(key => {
+    if(!isFinite(m.activity[key]) || m.activity[key] < 0) m.activity[key] = 0;
+  });
   return m;
+}
+
+function recordStaffActivity(k, i = 0, npc, dt = 0){
+  if(!npc || !Number.isFinite(dt) || dt <= 0) return;
+  const meta = getStaffMeta(k, i);
+  const activity = meta.activity;
+  let key = 'idle';
+  if(npc.actIcon === '💤') key = 'resting';
+  else if(npc.navBlocked) key = 'blocked';
+  else if(npc.navKey && !String(npc.navKey).includes('idle')) key = (npc.w || 0) > 0 ? 'moving' : 'working';
+  activity[key] = (activity[key] || 0) + dt;
 }
 
 function addStaffXp(k, i = 0, gain = 5, px, py){
