@@ -54,6 +54,15 @@ test("mock co-op syncs purchases and player movement across isolated browser con
     await expect.poll(() => host.evaluate(() => G.p[1].x)).toBeGreaterThan(guestStartX + 2);
     await client.evaluate(() => { jv = [0, 0]; });
 
+    const beforePacketLoss = await host.evaluate(() => G.p[1].x);
+    await client.evaluate(() => { window.__mocknetDrop = true; jv = [1, 0]; });
+    await new Promise(resolve => setTimeout(resolve, 500));
+    expect(await host.evaluate(() => G.p[1].x)).toBeCloseTo(beforePacketLoss, 1);
+    await client.evaluate(() => { window.__mocknetDrop = false; jv = [1, 0]; });
+    await expect.poll(() => host.evaluate(() => G.p[1].x))
+      .toBeGreaterThan(beforePacketLoss + 2);
+    await client.evaluate(() => { jv = [0, 0]; });
+
     const hostStartX = await host.evaluate(() => G.p[0].x);
     await host.evaluate(() => { G.p[0].x += 40; });
     await expect.poll(() => client.evaluate(() => VM.p0 && VM.p0.x))
