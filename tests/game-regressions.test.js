@@ -1055,6 +1055,25 @@ test("single-station and incident staff do not gain generic expansion slots", ()
   assert.deepEqual(result, { fixed: true, flexible: true });
 });
 
+test("automatic maid zones distribute work by specialization", () => {
+  const run = createGame();
+  const result = JSON.parse(run(`(() => {
+    G.S.staffCfg.zones.mai_0 = 'auto';
+    G.S.staff.mai = 1;
+    const one = getMaidZone(0);
+    G.S.staff.mai = 2;
+    const two = [getMaidZone(0), getMaidZone(1)];
+    G.S.staff.mai = 3;
+    const three = [getMaidZone(0), getMaidZone(1), getMaidZone(2)];
+    return JSON.stringify({ one, two, three });
+  })()`));
+  assert.deepEqual(result, {
+    one: "all",
+    two: ["rooms", "hygiene"],
+    three: ["rooms", "hygiene", "attr"]
+  });
+});
+
 test("staff activity labels are translated in all supported languages", () => {
   const run = createGame();
   assert.equal(run(`['en','cz','ru'].every(lang =>
