@@ -596,6 +596,26 @@ test("a late disconnect event cannot clear a replacement co-op connection", () =
   );
 });
 
+test("host stops the guest movement immediately when the co-op data connection closes", () => {
+  const run = createGame();
+  assert.equal(
+    run(`(() => {
+    role = 'host';
+    G.p[1].j = [1, -1];
+    const handlers = {};
+    const fakeConn = {
+      open: true,
+      on(name, callback){ handlers[name] = callback; },
+      close(){},
+    };
+    hookConn(fakeConn);
+    handlers.close();
+    return conn === null && G.p[1].j[0] === 0 && G.p[1].j[1] === 0;
+  })()`),
+    true,
+  );
+});
+
 test("co-op keepalive continues while players wait in the room menu", () => {
   const run = createGame();
   assert.equal(
