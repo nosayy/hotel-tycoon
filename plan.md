@@ -17,9 +17,10 @@ Rozsah: existujúcich 6 svetov, budovy a služby, hostia a personál, ekonomika,
 - [x] CI na commite `040b7ee`: `npm run check` aj `npm run test:e2e` prešli.
 - [x] Plný 1 800-sekundový audit: všetkých 18 kombinácií (6 svetov × 3 seedy) dokončilo všetky 4 kapitoly bez debug grantov.
 - [x] V plnom audite nebol na konci žiadny nezaplatený záväzok; prevádzkový výsledok bol kladný vo všetkých 18 behoch.
-- [x] Zaznamenaných 31 zaseknutí automatizovaného hráča v 18 behoch; najčastejšie odpad, stavba, upratovanie, kufor a obsluha služby. Ide o automatizovaného hráča, nie o chyby hostí/personálu.
+- [x] Nový 30-minútový audit zaznamenal 32 zaseknutí automatizovaného hráča v 18 behoch: odpad 13, stavba 8, upratovanie izby 4, kufor 3 a po jednom dynamická udalosť, výber hotovosti, nečinnosť a reštaurácia. Ide o automatizovaného hráča, nie o potvrdené chyby hostí/personálu.
 - [x] Odhalená príčina prepadu hodnotenia Safari (seed 2026): penalizácia za odpad používala koeficient 0,012 za hernú minútu priamo na sekundový simulačný krok. Pri 10 kusoch odpadu tak odčítavala 0,096 hviezdy za sekundu namiesto 0,0016. Opravené použitím spoločnej konštanty `RATE_DECAY`; pridaný regresný test produkčnej funkcie `applyTrashRatingPenalty` (10 kusov odpadu = pokles 0,096 hviezdy za hernú minútu). Audit zároveň ukázal 30 úspešných a 2 neúspešné dynamické udalosti, takže tie neboli hlavnou príčinou. Čaká sa na nový 30-minútový audit všetkých 18 behov.
-- [x] CI `npm run check` a `npm run test:e2e` prešli po oprave časovej jednotky aj po pridaní regresného testu; nové 30-minútové balančné simulácie ešte bežia.
+- [x] CI `npm run check` a `npm run test:e2e` prešli po oprave časovej jednotky aj po pridaní regresného testu.
+- [x] Nový 1 800-sekundový audit všetkých 18 kombinácií (6 svetov × 3 seedy) úspešne dokončený bez debug grantov; všetky štyri kapitoly boli dokončené v každom behu (471–942 s), všetky záväzky na konci boli 0 a hodnotenie skončilo na 4,819–5,000 hviezdy. Priemerná spokojnosť aktívnych hostí bola 76,5–86,7/100. Zvyškový odpad zostal v 3/18 behoch; Safari seed 2026 skončil s 10 kusmi odpadu a spokojnosťou 76,5/100, preto ďalšia priorita je preveriť tok upratovania a odpad v Safari. 32 watchdog udalostí sa týka automatizovaného hráča, nie automaticky AI personálu.
 - [x] Balančný test teraz beží celých 1 800 sekúnd aj po dokončení kapitol; CI aj E2E prešli na commite 61daa86.
 
 **Obmedzenia dôkazov:** simulácia pokrýva 6 svetov a 3 seedy, nie všetky možné herné situácie. Automatizovaný hráč nie je testom kvality rozhodovania hostí/personálu. Mock Co-op nie je dôkazom reálneho spojenia dvoch Android zariadení.
@@ -53,7 +54,7 @@ Rozsah: existujúcich 6 svetov, budovy a služby, hostia a personál, ekonomika,
 - [ ] Testovať fronty, čakanie, odmietnutie služby, platby, spokojnosť, odchod a uvoľnenie rezervácií.
 - [ ] Pre každú rolu personálu otestovať výber úlohy, prioritu, navigáciu, rezerváciu, dokončenie/zrušenie, energiu a prestávky.
 - [ ] Overiť, že rezervácie sa uvoľnia pri zrušení úlohy, odchode NPC alebo nedostupnej trase.
-- [ ] Oddeliť chyby automatizovaného hráča od chýb NPC; vyriešiť 31 zaznamenaných zaseknutí podľa úloh. Priorita: odpad, stavba, upratovanie, kufor a obsluha služby.
+- [ ] Oddeliť chyby automatizovaného hráča od chýb NPC; preveriť 32 zaznamenaných watchdog udalostí podľa úloh. Priorita: odpad (13), stavba (8), upratovanie (4), kufor (3).
 - [ ] Spustiť dlhé simulácie s plným hotelom a zaznamenať nekonečné slučky, hromadenie NPC a úlohy, ktoré sa nikdy nedokončia.
 
 **Hotovo, keď:** hlavné správanie každej roly má test a dlhé simulácie neukazujú opakované zaseknutia ani neukončené úlohy.
