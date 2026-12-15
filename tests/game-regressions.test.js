@@ -1062,6 +1062,32 @@ test("waiter clears dirty restaurant tables when maids are assigned elsewhere", 
   );
 });
 
+test("staff leave rest mode when their break destination is unreachable", () => {
+  const run = createGame();
+  assert.equal(
+    run(`(() => {
+      G = fresh();
+      G.S.staff.mai = 1;
+      resetWorldEntities();
+      npcSync();
+      const maid = G.npc.find(n => n.k === 'mai');
+      const meta = getStaffMeta(maid.k, maid.i || 0);
+      meta.rest = true;
+      meta.energy = 5;
+      const originalSetNavTarget = setNavTarget;
+      setNavTarget = (entity, key) => {
+        entity.navKey = key;
+        entity.wps = [];
+        entity.navBlocked = true;
+      };
+      updateStaffSimulation(0.1, G.S, G.S.staff, obs());
+      setNavTarget = originalSetNavTarget;
+      return JSON.stringify({ rest: meta.rest, blocked: maid.navBlocked, navKey: maid.navKey });
+    })()`),
+    JSON.stringify({ rest: false, blocked: false, navKey: "" }),
+  );
+});
+
 test("zone-assigned maids do not recycle trash from outside their zone", () => {
   const run = createGame();
   assert.deepEqual(
