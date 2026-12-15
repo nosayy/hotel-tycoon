@@ -545,10 +545,6 @@ function sim(dt){
             S.eco.expense.thief += walletLoss;
             if(S.eco.paidExpense) S.eco.paidExpense.thief = (S.eco.paidExpense.thief || 0) + walletLoss;
           }
-          if(typeof ensureEcoState === 'function'){
-            const eco = ensureEcoState();
-            eco.paidExpense.thief = (eco.paidExpense.thief || 0) + walletLoss;
-          }
           fx(th.x, th.y - 35, t('🚨 Krádež -${amount}!', { amount: stolen }));
         }
       }
