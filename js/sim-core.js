@@ -378,7 +378,10 @@ function sim(dt){
     }
     if(g.mode === 'sleep'){
       if(g.room !== undefined && G.rooms[g.room] && G.rooms[g.room].st === 1){ const [bx, by] = BED_SPOT(g.room); g.x = bx; g.y = by; }
-      else{ finishGuestSatisfaction(g); g.mode = 'leave'; g.navKey = ''; g.wps = []; }
+      else{
+        if(g.room !== undefined && G.rooms[g.room] && typeof recordWeddingGuestCompleted === 'function') recordWeddingGuestCompleted(g);
+        finishGuestSatisfaction(g); g.mode = 'leave'; g.navKey = ''; g.wps = [];
+      }
       return;
     }
 
