@@ -220,6 +220,7 @@ Pracuje sa po ucelených herných blokoch. Každý blok musí priniesť viditeľ
 
 - [x] Zobraziť čas v práci, pohybe, nečinnosti, oddychu a blokovaní pre každého zamestnanca. Počítadlo dokončených úloh a throughput úloh na pracovníka/minútu sú doplnené v `scripts/balance-report.cjs` (commit `c443d90`); zostáva meranie čakacích radov.
 - [ ] Simulovať 1 vs. 2 vs. 3 upratovačky, poslíčkov, čašníkov a hostiteľov v každom svete; porovnať spokojnosť, čakacie časy, zostávajúci odpad a mzdy.
+- [x] Upratovačka teraz pri výbere hotovosti z bazéna, sauny, posilňovne, kina, kasína, skybaru, heliportu a reštauračných stolov vyberá dostupný cieľ podľa hodnoty a vzdialenosti namiesto prvého cieľa v zozname. Pridaný regresný test hodnoty/vzdialenosti. Commity `9f94adc`, `473ffdf`.
 - [ ] Overiť, že špecializované roly neberú úlohy, ktoré má efektívnejšie vykonať iná rola, a že pri odchode/oddychu sa úloha uvoľní.
 - [ ] Samostatne otestovať každú rolu pri zablokovanej trase, nízkej energii, chýbajúcej budove a súbehu viacerých cieľov.
 
