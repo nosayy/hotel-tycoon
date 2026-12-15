@@ -42,8 +42,7 @@ function updateServiceOperations(dt, S, pwrOut, wtrOut, inMult, chefPay){
         if(g){
           adjGuestSat(g, 'f', 12); adjGuestSat(g, 's', 8);
           applyServicePriceSatisfaction(g, 'rest');
-          mood(g, 1); recordBusGuestCompleted(g); recordVipGuestCompleted(g);
-          if(typeof recordWeddingGuestCompleted === 'function') recordWeddingGuestCompleted(g);
+          mood(g, 1);
           completeGuestActivity(g);
         }
         tbl.guestId = null;
@@ -63,8 +62,7 @@ function updateServiceOperations(dt, S, pwrOut, wtrOut, inMult, chefPay){
         if(g){
           adjGuestSat(g, 'c', 8); adjGuestSat(g, 'f', 8);
           applyServicePriceSatisfaction(g, 'wellness');
-          mood(g, 1); recordBusGuestCompleted(g); recordVipGuestCompleted(g);
-          if(typeof recordWeddingGuestCompleted === 'function') recordWeddingGuestCompleted(g);
+          mood(g, 1);
           completeGuestActivity(g);
         }
       }
@@ -80,8 +78,7 @@ function updateServiceOperations(dt, S, pwrOut, wtrOut, inMult, chefPay){
         const g = G.gs.find(a => a.id === gm.guestId); gm.guestId = null;
         if(g){
           adjGuestSat(g, 'f', 14);
-          mood(g, 1); recordBusGuestCompleted(g); recordVipGuestCompleted(g);
-          if(typeof recordWeddingGuestCompleted === 'function') recordWeddingGuestCompleted(g);
+          mood(g, 1);
           completeGuestActivity(g);
         }
       }
@@ -99,8 +96,7 @@ function updateServiceOperations(dt, S, pwrOut, wtrOut, inMult, chefPay){
         if(g){
           adjGuestSat(g, 'f', 16);
           applyServicePriceSatisfaction(g, 'wellness');
-          mood(g, 1); recordBusGuestCompleted(g); recordVipGuestCompleted(g);
-          if(typeof recordWeddingGuestCompleted === 'function') recordWeddingGuestCompleted(g);
+          mood(g, 1);
           completeGuestActivity(g);
         }
       }
@@ -118,8 +114,7 @@ function updateServiceOperations(dt, S, pwrOut, wtrOut, inMult, chefPay){
         if(g){
           adjGuestSat(g, 'f', 14); adjGuestSat(g, 'k', 8);
           applyServicePriceSatisfaction(g, 'wellness');
-          mood(g, 1); recordBusGuestCompleted(g); recordVipGuestCompleted(g);
-          if(typeof recordWeddingGuestCompleted === 'function') recordWeddingGuestCompleted(g);
+          mood(g, 1);
           completeGuestActivity(g);
         }
       }
@@ -140,8 +135,7 @@ function updateServiceOperations(dt, S, pwrOut, wtrOut, inMult, chefPay){
         if(g){
           adjGuestSat(g, 'f', 16);
           applyServicePriceSatisfaction(g, 'cinema');
-          mood(g, 1); recordBusGuestCompleted(g); recordVipGuestCompleted(g);
-          if(typeof recordWeddingGuestCompleted === 'function') recordWeddingGuestCompleted(g);
+          mood(g, 1);
           completeGuestActivity(g);
         }
       }
@@ -162,8 +156,7 @@ function updateServiceOperations(dt, S, pwrOut, wtrOut, inMult, chefPay){
         const g = G.gs.find(a => a.id === cs.guestId); cs.guestId = null;
         if(g){
           adjGuestSat(g, 'f', 16);
-          mood(g, 1); recordBusGuestCompleted(g); recordVipGuestCompleted(g);
-          if(typeof recordWeddingGuestCompleted === 'function') recordWeddingGuestCompleted(g);
+          mood(g, 1);
           completeGuestActivity(g);
         }
       }
@@ -180,8 +173,7 @@ function updateServiceOperations(dt, S, pwrOut, wtrOut, inMult, chefPay){
         const g = G.gs.find(a => a.id === sb.guestId); sb.guestId = null;
         if(g){
           adjGuestSat(g, 'f', 18);
-          mood(g, 1); recordBusGuestCompleted(g); recordVipGuestCompleted(g);
-          if(typeof recordWeddingGuestCompleted === 'function') recordWeddingGuestCompleted(g);
+          mood(g, 1);
           completeGuestActivity(g);
         }
       }
@@ -221,8 +213,7 @@ function updateServiceOperations(dt, S, pwrOut, wtrOut, inMult, chefPay){
         hl.cash += Math.round((pr() * 4.0 + 350) * (g && g.heliVip ? 1.5 : 1) * (hl.greeted ? 1.5 : 1) * attrMult('heli')); hl.greeted = false;
         if(g){
           adjGuestSat(g, 'f', 18);
-          mood(g, 1); recordBusGuestCompleted(g); recordVipGuestCompleted(g);
-          if(typeof recordWeddingGuestCompleted === 'function') recordWeddingGuestCompleted(g);
+          mood(g, 1);
           completeGuestActivity(g);
         }
       }
@@ -240,8 +231,7 @@ function updateServiceOperations(dt, S, pwrOut, wtrOut, inMult, chefPay){
           const g = G.gs.find(a => a.id === sp.guestId); sp.guestId = null;
           if(g){
             adjGuestSat(g, satKey, satAmt);
-            mood(g, 1); recordBusGuestCompleted(g); recordVipGuestCompleted(g);
-            if(typeof recordWeddingGuestCompleted === 'function') recordWeddingGuestCompleted(g);
+            mood(g, 1);
             completeGuestActivity(g);
           }
         }
