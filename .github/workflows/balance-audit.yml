@@ -15,6 +15,7 @@ on:
       - "js/guests.js"
       - "js/events.js"
       - "js/config.js"
+      - "js/state.js"
       - "tests/helpers/game-harness.cjs"
       - ".github/workflows/balance-audit.yml"
 
