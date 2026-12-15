@@ -25,7 +25,7 @@ Rozsah: existujúcich 6 svetov, budovy a služby, hostia a personál, ekonomika,
 ### 1. Ekonomika a účtovanie
 
 - [ ] Zmapovať všetky príjmy a náklady: izby, služby, vstupy, mzdy, údržba, energie, udalosti, odmeny, investície a Prestige.
-- [ ] **Opraviť nezaplatené účty.** Potvrdený problém v `js/economy.js`: platba sa pri nedostatku hotovosti obmedzí (vrátane rezervy hotovosti), ale nezaplatený zvyšok sa neuchová ako záväzok ani budúca faktúra.
+- [x] **Opravené nezaplatené účty.** Celá faktúra sa zaúčtuje; nezaplatená časť zostáva ako záväzok a automaticky sa spláca z budúcej hotovosti. Zrušený starý limit úhrady 18 %. Pridané testy čiastočnej úhrady, neskoršieho splatenia, starých save dát a okamžitých výdavkov. CI kontrola a E2E prešli; čaká sa na nový 30-minútový balančný audit.
 - [ ] Zosúladiť hotovosť, príjmy, výdavky, investície, prevádzkový zisk a čistý výsledok. Každý pohyb peňazí musí mať dohľadateľný dôvod.
 - [ ] Vysvetliť a opraviť podľa dôkazov záporný prevádzkový výsledok Safari: 2 z 3 seedov skončili na -6 452 a -122 010, hoci hotovosť zostala vysoká.
 - [ ] Rozhodnúť a zjednotiť význam rozpočtu hosťa `prof.b`: dnes ovplyvňuje platobný násobiteľ, ale nie je skutočným limitom výdavkov na služby.
