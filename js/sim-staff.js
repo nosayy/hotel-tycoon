@@ -95,11 +95,11 @@ function updateStaffSimulation(dt, S, stfAll, OB){
       }
     }else if(n.k === 'lif'){
       n.actIcon = '🏊';
-      const poolCash = hasT('pool') ? G.pool.find(p => p.cash > 0) : null;
-      const saunaCash = hasT('sauna') ? G.sauna.find(s => s.cash > 0) : null;
-      const gymCash = hasT('gym') ? G.gym.find(g => g.cash > 0) : null;
-      const aquaCash = hasT('aquapark') ? (G.aquapark || []).find(a => a.cash > 0) : null;
-      const dirtyShw = hasT('shw') ? G.showers.find(s => s.st === 2 || s.cash > 0) : null;
+      const poolCash = hasT('pool') ? G.pool.find(p => p.cash > 0 && free('lif_pool_' + p.id)) : null;
+      const saunaCash = hasT('sauna') ? G.sauna.find(s => s.cash > 0 && free('lif_sauna_' + s.id)) : null;
+      const gymCash = hasT('gym') ? G.gym.find(g => g.cash > 0 && free('lif_gym_' + g.id)) : null;
+      const aquaCash = hasT('aquapark') ? (G.aquapark || []).find(a => a.cash > 0 && free('lif_aqua_' + a.id)) : null;
+      const dirtyShw = hasT('shw') ? G.showers.find(s => (s.st === 2 || s.cash > 0) && free('lif_shw_' + s.id)) : null;
       const needShwTowels = hasT('shw') && (S.towels || 0) <= 4;
 
       if(aquaCash){
@@ -118,11 +118,11 @@ function updateStaffSimulation(dt, S, stfAll, OB){
         setNavTarget(n, 'lif_gym_' + gymCash.id, { zone: 'gm' + gymCash.id, entry: [355, 955], door: [355, 978], target: [gymCash.x, gymCash.y + 42] });
         if(followWaypoints(n, npcSpeed * 1.1, dt)) n.w = (n.w || 0) + dt * 12;
         else{ n.w = 0; wantToMove = false; if(n.t <= 0){ n.t = 0.22 / u; money(gymCash.cash, n.x, n.y, 'gym'); gymCash.cash = 0; snd('cash', n.x, n.y); addStaffXp('lif', ni, 4, n.x, n.y); n.navKey = ''; } }
-      }else if(needShwTowels && (n.towels || 0) === 0 && G.laundry && G.laundry.clean > 0){
+      }else if(needShwTowels && (n.towels || 0) === 0 && G.laundry && G.laundry.clean > 0 && free('lif_laun')){
         setNavTarget(n, 'lif_laun', { zone: 'laun', entry: [246, 1050], door: [217, 1050], target: [168, 1075] });
         if(followWaypoints(n, npcSpeed, dt)) n.w = (n.w || 0) + dt * 11;
         else{ n.w = 0; wantToMove = false; if(n.t <= 0 && G.laundry.clean > 0){ n.t = 0.8 / u; G.laundry.clean--; n.towels = (n.towels || 0) + 2; snd('pick'); } }
-      }else if(needShwTowels && (n.towels || 0) > 0){
+      }else if(needShwTowels && (n.towels || 0) > 0 && free('lif_towels')){
         setNavTarget(n, 'lif_towels', { zone: 'sh0', entry: [355, 955], door: [355, 827], target: [355, 795] });
         if(followWaypoints(n, npcSpeed, dt)) n.w = (n.w || 0) + dt * 11;
         else{ n.w = 0; wantToMove = false; if(n.t <= 0){ n.t = 0.8 / u; n.towels--; S.towels = Math.min(10, (S.towels || 0) + 5); spawnSparks(SHOWER_ZONE[0], SHOWER_ZONE[1], 8, 'star'); snd('clean', SHOWER_ZONE[0], SHOWER_ZONE[1]); addStaffXp('lif', ni, 4, n.x, n.y); n.navKey = ''; } }
