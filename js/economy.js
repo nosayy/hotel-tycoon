@@ -8,8 +8,16 @@ function ensureEcoState(){
   const def = makeDefaultEco();
   if(!G.S.eco.income || typeof G.S.eco.income !== 'object') G.S.eco.income = def.income;
   else Object.keys(def.income).forEach(k => { if(!isFinite(G.S.eco.income[k])) G.S.eco.income[k] = 0; });
-  if(!G.S.eco.expense || typeof G.S.eco.expense !== 'object') G.S.eco.expense = def.expense;
+  if(!G.S.eco.expense || typeof G.S.eco.expense !== 'object') G.S.eco.expense = { ...def.expense };
   else Object.keys(def.expense).forEach(k => { if(!isFinite(G.S.eco.expense[k])) G.S.eco.expense[k] = 0; });
+  // Older saves recorded only paid expenses. Preserve their historical ledger.
+  if(!G.S.eco.paidExpense || typeof G.S.eco.paidExpense !== 'object'){
+    G.S.eco.paidExpense = { ...G.S.eco.expense };
+  }else{
+    Object.keys(def.expense).forEach(k => { if(!Number.isFinite(G.S.eco.paidExpense[k])) G.S.eco.paidExpense[k] = 0; });
+  }
+  if(!G.S.eco.liabilities || typeof G.S.eco.liabilities !== 'object') G.S.eco.liabilities = { ...def.expense };
+  else Object.keys(def.expense).forEach(k => { if(!Number.isFinite(G.S.eco.liabilities[k]) || G.S.eco.liabilities[k] < 0) G.S.eco.liabilities[k] = 0; });
   if(!isFinite(G.S.eco.billTimer)) G.S.eco.billTimer = 25;
   if(!Number.isFinite(G.S.eco.investments) || G.S.eco.investments < 0) G.S.eco.investments = 0;
   if(!Number.isFinite(G.S.eco.eventCosts) || G.S.eco.eventCosts < 0) G.S.eco.eventCosts = 0;
@@ -353,13 +361,26 @@ function recordIncome(cat, amt){
   eco.income[key] += Math.round(amt);
 }
 
-function recordExpense(cat, amt, isEventCost = false){
+function recordAccruedExpense(cat, amt, isEventCost = false){
   const eco = ensureEcoState();
-  if(!eco || !isFinite(amt) || amt <= 0) return;
+  if(!eco || !Number.isFinite(amt) || amt <= 0) return;
   const key = (cat in eco.expense) ? cat : 'maint';
   eco.expense[key] += Math.round(amt);
-  /* Opravy a pokuty z udalostí sú mimo prevádzkového výsledku, tak ako odmeny za udalosti. */
   if(isEventCost) eco.eventCosts = (eco.eventCosts || 0) + Math.round(amt);
+}
+
+function recordPaidExpense(cat, amt){
+  const eco = ensureEcoState();
+  if(!eco || !Number.isFinite(amt) || amt <= 0) return;
+  const key = (cat in eco.paidExpense) ? cat : 'maint';
+  eco.paidExpense[key] += Math.round(amt);
+}
+
+function recordExpense(cat, amt, isEventCost = false){
+  if(!Number.isFinite(amt) || amt <= 0) return;
+  // One-off fines and repairs are deducted immediately at their call sites.
+  recordAccruedExpense(cat, amt, isEventCost);
+  recordPaidExpense(cat, amt);
 }
 
 function recordInvestment(amount){
@@ -390,13 +411,17 @@ function getEcoTotals(){
   if(!eco) return { totalIn: 0, totalOut: 0, netProfit: 0, occPct: 0 };
   const totalIn = Object.values(eco.income).reduce((a, b) => a + (Number(b) || 0), 0);
   const totalOut = Object.values(eco.expense).reduce((a, b) => a + (Number(b) || 0), 0);
+  const paidOut = Object.values(eco.paidExpense).reduce((a, b) => a + (Number(b) || 0), 0);
+  const outstandingBills = Object.values(eco.liabilities).reduce((a, b) => a + (Number(b) || 0), 0);
   return {
     totalIn: Math.round(totalIn),
     totalOut: Math.round(totalOut),
+    paidOut: Math.round(paidOut),
+    outstandingBills: Math.round(outstandingBills),
     netProfit: Math.round(totalIn - totalOut),
     operatingProfit: Math.round(totalIn - (eco.income.events || 0) - (totalOut - Math.min(totalOut, eco.eventCosts || 0))),
     investments: Math.round(eco.investments || 0),
-    cashFlow: Math.round(totalIn - totalOut - (eco.investments || 0)),
+    cashFlow: Math.round(totalIn - paidOut - (eco.investments || 0)),
     occPct: getRoomOccupancyPct()
   };
 }
@@ -460,19 +485,34 @@ function updateEconomy(dt){
   const rawTotal = parts.reduce((a, p) => a + p[1], 0);
   if(rawTotal <= 0) return;
 
-  /* Nikdy nestiahne viac než 18 % aktuálnej hotovosti hráča */
-  const maxAllowed = Math.floor(Math.max(0, S.money - 20) * 0.18);
-  const actualTotal = Math.min(rawTotal, maxAllowed);
-  if(actualTotal <= 0) return;
-
-  const ratio = actualTotal / rawTotal;
-  S.money = Math.max(0, S.money - actualTotal);
-  let allocated = 0;
-  parts.forEach(([cat, amt], index) => {
-    const partAmt = index === parts.length - 1 ? actualTotal - allocated : Math.min(actualTotal - allocated, Math.round(amt * ratio));
-    allocated += partAmt;
-    if(partAmt > 0) recordExpense(cat, partAmt);
+  // Accrue the complete invoice first. Unpaid amounts remain liabilities
+  // and are settled from future cash instead of silently disappearing.
+  parts.forEach(([cat, amt]) => {
+    if(amt <= 0) return;
+    recordAccruedExpense(cat, amt);
+    eco.liabilities[cat] = (Number(eco.liabilities[cat]) || 0) + amt;
   });
+
+  // Preserve a small emergency cash reserve, but remove the old 18% payment
+  // cap: when the hotel can afford the invoice it should pay it in full.
+  let available = Math.max(0, Math.floor(S.money - 20));
+  const dueTotal = Object.values(eco.liabilities).reduce((sum, amount) => sum + (Number(amount) || 0), 0);
+  let remaining = Math.min(available, dueTotal);
+  const paidNow = remaining;
+  const paymentOrder = [...parts.map(part => part[0]), ...Object.keys(eco.liabilities)];
+  const visited = new Set();
+  paymentOrder.forEach(cat => {
+    if(remaining <= 0 || visited.has(cat)) return;
+    visited.add(cat);
+    const due = Math.max(0, Number(eco.liabilities[cat]) || 0);
+    const payment = Math.min(due, remaining);
+    if(payment <= 0) return;
+    eco.liabilities[cat] = Math.max(0, due - payment);
+    recordPaidExpense(cat, payment);
+    remaining -= payment;
+  });
+  const actualTotal = paidNow - remaining;
+  S.money = Math.max(0, S.money - actualTotal);
 
   if(actualTotal >= 12){
     fx(OFF_ZONE[0], OFF_ZONE[1] - 32, t('📑 Prevádzka -${amount}', { amount: actualTotal }));
