@@ -326,6 +326,18 @@ test("waiter cleanup selection chooses the nearest available dirty table", () =>
   })()`), "1");
 });
 
+test("east wing attraction task selection weighs cash value and travel distance", () => {
+  const run = createGame();
+  assert.equal(run(`(() => {
+    const tasks = [
+      { zone: 'aquapark', value: 30, urgency: 1.2, target: { x: 900, y: 0 } },
+      { zone: 'bowling', value: 120, urgency: 1.8, target: { x: 80, y: 0 } },
+      { zone: 'massage', value: 45, urgency: 1.3, target: { x: 20, y: 0 } }
+    ];
+    return chooseStaffTaskCandidate(tasks, 0, 0).zone;
+  })()`), "bowling");
+});
+
 test("guest activity choices prioritize unmet needs and reduce repetitive visits", () => {
   const run = createGame();
   const result = JSON.parse(run(`(() => {
