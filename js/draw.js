@@ -1868,7 +1868,7 @@ function draw(dt = 0.016){
     const pHat = idx === 0 ? 'cap' : 'beanie';
     const pLbl = idx === 0 ? '👔 Ty' : '🎀 Partner';
     const carry = { st: pl.st || 0, towels: pl.towels || 0, food: pl.food || 0, trash: pl.trash || 0, bagRoom: pl.bagRoom };
-    const vpPlus = V('p_' + idx, pl);
+    const vpPlus = V('p_' + idx, vp);
     ents.push({ y: vpPlus.y, fn: () => drawPerson(vpPlus.x, vpPlus.y, pCol, vpPlus.ph || 0, !!pl.mv, pLbl, '#fed7aa', '#1e293b', pHat, carry, pl.act || '', 0, idx === 0 ? 'player1' : 'player2') });
   });
 
