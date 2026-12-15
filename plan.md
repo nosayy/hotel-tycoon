@@ -746,4 +746,8 @@ Toto je záväzný postup pre ďalší vývoj Hotel Tycoon. Priorita je dokončo
 - [x] Pri finálnom hodnotení sa zaznamená dĺžka pobytu v simulačných sekundách a dôvod odchodu; bežný checkout má vlastnú kategóriu.
 - [x] Report dopĺňa priemernú dĺžku pobytu a rozdelenie dôvodov odchodu.
 - [x] Regresný test kontroluje presnú dĺžku pobytu a jednorazové započítanie; report test kontroluje nenulovú dĺžku a úplný súčet dôvodov.
-- [ ] Čaká na CI/E2E, šesťsvetový audit a kontrolu nových údajov. Bez zmeny správania hostí.
+- [x] Commit `6a8da9e` priamo na `main`; CI run `49599762654` úspešný (kontrola kódu aj Browser E2E), Pages deploy `49599759857` úspešný.
+- [x] Šesťsvetový audit `49599762628` úspešný: všetkých 6 svetov dokončilo finálnu kapitolu; 2 045 pobytov a 2 045 zaznamenaných dôvodov odchodu.
+- [x] Priemerná dĺžka pobytu podľa svetov: 78–110 simulačných sekúnd, priemer šiestich svetov 96,7 s. Rozdelenie: bežný checkout 1 233; dlhé čakanie na recepcii 703; čakanie na jedlo 40; vypršanie VIP inšpekcie 44; čakanie v rade autobusu 25.
+- [x] Dynamické udalosti bez zlyhaní vo všetkých šiestich svetoch. Správanie hostí, pravdepodobnosti ani save formát sa nemenili.
+- [x] Úloha uzavretá. Najväčší zaznamenaný dôvod predčasného odchodu je dlhé čakanie na recepcii; treba ho riešiť ako samostatnú úlohu podľa meraní, nie náhodným predlžovaním časovačov.
