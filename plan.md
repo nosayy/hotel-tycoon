@@ -19,6 +19,7 @@ Rozsah: existujúcich 6 svetov, budovy a služby, hostia a personál, ekonomika,
 - [x] V plnom audite nebol na konci žiadny nezaplatený záväzok; prevádzkový výsledok bol kladný vo všetkých 18 behoch.
 - [x] Zaznamenaných 31 zaseknutí automatizovaného hráča v 18 behoch; najčastejšie odpad, stavba, upratovanie, kufor a obsluha služby. Ide o automatizovaného hráča, nie o chyby hostí/personálu.
 - [x] Odhalená príčina prepadu hodnotenia Safari (seed 2026): penalizácia za odpad používala koeficient 0,012 za hernú minútu priamo na sekundový simulačný krok. Pri 10 kusoch odpadu tak odčítavala 0,096 hviezdy za sekundu namiesto 0,0016. Opravené použitím spoločnej konštanty `RATE_DECAY`; pridaný regresný test produkčnej funkcie `applyTrashRatingPenalty` (10 kusov odpadu = pokles 0,096 hviezdy za hernú minútu). Audit zároveň ukázal 30 úspešných a 2 neúspešné dynamické udalosti, takže tie neboli hlavnou príčinou. Čaká sa na nový 30-minútový audit všetkých 18 behov.
+- [x] CI `npm run check` a `npm run test:e2e` prešli po oprave časovej jednotky aj po pridaní regresného testu; nové 30-minútové balančné simulácie ešte bežia.
 - [x] Balančný test teraz beží celých 1 800 sekúnd aj po dokončení kapitol; CI aj E2E prešli na commite 61daa86.
 
 **Obmedzenia dôkazov:** simulácia pokrýva 6 svetov a 3 seedy, nie všetky možné herné situácie. Automatizovaný hráč nie je testom kvality rozhodovania hostí/personálu. Mock Co-op nie je dôkazom reálneho spojenia dvoch Android zariadení.
