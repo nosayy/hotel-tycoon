@@ -147,6 +147,7 @@ Pracuje sa po ucelených herných blokoch. Každý blok musí priniesť viditeľ
 - [x] Panel personálu zobrazuje časové metriky každého zamestnanca; nové popisy sú preložené do SK/EN/CZ/RU.
 - [x] Upratovačky majú nový režim zóny **Automaticky**: pri jednej pokrýva všetko, pri dvoch sa rozdelia na izby a hygienu, pri troch na izby, hygienu a atrakcie. Ručné nastavenie zón zostáva zachované; UI správne zvýrazňuje aj automatický režim.
 - [x] Pridané regresné testy na výber najbližšej batožiny, cooldown cieľa, počítanie všetkých piatich stavov a preklady.
+- [x] Prvá kontrola CI odhalila dve chyby v regresných testoch: test náboru potreboval stub UI funkcie a automatická zóna sa nešírila na ďalších pracovníkov bez vlastného nastavenia. Obe príčiny sú opravené; čaká sa na nový CI beh.
 - [ ] Po CI overiť, že metriky korektne rastú v skutočnej simulácii, nie iba pri priamom volaní pomocnej funkcie.
 - [ ] Ďalej pridať agregované porovnanie efektivity medzi zamestnancami rovnakej roly a simuláciu 1/2/3/4 pracovníkov.
 - [ ] Univerzálnu obsluhu atrakcií zatiaľ nezavádzať: najprv zmerať, či oddelené roly kino/Lounge/heliport skutočne spôsobujú nečinnosť alebo zbytočné mzdy; zlúčenie musí zachovať bonusy, nábor, Prestige, preklady a staré uložené hry.
