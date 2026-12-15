@@ -1,6 +1,6 @@
 const { expect, test } = require("@playwright/test");
 
-test("mock co-op syncs host purchases across isolated browser contexts", async ({
+test("mock co-op syncs purchases and player movement across isolated browser contexts", async ({
   browser,
 }) => {
   const hostContext = await browser.newContext();
@@ -60,9 +60,9 @@ test("mock co-op syncs host purchases across isolated browser contexts", async (
       .toBeGreaterThan(hostStartX + 20);
 
     expect(runtimeErrors).toEqual([]);
-    // Chromium supports BroadcastChannel, so the mock transport must not
-    // also flood the test server with redundant HTTP polling.
-    expect(mockHttpRequests).toBe(0);
+    // The test clients use isolated browser contexts, so their mock transport
+    // must communicate through the HTTP relay rather than BroadcastChannel.
+    expect(mockHttpRequests).toBeGreaterThan(0);
   } finally {
     await Promise.all([hostContext.close(), clientContext.close()]);
   }
