@@ -365,6 +365,21 @@ test("waiter task scoring prioritizes guests near timeout without ignoring dista
   );
 });
 
+test("restaurant table cleanup reservations are shared across maid waiter and chef", () => {
+  const run = createGame();
+  assert.equal(run(`(() => {
+    const key = 'rest_tbl_clean_4';
+    const maid = { k: 'mai', navKey: key };
+    const waiter = { k: 'wai', navKey: '' };
+    const chef = { k: 'chf', navKey: '' };
+    const maidBlockedWaiter = !staffTaskIsFree([maid, waiter, chef], waiter, key);
+    const chefBlockedByWaiter = !staffTaskIsFree([maid, waiter, { ...chef, navKey: key }], chef, key);
+    const differentTableAvailable = staffTaskIsFree([maid, waiter, chef], chef, 'rest_tbl_clean_5');
+    const unrelatedRoleTaskRemainsIndependent = staffTaskIsFree([maid], { k: 'wai', navKey: '' }, 'wai_tbl_4');
+    return [maidBlockedWaiter, chefBlockedByWaiter, differentTableAvailable, unrelatedRoleTaskRemainsIndependent].join(':');
+  })()`), "true:true:true:true");
+});
+
 test("waiter cleanup selection chooses the nearest available dirty table", () => {
   const run = createGame();
   assert.equal(run(`(() => {
