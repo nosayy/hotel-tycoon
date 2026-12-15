@@ -1586,10 +1586,10 @@ function draw(dt = 0.016){
   detectBuildingJuice(dt,wId);
   if(G.S.settings) heatmapEnabled=G.S.settings.heatmap===true;
   const occSig=(G.rooms||[]).slice(0,nrooms()).map((room,index)=>{
-    const occupants=ensureRoomOccupants(index);
+    const occupants=Array.isArray(room.occupants)?room.occupants:[];
     const beds=Array.from({length:getRoomBedCapacity(index)},(_,bedIndex)=>{
       const occupant=occupants.find(item=>item&&item.bedIndex===bedIndex);
-      const guest=occupant&&G.gs.find(item=>item.id===occupant.guestId);
+      const guest=occupant&&(G.gs||[]).find(item=>item.id===occupant.guestId);
       return guest&&guest.mode==='sleep'?'s':occupant?'r':'f';
     }).join('');
     return String(room.st)+':'+beds;

@@ -12,25 +12,27 @@ function getRoomBedCapacity(roomIndex){
   return roomIndex === 3 || roomIndex === 7 || (curRl()[roomIndex] || 1) >= 2 ? 2 : 1;
 }
 function ensureRoomOccupants(roomIndex){
-  const room = G && G.rooms && G.rooms[roomIndex];
-  if(!room) return [];
-  if(!Array.isArray(room.occupants)) room.occupants = [];
-  (Array.isArray(G.gs) ? G.gs : []).forEach(guest => {
-    if(!guest || guest.room !== roomIndex || guest.bedIndex === -1 || !['go','sleep'].includes(guest.mode)) return;
-    if(room.occupants.some(item => item && item.guestId === guest.id)) return;
-    const used = new Set(room.occupants.map(item => item && item.bedIndex).filter(Number.isInteger));
-    let bedIndex = Number.isInteger(guest.bedIndex) && guest.bedIndex >= 0 && guest.bedIndex < getRoomBedCapacity(roomIndex) && !used.has(guest.bedIndex) ? guest.bedIndex : -1;
-    if(bedIndex < 0) for(let index=0;index<getRoomBedCapacity(roomIndex);index++) if(!used.has(index)){bedIndex=index;break;}
-    if(bedIndex < 0) return;
-    guest.bedIndex=bedIndex;
-    room.occupants.push({guestId:guest.id,bedIndex,remaining:guest.mode==='sleep'?Math.max(0,Number(room.t)||0):-1,started:guest.mode==='sleep'});
-    if(guest.mode==='sleep') room.hasStayed=true;
-  });
-  if(room.st===1 && room.occupants.length===0 && Number(room.t)>=0){
-    room.occupants.push({guestId:null,bedIndex:0,remaining:Math.max(0,Number(room.t)||0),started:true});
-    room.hasStayed=true;
+  const room=G&&G.rooms&&G.rooms[roomIndex];
+  if(!room)return [];
+  // Rebuild occupancy once for saves created before bed-level tracking existed.
+  if(!Array.isArray(room.occupants)){
+    room.occupants=[];
+    (Array.isArray(G.gs)?G.gs:[]).forEach(guest=>{
+      if(!guest||guest.room!==roomIndex||guest.bedIndex===-1||!['go','sleep'].includes(guest.mode))return;
+      const used=new Set(room.occupants.map(item=>item&&item.bedIndex).filter(Number.isInteger));
+      let bedIndex=Number.isInteger(guest.bedIndex)&&guest.bedIndex>=0&&guest.bedIndex<getRoomBedCapacity(roomIndex)&&!used.has(guest.bedIndex)?guest.bedIndex:-1;
+      if(bedIndex<0)for(let index=0;index<getRoomBedCapacity(roomIndex);index++)if(!used.has(index)){bedIndex=index;break;}
+      if(bedIndex<0)return;
+      guest.bedIndex=bedIndex;
+      room.occupants.push({guestId:guest.id,bedIndex,remaining:guest.mode==='sleep'?Math.max(0,Number(room.t)||0):-1,started:guest.mode==='sleep'});
+      if(guest.mode==='sleep')room.hasStayed=true;
+    });
+    if(room.st===1&&room.occupants.length===0&&Number(room.t)>=0){
+      room.occupants.push({guestId:null,bedIndex:0,remaining:Math.max(0,Number(room.t)||0),started:true});
+      room.hasStayed=true;
+    }
   }
-  if(room.occupants.length && room.st!==2) room.st=1;
+  if(room.occupants.length&&room.st!==2)room.st=1;
   return room.occupants;
 }
 function getRoomFreeBedIndex(roomIndex){
