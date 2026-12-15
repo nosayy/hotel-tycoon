@@ -352,3 +352,48 @@ test("co-op guest HUD actions sync teleport, ping, emote, sprint and inventory t
   }
 });
 
+test("co-op guest can hire staff and upgrade AI through the management UI", async ({ browser }) => {
+  const hostContext = await browser.newContext();
+  const clientContext = await browser.newContext();
+  const host = await hostContext.newPage();
+  const client = await clientContext.newPage();
+
+  try {
+    await host.goto("/?mocknet=1");
+    await host.locator("#bh").click();
+    await expect(host.locator("#bs")).toBeVisible();
+    const roomCode = (await host.locator("#msg").textContent()).match(/\b\d{8}\b/)?.[0];
+    expect(roomCode).toBeTruthy();
+    await host.locator("#bs").click();
+    await expect(host.locator("#menu")).toBeHidden();
+
+    await client.goto("/?mocknet=1");
+    await client.locator("#code").fill(roomCode);
+    await client.locator("#bj").click();
+    await expect(client.locator("#st")).toContainText("Co-op", { timeout: 5000 });
+
+    await host.evaluate(() => {
+      G.S.money = 100000;
+      G.S.staff.mai = 0;
+      G.S.bu = makeDefaultBu();
+    });
+    await expect.poll(() => client.evaluate(() => G.S.money)).toBe(100000);
+
+    await client.locator("#upHudBtn").click();
+    await client.locator("#tabHire").click();
+    await expect(client.locator("#hmai")).toBeEnabled();
+    await client.locator("#hmai").click();
+    await expect.poll(() => host.evaluate(() => G.S.staff.mai)).toBe(1);
+    await expect.poll(() => client.evaluate(() => G.S.staff.mai)).toBe(1);
+
+    await client.locator("#tabBots").click();
+    await expect(client.locator("#bmai_wrk")).toBeVisible();
+    await client.locator("#bmai_wrk").click();
+    await expect.poll(() => host.evaluate(() => G.S.bu.mai.wrk)).toBe(1);
+    await expect.poll(() => client.evaluate(() => G.S.bu.mai.wrk)).toBe(1);
+    await client.locator("#upClose").click();
+  } finally {
+    await Promise.all([hostContext.close(), clientContext.close()]);
+  }
+});
+
