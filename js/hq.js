@@ -268,6 +268,29 @@ function hqRenderCoop(content, worlds){
   }
 }
 
+let lastHQPanelSignature = '';
+
+function getHQPanelSignature(){
+  if(!G || !G.S) return '';
+  const hq = G.S.hq || {};
+  const worlds = Array.isArray(G.S.worlds) ? G.S.worlds : [];
+  return JSON.stringify({
+    unlocked: G.S.unlockedWorlds || [],
+    coopBranches: hq.coopBranches || [],
+    links: hq.links || [],
+    expo: hq.expo ? { active: !!hq.expo.active, nominee: hq.expo.nominee || null, lastWinner: hq.expo.lastWinner ?? null } : null,
+    rivals: (hq.rivals || []).map(rival => [rival.id, !!rival.owned, Number(rival.share) || 0]),
+    playerShare: Number(hq.playerShare) || 0,
+    worlds: worlds.map(world => [!!world.manager, Math.floor(Number(world.resource) || 0)])
+  });
+}
+
+function refreshHQPanelIfChanged(){
+  if(!G || !document.body.classList.contains('hq-open')) return;
+  const signature = getHQPanelSignature();
+  if(signature !== lastHQPanelSignature) renderHQPanel();
+}
+
 function renderHQPanel(){
   if(!G) return;
   if(!G.S) G.S = {};
@@ -287,6 +310,7 @@ function renderHQPanel(){
   hqRenderNews(content, worlds);
   hqRenderRivals(content, worlds);
   hqRenderCoop(content, worlds);
+  lastHQPanelSignature = getHQPanelSignature();
 }
 
 function openHQPanel(){
