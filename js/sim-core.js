@@ -1,4 +1,5 @@
-const RATE_DECAY = 0.012;
+// The 0.012 design coefficient is per game-minute; simulation dt is in seconds.
+const RATE_DECAY = 0.012 / 60;
 
 // A guest must never interpret an unreachable route as successful arrival.
 function followGuestWaypoints(g, speed, dt){
