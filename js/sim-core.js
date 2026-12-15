@@ -2,7 +2,7 @@ const RATE_DECAY = 0.012;
 
 // A guest must never interpret an unreachable route as successful arrival.
 function followGuestWaypoints(g, speed, dt){
-  const moving = followGuestWaypoints(g, speed, dt);
+  const moving = followWaypoints(g, speed, dt);
   if(!g.navBlocked) return moving;
   if(g.mode === 'leave'){
     g.dead = 1;
