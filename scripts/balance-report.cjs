@@ -39,7 +39,7 @@ function runScenario(worldId, seed, seconds){
       ? chapterTimes[chapterTimes.length - 1].seconds : null,
     ...summary, cash: Math.round(game.run('G.S.money')), finalState, debugGrants: 0,
     stuckDetections: game.run('window.__debugGetSnapshot().stuckDetections'),
-    stuckByTask: game.run('window.__debugGetSnapshot().stuckByTask') };
+    stuckByTask: JSON.parse(game.run('JSON.stringify(window.__debugGetSnapshot().stuckByTask)')) };
 }
 
 function balanceReport({ seeds = [7, 42, 2026], seconds = 1800, worlds = [0,1,2,3,4,5], onScenario } = {}){
