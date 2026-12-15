@@ -13,6 +13,7 @@ on:
       - "js/sim-guests.js"
       - "js/sim-staff.js"
       - "js/guests.js"
+      - "js/events.js"
       - "js/config.js"
       - "tests/helpers/game-harness.cjs"
       - ".github/workflows/balance-audit.yml"
