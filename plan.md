@@ -41,6 +41,7 @@ Rozsah: existujúcich 6 svetov, budovy a služby, hostia a personál, ekonomika,
 - [ ] Preskúmať rozdiel medzi spokojnosťou hostí a výsledným hodnotením. Po oprave časovej jednotky sa kapitoly dokončili 18/18, ale niektoré svety stále končili s hodnotením približne 4,05–4,40 pri spokojnosti hostí okolo 79–83/100.
 - [ ] Overiť váhy recenzií, vplyv potrieb, služieb, cien a pasívneho poklesu; nemeníť požadované hviezdičky kapitol bez dôkazu.
 - [ ] Overiť podmienky všetkých kapitol a skúšok: či sa kontrolujú správne hodnoty a či sa kapitola neoznačí za hotovú predčasne.
+- [x] Pridané diagnostické počítadlá úspešných/neúspešných dynamických udalostí a hygienických kontrol; čaká sa na nový 30-minútový report, ktorý určí zdroj prepadu hodnotenia Safari.
 - [ ] Pridať testy pre dlhodobý trend hodnotenia a pre každý typ požiadavky kapitoly.
 
 **Hotovo, keď:** hodnotenie zodpovedá reálnej spokojnosti a kvalite hotela; všetkých 6 svetov je férovo dokončiteľných bez umelého obchádzania podmienok.
