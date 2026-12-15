@@ -38,13 +38,6 @@ function runScenario(worldId, seed, seconds){
         deskCash: Math.round(Number(G.desk) || 0),
         tipsJarCash: Math.round(Number(G.tipsJar) || 0),
         recyclerCash: Math.round(Number(G.recycler && G.recycler.cash) || 0),
-        earnedStat: Math.round(Number(G.S.stats && G.S.stats.earned) || 0),
-        thief: G.th ? { stole: Number(G.th.stole) || 0, walletStole: Number(G.th.walletStole) || 0, escaped: !G.th.fl } : null,
-        thiefExpense: Math.round(Number(G.S.eco && G.S.eco.expense && G.S.eco.expense.thief) || 0),
-        thiefPaidExpense: Math.round(Number(G.S.eco && G.S.eco.paidExpense && G.S.eco.paidExpense.thief) || 0),
-        paidExpense: G.S.eco && G.S.eco.paidExpense ? { ...G.S.eco.paidExpense } : {},
-        income: G.S.eco && G.S.eco.income ? { ...G.S.eco.income } : {},
-        investments: Math.round(Number(G.S.eco && G.S.eco.investments) || 0),
         activeRoomOccupants: (G.rooms || []).slice(0, nrooms()).reduce((sum, room) => sum + (Array.isArray(room.occupants) ? room.occupants.length : 0), 0)
       };
     })())`));
