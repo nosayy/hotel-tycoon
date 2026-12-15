@@ -242,9 +242,13 @@ test("staff AI balances task value, urgency, and travel distance", () => {
       const efficient = chooseStaffTaskCandidate(tasks, 0, 0).id;
       tasks[1].urgency = 2.5;
       const urgent = chooseStaffTaskCandidate(tasks, 0, 0).id;
-      return efficient + ':' + urgent;
+      const nearest = chooseStaffTaskCandidate([
+        { id: 'far', value: 1, target: { x: 800, y: 0 } },
+        { id: 'near', value: 1, target: { x: 10, y: 0 } }
+      ], 0, 0).id;
+      return efficient + ':' + urgent + ':' + nearest;
     })()`),
-    "near:far",
+    "near:far:near",
   );
 });
 
