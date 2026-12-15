@@ -77,7 +77,7 @@ function loop(now){
     }else if(role === 'host'){
       G.p[0].j = jv;
       G.c1 = connected() ? 1 : 0;
-      if(G.p[1] && connected() && nowt()-lastGuestInputAt>350)G.p[1].j=[0,0];
+      if(G.p[1] && role === 'host' && (!connected() || nowt()-lastGuestInputAt>350))G.p[1].j=[0,0];
       sim(dt);
       if(connected()){
         const buffered=conn && conn.dataChannel && conn.dataChannel.bufferedAmount;
