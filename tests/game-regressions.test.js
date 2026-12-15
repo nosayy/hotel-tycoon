@@ -1031,6 +1031,7 @@ test("reception staffing stays capped at one after hotel expansion", () => {
     G.S.worlds[0].built = WORLD_BUILDS[0].length;
     G.S.money = 100000;
     G.S.staff.rec = 0;
+    renderUpgradesList = () => {};
     const max = staffMax('rec');
     hire('rec');
     hire('rec');
