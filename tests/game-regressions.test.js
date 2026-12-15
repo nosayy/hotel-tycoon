@@ -141,6 +141,30 @@ test("entity navigation refuses to fabricate a route when corridors are disconne
   })()`), 0);
 });
 
+test("staff navigation marks unreachable destinations blocked instead of arriving", () => {
+  const run = createGame();
+  assert.equal(
+    run(`(() => {
+      const original = NAV_ADJ.map(list => list.slice());
+      NAV_ADJ.forEach((list, index) => { NAV_ADJ[index] = []; });
+      clearNavCache();
+      const entity = { x: NAV_NODES[0][0], y: NAV_NODES[0][1] };
+      setNavTarget(entity, 'blocked_test', {
+        zone: 'r0', entry: NAV_NODES[1], target: [620, 900]
+      });
+      const blocked = entity.navBlocked;
+      const treatedAsMoving = followWaypoints(entity, 100, 1);
+      NAV_ADJ.forEach((list, index) => { NAV_ADJ[index] = original[index]; });
+      clearNavCache();
+      setNavTarget(entity, 'blocked_test', {
+        zone: 'r0', entry: NAV_NODES[1], target: [620, 900]
+      });
+      return [blocked, treatedAsMoving, entity.navBlocked];
+    })()`),
+    [true, true, false],
+  );
+});
+
 test("corridor navigation edges avoid the active collision geometry", () => {
   const run = createGame();
   const blocked = run(`(() => {
