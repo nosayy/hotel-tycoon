@@ -20,6 +20,7 @@ function ensureDynEvents(){
       spawnAttempts: 0, spawnedGuests: 0, started: 0
     };
   }
+  if(!Number.isFinite(G.dynEv.weddingDiagnostics.waitingForRooms)) G.dynEv.weddingDiagnostics.waitingForRooms = 0;
   return G.dynEv;
 }
 

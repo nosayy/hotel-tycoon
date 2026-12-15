@@ -639,3 +639,11 @@ Pracuje sa po ucelených herných blokoch. Každý blok musí priniesť viditeľ
 - [x] Časový limit svadobnej udalosti predĺžený zo 180 na 300 sekúnd, aby skupina mala čas na check-in, pobyt a checkout. Kapacita hotela a fronta zostávajú rešpektované.
 - [x] Pridaný regresný test odlišujúci trpezlivosť svadobných hostí od bežných hostí.
 - [ ] Čaká na CI a šesťsvetový audit; následne treba potvrdiť aspoň jednu úspešne dokončenú svadbu a spustiť úplný audit 18 scenárov.
+
+
+### Rozšírené overenie trvania svadieb — 15. 12. 2026
+
+- [x] Rýchly audit na commite `07830688` potvrdil vytvorenie svadobnej skupiny v jednom zo šiestich svetov; pri 300 sekundách bola udalosť na konci auditu ešte aktívna, preto nebolo možné potvrdiť jej úspešné dokončenie.
+- [x] Diagnostika `waitingForRooms` má bezpečnú predvolenú hodnotu aj pri už existujúcom diagnostickom objekte.
+- [x] Bežný push audit rozšírený na 1 800 sekúnd pre každý zo šiestich svetov pri seede 42. Počet scenárov ostáva šesť; cieľom je overiť celý životný cyklus svadby bez spúšťania 18 scenárov pri každej zmene.
+- [ ] Čaká na šesťsvetový 30-minútový simulačný audit a CI. Až jeho výsledok potvrdí, či svadobné skupiny úspešne dokončia pobyt.
