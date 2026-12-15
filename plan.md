@@ -44,7 +44,8 @@
 ### FÁZA 0 — Stabilizácia, diagnostika a základné merania
 **Priorita: P0 | Dopad: vysoký | Riziko: nízke až stredné**
 - [x] Zaznamenať 18-scenárový audit ako východiskový bod.
-- [ ] Rozobrať príčiny zlyhaní svadobných udalostí a opraviť ich bez zníženia náročnosti na úkor férovosti.
+- [x] Rozobrať príčiny zlyhaní svadobných udalostí: hostia, ktorí úspešne dokončili pobyt na izbe bez návštevy atrakcie, neboli započítaní do svadobnej skupiny; počítanie bolo naviazané iba na obsluhu služieb. Oprava: započítať úspešný checkout a chrániť hosťa pred dvojitým započítaním.
+- [ ] Po oprave spustiť CI a 18-scenárový audit; potvrdiť, že svadobné udalosti už nezlyhávajú z dôvodu nezapočítaného checkoutu.
 - [ ] Preskúmať všetkých 26 detekcií zaseknutia podľa konkrétneho tasku; oddeliť falošné pozitíva od skutočne zablokovaných NPC.
 - [ ] Doplniť metriky dĺžky pobytu, počtu aktivít na hosťa, čakacích časov, odmietnutých služieb, opakovaných návštev a príčin odchodu.
 - [ ] Preveriť vzorec hviezdičkového hodnotenia voči spokojnosti, kvalite izieb, službám a incidentom.
@@ -140,12 +141,12 @@
 - Neoznačovať nízku nečinnosť incidentných profesií za chybu bez analýzy frekvencie incidentov.
 
 ## Prvý pracovný blok — začíname teraz
-1. [ ] Preskúmať konkrétnu príčinu 30 neúspešných svadieb v balančnom audite.
-2. [ ] Opraviť a otestovať svadobný cyklus; doplniť scenáre úspechu, zlyhania, nedostatku personálu a nedostupného priestoru.
-3. [ ] Preskúmať 26 zachytených zaseknutí a označiť skutočné chyby.
+1. [x] Preskúmať konkrétnu príčinu zlyhaní: checkout po pobyte v izbe nevolal evidenciu dokončenia svadobného hosťa.
+2. [x] Opraviť započítanie úspešného checkoutu a ochranu pred dvojitým započítaním; doplniť regresné testy.
+3. [ ] Po CI a balance audite preveriť 26 zachytených zaseknutí a označiť skutočné chyby.
 4. [ ] Následne pripraviť technický návrh životného cyklu hostí pred prvou väčšou zmenou simulácie.
 
-**Aktuálny stav:** audit a plán Hotel Tycoon 5.0 zaznamenané; implementácia novej hlavnej hernej slučky ešte nezačala. Ďalší konkrétny krok je oprava svadobných udalostí a potom návrh živého pobytu hostí.
+**Aktuálny stav:** audit a plán Hotel Tycoon 5.0 zaznamenané. Prvá oprava svadobných udalostí je implementovaná a čaká na CI a balančné overenie. Ďalší krok: dokončiť diagnostiku zaseknutí a navrhnúť živý pobyt hostí.
 
 ---
 
