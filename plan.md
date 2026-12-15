@@ -162,6 +162,7 @@ Pracuje sa po ucelených herných blokoch. Každý blok musí priniesť viditeľ
 - [x] CI potvrdilo opravy limitov personálu, automatických zón a regresných testov: `npm run check` aj `npm run test:e2e` prešli na commite `fae39d4`.
 - [x] Pridané časové metriky práce, pohybu, nečinnosti, odpočinku a blokovania pre každého pracovníka; zobrazujú sa v paneli personálu. Základné regresné testy a preklady doplnené.
 - [x] Pridaný režim automatického rozdelenia zón upratovačiek; globálne nastavenie sa uplatní aj na ďalších pracovníkov bez individuálneho override.
+- [x] Opravené zobrazenie zón: panel každej upratovačky teraz zobrazuje zdedené globálne nastavenie `auto`, nie zavádzajúce `all`; pridaný regresný test.
 - [x] Poslíček vyberá najbližší voľný kufor a ignoruje ciele v cooldown-e po zablokovanej trase.
 - [ ] Ďalej doplniť počítadlo dokončených úloh a porovnať výkon 1/2/3 pracovníkov podľa reálnych dát; zlúčenie obsluhy atrakcií odložiť.
 
