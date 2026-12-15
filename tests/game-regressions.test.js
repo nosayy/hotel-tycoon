@@ -94,6 +94,35 @@ function createGame() {
   return (expression) => vm.runInContext(expression, context);
 }
 
+test("corridor navigation graph keeps every waypoint reachable", () => {
+  const run = createGame();
+  assert.equal(run(`(() => {
+    const seen = new Set([0]);
+    const queue = [0];
+    for(let i = 0; i < queue.length; i++) {
+      for(const next of NAV_ADJ[queue[i]]) {
+        if(!seen.has(next)) { seen.add(next); queue.push(next); }
+      }
+    }
+    return seen.size;
+  })()`), run("NAV_NODES.length"));
+});
+
+test("corridor pathfinding does not invent a route across disconnected nodes", () => {
+  const run = createGame();
+  assert.equal(run(`(() => {
+    const original = NAV_ADJ[1].slice();
+    NAV_ADJ[1] = NAV_ADJ[1].filter(node => node !== 0);
+    NAV_ADJ[0] = NAV_ADJ[0].filter(node => node !== 1);
+    clearNavCache();
+    const path = findCorridorPath(...NAV_NODES[0], ...NAV_NODES[1]);
+    NAV_ADJ[1] = original;
+    NAV_ADJ[0].push(1);
+    clearNavCache();
+    return path.length;
+  })()`), 0);
+});
+
 test("incomplete wedding fails instead of paying a success reward", () => {
   const run = createGame();
   run(`G.S.money = 0; G.S.rate = 3; G.gs = [];
