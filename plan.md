@@ -733,4 +733,8 @@ Toto je záväzný postup pre ďalší vývoj Hotel Tycoon. Priorita je dokončo
 - [x] Diagnostická chyba potvrdená: completedActivities počítalo aj prvú aktivitu pobytu, zatiaľ čo selectedActivities počítalo iba dodatočne vybrané aktivity. Preto vznikali hodnoty dokončenia nad 100 %.
 - [x] Opravené počítanie: samostatné completedSelectedActivities eviduje iba dokončené dodatočné aktivity; pôvodné completedActivities ostáva počtom všetkých dokončení v rámci hosťovho journey.
 - [x] Reportované completedActivities, incompleteActivities a activityCompletionPct teraz porovnávajú rovnakú množinu vybraných dodatočných aktivít.
-- [ ] Čaká na regresné testy, CI/E2E, nový šesťsvetový audit a kontrolu reportu. Herné pravdepodobnosti ani pravidlá výberu sa nemenili.
+- [x] Regresné testy, CI a Browser E2E prešli; Pages deploy úspešný (commit 13937e4).
+- [x] Šesťsvetový audit 49597755844 úspešný: 1 301 pobytov, 2 450 vybraných dodatočných aktivít, 2 372 dokončených, 78 nedokončených; priemerné dokončenie 96,55 %.
+- [x] Viac-krokové pobyty: 796/1 301 (60,9 %); priemer 1,88 vybranej dodatočnej aktivity na zaznamenaný pobyt.
+- [x] Všetkých šesť svetov dokončilo finálnu kapitolu; dynamické udalosti bez zlyhaní.
+- [x] Úloha uzavretá. Obmedzenie merania: započítava iba hostí, ktorí majú vytvorený objekt journey; nejde o meranie dĺžky pobytu. Herné pravdepodobnosti ani pravidlá výberu sa nemenili.
