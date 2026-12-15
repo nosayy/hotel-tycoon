@@ -539,8 +539,12 @@ function sim(dt){
         if(stolen > 0){
           th.stole = (th.stole || 0) + stolen;
           th.walletStole = (th.walletStole || 0) + walletLoss;
-          if(!S.eco.expense.thief) S.eco.expense.thief = 0;
-          S.eco.expense.thief += walletLoss;
+          if(typeof recordExpense === 'function') recordExpense('thief', walletLoss);
+          else{
+            if(!S.eco.expense.thief) S.eco.expense.thief = 0;
+            S.eco.expense.thief += walletLoss;
+            if(S.eco.paidExpense) S.eco.paidExpense.thief = (S.eco.paidExpense.thief || 0) + walletLoss;
+          }
           if(typeof ensureEcoState === 'function'){
             const eco = ensureEcoState();
             eco.paidExpense.thief = (eco.paidExpense.thief || 0) + walletLoss;

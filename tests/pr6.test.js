@@ -26,7 +26,7 @@ test('PR6: season, weather and occupancy change bounded market prices', () => {
   assert.ok(seasonal > base);
   game.run('ensureDynEvents().weather = 30');
   assert.ok(game.run("getMarketFactors('cinema').total") > seasonal);
-  game.run('G.rooms[0].st = 1');
+  game.run("G.rooms[0].st = 1; G.rooms[0].occupants = [{ guestId: 99, bedIndex: 0, remaining: 5, started: true }]");
   assert.ok(game.run("getMarketFactors('cinema').demand") > 0.96);
   assert.ok(game.run("getMarketFactors('cinema').total") <= 1.2);
 });

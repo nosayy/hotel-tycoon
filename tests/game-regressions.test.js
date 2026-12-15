@@ -157,6 +157,20 @@ test("reception timeout diagnostics distinguish room capacity from desk availabi
   assert.equal(stats.receptionistsBlockedTotal, 0);
 });
 
+test("wallet theft is recorded as a paid expense before the thief is caught",()=>{
+  const run=createGame();
+  const result=JSON.parse(run(`(()=>{
+    G.S.money=1000;
+    const walletLoss=20;G.S.money-=walletLoss;recordExpense('thief',walletLoss);
+    G.th={stole:walletLoss,walletStole:walletLoss};
+    catchThiefReward(580,900);
+    return JSON.stringify({cashFlow:getEcoTotals().cashFlow,cash:G.S.money,expense:G.S.eco.expense.thief,paid:G.S.eco.paidExpense.thief});
+  })()`));
+  assert.deepEqual(result,{cashFlow:55,cash:1055,expense:0,paid:0});
+  const source=fs.readFileSync(path.join(__dirname,"..","js","sim-core.js"),"utf8");
+  assert.match(source,/recordExpense\('thief', walletLoss\)/);
+});
+
 test("room bed capacity follows upgrades and suite room design",()=>{
   const run=createGame();
   const result=JSON.parse(run(`(()=>{G.S.worlds[G.S.worldId].built=bl().length;const base=[getRoomBedCapacity(0),getRoomBedCapacity(3),getRoomBedCapacity(7)];G.S.worlds[G.S.worldId].rl[0]=2;return JSON.stringify({base,upgraded:getRoomBedCapacity(0)});})()`));
@@ -724,7 +738,11 @@ test("weddings can queue guests without free rooms but respect reception and bus
 test("wedding guests can enter the reception queue while every room is occupied", () => {
   const run = createGame();
   assert.equal(run(`(() => {
-    G.rooms.forEach(room => { room.st = 1; });
+    G.S.worlds[G.S.worldId].built=bl().length;
+    G.rooms.forEach((room,index)=>{
+      room.st=1;room.t=-1;
+      room.occupants=Array.from({length:getRoomBedCapacity(index)},(_,bedIndex)=>({guestId:7000+index*10+bedIndex,bedIndex,remaining:-1,started:false}));
+    });
     const spawned = spawnGuestAtEntrance(true, false, 0, false);
     const guest = G.gs[G.gs.length - 1];
     return [spawned, pickBestFreeRoomForGuest(guest), guest.mode, G.q.length].join(':');
