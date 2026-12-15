@@ -170,6 +170,23 @@ test("corridor navigation edges avoid the active collision geometry", () => {
   assert.equal(JSON.stringify(blocked), '[]');
 });
 
+test("staff AI balances task value, urgency, and travel distance", () => {
+  const run = createGame();
+  assert.equal(
+    run(`(() => {
+      const tasks = [
+        { id: 'near', value: 100, target: { x: 10, y: 0 } },
+        { id: 'far', value: 180, target: { x: 800, y: 0 } }
+      ];
+      const efficient = chooseStaffTaskCandidate(tasks, 0, 0).id;
+      tasks[1].urgency = 2.5;
+      const urgent = chooseStaffTaskCandidate(tasks, 0, 0).id;
+      return efficient + ':' + urgent;
+    })()`),
+    "near:far",
+  );
+});
+
 test("guest activity choices prioritize unmet needs and reduce repetitive visits", () => {
   const run = createGame();
   const result = JSON.parse(run(`(() => {
