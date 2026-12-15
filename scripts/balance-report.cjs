@@ -21,7 +21,7 @@ function runScenario(worldId, seed, seconds){
       return JSON.stringify({ ...getEcoTotals(), cash: G.S.money, built: curBuilt(),
         chapter: claimed, chaptersClosed: getWorldState().chaptersClosed,
         allChapters: getWorld().chapters.length, debugUsed: !!G.S.debugUsed,
-        errors: window.__debugGetSnapshot().errors, homeRecoveries: window.__debugGetSnapshot().homeRecoveries });
+        errors: window.__debugGetSnapshot().errors, stuckDetections: window.__debugGetSnapshot().stuckDetections });
     })()`);
     const row = JSON.parse(snapshot);
     if(row.errors.length || game.errors.length || row.debugUsed) throw new Error(`Invalid simulation: world=${worldId}, seed=${seed}: ${JSON.stringify(row.errors.concat(game.errors))}`);
@@ -36,7 +36,7 @@ function runScenario(worldId, seed, seconds){
   return { worldId, seed, initialCash, seconds: actualSeconds, limitSeconds: seconds, firstProfitSeconds, at300, minOperatingProfitFirst300,
     chapterTimes, completedSeconds: chapterTimes.length === game.run('getWorld().chapters.length')
       ? chapterTimes[chapterTimes.length - 1].seconds : null,
-    ...summary, finalState, debugGrants: 0, homeRecoveries: game.run('window.__debugGetSnapshot().homeRecoveries') };
+    ...summary, finalState, debugGrants: 0, stuckDetections: game.run('window.__debugGetSnapshot().stuckDetections') };
 }
 
 function balanceReport({ seeds = [7, 42, 2026], seconds = 1800, onScenario } = {}){
@@ -47,7 +47,7 @@ function balanceReport({ seeds = [7, 42, 2026], seconds = 1800, onScenario } = {
     rows.push(row);
     if(typeof onScenario === 'function') onScenario(row);
   }
-  return { strategy: 'production-bot-v2; fresh branch; starter cash=1200; no prestige, no debug grants; real movement, purchases and simulation at dt=0.05; regular Home button recovery (15s cooldown), counted in homeRecoveries; UTC 2026-12-03',
+  return { strategy: 'production-bot-v2; fresh branch; starter cash=1200; no prestige, no debug grants; real movement, purchases and simulation at dt=0.05; blocked-route skips and player stuck detections (not successful teleports); UTC 2026-12-03',
     definitions: { firstProfit: 'first positive cumulative operating result excluding event/task rewards and investments',
       at300: 'cumulative operating income minus operating costs at 300 game seconds; capex and cash flow separate',
       chapters: 'actual successful claims; null means not completed within limit' }, rows };
