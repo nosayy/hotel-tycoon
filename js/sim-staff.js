@@ -48,6 +48,13 @@ function setStaffNavTarget(n, key, dest){
   }
 }
 
+function staffCanHandleDynamicEvent(type, staff = (G && G.S && G.S.staff) || {}){
+  if(type === 'medical') return (Number(staff.med) || 0) > 0;
+  if(type === 'blackout' || type === 'water') return (Number(staff.tec) || 0) > 0;
+  if(type === 'fire') return (Number(staff.tec) || 0) > 0 || (Number(staff.sec) || 0) > 0;
+  return false;
+}
+
 function updateStaffSimulation(dt, S, stfAll, OB){
   npcSync();
   const hasMgr = (stfAll.mgr || 0) > 0;
