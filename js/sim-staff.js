@@ -30,7 +30,7 @@ function setStaffNavTarget(n, key, dest){
     n.navBlocked = true;
     return;
   }
-  setStaffNavTarget(n, key, dest);
+  setNavTarget(n, key, dest);
   if(n.navBlocked){
     n.blockedNavKey = key;
     n.blockedNavUntil = now + 10;
