@@ -217,9 +217,6 @@ function updateStaffSimulation(dt, S, stfAll, OB){
       const skybarCash = skybarCashTask ? skybarCashTask.item : null;
       const heliCashTask = (allowAttr && hasT('heli') && !stf.hel) ? chooseStaffTaskCandidate(G.heli.filter(h => h.cash > 0 && free('mai_heli_' + h.id) && !staffTaskIsCoolingDown(n, 'mai_heli_' + h.id)).map(item => ({ item, value: item.cash, urgency: 1 + Math.min(1, item.cash / 150), target: item })), n.x, n.y) : null;
       const heliCash = heliCashTask ? heliCashTask.item : null;
-      const dirtyTblTask = (allowAttr && hasT('rest')) ? chooseStaffTaskCandidate((G.tables || []).map((item, index) => ({ item, index, key: item.dirty ? 'rest_tbl_clean_' + index : 'mai_tbl_cash_' + index, value: item.cash || 1, target: { x: item.x, y: item.y } })).filter(task => (task.item.dirty || task.item.cash > 0) && free(task.key) && !staffTaskIsCoolingDown(n, task.key)), n.x, n.y) : null;
-      const dirtyTbl = dirtyTblTask ? dirtyTblTask.item : null;
-
       const eastCashOptions = [];
       if(allowAttr){
         const eastDefs = [
@@ -329,11 +326,6 @@ function updateStaffSimulation(dt, S, stfAll, OB){
         setStaffNavTarget(n, 'mai_sky_' + skybarCash.id, { zone: 'skybar', entry: [1125, 775], door: [1145, 775], target: [skybarCash.x, skybarCash.y + 40] });
         if(followWaypoints(n, npcSpeed, dt)) n.w = (n.w || 0) + dt * 11;
         else{ n.w = 0; wantToMove = false; if(n.t <= 0){ n.t = 0.25 / u; money(skybarCash.cash, n.x, n.y, 'skybar'); skybarCash.cash = 0; snd('cash', n.x, n.y); addStaffXp('mai', ni, 4, n.x, n.y); n.navKey = ''; } }
-      }else if(dirtyTbl){
-        const tIdx = G.tables.indexOf(dirtyTbl);
-        setStaffNavTarget(n, dirtyTbl.dirty ? 'rest_tbl_clean_' + tIdx : 'mai_tbl_cash_' + tIdx, { zone: 'rest_t' + tIdx, entry: [785, 855], door: [815, 855], target: [dirtyTbl.x, dirtyTbl.y + 28] });
-        if(followWaypoints(n, npcSpeed, dt)) n.w = (n.w || 0) + dt * 11;
-        else{ n.w = 0; wantToMove = false; if(n.t <= 0){ n.t = 1.5 / u; if(dirtyTbl.cash > 0){ money(dirtyTbl.cash, n.x, n.y, 'rest'); dirtyTbl.cash = 0; snd('cash', n.x, n.y); } if(dirtyTbl.dirty){ dirtyTbl.dirty = false; if(S.stats) S.stats.cleaned = (S.stats.cleaned || 0) + 1; spawnSparks(dirtyTbl.x, dirtyTbl.y, 8, 'star'); snd('clean', dirtyTbl.x, dirtyTbl.y); addStaffXp('mai', ni, 4, n.x, n.y); } n.navKey = ''; } }
       }else if(floorTrash && (n.trash || 0) < maxTrash){
         const trNode = NAV_NODES[nearestNavNode(floorTrash.x, floorTrash.y)];
         setStaffNavTarget(n, 'mai_tr_' + floorTrash.id, { zone: '', entry: trNode, target: [floorTrash.x, floorTrash.y] });
@@ -358,12 +350,13 @@ function updateStaffSimulation(dt, S, stfAll, OB){
       })).filter(task => task.item.guestId && task.item.dish && free('wai_tbl_' + task.index) && !staffTaskIsCoolingDown(n, 'wai_tbl_' + task.index)) : [];
       const waiterTask = chooseStaffTaskCandidate(waiterTables, n.x, n.y);
       const hIdx = waiterTask ? waiterTask.index : -1;
+      const taskTableKey = (tb, i) => tb.dirty ? 'rest_tbl_clean_' + i : 'wai_tbl_cash_' + i;
       const dirtyTables = hasT('rest') ? (G.tables || []).map((tb, i) => ({
         item: tb, index: i, value: 55,
         urgency: 1.25,
         target: tb,
-        key: 'rest_tbl_clean_' + i
-      })).filter(task => task.item.dirty && free(task.key) && !staffTaskIsCoolingDown(n, task.key)) : [];
+        key: taskTableKey(tb, i)
+      })).filter(task => (task.item.dirty || task.item.cash > 0) && free(task.key) && !staffTaskIsCoolingDown(n, task.key)) : [];
       const dirtyTask = chooseStaffTaskCandidate(dirtyTables, n.x, n.y);
       const dirtyIdx = dirtyTask ? dirtyTask.index : -1;
       const skyCashWai = (n.carry || 0) === 0 && hasT('skybar') && !stf.lou ? G.skybar.find(b => b.cash > 0 && free('wai_sky_' + b.id) && !staffTaskIsCoolingDown(n, 'wai_sky_' + b.id)) : null;
@@ -380,7 +373,8 @@ function updateStaffSimulation(dt, S, stfAll, OB){
         }
       }else if(dirtyIdx >= 0){
         const dirtyTbl = G.tables[dirtyIdx];
-        setStaffNavTarget(n, 'rest_tbl_clean_' + dirtyIdx, { zone: 'rest_t' + dirtyIdx, entry: [785, 855], door: [815, 855], target: [dirtyTbl.x, dirtyTbl.y + 28] });
+        const tableTaskKey = taskTableKey(dirtyTbl, dirtyIdx);
+        setStaffNavTarget(n, tableTaskKey, { zone: 'rest_t' + dirtyIdx, entry: [785, 855], door: [815, 855], target: [dirtyTbl.x, dirtyTbl.y + 28] });
         if(followWaypoints(n, npcSpeed, dt)) n.w = (n.w || 0) + dt * 11;
         else{
           n.w = 0; wantToMove = false;
@@ -495,17 +489,15 @@ function updateStaffSimulation(dt, S, stfAll, OB){
       }
     }else if(n.k === 'chf'){
       n.actIcon = '🍽️';
-      const chefTableTask = hasT('rest') ? chooseStaffTaskCandidate((G.tables || []).map((item, index) => ({ item, index, value: 55, urgency: 1.1, target: item, key: 'rest_tbl_clean_' + index })).filter(task => task.item.dirty && free(task.key) && !staffTaskIsCoolingDown(n, task.key)), n.x, n.y) : null;
-      const dirtyTbl = chefTableTask ? chefTableTask.item : null;
-      if(dirtyTbl && !stf.wai){
-        const tIdx = chefTableTask.index;
-        setStaffNavTarget(n, 'rest_tbl_clean_' + tIdx, { zone: 'rest_t' + tIdx, entry: [785, 855], door: [815, 855], target: [dirtyTbl.x, dirtyTbl.y + 28] });
-        if(followWaypoints(n, npcSpeed, dt)) n.w = (n.w || 0) + dt * 11;
-        else{ n.w = 0; wantToMove = false; if(n.t <= 0){ n.t = 1.2 / u; dirtyTbl.dirty = false; if(S.stats) S.stats.cleaned = (S.stats.cleaned || 0) + 1; spawnSparks(dirtyTbl.x, dirtyTbl.y, 8, 'star'); snd('clean', dirtyTbl.x, dirtyTbl.y); addStaffXp('chf', ni, 4, n.x, n.y); n.navKey = ''; } }
+      setStaffNavTarget(n, 'chf_kit', { zone: 'rest_k', entry: [785, 855], door: [815, 855], target: [960, 765] });
+      if(followWaypoints(n, npcSpeed, dt)){
+        n.w = (n.w || 0) + dt * 10;
       }else{
-        setStaffNavTarget(n, 'chf_kit', { zone: 'rest_k', entry: [785, 855], door: [815, 855], target: [960, 765] });
-        if(followWaypoints(n, npcSpeed, dt)) n.w = (n.w || 0) + dt * 11;
-        else{ n.w = 0; wantToMove = false; atTarget = true; n.actIcon = ''; }
+        n.w = 0;
+        wantToMove = false;
+        atTarget = true;
+        n.actIcon = '🍳';
+        if(n.t <= 0) n.t = 1.2;
       }
     }else if(n.k === 'mgr'){
       n.actIcon = '👔';
