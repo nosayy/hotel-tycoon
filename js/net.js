@@ -1,9 +1,13 @@
 let netMetaTick = 0;
 let netRttMs = null, lastNetProbe = 0;
 const MOCKNET_MODE = typeof URLSearchParams !== 'undefined' && new URLSearchParams(window.location.search).get('mocknet') === '1';
-const COOP_STATE_INTERVAL = 100;
-const COOP_PLAYER_STATE_INTERVAL = 40;
-const COOP_MAX_BUFFERED_BYTES = 64 * 1024;
+const COOP_STATE_INTERVAL = 140;
+const COOP_STATE_INTERVAL_BUSY = 180;
+const COOP_STATE_INTERVAL_CONGESTED = 240;
+const COOP_PLAYER_STATE_INTERVAL = 50;
+const COOP_MAX_BUFFERED_BYTES = 32 * 1024;
+const COOP_BACKPRESSURE_BYTES = 12 * 1024;
+const COOP_CONGESTION_BYTES = 6 * 1024;
 const COOP_PROBE_INTERVAL = 2000;
 const COOP_RETRY_INTERVAL = 4500;
 const COOP_MAX_RETRIES = 12;
@@ -116,9 +120,14 @@ function createMockConnection(room){
 }
 
 function shouldSendCoopState(now, lastSent){
-  if(now - lastSent < COOP_STATE_INTERVAL) return false;
   const bufferedAmount = conn && conn.dataChannel && conn.dataChannel.bufferedAmount;
-  return !Number.isFinite(bufferedAmount) || bufferedAmount <= COOP_MAX_BUFFERED_BYTES;
+  if(Number.isFinite(bufferedAmount) && bufferedAmount > COOP_MAX_BUFFERED_BYTES) return false;
+  const interval = Number.isFinite(bufferedAmount) && bufferedAmount > COOP_BACKPRESSURE_BYTES
+    ? COOP_STATE_INTERVAL_CONGESTED
+    : Number.isFinite(bufferedAmount) && bufferedAmount > COOP_CONGESTION_BYTES
+      ? COOP_STATE_INTERVAL_BUSY
+      : COOP_STATE_INTERVAL;
+  return now - lastSent >= interval;
 }
 
 function shouldRetryCoop(now){
