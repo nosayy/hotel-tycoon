@@ -999,14 +999,27 @@ test("reception staffing stays capped at one after hotel expansion", () => {
     G.S.money = 100000;
     G.S.staff.rec = 0;
     const max = staffMax('rec');
-    doHire('rec', 'audit_reception_first');
-    doHire('rec', 'audit_reception_second');
+    hire('rec');
+    hire('rec');
     const hired = G.S.staff.rec;
     G.S.staff.rec = 4;
     verifyStateIntegrity(G);
     return JSON.stringify({ max, hired, normalized: G.S.staff.rec });
   })()`));
   assert.deepEqual(result, { max: 1, hired: 1, normalized: 1 });
+});
+
+test("single-station and incident staff do not gain generic expansion slots", () => {
+  const run = createGame();
+  const result = JSON.parse(run(`(() => {
+    G = fresh();
+    G.S.worlds[0].built = WORLD_BUILDS[0].length;
+    return JSON.stringify({
+      fixed: ['rec','lif','sec','cin','lou','hel','tec','chf','mgr','med'].every(kind => staffMax(kind) === STAFF[kind].max),
+      flexible: ['mai','bel','wai','atr'].every(kind => staffMax(kind) >= STAFF[kind].max)
+    });
+  })()`));
+  assert.deepEqual(result, { fixed: true, flexible: true });
 });
 
 test("all staff AI roles remain active in simulation", () => {
