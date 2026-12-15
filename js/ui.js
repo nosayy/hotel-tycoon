@@ -248,7 +248,10 @@ function renderFinanceModal(){
     { val: '$' + tot.operatingProfit, lbl: t('Prevádzkový výsledok bez odmien'), col: '#7dd3fc' },
     { val: '$' + tot.investments, lbl: t('Investície a nábor'), col: '#7dd3fc' },
     { val: '$' + tot.totalIn, lbl: t('📈 Celkové príjmy'), col: '#4ade80' },
-    { val: '
+    { val: '$' + tot.totalOut, lbl: t('📉 Celkové výdavky'), col: '#f87171' },
+    { val: '$' + tot.paidOut, lbl: t('Uhradené náklady'), col: '#fbbf24' },
+    { val: '$' + tot.outstandingBills, lbl: t('Nezaplatené účty'), col: tot.outstandingBills > 0 ? '#fb923c' : '#4ade80' },
+    { val: (tot.netProfit >= 0 ? '+$' : '-$') + Math.abs(tot.netProfit), lbl: t('💎 Čistý zisk'), col: tot.netProfit >= 0 ? '#fde047' : '#f87171' },
     { val: tot.occPct + ' %', lbl: t('🛏️ Obsadenosť izieb'), col: '#7dd3fc' }
   ];
   cards.forEach(c => {
