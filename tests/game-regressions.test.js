@@ -209,6 +209,21 @@ test("maid and waiter task queues skip targets in navigation cooldown", () => {
   })()`), "1:mai_wc_clean_wc2:1:wai_clean_3");
 });
 
+test("shared staff task availability rejects cooldown targets across all role families", () => {
+  const run = createGame();
+  assert.equal(run(`(() => {
+    G.S.clock.elapsed = 20;
+    const worker = { blockedNavKey: 'lif_pool_4', blockedNavUntil: 30 };
+    const keys = ['lif_pool_4', 'lif_shw_2', 'chf_tbl_1', 'cin_3', 'lou_2', 'hel_1', 'sec_thief'];
+    const blocked = keys.map(key => staffTaskIsCoolingDown(worker, key));
+    worker.blockedNavKey = 'chf_tbl_1';
+    const chefBlocked = staffTaskIsCoolingDown(worker, 'chf_tbl_1');
+    G.S.clock.elapsed = 30;
+    const retry = !staffTaskIsCoolingDown(worker, 'chf_tbl_1');
+    return [blocked.join(','), chefBlocked, retry].join(':');
+  })()`), "true,false,false,false,false,false,false:true:true");
+});
+
 test("staff navigation marks unreachable destinations blocked instead of arriving", () => {
   const run = createGame();
   assert.equal(
