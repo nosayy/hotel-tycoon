@@ -248,7 +248,7 @@ function updateStaffSimulation(dt, S, stfAll, OB){
       const floorTrash = floorTrashTask ? floorTrashTask.item : null;
       const urgent = dirtyWc || dirtyShw || dirtyRoomIdx >= 0 || (allowHyg && S.wp <= 4) || (allowHyg && hasT('shw') && (S.towels || 0) <= 4);
 
-      if((n.trash || 0) >= maxTrash - 1 || ((n.trash || 0) > 0 && !urgent && !poolCash && !saunaCash && !cinemaCash && !casinoCash && !skybarCash && !heliCash && !eastCashCandidate && !floorTrash)){
+      if((n.trash || 0) >= maxTrash - 1 || ((n.trash || 0) > 0 && !urgent && !poolCash && !saunaCash && !gymCash && !cinemaCash && !casinoCash && !skybarCash && !heliCash && !eastCashCandidate && !floorTrash)){
         setStaffNavTarget(n, 'mai_recyc', { zone: 'recyc', entry: [785, 1055], door: [815, 1055], target: [865, 1035] });
         if(followWaypoints(n, npcSpeed, dt)) n.w = (n.w || 0) + dt * 11;
         else{
@@ -267,14 +267,18 @@ function updateStaffSimulation(dt, S, stfAll, OB){
             n.inZone = 'recyc'; n.navKey = ''; n.wps = [];
           }
         }
-      }else if(n.y < 430 && poolCash){
+      }else if(poolCash){
         setStaffNavTarget(n, 'mai_pool_' + poolCash.id, { zone: 'pool', entry: [325, 200], target: [poolCash.x, poolCash.y + 10] });
         if(followWaypoints(n, npcSpeed, dt)) n.w = (n.w || 0) + dt * 11;
         else{ n.w = 0; wantToMove = false; if(n.t <= 0){ n.t = 0.25 / u; money(poolCash.cash, n.x, n.y, 'wellness'); poolCash.cash = 0; snd('cash', n.x, n.y); addStaffXp('mai', ni, 3, n.x, n.y); n.navKey = ''; } }
-      }else if(n.y < 430 && saunaCash){
+      }else if(saunaCash){
         setStaffNavTarget(n, 'mai_sauna_' + saunaCash.id, { zone: 'sauna', entry: [835, 200], target: [saunaCash.x, saunaCash.y + 10] });
         if(followWaypoints(n, npcSpeed, dt)) n.w = (n.w || 0) + dt * 11;
         else{ n.w = 0; wantToMove = false; if(n.t <= 0){ n.t = 0.25 / u; money(saunaCash.cash, n.x, n.y, 'wellness'); saunaCash.cash = 0; snd('cash', n.x, n.y); addStaffXp('mai', ni, 3, n.x, n.y); n.navKey = ''; } }
+      }else if(gymCash){
+        setStaffNavTarget(n, 'mai_gym_' + gymCash.id, { zone: 'gm' + gymCash.id, entry: [355, 955], door: [355, 978], target: [gymCash.x, gymCash.y + 42] });
+        if(followWaypoints(n, npcSpeed, dt)) n.w = (n.w || 0) + dt * 11;
+        else{ n.w = 0; wantToMove = false; if(n.t <= 0){ n.t = 0.25 / u; money(gymCash.cash, n.x, n.y, 'gym'); gymCash.cash = 0; snd('cash', n.x, n.y); addStaffXp('mai', ni, 3, n.x, n.y); n.navKey = ''; } }
       }else if(needSupply && (n.carry || 0) < capSup){
         setStaffNavTarget(n, 'mai_sup', { zone: 'sup', entry: [246, 715], door: [217, 715], target: [165, 715] });
         if(followWaypoints(n, npcSpeed, dt)) n.w = (n.w || 0) + dt * 11;
