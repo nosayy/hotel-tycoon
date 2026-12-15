@@ -129,7 +129,7 @@ Pracuje sa po ucelených herných blokoch. Každý blok musí priniesť viditeľ
 - [x] CI na commite `1490cf4`: 125/125 unit testov a 42/42 E2E testov, 0 zlyhaní, 0 preskočených testov. GitHub Pages deployment úspešný.
 - [x] CI používa Node.js 24 a `actions/cache@v5`; Playwright Chromium sa sťahuje iba pri cache miss. Systémové knižnice sa inštalujú pre každý nový runner.
 - [x] Statický inventár: 95 tlačidiel v hlavnom HTML (75 s vlastným ID); ďalšie ovládacie prvky vznikajú dynamicky. HUD prepínače používajú spoločný `data-hud-visibility` handler a kalendár priraďuje akcie pri vykreslení.
-- [x] Vizuálny inventár: 6 svetov, 22 typov stavieb, 6 archetypov hostí a 15 rolí postáv personálu. Všetky typy stavieb majú render cestu (20 špecializovaných vetiev; izby a sklad používajú spoločné vrstvy). E2E overuje vykresľovaciu cestu všetkých hostí a rolí personálu.
+- [x] Vizuálny inventár: 6 svetov, 22 typov stavieb, 6 archetypov hostí a 14 rolí postáv personálu. Všetky typy stavieb majú render cestu (20 špecializovaných vetiev; izby a sklad používajú spoločné vrstvy). E2E overuje vykresľovaciu cestu všetkých hostí a rolí personálu.
 - [x] Vizuálne E2E kontroluje mobilné menu a overflow, palety všetkých 6 svetov, tierované budovy a heatmapu, chôdzu hráča, animáciu postele a vozidlo.
 - [x] Dvojklientsky mock-relay Co-op overuje miestnosť, pripojenie, nákup hostiteľa aj hosťa, obojsmerný pohyb, stratu a obnovu paketov, recepciu, check-in a batožinu.
 - [x] Co-op UI testy overujú ceny, smeny, prestávky, pracovné zóny, roly, úspechy, nábor zamestnancov, vylepšenia AI, oblečenie, témy, nákup prestige schopnosti, denné a kapitolové odmeny.
@@ -139,6 +139,51 @@ Pracuje sa po ucelených herných blokoch. Každý blok musí priniesť viditeľ
 - [ ] Nie všetkých 95 statických tlačidiel a všetky dynamické ovládacie prvky boli samostatne kliknuté v každej role. Kritické herné a Co-op cesty majú E2E pokrytie, no úplná matica každého tlačidla ešte nie.
 - [ ] Vizuálne ešte nie je pixelovo overený každý samostatný objekt, úroveň budovy, stav služby, animácia udalosti a všetky minihry. Render cesta existuje, ale to samo osebe nedokazuje správny výsledný vzhľad.
 - [ ] Mock relay nie je skutočné PeerJS spojenie cez internet; hranie na dvoch samostatných Android zariadeniach zostáva neoverené.
+
+## Audit AI personálu — 15. 12. 2026
+
+**Inventár:** konfigurácia `STAFF` obsahuje 14 rolí (nie 15). Automatický test momentálne overuje, že sa všetkých 14 vytvorí a má platné súradnice; neoveruje však dostatočne pracovný výkon každej roly počas dlhého behu.
+
+### Zistenia z implementácie
+
+- [x] Recepčný (`rec`): obsluhuje jediný recepčný pult a volá spoločnú funkciu check-in. Viac recepčných nemá samostatné pracoviská ani rezerváciu pultu. Základný limit 1 bol obchádzaný všeobecným bonusom +1 miesta za každých 6 budov (až +3). Opravené: recepcia má pevný limit 1.
+- [x] Zjednotená validácia počtu zamestnancov: kontrola uloženého stavu používala `STAFF[k].max + 1`, zatiaľ čo nábor a `npcSync` používali dynamický `staffMax(k)`. Po novom validácia používa rovnaký limit ako nábor a simulácia.
+- [ ] Upratovačka (`mai`): najširšia rola – izby, WC, sprchy, uteráky, odpad, recyklácia a výber hotovosti z viacerých atrakcií. Má zónové nastavenia, výber úloh podľa hodnoty/vzdialenosti a rezervácie cieľov. Potrebný je test rozdelenia práce medzi 2–4 upratovačky; súčasné maximum po rozšíreniach môže byť až 8 vrátane prestige bonusu.
+- [ ] Poslíček (`bel`): zbiera a doručuje batožinu, odmena zvyšuje spokojnosť. Viacerí si rozdeľujú kufre cez rezervácie; výber kufra je však podľa poradia v zozname, nie podľa vzdialenosti. Odporúčanie: základ 1, druhý až pri preukázanom hromadení batožiny; odstrániť všeobecné sloty navyše.
+- [ ] Plavčík & wellness (`lif`): vyberá tržby z bazéna, sauny, posilňovne a aquaparku, dopĺňa uteráky a čistí sprchy. Prekrýva sa s upratovačkou pri časti hygieny a tržieb. Odporúčanie: 1 pracovník; druhý iba po meraní dlhých čakacích radov na servis.
+- [ ] Čašník & barman (`wai`): zásobuje stoly jedlom, doručuje objednávky, čistí stoly a v prípade potreby vyberá tržby zo skybaru. Rezervácie umožňujú rozdeliť stoly medzi viacerých. Odporúčanie: 1 na začiatok, druhý len pri väčšej reštaurácii a preukázanom čakaní.
+- [ ] Bezpečnosť (`sec`): chytá zlodeja a hasí požiar, keď nie je dostupný technik. Keďže ide o jednu aktívnu udalosť/zlodeja, viac pracovníkov spravidla nemá samostatnú prácu. Odporúčanie: pevne 1.
+- [ ] Obsluha kina (`cin`), Lounge (`lou`) a heliportu (`hel`): ich hlavná práca je vyberať hotovosť z príslušnej atrakcie. Pri chýbajúcej špecializovanej obsluhe časť úloh preberá upratovačka; skybar navyše vie obslúžiť čašník. Odporúčanie: najviac 1 na postavenú atrakciu, bez všeobecných dodatočných slotov; neskôr zvážiť zlúčenie do jednej roly „Obsluha atrakcií“.
+- [ ] Technik (`tec`): rieši blackout, vodu a požiar. Simulácia má jednu aktívnu dynamickú udalosť, preto druhý technik nemá súbežný samostatný incident. Odporúčanie: pevne 1, kým hra nepodporuje súčasné havárie alebo plánovanú údržbu.
+- [ ] Šéfkuchár (`chf`): zvyšuje rýchlosť dopĺňania kuchynských zásob (kapacita 10 namiesto 6) a príjem z reštaurácie; jeho NPC sa prevažne zdržiava pri kuchyni a získava XP za výrobu zásob. Odporúčanie: pevne 1.
+- [ ] Hostiteľ Východného krídla (`atr`): vyberá tržby z atrakcií východného krídla. Má zmysel rozdeliť viac hostiteľov podľa oblastí až pri veľkom počte otvorených atrakcií; súčasný výber ide podľa pevného poradia oblastí, nie podľa najnaliehavejšej úlohy. Odporúčanie: 1 základ, druhý až pri preukázanom nahromadení úloh.
+- [ ] Vedúci prevádzky (`mgr`): poskytuje tímový bonus a vyberá prepitné. Ďalší vedúci by zdieľali tú istú nádobu a rovnaké pracovisko. Odporúčanie: pevne 1.
+- [ ] Zdravotník (`med`): rieši aktívnu zdravotnú udalosť. Keďže je aktívna iba jedna dynamická udalosť, ďalší zdravotník nemá paralelný cieľ. Odporúčanie: pevne 1.
+
+### Odporúčaná politika počtov
+
+- Recepčný 1; bezpečnosť 1; technik 1; šéfkuchár 1; manažér 1; zdravotník 1.
+- Plavčík 1; kino/Lounge/heliport najviac 1 na príslušnú postavenú atrakciu.
+- Upratovačky 2 na bežný hotel, rozšíriť na 3–4 podľa počtu izieb a zón; neposielať automaticky všetkých do každej úlohy.
+- Poslíčkovia 1–2 podľa počtu čakajúcich kufrov.
+- Čašníci 1–2 podľa počtu stolov a času čakania.
+- Hostitelia Východného krídla 1–2 podľa počtu aktívnych atrakcií a nahromadených tržieb.
+- Všeobecné sloty za každých 6 budov by sa nemali aplikovať na jedinečné incidentné/stanovištné roly. Rozšírenia majú zvyšovať iba kapacitu rolí, ktoré majú skutočne viac paralelných úloh.
+
+### Návrhy na nové roly
+
+- **Konzultant hostí / Concierge:** rieši sťažnosti, špeciálne požiadavky, VIP privítanie a problémy hostí. Pridať až po dokončení mechaniky požiadaviek hostí; dnes by nemal dostatok samostatných úloh.
+- **Údržbár:** pravidelné opravy a preventívna údržba budov, oddelené od technika pre havárie. Pridať iba vtedy, ak zavedieš opotrebovanie a stav budov; dovtedy rozšíriť úlohy existujúceho technika.
+- **Odporúčanie:** zatiaľ nepridávať novú rolu. Najprv upraviť limity, odstrániť nečinné duplicity a zmerať výkon každej súčasnej roly.
+
+### Testovacie medzery
+
+- [ ] Pridať meranie úloh dokončených za minútu pre každú rolu a každého zamestnanca, času v pohybe/nečinnosti/oddychu, zlyhaných trás, rezervácií a čakacích radov.
+- [ ] Simulovať 1 vs. 2 vs. 3 upratovačky, poslíčkov, čašníkov a hostiteľov v každom svete; porovnať spokojnosť, čakacie časy, zostávajúci odpad a mzdy.
+- [ ] Overiť, že špecializované roly neberú úlohy, ktoré má efektívnejšie vykonať iná rola, a že pri odchode/oddychu sa úloha uvoľní.
+- [ ] Samostatne otestovať každú rolu pri zablokovanej trase, nízkej energii, chýbajúcej budove a súbehu viacerých cieľov.
+
+**Commity:** `1fd0ffc` (pevný limit recepcie a jednotná validácia uloženého počtu), `fb3f3b1` (regresný test). CI výsledok sa ešte overuje.
 
 **Ďalší krok:** uzavrieť len zostávajúce konkrétne overenia a potom sa vrátiť k dokončovaniu herného jadra. Neotvárať ďalšie všeobecné testovacie kolá bez konkrétneho podozrenia alebo nájdenej chyby.
  dokončiť cielené testy zostávajúcich Co-op akcií a následne sa vrátiť k dokončovaniu herného jadra. Neotvárať ďalšie všeobecné testovacie kolá bez konkrétneho podozrenia alebo nájdenej chyby.
