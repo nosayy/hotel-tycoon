@@ -460,7 +460,7 @@ function loop(now){
       };
 
       const evAct = G.dynEv && G.dynEv.active;
-      if(evAct && ['blackout','water','fire','medical'].includes(evAct.type) && !isTaskSkipped('dyn_ev', nowMs)){
+      if(evAct && ['blackout','water','fire','medical'].includes(evAct.type) && !staffCanHandleDynamicEvent(evAct.type, S.staff) && !isTaskSkipped('dyn_ev', nowMs)){
         currentTaskKey = 'dyn_ev';
         const spot = getEventTargetSpot(evAct);
         if(spot){
