@@ -18,7 +18,7 @@ Rozsah: existujúcich 6 svetov, budovy a služby, hostia a personál, ekonomika,
 - [x] Plný 1 800-sekundový audit: všetkých 18 kombinácií (6 svetov × 3 seedy) dokončilo všetky 4 kapitoly bez debug grantov.
 - [x] V plnom audite nebol na konci žiadny nezaplatený záväzok; prevádzkový výsledok bol kladný vo všetkých 18 behoch.
 - [x] Zaznamenaných 31 zaseknutí automatizovaného hráča v 18 behoch; najčastejšie odpad, stavba, upratovanie, kufor a obsluha služby. Ide o automatizovaného hráča, nie o chyby hostí/personálu.
-- [ ] Kritický výkyv hodnotenia v Safari, seed 2026: po 1 800 s kleslo na 1,67 pri priemernej spokojnosti aktívnych hostí 77,4/100. V ostatných 17 behoch bolo hodnotenie približne 4,81–5,00. Treba zistiť, či ho spôsobujú opakované nezvládnuté dynamické udalosti alebo iná penalizácia.
+- [x] Odhalená príčina prepadu hodnotenia Safari (seed 2026): penalizácia za odpad používala koeficient 0,012 za hernú minútu priamo na sekundový simulačný krok. Pri 10 kusoch odpadu tak odčítavala 0,096 hviezdy za sekundu namiesto 0,0016. Opravené použitím spoločnej konštanty `RATE_DECAY`; pridaný regresný test produkčnej funkcie `applyTrashRatingPenalty` (10 kusov odpadu = pokles 0,096 hviezdy za hernú minútu). Audit zároveň ukázal 30 úspešných a 2 neúspešné dynamické udalosti, takže tie neboli hlavnou príčinou. Čaká sa na nový 30-minútový audit všetkých 18 behov.
 - [x] Balančný test teraz beží celých 1 800 sekúnd aj po dokončení kapitol; CI aj E2E prešli na commite 61daa86.
 
 **Obmedzenia dôkazov:** simulácia pokrýva 6 svetov a 3 seedy, nie všetky možné herné situácie. Automatizovaný hráč nie je testom kvality rozhodovania hostí/personálu. Mock Co-op nie je dôkazom reálneho spojenia dvoch Android zariadení.
@@ -41,7 +41,7 @@ Rozsah: existujúcich 6 svetov, budovy a služby, hostia a personál, ekonomika,
 - [ ] Preskúmať rozdiel medzi spokojnosťou hostí a výsledným hodnotením. Po oprave časovej jednotky sa kapitoly dokončili 18/18, ale niektoré svety stále končili s hodnotením približne 4,05–4,40 pri spokojnosti hostí okolo 79–83/100.
 - [ ] Overiť váhy recenzií, vplyv potrieb, služieb, cien a pasívneho poklesu; nemeníť požadované hviezdičky kapitol bez dôkazu.
 - [ ] Overiť podmienky všetkých kapitol a skúšok: či sa kontrolujú správne hodnoty a či sa kapitola neoznačí za hotovú predčasne.
-- [x] Pridané diagnostické počítadlá úspešných/neúspešných dynamických udalostí a hygienických kontrol; čaká sa na nový 30-minútový report, ktorý určí zdroj prepadu hodnotenia Safari.
+- [x] Existujúce počítadlá dynamických udalostí a hygienických kontrol použité na izoláciu problému Safari; ďalší diagnostický systém nebol potrebný.
 - [ ] Pridať testy pre dlhodobý trend hodnotenia a pre každý typ požiadavky kapitoly.
 
 **Hotovo, keď:** hodnotenie zodpovedá reálnej spokojnosti a kvalite hotela; všetkých 6 svetov je férovo dokončiteľných bez umelého obchádzania podmienok.
