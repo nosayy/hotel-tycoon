@@ -2210,6 +2210,24 @@ test("one-off event expenses are recorded as paid cash costs", () => {
   })()`), "75|75|0|75");
 });
 
+test("operational reward bonuses do not directly inflate hotel stars", () => {
+  const ratingWriters = [
+    "js/sim-core.js",
+    "js/events.js",
+    "js/sim-guests.js",
+    "js/sim-staff.js",
+    "js/state.js"
+  ];
+  for (const file of ratingWriters) {
+    const source = fs.readFileSync(path.join(__dirname, "..", file), "utf8");
+    assert.doesNotMatch(
+      source,
+      /(?:G\.)?S\.rate\s*=\s*cl\(\s*(?:G\.)?S\.rate\s*\+/,
+      `${file} must not grant stars directly for side rewards`
+    );
+  }
+});
+
 test("passive hotel rating decay uses game-minute units", () => {
   const run = createGame();
   assert.equal(run("RATE_DECAY"), 0.0002);

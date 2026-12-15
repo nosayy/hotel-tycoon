@@ -95,7 +95,6 @@ function completeDynamicEventSuccess(ev, px, py){
   if(typeof moneyCat === 'function') rew = moneyCat(rew, sx, sy - 20, 'events');
   else money(rew, sx, sy - 20);
 
-  G.S.rate = cl(G.S.rate + (ev.repGain || 0.10), 1, 5);
   spawnSparks(sx, sy, 18, 'star');
   snd('boost', sx, sy);
   vibe([30, 20, 40]);
@@ -113,7 +112,7 @@ function completeDynamicEventSuccess(ev, px, py){
       ? t('🛟 PLAVČÍK ZACHRÁNIL HOSŤA! +${amount}', { amount: rew })
       : t('🩺 HOSŤ ZACHRÁNENÝ! +${amount}', { amount: rew }));
   }else if(ev.type === 'wedding'){
-    fx(580, 910, t('💍 SVADBA ÚSPEŠNÁ! +${amount} & +⭐', { amount: rew }));
+    fx(580, 910, t('💍 SVADBA ÚSPEŠNÁ! +${amount}', { amount: rew }));
     burst(580, 930);
   }
 

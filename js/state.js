@@ -1351,11 +1351,10 @@ function progCoopTask(taskKind, delta = 1){
     const rew = getScaledTaskReward(ct.reward, 15);
     if(typeof moneyCat === 'function') moneyCat(rew, 580, 930, 'events');
     else money(rew, 580, 930);
-    G.S.rate = cl(G.S.rate + 0.12, 1, 5);
     if(G.S.stats) G.S.stats.coopTasks = (G.S.stats.coopTasks || 0) + 1;
     burst(580, 930);
     snd('quest', 580, 930);
-    fx(580, 895, t('🤝 CO-OP ÚLOHA SPLNENÁ! +${amount} & +⭐', { amount: rew }));
+    fx(580, 895, t('🤝 CO-OP ÚLOHA SPLNENÁ! +${amount}', { amount: rew }));
     ct.count = (ct.count || 0) + 1;
     const nextDef = COOP_TASK_DEFS[ct.count % COOP_TASK_DEFS.length];
     ct.id = nextDef.id;

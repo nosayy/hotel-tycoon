@@ -143,7 +143,6 @@ function updateStaffSimulation(dt, S, stfAll, OB){
             if(S.stats) S.stats.bags = (S.stats.bags || 0) + 1;
             const bagGuest = G.gs.find(a => a.room === rIdx);
             if(bagGuest) adjGuestSat(bagGuest, 's', 10);
-            S.rate = cl(S.rate + .04, 1, 5);
             if(typeof progCoopTask === 'function') progCoopTask('bags', 1);
             spawnSparks(n.x, n.y - 10, 10, 'star');
             snd('cash', n.x, n.y); addStaffXp('bel', ni, 6, n.x, n.y, 'luggage_delivery');
@@ -294,7 +293,6 @@ function updateStaffSimulation(dt, S, stfAll, OB){
             n.trash = 0; G.recycler.vib = .45;
             G.recycler.cash += Math.round((pr() * .6 + 14) * dumped);
             if(S.stats) S.stats.recycled = (S.stats.recycled || 0) + dumped;
-            S.rate = cl(S.rate + .04 * dumped, 1, 5);
             spawnSparks(RECYCLER_BINS[0], RECYCLER_BINS[1], 10, 'recycle');
             snd('recycle', RECYCLER_BINS[0], RECYCLER_BINS[1]);
             if(G.recycler.cash > 0){ money(G.recycler.cash, n.x, n.y, 'recycle'); G.recycler.cash = 0; snd('cash', n.x, n.y); }

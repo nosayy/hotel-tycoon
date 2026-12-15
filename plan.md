@@ -678,3 +678,15 @@ Toto je záväzný postup pre ďalší vývoj Hotel Tycoon. Priorita je dokončo
 - [x] Šesťsvetový audit `49582725567` (seed 42, 1 800 simulačných sekúnd na svet): všetkých 6 svetov dokončilo finálnu kapitolu; 7 svadieb sa úspešne dokončilo, 0 svadieb zlyhalo. Diagnostika zaznamenala 70 oprávnených a ponúknutých svadieb, 7 výberov/spustení a 14 vytvorených svadobných hostí.
 - [x] Svadobná udalosť uzavretá podľa simulačných dôkazov a zeleného CI/deploy. Pôvodný CI problém bol chybný regex v regresnom teste, nie chyba runtime.
 - [x] Ďalší krok: pokračovať v samostatnej úlohe podľa poradia plánu; svadobný systém už neotvárať bez nového reprodukovateľného dôkazu o chybe.
+
+
+### Zjednotenie zdroja hotelového hodnotenia — 15. 12. 2026
+
+**Príčina potvrdená:** hodnotenie hotela sa zvyšovalo priamo za viacero odmien nesúvisiacich s recenziou pobytu (úspešné dynamické udalosti, hygienická kontrola, autobus/VIP bonusy, Co-op úlohy, doručenie batožiny, recyklácia a splnený rush). Tieto pevné prírastky sa kumulovali mimo cieľového hodnotenia odvodeného z recenzií hostí. V 18-scenárovom reporte bol napríklad priemer vzorky recenzií v niektorých behoch iba 77–81 %, zatiaľ čo výsledné hviezdičky dosahovali približne 4,6–5,0.
+
+- [x] Zmapované všetky priame zápisy do `S.rate` v herných moduloch.
+- [x] Odstránené priame kladné hviezdičkové bonusy za prevádzkové/vedľajšie odmeny; finančné odmeny a progres úloh zostávajú zachované.
+- [x] Zachované záporné dopady zlyhaných udalostí, odpadu a pasívneho opotrebovania reputácie.
+- [x] Texty odmien upravené tak, aby už nesľubovali hviezdičky, ktoré sa nepripisujú.
+- [x] Pridaná regresná poistka: mimo centrálneho hodnotenia pobytu nesmie iný modul priamo zvyšovať hviezdičky.
+- [ ] Čaká na CI a E2E; následne spustiť 18-scenárový audit a porovnať finálne hviezdičky s priemerom vzoriek recenzií. Až potom uzavrieť úlohu.

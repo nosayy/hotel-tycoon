@@ -109,7 +109,6 @@ function sim(dt){
           const rewardBase = 300 + Math.min(5, S.stats.rushStreak) * 70;
           const reward = typeof getScaledTaskReward === 'function' ? getScaledTaskReward(rewardBase, 18) : Math.round(rewardBase * getWorld().payMult);
           moneyCat(reward, 580, 930, 'events');
-          S.rate = cl(S.rate + 0.12, 1, 5);
           fx(580, 895, t('🔥 RUSH SPLNENÝ! +${amount}', { amount: reward }));
           burst(580, 930); snd('boost', 580, 930);
         }else{
@@ -159,11 +158,10 @@ function sim(dt){
         recordHygieneInspectionResult(true);
         G.hygiene.streak = Math.min(5, (G.hygiene.streak || 0) + 1);
         const bonus = getHygieneInspectionReward();
-        S.rate = cl(S.rate + .20, 1, 5);
         moneyCat(bonus, 580, 930, 'events');
         addGuestReview(true);
         burst(580, 930); snd('boost', 580, 930);
-        fx(580, 895, t('🧼 KONTROLA OK! +${amount} & +0.2 ⭐', { amount: bonus }));
+        fx(580, 895, t('🧼 KONTROLA OK! +${amount}', { amount: bonus }));
       }else{
         recordHygieneInspectionResult(false);
         G.hygiene.streak = 0;
@@ -685,7 +683,6 @@ function sim(dt){
       if(S.stats) S.stats.bags = (S.stats.bags || 0) + 1;
       const bagGuest = G.gs.find(a => a.room === rIdx);
       if(bagGuest) adjGuestSat(bagGuest, 's', 12);
-      S.rate = cl(S.rate + .06, 1, 5);
       progQuest('bellhop', 1);
       if(typeof progCoopTask === 'function') progCoopTask('bags', 1);
       spawnSparks(p.x, p.y - 12, 12, 'star');
@@ -772,10 +769,10 @@ function sim(dt){
             const bonus = (G.recycler.totalBins % 5 === 0) ? Math.round(pr() * 1.5) : 0;
             G.recycler.cash += Math.round(pr() * .65 + 16) + bonus;
             if(S.stats) S.stats.recycled = (S.stats.recycled || 0) + 1;
-            S.rate = cl(S.rate + .06, 1, 5); progQuest('recycle', 1);
+            progQuest('recycle', 1);
             if(typeof progCoopTask === 'function') progCoopTask('recycle', 1);
             item(p, RECYCLER_BINS[0], RECYCLER_BINS[1] - 6, 'recycle');
-            fx(RECYCLER_BINS[0], RECYCLER_BINS[1] - 42, bonus > 0 ? '♻️ EKO BONUS +⭐!' : '♻️ +⭐');
+            fx(RECYCLER_BINS[0], RECYCLER_BINS[1] - 42, bonus > 0 ? '♻️ EKO BONUS!' : '♻️ RECYKLOVANÉ!');
             vibe(25); snd('recycle', RECYCLER_BINS[0], RECYCLER_BINS[1] - 6);
           }else if(z === 'off'){ if(i === myId && !manualUpOpen && !upDismissed && !p.botMove){ manualUpOpen = true; renderUpgradesList(); } }
           else if(z === 'desk'){

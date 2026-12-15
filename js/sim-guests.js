@@ -75,9 +75,8 @@ function recordBusGuestCompleted(g){
   if(G.bus.served >= G.bus.total && !G.bus.rewardGiven){
     G.bus.rewardGiven = true; G.bus.active = false;
     const teamBonus = typeof getScaledTaskReward === 'function' ? getScaledTaskReward(300, 15) : Math.round(300 * getWorld().payMult);
-    G.S.rate = cl(G.S.rate + .3, 1, 5);
     moneyCat(teamBonus, 580, 960, 'events');
-    fx(580, 920, t('🚌 TÍMOVÝ BONUS +${amount} & +0.3 ⭐!', { amount: teamBonus }));
+    fx(580, 920, t('🚌 TÍMOVÝ BONUS +${amount}!', { amount: teamBonus }));
     burst(580, 960); snd('boost', 580, 960);
   }
 }
@@ -86,9 +85,8 @@ function recordVipGuestCompleted(g){
   if(!g || !g.vip || !G.vip || !G.vip.active) return;
   G.vip.active = false;
   const vipBonus = typeof getScaledTaskReward === 'function' ? getScaledTaskReward(380, 15) : Math.round(380 * getWorld().payMult);
-  G.S.rate = cl(G.S.rate + .25, 1, 5);
   moneyCat(vipBonus, g.x, g.y - 30, 'events');
-  fx(g.x, g.y - 62, t('👑 VIP INŠPEKCIA SPLNENÁ! +${amount} & +0.25 ⭐', { amount: vipBonus }));
+  fx(g.x, g.y - 62, t('👑 VIP INŠPEKCIA SPLNENÁ! +${amount}', { amount: vipBonus }));
   burst(g.x, g.y - 20); snd('boost', g.x, g.y - 20);
 }
 
