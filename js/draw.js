@@ -564,8 +564,7 @@ function drawHotelBedC(ctx, cx, cy, worldId, level = 1, isVip = false, occupied 
   }
   rrC(ctx, cx - 34, cy - 30, 68, 54, palette.sheet, 7);
   rrStrokeC(ctx, cx - 34, cy - 30, 68, 54, palette.edge, 1.3, 7);
-  rrC(ctx, cx - 28, cy - 28, 24, 16, '#fffdf7', 5); rrStrokeC(ctx, cx - 28, cy - 28, 24, 16, palette.edge, 1.3, 5);
-  rrC(ctx, cx + 4, cy - 28, 24, 16, '#fffdf7', 5); rrStrokeC(ctx, cx + 4, cy - 28, 24, 16, palette.edge, 1.3, 5);
+  rrC(ctx, cx - 12, cy - 28, 24, 16, '#fffdf7', 5); rrStrokeC(ctx, cx - 12, cy - 28, 24, 16, palette.edge, 1.3, 5);
   rrC(ctx, cx - 34, cy - 9 + clothLift, 68, 33 + clothLift, accent, 6);
   rrStrokeC(ctx, cx - 34, cy - 9 + clothLift, 68, 33 + clothLift, palette.trim, 1.6, 6);
   ctx.restore();
