@@ -477,3 +477,13 @@ Pracuje sa po ucelených herných blokoch. Každý blok musí priniesť viditeľ
 - [x] Pridaný regresný test pre stavy autobusu, voľné izby a dĺžku radu.
 - [x] Balance report teraz zaznamenáva aj počet spustených udalostí podľa typu, aby ďalší audit odlíšil „svadba sa nespustila“ od „svadba zlyhala“.
 - [ ] Po CI spustiť nový 30-minútový audit všetkých 6 svetov × 3 seedy. Opravu nepovažovať za vyváženú, kým sa nepotvrdí primeraný počet svadieb a nulové zlyhania.
+
+
+### Vyťaženosť personálu – prvá technická kontrola — 15. 12. 2026
+
+- [x] Skontrolované všetkých 14 pracovných rolí a ich skutočné úlohy v `js/sim-staff.js`.
+- [x] Predbežný 18-scenárový audit ukázal vysokú nečinnosť rolí obsluhy kina/lounge/heliportu (približne 97–99 %) a zdravotníka (približne 98 %); čašník mal približne 93–94 % nečinnosti. Tieto percentá samy osebe neznamenajú chybu: niektoré pozície reagujú iba na príležitostný dopyt alebo núdzové situácie.
+- [x] Našiel sa problém v automatickom testovacom hráčovi: uprednostňoval osobné riešenie zdravotných a technických udalostí aj vtedy, keď bol najatý kvalifikovaný zdravotník/technik/bezpečnostný pracovník. Tým skresľoval audit využitia zamestnancov.
+- [x] Automatický hráč teraz prenechá zdravotné udalosti zdravotníkovi, výpadok elektriny/vody technikovi a požiar technikovi alebo bezpečnostnému pracovníkovi. Ľudské ovládanie hráča zostáva nezmenené.
+- [x] Pridané regresné testy pre priradenie udalostí k vhodným rolám.
+- [ ] Po CI a novom audite porovnať využitie rolí, úspešnosť udalostí a prípadné zlyhania. Neznižovať platy ani nerušiť pohotovostné pozície bez dát o reálnom dopyte.
