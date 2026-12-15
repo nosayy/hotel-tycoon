@@ -210,6 +210,12 @@ Pracuje sa po ucelených herných blokoch. Každý blok musí priniesť viditeľ
 - **Údržbár:** pravidelné opravy a preventívna údržba budov, oddelené od technika pre havárie. Pridať iba vtedy, ak zavedieš opotrebovanie a stav budov; dovtedy rozšíriť úlohy existujúceho technika.
 - **Odporúčanie:** zatiaľ nepridávať novú rolu. Najprv upraviť limity, odstrániť nečinné duplicity a zmerať výkon každej súčasnej roly.
 
+### Nové meranie vyťaženia personálu
+
+- [x] Rozšírený `scripts/balance-report.cjs` o súhrn času každej profesie a každého pracovníka: práca, pohyb, nečinnosť, oddych a zablokovanie, vrátane percentuálneho rozdelenia. Výstup teraz umožní porovnať vyťaženosť profesií v šiestich svetoch a troch seedoch.
+- [ ] Spustiť nový 30-minútový audit s týmito metrikami a až podľa jeho čerstvých výsledkov upraviť počty pracovníkov.
+- [ ] Starší report (audit z 3. decembra 2026) potvrdil dokončenie všetkých 18 behov, ale neobsahoval personálnu telemetriu; preto sa jeho ekonomické výsledky nesmú zamieňať za dôkaz optimálneho počtu pracovníkov.
+
 ### Testovacie medzery
 
 - [x] Zobraziť čas v práci, pohybe, nečinnosti, oddychu a blokovaní pre každého zamestnanca. Zostáva doplniť počet dokončených úloh za minútu a meranie čakacích radov.
