@@ -30,12 +30,10 @@ function runScenario(worldId, seed, seconds){
     if(row.chapter) chapterTimes.push({ chapter: row.chapter, seconds: elapsed });
     if(firstProfitSeconds === null && row.operatingProfit > 0) firstProfitSeconds = elapsed;
     if(elapsed <= 300) minOperatingProfitFirst300 = Math.min(minOperatingProfitFirst300, row.operatingProfit);
-    if(elapsed === 300) at300 = {
-      operatingProfit: row.operatingProfit, cashFlow: row.cashFlow,
-      cash: Math.round(row.cash), investments: row.investments, built: row.built,
-      totalIn: row.totalIn, totalOut: row.totalOut, paidOut: row.paidOut,
-      outstandingBills: row.outstandingBills
-    };
+    if(elapsed === 300) at300 = JSON.parse(game.run(`JSON.stringify((() => {
+      const totals = getEcoTotals();
+      return { ...totals, cash: Math.round(G.S.money), built: curBuilt() };
+    })())`));
     if(elapsed >= 300 && chapterTimes.length === row.allChapters){ actualSeconds = elapsed; break; }
   }
   const summary = JSON.parse(game.run('JSON.stringify(getEcoTotals())'));
