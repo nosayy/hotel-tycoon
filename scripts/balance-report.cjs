@@ -34,7 +34,8 @@ function runScenario(worldId, seed, seconds){
       const totals = getEcoTotals();
       return { ...totals, cash: Math.round(G.S.money), built: curBuilt() };
     })())`));
-    if(elapsed >= 300 && chapterTimes.length === row.allChapters){ actualSeconds = elapsed; break; }
+    // Continue for the full requested horizon after the final chapter.
+    // Post-progression play is required to measure long-run finances and NPC stability.
   }
   const summary = JSON.parse(game.run('JSON.stringify(getEcoTotals())'));
   const finalState = JSON.parse(game.run(`JSON.stringify((() => {
