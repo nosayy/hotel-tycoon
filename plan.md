@@ -212,7 +212,7 @@ Pracuje sa po ucelených herných blokoch. Každý blok musí priniesť viditeľ
 
 ### Rozdelenie kompetencií zamestnancov – prvá etapa
 
-- [x] Plavčík je oddelený od wellness upratovania a vyberania tržieb: zostáva na stanovišti pri bazéne (pri absencii bazéna pri saune, inak v hlavnej hale). Jeho vylepšenie teraz zvyšuje rýchlosť hliadky.
+- [x] Plavčík je oddelený od wellness upratovania a vyberania tržieb: hliadkuje medzi stanovišťami pri bazéne (ak bazén nie je postavený, čaká v hlavnej hale). Jeho vylepšenie teraz zvyšuje rýchlosť hliadky.
 - [x] Upratovačka preberá hygienu spŕch a dopĺňanie uterákov bez ohľadu na to, či je plavčík zamestnaný.
 - [x] Obsluha atrakcií preberá výber hotovosti z bazéna, sauny a posilňovne spolu s aquaparkom a atrakciami Východného krídla. Ak obsluha atrakcií ešte nie je zamestnaná, bazénové a saunové tržby zostávajú v záložnej agende upratovačky.
 - [x] Názvy a preklady rolí boli upravené: „Plavčík“ a „Obsluha atrakcií“. Pridaný regresný test, ktorý kontroluje oddelenie povinností.
