@@ -655,3 +655,24 @@ Pracuje sa po ucelených herných blokoch. Každý blok musí priniesť viditeľ
 - [x] Očakávanie testu zosúladené s novým limitom; nejde o chybu herného runtime.
 - [x] Súhrn balančného auditu rozlišuje šesťsvetový 30-minútový test od krátkeho smoke testu.
 - [ ] Potvrdiť opravený CI beh a výsledok šesťsvetového 30-minútového auditu.
+
+
+## Pracovný protokol — striktne, po jednej veci (15. 12. 2026)
+
+Toto je záväzný postup pre ďalší vývoj Hotel Tycoon. Priorita je dokončovať funkčné časti hry, nie rozširovať rozpracované opravy do nekonečných diagnostických cyklov.
+
+1. **Jedna úloha naraz.** Pred začiatkom zapísať konkrétny problém, očakávané správanie a hranice zmeny. Kým úloha neprejde kontrolami, nezačínať ďalšiu novinku.
+2. **Najprv zistiť príčinu.** Prečítať existujúci tok, súvisiace funkcie, testy a posledné výsledky auditu. Nehádať a neupravovať limity iba preto, aby test „prešiel“.
+3. **Najmenšia bezpečná zmena.** Nemeníť nesúvisiace systémy, CI ani dĺžku simulácií, pokiaľ to nie je priamo potrebné na overenie konkrétnej opravy.
+4. **Test pred commitom.** Pridať alebo upraviť cielený regresný test. Spustiť relevantné kontroly; pri zlyhaní najprv opraviť zlyhanie a až potom pokračovať.
+5. **Povinná brána pred uzavretím:** npm run check zelený, E2E zelené, relevantný simulačný audit zelený a výsledné herné správanie potvrdené dátami. Build/deploy overiť, ak sa mení publikovaná hra. Zelený build sám osebe neznamená funkčnú mechaniku.
+6. **Limit pokusov.** Po dvoch neúspešných opravách tej istej príčiny zastaviť zmeny, zhrnúť dôkazy a zvoliť nový plán. Nepridávať ďalšie náhodné podmienky a časovače.
+7. **Plán a dôkazy.** Každý commit musí aktualizovať tento plán: čo sa zmenilo, prečo, testy a presný výsledok. Neoznačovať položku ako dokončenú, ak nie je overená.
+8. **Transparentný stav.** V každom odovzdaní uviesť commit, testy, čo prešlo, čo zlyhalo a ďalší jediný krok. Nehlásiť úspech na základe rozbehnutého workflow.
+
+### Aktuálny blokátor — svadobná udalosť
+
+- [ ] Svadobná mechanika nie je uzavretá; CI na commite 82bd0e66 zlyhalo: 158/159 unit/regression testov prešlo, E2E prešlo. Jediný neúspech je starý test „wedding room checkout records attendance“, ktorý stále očakáva pôvodné volanie canStartWedding(weddingQueueLength, weddingBusState) v tele funkcie. Treba aktualizovať test na nový kontrakt, nie meniť herný kód naslepo.
+- [ ] Šesťsvetový 1 800-sekundový audit ešte beží; výsledok svadobného cyklu nie je potvrdený.
+- [ ] Po oprave testu spustiť CI a vyhodnotiť audit. Svadby uzavrieť až po dôkaze, že skupina vznikne, hostia sa ubytujú a udalosť sa úspešne dokončí.
+- [ ] Kým toto nie je hotové, nezačínať ďalšiu novinku ani všeobecný refaktor.
