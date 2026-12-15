@@ -338,7 +338,7 @@ test("co-op guest HUD actions sync teleport, ping, emote, sprint and inventory t
       .toBeLessThan(80);
 
     await client.locator("#pingBtn").click();
-    await expect.poll(() => host.evaluate(() => G.pins.filter(pin => pin.pid === 1).length)).toBeGreaterThan(0);
+    await expect.poll(() => host.evaluate(() => mapPins.filter(pin => pin.pid === 1).length)).toBeGreaterThan(0);
 
     await client.locator("#emoteBtn").click();
     const emote = client.locator("#emoteBar button").first();
