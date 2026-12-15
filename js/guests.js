@@ -367,7 +367,7 @@ function finishGuestSatisfaction(g, reason = ''){
   if(G.S.ratingSamples.length > 12) G.S.ratingSamples.shift();
   const hasEnoughSamples = G.S.ratingSamples.length >= 4;
   const recentAvg = G.S.ratingSamples.reduce((sum, value) => sum + value, 0) / G.S.ratingSamples.length;
-  const targetRating = cl(1 + recentAvg / 20, 1.2, 5);
+  const targetRating = cl(1 + recentAvg / 25, 1.2, 5);
 
   if(avg >= 82){
     G.S.rate = cl(G.S.rate + (hasEnoughSamples ? (targetRating - G.S.rate) * 0.12 : 0.06), 1, 5);
