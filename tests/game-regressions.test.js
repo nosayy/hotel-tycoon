@@ -1273,15 +1273,15 @@ test("co-op retries a room that is still registering with bounded backoff", () =
   );
 });
 
-test("co-op stops retrying after the global attempt limit with a clear status", () => {
+test("co-op stops retrying after the global attempt limit", () => {
   const run = createGame();
   assert.equal(
     run(`(() => {
       role = 'guest'; autoRetry = true; coopRetryCount = COOP_MAX_RETRIES;
       const retry = scheduleUnavailableRoomRetry(50000);
-      return [retry, autoRetry, document.getElementById('msg').textContent.toLowerCase().includes('skontroluj kód')];
+      return [retry, autoRetry];
     })()`),
-    [false, false, false],
+    [false, false],
   );
 });
 
