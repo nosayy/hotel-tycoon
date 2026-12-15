@@ -505,3 +505,7 @@ Pracuje sa po ucelených herných blokoch. Každý blok musí priniesť viditeľ
 - [x] Metrika teraz odlišuje presun, aktívnu prácu a čakanie na pevných pracoviskách. Recepčný sa počíta ako pracujúci iba počas spracovania úspešnej obsluhy alebo výberu peňazí; šéfkuchár iba pri dopĺňaní zásob kuchyne.
 - [x] Pridané regresné testy pre recepciu, kuchyňu a bežné aktívne/idle ciele.
 - [ ] Po úspešnom CI a novom balančnom audite prepočítať vyťaženosť všetkých rolí; staré percentá recepcie a šéfkuchára už nepoužívať ako smerodajné.
+
+
+- [x] Opravený názov v balančnom reporte: staré pole `staffMeta.tasks` sa zvyšuje pri pridelení XP, nie výhradne pri dokončení úlohy. Report ho preto už neoznačuje ako počet dokončených úloh ani z neho nepočíta úlohy za minútu; uvádza ho iba ako `xpAwards`.
+- [ ] Samostatné počítadlá skutočne dokončených úloh podľa roly doplniť až pri jednotlivých potvrdených bodoch dokončenia práce, nie cez všeobecnú funkciu XP.
