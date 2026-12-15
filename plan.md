@@ -140,6 +140,16 @@ Pracuje sa po ucelených herných blokoch. Každý blok musí priniesť viditeľ
 - [ ] Vizuálne ešte nie je pixelovo overený každý samostatný objekt, úroveň budovy, stav služby, animácia udalosti a všetky minihry. Render cesta existuje, ale to samo osebe nedokazuje správny výsledný vzhľad.
 - [ ] Mock relay nie je skutočné PeerJS spojenie cez internet; hranie na dvoch samostatných Android zariadeniach zostáva neoverené.
 
+## AI personál — efektivita a výber úloh
+
+- [x] Poslíček už nevyberá prvý kufor v zozname: vyberá najbližší dostupný kufor podľa vzdialenosti a preskakuje cieľ počas cooldownu po neúspešnej navigácii.
+- [x] Každý pracovník priebežne zaznamenáva čas v piatich stavoch: práca, presun, čakanie, prestávka a zablokovaná navigácia. Údaje sú uložené v `staffMeta` a pri načítaní sa bezpečne doplnia aj v starších save dátach.
+- [x] Panel personálu zobrazuje časové metriky každého zamestnanca; nové popisy sú preložené do SK/EN/CZ/RU.
+- [x] Pridané regresné testy na výber najbližšej batožiny, cooldown cieľa, počítanie všetkých piatich stavov a preklady.
+- [ ] Po CI overiť, že metriky korektne rastú v skutočnej simulácii, nie iba pri priamom volaní pomocnej funkcie.
+- [ ] Ďalej pridať agregované porovnanie efektivity medzi zamestnancami rovnakej roly a simuláciu 1/2/3/4 pracovníkov.
+- [ ] Univerzálnu obsluhu atrakcií zatiaľ nezavádzať: najprv zmerať, či oddelené roly kino/Lounge/heliport skutočne spôsobujú nečinnosť alebo zbytočné mzdy; zlúčenie musí zachovať bonusy, nábor, Prestige, preklady a staré uložené hry.
+
 ## Pokračovanie auditu personálu — pevné limity rolí
 
 - [x] Rozšírenie hotela už nezvyšuje počet recepčných, plavčíkov, bezpečnostných pracovníkov, obsluhy kina/Lounge/heliportu, technikov, šéfkuchárov, vedúcich ani zdravotníkov. Tieto roly majú jedno pracovisko alebo riešia jednu aktívnu udalosť; všeobecné sloty im neprinášali primeranú paralelnú prácu.
