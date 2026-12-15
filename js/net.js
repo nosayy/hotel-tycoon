@@ -499,6 +499,7 @@ function hookConn(c){
           if(p.pid !== myId){ pushLocalPin(p.pid, p.x, p.y); if(sfx.ping) sfx.ping(); }
         }
       });
+      if(typeof refreshHQPanelIfChanged === 'function') refreshHQPanelIfChanged();
       (G.ev || []).forEach(ev => {
         const name = typeof ev === 'string' ? ev : ev.n;
         const ex = typeof ev === 'object' ? ev.x : undefined;
