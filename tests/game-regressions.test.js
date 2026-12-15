@@ -1322,6 +1322,34 @@ test("multiple waiters reserve different occupied restaurant tables", () => {
   assert.ok(result.every(key => /^wai_tbl_[01]$/.test(key)));
 });
 
+test("waiter does not reserve a food-service table while the kitchen is out of stock", () => {
+  const run = createGame();
+  assert.equal(run(`(() => {
+    G = fresh();
+    G.S.worlds[0].built = WORLD_BUILDS[0].length;
+    G.S.money = 1000000;
+    G.S.staff.wai = 1;
+    resetWorldEntities();
+    npcSync();
+    G.tt = { t: 100000, car: 100000, trash: 100000 };
+    G.cars = [];
+    G.bus.timer = G.vip.timer = G.rush.timer = G.party.timer = G.hygiene.timer = 100000;
+    G.gs = [];
+    G.q = [];
+    G.kitchen.stock = 0;
+    G.tables.forEach((table, i) => {
+      table.guestId = i === 0 ? 701 : 0;
+      table.dish = i === 0;
+      table.dirty = i === 1;
+      table.cash = 0;
+    });
+    const waiter = G.npc.find(n => n.k === 'wai');
+    waiter.x = 960; waiter.y = 765; waiter.t = 0; waiter.navKey = ''; waiter.wps = [];
+    updateStaffSimulation(0.05, G.S, G.S.staff, obs());
+    return waiter.navKey;
+  })()`), "rest_tbl_clean_1");
+});
+
 test("waiter clears dirty restaurant tables when maids are assigned elsewhere", () => {
   const run = createGame();
   assert.equal(
