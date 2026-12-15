@@ -208,10 +208,14 @@ test("co-op guest UI controls update shared pricing, staff settings, role and HQ
     await expect(branchSelectors.nth(0)).toBeDisabled();
     await expect(branchSelectors.nth(1)).toBeEnabled();
     const firstBranchCard = client.locator("#hqPanel .hq-branch-card").first();
-    await firstBranchCard.getByRole("button", { name: /Prijať manažéra/ }).click();
+    const hireManagerButton = firstBranchCard.getByRole("button", { name: /Prijať manažéra/ });
+    await expect(hireManagerButton).toBeVisible({ timeout: 5000 });
+    await hireManagerButton.click({ timeout: 5000 });
     await expect.poll(() => host.evaluate(() => G.S.worlds[0].manager)).toBe(true);
     const expoSection = client.locator("#hqPanel .hq-section").filter({ hasText: "Hotelová výstava" });
-    await expoSection.getByRole("button", { name: "Nominovať pobočku" }).click();
+    const nominateButton = expoSection.getByRole("button", { name: "Nominovať pobočku" });
+    await expect(nominateButton).toBeVisible({ timeout: 5000 });
+    await nominateButton.click({ timeout: 5000 });
     await expect.poll(() => host.evaluate(() => G.S.hq.expo.nominee)).toEqual({ worldId: 0, discipline: "luxury" });
     await client.locator("#hqClose").click();
 
@@ -317,7 +321,10 @@ test("co-op guest UI controls update shared pricing, staff settings, role and HQ
     await expect.poll(() => client.evaluate(() => G.S.unlockedWorlds.filter(Boolean).length)).toBe(6);
     await client.locator("#hqBtn").click();
     const rivalSection = client.locator("#hqPanel .hq-section").filter({ hasText: "Hotelová sieť" });
-    await rivalSection.getByRole("button", { name: "Získať" }).first().click();
+    const acquireButton = rivalSection.getByRole("button", { name: "Získať" }).first();
+    await expect(rivalSection).toBeVisible({ timeout: 5000 });
+    await expect(acquireButton).toBeVisible({ timeout: 5000 });
+    await acquireButton.click({ timeout: 5000 });
     await expect.poll(() => host.evaluate(() => G.S.hq.rivals[0].owned)).toBe(true);
     await expect(client.locator("#hqPanel .hq-rival-row").first()).toContainText("Získaný");
     await client.locator("#hqClose").click();
