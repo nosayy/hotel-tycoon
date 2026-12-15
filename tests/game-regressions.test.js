@@ -159,9 +159,9 @@ test("staff navigation marks unreachable destinations blocked instead of arrivin
       setNavTarget(entity, 'blocked_test', {
         zone: 'r0', entry: NAV_NODES[1], target: [620, 900]
       });
-      return [blocked, treatedAsMoving, entity.navBlocked];
+      return [blocked, treatedAsMoving, entity.navBlocked].join(':');
     })()`),
-    [true, true, false],
+    'true:true:false',
   );
 });
 
