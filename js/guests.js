@@ -144,7 +144,9 @@ function getGuestSatAvg(g){
 function getGuestPatienceLimit(g){
   const prof = ensureGuestProfile(g);
   const starterGrace = (typeof curBuilt === 'function' && curBuilt() < 2) ? 14 : 0;
-  return (prof.pat || 30) + starterGrace;
+  const standardLimit = (prof.pat || 30) + starterGrace;
+  // Wedding guests hold their place until the event has enough time to finish.
+  return g && g.wedBatch ? Math.max(standardLimit, 360) : standardLimit;
 }
 
 function getGuestPayMult(g, roomIdx = -1){

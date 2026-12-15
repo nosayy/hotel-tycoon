@@ -638,6 +638,12 @@ test("wedding guests can enter the reception queue while every room is occupied"
   })()`), "true:-1:q:1");
 });
 
+test("wedding guests keep their reception place long enough for the event", () => {
+  const run = createGame();
+  assert.equal(run(`getGuestPatienceLimit({ wedBatch: 12, prof: { t: 'tourist', pat: 35 } })`), 360);
+  assert.equal(run(`getGuestPatienceLimit({ prof: { t: 'tourist', pat: 35 } })`), 49);
+});
+
 test("wedding guests count a completed room stay once even without an attraction visit", () => {
   const run = createGame();
   run(`G.S.money = 0; G.S.rate = 3;

@@ -630,3 +630,12 @@ Pracuje sa po ucelených herných blokoch. Každý blok musí priniesť viditeľ
 - [x] Diagnostika rozlišuje stav `waitingForRooms` od skutočného blokovania; nedostatok voľných izieb už nie je dôvodom na zablokovanie udalosti.
 - [x] Regresný test overuje, že hosť môže vstúpiť do recepčnej fronty aj pri plne obsadených izbách.
 - [ ] Čaká na CI, rýchly šesťsvetový audit a následný kompletný 18-scenárový audit. Úspech svadieb bude potvrdený až podľa `selected`, `spawnedGuests` a `started`.
+
+
+### Čas na dokončenie svadobnej skupiny — 15. 12. 2026
+
+- [x] Diagnostika po povolení čakania potvrdila, že skupina sa už môže vytvoriť pri plnej obsadenosti, ale rýchly beh zachytil jednu spustenú a neúspešnú svadbu. Hostia v rade majú bežný limit trpezlivosti, ktorý je kratší než čas potrebný na čakanie a viac-krokový pobyt.
+- [x] Svadobní hostia teraz dostávajú 360 sekúnd trpezlivosti v rade; bežní hostia si ponechávajú pôvodný limit.
+- [x] Časový limit svadobnej udalosti predĺžený zo 180 na 300 sekúnd, aby skupina mala čas na check-in, pobyt a checkout. Kapacita hotela a fronta zostávajú rešpektované.
+- [x] Pridaný regresný test odlišujúci trpezlivosť svadobných hostí od bežných hostí.
+- [ ] Čaká na CI a šesťsvetový audit; následne treba potvrdiť aspoň jednu úspešne dokončenú svadbu a spustiť úplný audit 18 scenárov.
