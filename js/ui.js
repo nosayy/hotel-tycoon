@@ -122,6 +122,11 @@ $('tpBtn').onclick = teleportToPartner;
 { const crb = $('coopRoleBtn'); if(crb) crb.onclick = cycleCoopRole; }
 
 /* ===== MANAŽMENT PERSONÁLU ===== */
+function formatStaffTime(seconds){
+  const total = Math.max(0, Math.floor(Number(seconds) || 0));
+  return Math.floor(total / 60) + 'm ' + (total % 60) + 's';
+}
+
 function renderStaffModal(){
   if(!G) return;
   const ctrl = $('staffControls'), list = $('staffList');
@@ -176,7 +181,8 @@ function renderStaffModal(){
         `<div class="fin-row"><span>${t('Efektivita')}: <b>${effPct}%</b> · ${t('Úlohy')}: <b>${meta.tasks || 0}</b></span><span>${t('Mzda')}: <b>$${def.wage}/25s</b></span></div>` +
         `<div class="fin-row"><span>${t('Aktuálna úloha')}: <b>${npc && npc.actIcon ? npc.actIcon + ' ' : ''}${t(getStaffTaskLabelKey(npc))}</b></span></div>` +
         `<div class="fin-row"><span>${t(meta.rest ? '💤 Oddychuje' : '⚡ Energia')}: <b>${en}%</b></span></div>` +
-        `<div class="mini-bar"><div class="mini-bar-fill" style="width:${en}%;background:${enCol}"></div></div>`;
+        `<div class="mini-bar"><div class="mini-bar-fill" style="width:${en}%;background:${enCol}"></div></div>` +
+        `<div class="item-desc">${t('Čas personálu')} · ${t('Práca')}: ${formatStaffTime(meta.activity.working)} · ${t('Presun')}: ${formatStaffTime(meta.activity.moving)} · ${t('Čakanie')}: ${formatStaffTime(meta.activity.idle)} · ${t('Prestávka')}: ${formatStaffTime(meta.activity.resting)} · ${t('Zablokované')}: ${formatStaffTime(meta.activity.blocked)}</div>`;
 
       if(k === 'mai'){
         const curZ = getMaidZone(i);
