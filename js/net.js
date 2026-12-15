@@ -589,7 +589,7 @@ function startNet(isHost, options = {}){
   }
   closeNet();
   role = isHost ? 'host' : 'guest'; myId = isHost ? 0 : 1; net = 1;
-  lastRx = 0; lastTry = 0; userPausedInMenu = isHost; gotFirstState = false;
+  lastRx = 0; lastTry = 0; lastStateSnapshotSend = 0; lastGuestInputSend = 0; lastPlayerStateSend = 0; userPausedInMenu = isHost; gotFirstState = false;
   lastCoopReceptionPromptAt.checkin = null;
   lastCoopReceptionPromptAt.luggage = null;
   clearClaimedIds(); clearVisualCache(); chatBubbles = []; mapPins = []; gseq = 0;
