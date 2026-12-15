@@ -2164,3 +2164,27 @@ test("evening rush completes with at least two goals and resets on failure", () 
   assert.equal(result.successWins, 1);
   assert.equal(result.failureStreak, 0);
 });
+test("cinema lounge and heliport attendants choose the best available cash task", () => {
+  const run = createGame();
+  assert.equal(run(`(() => {
+    G.S.clock.elapsed = 40;
+    const worker = { blockedNavKey: 'cin_1', blockedNavUntil: 55 };
+    const spots = [
+      { id: 1, x: 10, y: 0, cash: 500 },
+      { id: 2, x: 35, y: 0, cash: 80 },
+      { id: 3, x: 800, y: 0, cash: 250 }
+    ];
+    const available = spots
+      .filter(spot => spot.cash > 0 && !staffTaskIsCoolingDown(worker, 'cin_' + spot.id))
+      .map(item => ({ item, value: item.cash, urgency: 1 + Math.min(1, item.cash / 150), target: item }));
+    const selected = chooseStaffTaskCandidate(available, 0, 0).item.id;
+    return String(selected);
+  })()`), "2");
+  const source = fs.readFileSync(path.join(__dirname, "..", "js", "sim-staff.js"), "utf8");
+  const start = source.indexOf("}else if(n.k === 'cin' || n.k === 'lou' || n.k === 'hel'){");
+  const end = source.indexOf("}else if(n.k === 'atr'){", start);
+  const attendants = source.slice(start, end);
+  assert.match(attendants, /chooseStaffTaskCandidate\(spots/);
+  assert.match(attendants, /free\(A\.key \+ sp\.id\)/);
+  assert.match(attendants, /urgency: 1 \+ Math\.min\(1, item\.cash \/ 150\)/);
+});
