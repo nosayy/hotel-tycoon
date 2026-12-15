@@ -94,6 +94,41 @@ function createGame() {
   return (expression) => vm.runInContext(expression, context);
 }
 
+test("guest activity completion continues the stay and finalizes only once", () => {
+  const run = createGame();
+  assert.equal(run(`(() => {
+    const oldPick = pickNextActivityForGuest;
+    const oldFinish = finishGuestSatisfaction;
+    let picks = 0, finishes = 0;
+    pickNextActivityForGuest = () => ++picks === 1;
+    finishGuestSatisfaction = guest => { finishes++; guest.ratedDone = true; };
+    const guest = { mode: 'cinema' };
+    const continued = completeGuestActivity(guest);
+    const firstState = [continued, guest.mode, guest.journey.completedActivities, finishes].join(':');
+    completeGuestActivity(guest);
+    const finalState = [guest.mode, guest.ratedDone, finishes].join(':');
+    pickNextActivityForGuest = oldPick;
+    finishGuestSatisfaction = oldFinish;
+    return firstState + '|' + finalState;
+  })()`), "true:cinema:1:0|leave:true:1");
+});
+
+test("guest stay has a hard activity limit", () => {
+  const run = createGame();
+  assert.equal(run(`(() => {
+    const oldPick = pickNextActivityForGuest;
+    const oldFinish = finishGuestSatisfaction;
+    let picks = 0, finishes = 0;
+    pickNextActivityForGuest = () => { picks++; return true; };
+    finishGuestSatisfaction = guest => { finishes++; guest.ratedDone = true; };
+    const guest = { mode: 'cinema', journey: { selectedActivities: 3, completedActivities: 3 } };
+    const continued = continueGuestStay(guest);
+    pickNextActivityForGuest = oldPick;
+    finishGuestSatisfaction = oldFinish;
+    return [continued, picks, finishes, guest.mode].join(':');
+  })()`), "false:0:1:leave");
+});
+
 test("corridor navigation graph keeps every waypoint reachable", () => {
   const run = createGame();
   assert.equal(run(`(() => {
