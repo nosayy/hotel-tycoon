@@ -21,7 +21,8 @@ function runScenario(worldId, seed, seconds){
       return JSON.stringify({ ...getEcoTotals(), cash: G.S.money, built: curBuilt(),
         chapter: claimed, chaptersClosed: getWorldState().chaptersClosed,
         allChapters: getWorld().chapters.length, debugUsed: !!G.S.debugUsed,
-        errors: window.__debugGetSnapshot().errors, stuckDetections: window.__debugGetSnapshot().stuckDetections });
+        errors: window.__debugGetSnapshot().errors, stuckDetections: window.__debugGetSnapshot().stuckDetections,
+        stuckByTask: window.__debugGetSnapshot().stuckByTask });
     })()`);
     const row = JSON.parse(snapshot);
     if(row.errors.length || game.errors.length || row.debugUsed) throw new Error(`Invalid simulation: world=${worldId}, seed=${seed}: ${JSON.stringify(row.errors.concat(game.errors))}`);
@@ -37,13 +38,14 @@ function runScenario(worldId, seed, seconds){
     chapterTimes, completedSeconds: chapterTimes.length === game.run('getWorld().chapters.length')
       ? chapterTimes[chapterTimes.length - 1].seconds : null,
     ...summary, cash: Math.round(game.run('G.S.money')), finalState, debugGrants: 0,
-    stuckDetections: game.run('window.__debugGetSnapshot().stuckDetections') };
+    stuckDetections: game.run('window.__debugGetSnapshot().stuckDetections'),
+    stuckByTask: game.run('window.__debugGetSnapshot().stuckByTask') };
 }
 
-function balanceReport({ seeds = [7, 42, 2026], seconds = 1800, onScenario } = {}){
+function balanceReport({ seeds = [7, 42, 2026], seconds = 1800, worlds = [0,1,2,3,4,5], onScenario } = {}){
   if(!Number.isFinite(seconds) || seconds < 300 || seconds > 14400) throw new Error('seconds must be between 300 and 14400');
   const rows = [];
-  for(let world = 0; world < 6; world++) for(const seed of seeds){
+  for(const world of worlds) for(const seed of seeds){
     const row = runScenario(world, seed, seconds);
     rows.push(row);
     if(typeof onScenario === 'function') onScenario(row);
@@ -59,6 +61,7 @@ if(require.main === module){
   const singleSeed = process.argv.find(arg => arg.startsWith('--seed='));
   const report = balanceReport({
     seconds: secondsArg ? Number(secondsArg.split('=')[1]) : 1800,
+    worlds: process.argv.find(arg => arg.startsWith('--world=')) ? [Number(process.argv.find(arg => arg.startsWith('--world=')).split('=')[1])] : [0,1,2,3,4,5],
     seeds: singleSeed ? [Number(singleSeed.split('=')[1])] : [7, 42, 2026],
     onScenario: process.argv.includes('--progress') ? row => console.error(JSON.stringify(row)) : undefined
   });
@@ -72,6 +75,6 @@ if(require.main === module){
     })));
     console.log(JSON.stringify(report, null, 2));
   }
-  if(report.rows.some(row => row.firstProfitSeconds === null || row.minOperatingProfitFirst300 < 0)) process.exitCode = 1;
+  if(report.rows.some(row => row.firstProfitSeconds === null || row.at300?.operatingProfit < 0)) process.exitCode = 1;
 }
 module.exports = { balanceReport, runScenario };
