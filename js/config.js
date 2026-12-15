@@ -604,7 +604,7 @@ const STAFF = {
   cin: { name: 'Obsluha kina', icon: '🎬', max: 1, base: 1100, wage: 11, reqT: 'cinema', capName: 'Bonus tržby', capIcon: '💰' },
   lou: { name: 'Obsluha Lounge', icon: '🥂', max: 1, base: 1300, wage: 13, reqT: 'skybar', capName: 'Bonus tržby', capIcon: '💰' },
   hel: { name: 'Obsluha Heliportu', icon: '🚁', max: 1, base: 1600, wage: 16, reqT: 'heli', capName: 'Bonus tržby', capIcon: '💰' },
-  tec: { name: 'Technik', icon: '👨‍🔧', max: 2, base: 1150, wage: 13, capName: 'Rýchlosť opráv', capIcon: '🔧' },
+  tec: { name: 'Technik', icon: '👨‍🔧', max: 1, base: 1150, wage: 13, capName: 'Rýchlosť opráv', capIcon: '🔧' },
   chf: { name: 'Šéfkuchár', icon: '👨‍🍳', max: 1, base: 1250, wage: 14, reqT: 'rest', capName: 'Kvalita jedla', capIcon: '🍽️' },
   atr: { name: 'Hostiteľ Východného krídla', icon: '🎟️', max: 2, base: 1450, wage: 15, reqT: 'aquapark', capName: 'Servis atrakcií', capIcon: '🎡' },
   mgr: { name: 'Vedúci prevádzky', icon: '👔', max: 1, base: 1700, wage: 20, capName: 'Koordinácia tímu', capIcon: '📋' },
