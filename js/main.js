@@ -112,7 +112,7 @@ function loop(now){
     if(shouldRetryCoop(now)) gConnect();
   }
 
-  if(net && !inMenu()) tickNetworkProbe(now);
+  if(net) tickNetworkProbe(now);
   if(!TURBO_MODE || now - lastTurboDraw >= 100){
     lastTurboDraw = now;
     draw(dt);
