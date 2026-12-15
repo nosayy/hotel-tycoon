@@ -86,3 +86,81 @@ test("mock co-op syncs purchases and player movement across isolated browser con
     await Promise.all([hostContext.close(), clientContext.close()]);
   }
 });
+
+test("co-op routes reception check-in and luggage prompts to the guest and applies answers on the host", async ({ browser }) => {
+  const hostContext = await browser.newContext();
+  const clientContext = await browser.newContext();
+  const host = await hostContext.newPage();
+  const client = await clientContext.newPage();
+  const runtimeErrors = [];
+  for (const page of [host, client]) {
+    page.on("pageerror", error => runtimeErrors.push(error.message));
+  }
+
+  try {
+    await host.goto("/?mocknet=1");
+    await host.locator("#bh").click();
+    await expect(host.locator("#bs")).toBeVisible();
+    const roomCode = (await host.locator("#msg").textContent()).match(/\\b\\d{8}\\b/)?.[0];
+    expect(roomCode).toBeTruthy();
+    await host.locator("#bs").click();
+    await expect(host.locator("#menu")).toBeHidden();
+
+    await client.goto("/?mocknet=1");
+    await client.locator("#code").fill(roomCode);
+    await client.locator("#bj").click();
+    await expect(client.locator("#st")).toContainText("Co-op", { timeout: 5000 });
+
+    await host.evaluate(() => {
+      G.S.worlds[0].built = 8;
+      G.rooms.forEach(room => { room.st = 0; });
+      spawnGuestAtEntrance(false, false, 0, true);
+      const guest = G.gs[G.gs.length - 1];
+      guest.mode = "q";
+      guest.y = 900;
+      G.q = [guest.id];
+    });
+    await expect.poll(() => client.evaluate(() => !!getCheckinChallenge()), { timeout: 8000 }).toBe(true);
+    await host.evaluate(() => {
+      if (!requestReceptionPrompt(1, "checkin")) throw new Error("Check-in prompt was not sent");
+    });
+    await expect(client.locator("#checkinModal")).toBeVisible();
+    await client.evaluate(() => {
+      const challenge = getCheckinChallenge();
+      const choice = Array.from(document.querySelectorAll("#checkinChoices .checkin-choice"))
+        .find(button => button.textContent === `Izba ${challenge.room + 1}`);
+      if (!choice) throw new Error("Correct check-in room was not offered");
+      choice.click();
+    });
+    await expect(client.locator("#checkinModal")).toBeHidden();
+    await expect.poll(() => host.evaluate(() => G.S.stats.checkinWins || 0)).toBe(1);
+
+    await host.evaluate(() => {
+      const occupiedRoom = G.gs.find(guest => Number.isInteger(guest.room))?.room ?? 0;
+      G.luggage = [{ id: 8801, room: occupiedRoom, reward: 90, ttl: 60 }];
+    });
+    await expect.poll(() => client.evaluate(() => !!getLuggageChallenge()), { timeout: 8000 }).toBe(true);
+    await host.evaluate(() => {
+      if (!requestReceptionPrompt(1, "luggage")) throw new Error("Luggage prompt was not sent");
+    });
+    await expect(client.locator("#luggageModal")).toBeVisible();
+    await client.evaluate(() => {
+      const challenge = getLuggageChallenge();
+      const choice = Array.from(document.querySelectorAll("#luggageChoices .checkin-choice"))
+        .find(button => button.textContent === `Izba ${challenge.room + 1}`);
+      if (!choice) throw new Error("Correct luggage room was not offered");
+      choice.click();
+    });
+    await expect(client.locator("#luggageModal")).toBeHidden();
+    await expect.poll(() => host.evaluate(() => ({
+      wins: G.S.stats.luggageWins || 0,
+      remaining: G.luggage.length,
+      bagRoom: G.p[1].bagRoom
+    }))).toEqual({ wins: 1, remaining: 0, bagRoom: await host.evaluate(() => G.luggage[0]?.room ?? 0) });
+
+    expect(runtimeErrors).toEqual([]);
+  } finally {
+    await Promise.all([hostContext.close(), clientContext.close()]);
+  }
+});
+
