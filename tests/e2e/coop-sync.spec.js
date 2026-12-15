@@ -194,6 +194,13 @@ test("co-op guest actions update shared pricing, staff settings, role and HQ bra
       G.S.prices = makeDefaultPrices();
       G.S.achievements.unlocked.first_10k = true;
     });
+    await expect.poll(() => client.evaluate(() => G.S.unlockedWorlds[1])).toBe(1);
+    await client.locator("#hqBtn").click();
+    const branchSelectors = client.locator("#hqPanel .hq-coop-row select");
+    await expect(branchSelectors).toHaveCount(2);
+    await expect(branchSelectors.nth(0)).toBeDisabled();
+    await expect(branchSelectors.nth(1)).toBeEnabled();
+    await client.locator("#hqClose").click();
 
     await client.evaluate(() => {
       setPrice("roomStd", "lux");
