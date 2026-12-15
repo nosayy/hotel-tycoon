@@ -218,12 +218,12 @@ Pracuje sa po ucelených herných blokoch. Každý blok musí priniesť viditeľ
 
 ### Testovacie medzery
 
-- [x] Zobraziť čas v práci, pohybe, nečinnosti, oddychu a blokovaní pre každého zamestnanca. Zostáva doplniť počet dokončených úloh za minútu a meranie čakacích radov.
+- [x] Zobraziť čas v práci, pohybe, nečinnosti, oddychu a blokovaní pre každého zamestnanca. Počítadlo dokončených úloh a throughput úloh na pracovníka/minútu sú doplnené v `scripts/balance-report.cjs` (commit `c443d90`); zostáva meranie čakacích radov.
 - [ ] Simulovať 1 vs. 2 vs. 3 upratovačky, poslíčkov, čašníkov a hostiteľov v každom svete; porovnať spokojnosť, čakacie časy, zostávajúci odpad a mzdy.
 - [ ] Overiť, že špecializované roly neberú úlohy, ktoré má efektívnejšie vykonať iná rola, a že pri odchode/oddychu sa úloha uvoľní.
 - [ ] Samostatne otestovať každú rolu pri zablokovanej trase, nízkej energii, chýbajúcej budove a súbehu viacerých cieľov.
 
 **Commity:** `1fd0ffc` (pevný limit recepcie a jednotná validácia uloženého počtu), `9d09cb0` (pevné limity rolí), `b49c3ce` (výber batožiny podľa vzdialenosti), `f3ec414`/`df9f5e5`/`70e2cb5` (metriky personálu), `bd274cd` (automatické zóny). CI na `fae39d4`: `npm run check` a `npm run test:e2e` úspešné; GitHub Pages build úspešný.
 
-**Ďalší krok:** doplniť počítadlá dokončených úloh a cielené testy priority upratovania; potom vyhodnotiť, či treba meniť ďalšie role. Nepridávať novú rolu bez existujúcej samostatnej hernej mechaniky.
+**Ďalší krok:** spustiť audit s throughput metrikou, doplniť cielené testy priority upratovania a porovnať 1/2/3 pracovníkov; potom vyhodnotiť, či treba meniť ďalšie role. Nepridávať novú rolu bez existujúcej samostatnej hernej mechaniky.
 
