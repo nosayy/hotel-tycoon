@@ -147,6 +147,9 @@ function catchThiefReward(cx, cy){
       ? Math.min(rec, G.th.walletStole) : Math.min(rec, G.S.eco.expense.thief || 0);
     if(G.S.eco && G.S.eco.expense && G.S.eco.expense.thief > 0){
       G.S.eco.expense.thief = Math.max(0, G.S.eco.expense.thief - walletRefund);
+      if(G.S.eco.paidExpense){
+        G.S.eco.paidExpense.thief = Math.max(0, (G.S.eco.paidExpense.thief || 0) - walletRefund);
+      }
     }
     const recoveredRevenue = rec - walletRefund;
     recordIncome('rooms', recoveredRevenue);
