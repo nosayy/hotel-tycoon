@@ -2171,7 +2171,7 @@ test("cinema lounge and heliport attendants choose the best available cash task"
     const worker = { blockedNavKey: 'cin_1', blockedNavUntil: 55 };
     const spots = [
       { id: 1, x: 10, y: 0, cash: 500 },
-      { id: 2, x: 35, y: 0, cash: 80 },
+      { id: 2, x: 35, y: 0, cash: 150 },
       { id: 3, x: 800, y: 0, cash: 250 }
     ];
     const available = spots
