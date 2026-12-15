@@ -1279,9 +1279,9 @@ test("co-op stops retrying after the global attempt limit", () => {
     run(`(() => {
       role = 'guest'; autoRetry = true; coopRetryCount = COOP_MAX_RETRIES;
       const retry = scheduleUnavailableRoomRetry(50000);
-      return [retry, autoRetry];
+      return JSON.stringify([retry, autoRetry]);
     })()`),
-    [false, false],
+    "[false,false]",
   );
 });
 
