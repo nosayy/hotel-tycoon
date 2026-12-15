@@ -647,3 +647,11 @@ Pracuje sa po ucelených herných blokoch. Každý blok musí priniesť viditeľ
 - [x] Diagnostika `waitingForRooms` má bezpečnú predvolenú hodnotu aj pri už existujúcom diagnostickom objekte.
 - [x] Bežný push audit rozšírený na 1 800 sekúnd pre každý zo šiestich svetov pri seede 42. Počet scenárov ostáva šesť; cieľom je overiť celý životný cyklus svadby bez spúšťania 18 scenárov pri každej zmene.
 - [ ] Čaká na šesťsvetový 30-minútový simulačný audit a CI. Až jeho výsledok potvrdí, či svadobné skupiny úspešne dokončia pobyt.
+
+
+### Oprava regresného očakávania svadobného časovača — 15. 12. 2026
+
+- [x] CI odhalilo jediný problém v regresnom teste: test stále očakával pôvodných 180 sekúnd, hoci svadobná udalosť bola zámerne predĺžená na 300 sekúnd.
+- [x] Očakávanie testu zosúladené s novým limitom; nejde o chybu herného runtime.
+- [x] Súhrn balančného auditu rozlišuje šesťsvetový 30-minútový test od krátkeho smoke testu.
+- [ ] Potvrdiť opravený CI beh a výsledok šesťsvetového 30-minútového auditu.

@@ -63,7 +63,7 @@ jobs:
           const earlyDeficits = rows.filter(row => row.minOperatingProfitFirst300 < 0);
           console.log('# Hotel Tycoon – balance audit');
           console.log('');
-          console.log(`**Mode:** ${rows.length === 18 ? 'Full (18 scenarios)' : 'Quick (six worlds)'}`);
+          console.log(`**Mode:** ${rows.length === 18 ? 'Full (18 scenarios)' : rows.some(row => row.seconds >= 1800) ? 'Six-world 30-minute verification' : 'Quick (six worlds)'}`);
           console.log('');
           console.log('| World | Seed | First profit (s) | Profit at 300s | Cash flow at 300s | Bills due at 300s | End cash | Operating result | Unpaid at end | Chapters | Stuck detections by task |');
           console.log('|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|');
