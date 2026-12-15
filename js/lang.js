@@ -28,6 +28,8 @@ const TRANSLATIONS = {
     cz: 'Každých 6 budov přidá jeden slot personálu (max. +3). Hotovo: {built} · extra sloty: +{slots}',
     ru: 'Каждые 6 построек дают дополнительное место персонала (до +3). Построено: {built} · дополнительные места: +{slots}'
   },
+  'Uhradené náklady': { en: 'Expenses paid', cz: 'Uhrazené náklady', ru: 'Оплаченные расходы' },
+  'Nezaplatené účty': { en: 'Unpaid bills', cz: 'Nezaplacené účty', ru: 'Неоплаченные счета' },
   'Financie & Ceny': { en: 'Finances & Pricing', cz: 'Finance & Ceny', ru: 'Финансы и цены' },
   'Úspechy & Farby': { en: 'Achievements & Themes', cz: 'Úspěchy & Barvy', ru: 'Достижения' },
   'Štatistiky': { en: 'Statistics', cz: 'Statistiky', ru: 'Статистика' },
