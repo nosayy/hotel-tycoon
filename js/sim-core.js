@@ -39,6 +39,11 @@ function spawnTrash(){
   G.trash.push({ id: nid++, x: Math.round(tx), y: Math.round(ty), k, kind: k });
 }
 
+function applyTrashRatingPenalty(dt){
+  if(!G || !G.S || !Array.isArray(G.trash) || G.trash.length < 3) return;
+  G.S.rate = cl(G.S.rate - RATE_DECAY * (G.trash.length - 2) * dt, 1, 5);
+}
+
 function recordHygieneInspectionResult(success){
   if(!G || !G.hygiene) return;
   if(!Number.isFinite(G.hygiene.successCount)) G.hygiene.successCount = 0;
@@ -297,7 +302,7 @@ function sim(dt){
   if(G.recycler.vib > 0) G.recycler.vib = Math.max(0, G.recycler.vib - dt);
   G.tt.trash = (G.tt.trash ?? 8) - dt;
   if(G.tt.trash <= 0){ G.tt.trash = Math.max(6.5, 11.5 - curBuilt() * .35); spawnTrash(); }
-  if(G.trash.length >= 3) S.rate = cl(S.rate - RATE_DECAY * (G.trash.length - 2) * dt, 1, 5);
+  applyTrashRatingPenalty(dt);
 
   if(G.boost && G.boost.rem > 0){ G.boost.rem = Math.max(0, G.boost.rem - dt); if(G.boost.rem === 0) G.boost.type = null; }
   if(!G.suitcase.active){
