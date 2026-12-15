@@ -265,3 +265,11 @@ Pracuje sa po ucelených herných blokoch. Každý blok musí priniesť viditeľ
 - [x] Priemerná spokojnosť hostí: približne 85,0 %.
 - [x] Priemerná vyťaženosť odhalila ďalšie úzke miesta: plavčík dokončil 0 úloh (hliadka sa eviduje ako práca/pohyb), čašník bol nečinný približne 97,4 % času, kino/Lounge/heliport približne 99 % času. Chyžná a poslíček strávili približne 93 % a 86 % času presunom.
 - [ ] Tieto percentá samy osebe neznamenajú chybu simulácie; pri incidentných rolách treba odlíšiť nízku frekvenciu udalostí od nefunkčnej práce. Pred zmenou miezd alebo počtov pracovníkov treba overiť skutočný dopyt, návštevnosť a časy čakania.
+
+
+### Čašník – rezervácia stola podľa dostupnosti jedla — 15. 12. 2026
+
+- [x] Čašník si už neblokuje stôl s objednávkou, keď je kuchynský sklad prázdny a nemá pri sebe pripravené jedlo. V takom prípade môže obslúžiť dostupné špinavé stoly namiesto čakania pri kuchyni s rezervovaným hosťom.
+- [x] Ak už čašník jedlo nesie, rezervácia obsluhovaného stola zostáva platná aj pri nulovom stave skladu.
+- [x] Pridaný regresný test: pri nulovom sklade sa vyberie úloha čistenia iného stola, nie nedostupná objednávka.
+- [ ] Ďalej preveriť, či čašník a kuchyňa správne reagujú na špičku návštevnosti a či zásoba jedla spôsobuje reálne čakanie hostí.
