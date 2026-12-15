@@ -191,6 +191,24 @@ test("emergency responders can retry blocked incidents only after cooldown", () 
   })()`), "true:false:true:true:true");
 });
 
+test("maid and waiter task queues skip targets in navigation cooldown", () => {
+  const run = createGame();
+  assert.equal(run(`(() => {
+    G.S.clock.elapsed = 50;
+    const maid = { blockedNavKey: 'mai_wc_clean_wc1', blockedNavUntil: 65 };
+    const waiter = { blockedNavKey: 'wai_clean_2', blockedNavUntil: 65 };
+    const maidTasks = [
+      { target: { x: 10, y: 10 }, key: 'mai_wc_clean_wc1' },
+      { target: { x: 20, y: 20 }, key: 'mai_wc_clean_wc2' }
+    ].filter(task => !staffTaskIsCoolingDown(maid, task.key));
+    const waiterTasks = [
+      { target: { x: 10, y: 10 }, key: 'wai_clean_2' },
+      { target: { x: 20, y: 20 }, key: 'wai_clean_3' }
+    ].filter(task => !staffTaskIsCoolingDown(waiter, task.key));
+    return [maidTasks.length, maidTasks[0].key, waiterTasks.length, waiterTasks[0].key].join(':');
+  })()`), "1:mai_wc_clean_wc2:1:wai_clean_3");
+});
+
 test("staff navigation marks unreachable destinations blocked instead of arriving", () => {
   const run = createGame();
   assert.equal(
