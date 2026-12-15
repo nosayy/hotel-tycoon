@@ -1,7 +1,8 @@
 const { defineConfig } = require('@playwright/test');
 
 module.exports = defineConfig({
-  workers: 1,
+  // Two workers cut CI wall time while keeping Chromium memory usage conservative.
+  workers: process.env.CI ? 2 : 1,
   timeout: 120_000,
   testDir: './tests/e2e',
   testMatch: '**/*.spec.js',
