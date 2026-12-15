@@ -103,11 +103,17 @@ Rozsah: existujúcich 6 svetov, budovy a služby, hostia a personál, ekonomika,
 - [ ] Reálny Co-op test na dvoch zariadeniach a dvoch internetových pripojeniach.
 - [ ] Skontrolovať verziu, README, PWA manifest/cache, zálohovanie a zoznam známych obmedzení.
 
-## Pravidlá práce
+## Dodávací postup — dokončiť hru, nie testovací projekt
 
-1. Držať rozsah uzamknutý. Najprv P0, potom P1, nakoniec P2.
-2. Pred úpravou preskúmať súvisiaci systém a jeho závislosti; neopravovať odhadom.
-3. Každú opravu doplniť regresným testom. Po zmene spustiť `npm run check` a relevantné E2E; po ekonomike alebo AI aj príslušnú simuláciu.
-4. Commitovať priamo do `main`; po commite skontrolovať CI a nasadenie.
-5. Úlohu označiť [x] až po dôkaze. Simulácia/mock nikdy nenahrádza reálny Android alebo internetový Co-op test.
-6. Po každom dokončenom bloku aktualizovať tento plán. Dokončené úlohy presunúť do stručného overeného stavu.
+Pracuje sa po ucelených herných blokoch. Každý blok musí priniesť viditeľne dokončenú alebo opravenú časť hry, nie iba ďalšiu diagnostiku.
+
+1. **Uzavrieť existujúce systémy:** ekonomika a hodnotenie → hostia a personál → všetky budovy/služby a udalosti → kapitoly a progres → uloženia a Co-op → Android/HUD/výkon.
+2. V každom bloku najprv prejsť celý herný tok od vstupu hráča po výsledok (napr. hosť príde → dostane izbu → vyberie službu → zaplatí → ovplyvní spokojnosť → odíde).
+3. Opraviť koreňové príčiny a dokončiť všetky súvisiace vetvy naraz. Nepridávať samostatné diagnostické systémy, ak konkrétne rozhodnutie nemožno urobiť bez nich.
+4. Testy spúšťať primerane zmene: rýchla kontrola po úprave, relevantná regresia pri dokončení bloku a plný CI/E2E pri integračnom bode. Dlhé 30-minútové simulácie nespúšťať po každej drobnosti; použiť ich iba pri uzatváraní ekonomiky/progresu alebo pred vydaním.
+5. Po každom bloku commitovať priamo do `main`, skontrolovať CI a nasadenie a stručne uviesť, čo už hráč môže reálne robiť.
+6. [x] Rozsah je uzamknutý na existujúcu hru: žiadne nové svety, veľké rozšírenia ani nové systémy, kým základná hra nebude pripravená na vydanie.
+7. Úlohu označiť [x] až po dôkaze. Simulácia/mock nikdy nenahrádza reálny Android alebo internetový Co-op test.
+8. Po dokončení bloku aktualizovať tento plán; dokončené položky presunúť do stručného overeného stavu.
+
+**Pravidlo dokončenia:** radšej jeden celý spoľahlivý herný tok než desať čiastkových opráv a ďalší nekonečný report.
