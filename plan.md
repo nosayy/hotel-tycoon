@@ -122,7 +122,7 @@ Pracuje sa po ucelených herných blokoch. Každý blok musí priniesť viditeľ
 
 **Stav: prebieha; hra zatiaľ nie je potvrdená ako plne funkčná.**
 
-- [x] CI na audite commite `9362951`: úspešný. Výsledok: 125/125 jednotkových testov a 36/37 E2E testov; jeden E2E scenár je preskočený. Výpis CI neuvádza názov preskočeného scenára, preto ho zatiaľ neoznačujeme ako konkrétnu chybu.
+- [x] Aktuálny CI na commite `3c249c0`: úspešný. Výsledok: 125/125 jednotkových testov a 38/38 E2E testov, bez preskočených testov.
 - [x] Preverené statické HTML ovládanie: 95 tlačidiel celkovo, z toho 75 s vlastným ID; ďalšie tlačidlá sa vytvárajú dynamicky. Štyri tlačidlá zobrazenia HUD nemajú vlastný JS odkaz podľa ID, pretože používajú spoločný obslužný mechanizmus `data-hud-visibility`. Denná odmena v kalendári dostáva `onclick` pri vykreslení kalendára. `upClose` sa vytvára dynamicky, nejde o chýbajúci prvok.
 - [x] Preverené existujúce vizuálne E2E: mobilné hlavné menu a overflow, šesť svetov a ich farebné palety, tierované budovy a heatmapa vo všetkých svetoch, hráčova chôdza, pohyb postele, vozidlo a screenshoty máp/menu.
 - [x] Preverené existujúce Co-op E2E: hostiteľsky vytvorená miestnosť, pripojenie druhého klienta cez testovací HTTP relay, nákup hostiteľa synchronizovaný ku klientovi, nákup hosťa aplikovaný hostiteľom a vrátený hosťovi, pohyb oboma smermi a obnova po simulovanej strate paketov.
@@ -131,6 +131,13 @@ Pracuje sa po ucelených herných blokoch. Každý blok musí priniesť viditeľ
 - [ ] Co-op test nepokrýva všetky vzdialené akcie. Sieťový prijímač obsahuje spracovanie nákupov, náboru, vylepšení, cien, zón a zmien smien, úspechov, tém, rolí, denných odmien, kapitol, HQ operácií, check-inu a batožiny, ale väčšina týchto ciest ešte nemá samostatný dvojklientsky E2E dôkaz.
 - [x] Samostatný dvojklientsky E2E test recepcie a batožiny v `tests/e2e/coop-sync.spec.js` je aktívny a prešiel: prompt sa otvorí hosťovi, odpoveď hosťa sa aplikuje na autoritatívny stav hostiteľa. Nezamieňať ho s pokrytím všetkých ďalších Co-op akcií.
 - [ ] Reálne spojenie PeerJS cez internet na dvoch Android zariadeniach nie je potvrdené automatickým mock testom.
+
+
+- [x] Rozšírený dvojklientsky E2E test overuje, že hosť zmení spoločné ceny, pracovnú smenu, zónu upratovania, automatické prestávky, rolu, pridelenie pobočky a vyzdvihnutie úspechu; hostiteľ aj hosť dostanú rovnaký výsledný stav. Testuje aj presun zásob medzi pobočkami.
+- [x] Opravené Co-op ovládanie centrály: hosťov výber pobočky hostiteľa je zakázaný a zoznam pobočiek označuje ako aktívnu skutočne pridelenú pobočku daného hráča, nie iba hostiteľov aktuálny svet.
+- [x] Statický inventár vykresľovania: 22 typov stavieb v definíciách svetov; 20 služieb/typov má samostatnú vetvu vykresľovania podľa typu, izby a sklad sa vykresľujú samostatnými spoločnými vrstvami.
+- [ ] Vizuálne screenshoty stále nepreukazujú pixelovo správne vykreslenie každej jednotlivej stavby, úrovne a interakčného stavu. Testy vykreslenia celej mapy kontrolujú aj všetky stavby, ale neoverujú každý objekt samostatne.
+- [ ] Co-op vzdialené akcie sú pokryté reprezentatívne, nie úplne: stále treba dvojklientsky overiť nábor zamestnancov, vylepšenia AI, prestíž, vzhľady/témy, denné a kapitolové odmeny, nominácie/synergie/akvizície centrály a všetky okrajové prípady.
 
 **Ďalší krok:** vytvoriť úplnú maticu ovládacích prvkov (solo / hostiteľ / hosť / očakávaný výsledok), doplniť cielené testy pre nepokryté akcie a až potom označiť konkrétne ovládanie za funkčné alebo opraviť preukázané chyby. Vizuálny inventár musí prejsť všetky budovy a stavy, nielen farebné palety.
 
