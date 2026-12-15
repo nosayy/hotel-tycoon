@@ -15,6 +15,11 @@ function staffTaskIsFree(npcs, current, key){
   return !(npcs || []).some(other => other !== current && other.k === current.k && other.navKey === key);
 }
 
+function staffTaskIsCoolingDown(current, key){
+  const now = Math.max(0, Number(G && G.S && G.S.clock && G.S.clock.elapsed) || 0);
+  return !!(current && current.blockedNavKey === key && (Number(current.blockedNavUntil) || 0) > now);
+}
+
 const ATTEND = {
   cin: { arr: 'cinema', type: 'cinema', cat: 'cinema', key: 'cin_', entry: [1125, 320], door: [1145, 320], dy: 38, idle: [1365, 390] },
   lou: { arr: 'skybar', type: 'skybar', cat: 'skybar', key: 'lou_', entry: [1125, 775], door: [1145, 775], dy: 40, idle: [1365, 840] },
@@ -244,7 +249,10 @@ function updateStaffSimulation(dt, S, stfAll, OB){
       const eastCashCandidate = chooseStaffTaskCandidate(eastCashOptions, n.x, n.y);
 
       const floorTrashCandidates = allowCommon ? G.trash
-        .filter(item => free('mai_tr_' + item.id))
+        .filter(item => {
+          const key = 'mai_tr_' + item.id;
+          return free(key) && !staffTaskIsCoolingDown(n, key);
+        })
         .map(item => ({ item, value: 1, target: item })) : [];
       const floorTrashTask = chooseStaffTaskCandidate(floorTrashCandidates, n.x, n.y);
       const floorTrash = floorTrashTask ? floorTrashTask.item : null;
