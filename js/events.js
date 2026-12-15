@@ -150,6 +150,11 @@ function failDynamicEvent(ev){
   d.active = null;
 }
 
+function canStartWedding(freeRooms, queueLength, busState){
+  // Bus guests may remain in the hotel; only block while the bus is unloading.
+  return freeRooms >= 2 && queueLength <= 4 && busState !== 'arrive' && busState !== 'drop';
+}
+
 function triggerDynamicEvent(forcedType, debugRequest = false){
   const d = ensureDynEvents();
   const built = curBuilt();
@@ -164,7 +169,7 @@ function triggerDynamicEvent(forcedType, debugRequest = false){
   if(built >= 2 && hasT('pool') && (G.S.staff.lif || 0) > 0 && G.gs.some(g => g.mode === 'pool' && !g.medLock)) pool.push('pool_rescue');
   if(hasT('rest') || built >= 3) pool.push('fire');
   const weddingFreeRooms = G.rooms.reduce((count, room, index) => count + (index < nrooms() && room.st === 0 ? 1 : 0), 0);
-  if(built >= 3 && weddingFreeRooms >= 2 && G.q.length <= 4 && (!G.bus || !G.bus.active)) pool.push('wedding');
+  if(built >= 3 && canStartWedding(weddingFreeRooms, G.q.length, G.bus ? G.bus.state : 'idle')) pool.push('wedding');
   if(built >= 4 && G.q.length <= 5) pool.push('celebrity');
   if(built >= 4 && d.weather <= 0) pool.push('weather');
 
@@ -211,6 +216,8 @@ function triggerDynamicEvent(forcedType, debugRequest = false){
       }
     }
     if(cnt > 0){
+      if(!d.startedByType || typeof d.startedByType !== 'object') d.startedByType = {};
+      d.startedByType.wedding = (d.startedByType.wedding || 0) + 1;
       d.active = { type: 'wedding', batchId, total: cnt, served: 0, rem: 180, max: 180, x: 580, y: 920, reward: 320, fine: 40, repGain: 0.18, repLoss: 0.08 };
       snd('boost', 580, 960); fx(580, 1100, '💍 SVADOBNÁ SKUPINA PRICHÁDZA!');
     }
