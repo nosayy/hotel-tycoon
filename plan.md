@@ -15,19 +15,22 @@ Rozsah: existujúcich 6 svetov, budovy a služby, hostia a personál, ekonomika,
 - [x] Opravený cooldown návratu hráča na recepciu.
 - [x] GitHub Actions používa Node 24.
 - [x] CI na commite `040b7ee`: `npm run check` aj `npm run test:e2e` prešli.
-- [x] Balančný beh po oprave hodnotenia: všetkých 18 kombinácií (6 svetov × 3 seedy) dokončilo všetky 4 kapitoly; neboli použité debug granty.
-- [x] V týchto 18 behoch zaznamenaných 18 zaseknutí automatizovaného hráča; najčastejšie zber odpadu (6), stavba (5), obsluha odpočinkovej služby (3), recyklácia (2), ostatné úlohy (2).
+- [x] Plný 1 800-sekundový audit: všetkých 18 kombinácií (6 svetov × 3 seedy) dokončilo všetky 4 kapitoly bez debug grantov.
+- [x] V plnom audite nebol na konci žiadny nezaplatený záväzok; prevádzkový výsledok bol kladný vo všetkých 18 behoch.
+- [x] Zaznamenaných 31 zaseknutí automatizovaného hráča v 18 behoch; najčastejšie odpad, stavba, upratovanie, kufor a obsluha služby. Ide o automatizovaného hráča, nie o chyby hostí/personálu.
+- [ ] Kritický výkyv hodnotenia v Safari, seed 2026: po 1 800 s kleslo na 1,67 pri priemernej spokojnosti aktívnych hostí 77,4/100. V ostatných 17 behoch bolo hodnotenie približne 4,81–5,00. Treba zistiť, či ho spôsobujú opakované nezvládnuté dynamické udalosti alebo iná penalizácia.
+- [x] Balančný test teraz beží celých 1 800 sekúnd aj po dokončení kapitol; CI aj E2E prešli na commite 61daa86.
 
-**Čo výsledok ešte NEZNAMENÁ:** simulácia končí po dokončení kapitol (508–1 279 s), nejde o súvislý 30-minútový test. Dokončenie kapitol neznamená, že je vyvážené hodnotenie alebo ekonomika. V niektorých behoch bolo konečné hodnotenie len 4,05–4,40. Automatizovaný hráč nie je testom kvality hostí/personálu. Mock Co-op nie je dôkazom reálneho spojenia dvoch Android zariadení.
+**Obmedzenia dôkazov:** simulácia pokrýva 6 svetov a 3 seedy, nie všetky možné herné situácie. Automatizovaný hráč nie je testom kvality rozhodovania hostí/personálu. Mock Co-op nie je dôkazom reálneho spojenia dvoch Android zariadení.
 
 ## P0 — blokuje dokončenie hry
 
 ### 1. Ekonomika a účtovanie
 
 - [ ] Zmapovať všetky príjmy a náklady: izby, služby, vstupy, mzdy, údržba, energie, udalosti, odmeny, investície a Prestige.
-- [x] **Opravené nezaplatené účty.** Celá faktúra sa zaúčtuje; nezaplatená časť zostáva ako záväzok a automaticky sa spláca z budúcej hotovosti. Zrušený starý limit úhrady 18 %. Pridané testy čiastočnej úhrady, neskoršieho splatenia, starých save dát a okamžitých výdavkov. CI kontrola a E2E prešli; čaká sa na nový 30-minútový balančný audit.
+- [x] **Opravené nezaplatené účty.** Celá faktúra sa zaúčtuje; nezaplatená časť zostáva ako záväzok a automaticky sa spláca z budúcej hotovosti. Zrušený starý limit úhrady 18 %. Pridané testy čiastočnej úhrady, neskoršieho splatenia, starých save dát a okamžitých výdavkov. CI kontrola a E2E prešli; plný 30-minútový audit potvrdil nulové záväzky vo všetkých 18 behoch.
 - [ ] Zosúladiť hotovosť, príjmy, výdavky, investície, prevádzkový zisk a čistý výsledok. Každý pohyb peňazí musí mať dohľadateľný dôvod.
-- [x] Opravený nesúlad režijných nákladov: prevádzkový výsledok vylučoval jednorazové eventové odmeny, ale 10 % režijný náklad sa počítal aj z nich. Režijný náklad sa teraz odvodzuje len od prevádzkových príjmov; pridaný regresný test. CI a E2E na commite `6aea453` prešli. Nový plný 1 800-sekundový audit ešte overuje, či tým zmizli záporné výsledky Safari.
+- [x] Opravený nesúlad režijných nákladov: prevádzkový výsledok vylučoval jednorazové eventové odmeny, ale 10 % režijný náklad sa počítal aj z nich. Režijný náklad sa teraz odvodzuje len od prevádzkových príjmov; pridaný regresný test. CI a E2E na commite `6aea453` prešli. Plný 1 800-sekundový audit: prevádzkový výsledok kladný vo všetkých 18 behoch; Safari seed 2026 však má vážny prepad hodnotenia, ktorý sa rieši samostatne.
 - [ ] Rozhodnúť a zjednotiť význam rozpočtu hosťa `prof.b`: dnes ovplyvňuje platobný násobiteľ, ale nie je skutočným limitom výdavkov na služby.
 - [x] Pridané regresné testy na nedostatok hotovosti, nezaplatené účty, neskoršie splatenie, staré save dáta, okamžité výdavky a oddelenie eventových odmien od prevádzkového overheadu.
 
@@ -48,7 +51,7 @@ Rozsah: existujúcich 6 svetov, budovy a služby, hostia a personál, ekonomika,
 - [ ] Testovať fronty, čakanie, odmietnutie služby, platby, spokojnosť, odchod a uvoľnenie rezervácií.
 - [ ] Pre každú rolu personálu otestovať výber úlohy, prioritu, navigáciu, rezerváciu, dokončenie/zrušenie, energiu a prestávky.
 - [ ] Overiť, že rezervácie sa uvoľnia pri zrušení úlohy, odchode NPC alebo nedostupnej trase.
-- [ ] Oddeliť chyby automatizovaného hráča od chýb NPC; vyriešiť 18 zaznamenaných zaseknutí podľa úloh, najmä odpad, stavbu a obsluhu služby.
+- [ ] Oddeliť chyby automatizovaného hráča od chýb NPC; vyriešiť 31 zaznamenaných zaseknutí podľa úloh. Priorita: odpad, stavba, upratovanie, kufor a obsluha služby.
 - [ ] Spustiť dlhé simulácie s plným hotelom a zaznamenať nekonečné slučky, hromadenie NPC a úlohy, ktoré sa nikdy nedokončia.
 
 **Hotovo, keď:** hlavné správanie každej roly má test a dlhé simulácie neukazujú opakované zaseknutia ani neukončené úlohy.
