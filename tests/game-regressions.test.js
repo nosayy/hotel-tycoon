@@ -337,9 +337,10 @@ test("pool rescue incidents target pool guests and belong to the lifeguard", () 
   const run = createGame();
   assert.equal(run(`(() => {
     G.gs = [{ id: "pool_guest", mode: "pool", x: 342, y: 228 }];
-    const spot = getEventTargetSpot({ type: "pool_rescue", guestId: "pool_guest" });
-    return spot.join(",");
-  })()`), "342,228");
+    const event = { type: "pool_rescue", guestId: "pool_guest" };
+    const spot = getEventTargetSpot(event);
+    return spot.join(",") + ":" + getRepairCostForEvent(event);
+  })()`), "342,228:0");
 
   const events = fs.readFileSync(path.join(__dirname, "..", "js", "events.js"), "utf8");
   const staff = fs.readFileSync(path.join(__dirname, "..", "js", "sim-staff.js"), "utf8");
