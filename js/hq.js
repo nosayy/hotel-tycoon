@@ -237,7 +237,7 @@ function hqRenderCoop(content, worlds){
   }
 
   const assignedWorlds = G.S.hq && Array.isArray(G.S.hq.coopBranches) ? G.S.hq.coopBranches : [];
-  const currentWorldId = role === 'guest'
+  const currentWorldId = net && Array.isArray(assignedWorlds)
     ? Number(assignedWorlds[myId]) || 0
     : (Number(G.S.worldId) || 0);
   const currentSummary = hqSummary(currentWorldId);
