@@ -619,15 +619,23 @@ test("wedding event diagnostics count attempts blocked before the event unlocks"
   assert.equal(run("G.dynEv.weddingDiagnostics.offered"), 0);
 });
 
-test("weddings adapt to one free room and remain blocked during bus unloading or long queues", () => {
+test("weddings can queue guests without free rooms but respect reception and bus limits", () => {
   const run = createGame();
-  assert.equal(run("canStartWedding(3, 4, 'idle')"), true);
-  assert.equal(run("canStartWedding(2, 4, 'leave')"), true);
-  assert.equal(run("canStartWedding(1, 4, 'idle')"), true);
-  assert.equal(run("canStartWedding(0, 0, 'idle')"), false);
-  assert.equal(run("canStartWedding(2, 4, 'arrive')"), false);
-  assert.equal(run("canStartWedding(2, 4, 'drop')"), false);
-  assert.equal(run("canStartWedding(2, 5, 'idle')"), false);
+  assert.equal(run("canStartWedding(4, 'idle')"), true);
+  assert.equal(run("canStartWedding(4, 'leave')"), true);
+  assert.equal(run("canStartWedding(4, 'arrive')"), false);
+  assert.equal(run("canStartWedding(4, 'drop')"), false);
+  assert.equal(run("canStartWedding(5, 'idle')"), false);
+});
+
+test("wedding guests can enter the reception queue while every room is occupied", () => {
+  const run = createGame();
+  assert.equal(run(`(() => {
+    G.rooms.forEach(room => { room.st = 1; });
+    const spawned = spawnGuestAtEntrance(true, false, 0, false);
+    const guest = G.gs[G.gs.length - 1];
+    return [spawned, pickBestFreeRoomForGuest(guest), guest.mode, G.q.length].join(':');
+  })()`), "true:-1:q:1");
 });
 
 test("wedding guests count a completed room stay once even without an attraction visit", () => {
@@ -654,8 +662,8 @@ test("wedding room checkout records attendance", () => {
     "wedding attendance must be recorded before an optional post-checkout attraction");
   const eventsSource = fs.readFileSync(path.join(__dirname, "..", "js", "events.js"), "utf8");
   assert.match(eventsSource, /type: 'wedding', batchId, total: cnt, served: 0, rem: 180, max: 180/);
-  assert.match(eventsSource, /canStartWedding\(weddingFreeRooms, weddingQueueLength, weddingBusState\)/, "wedding eligibility must use the shared capacity and bus-state gate");
-  assert.match(eventsSource, /k < Math\.min\(3, weddingFreeRooms\)/, "wedding batch size must not exceed free room capacity");
+  assert.match(eventsSource, /canStartWedding(weddingQueueLength, weddingBusState)/, "wedding eligibility must use the shared capacity and bus-state gate");
+  assert.match(eventsSource, /k < Math.min(3, Math.max(2, weddingFreeRooms))/, "wedding batch size must not exceed free room capacity");
 });
 
 test("incomplete wedding fails instead of paying a success reward", () => {

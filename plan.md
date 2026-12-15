@@ -620,3 +620,13 @@ Pracuje sa po ucelených herných blokoch. Každý blok musí priniesť viditeľ
 - [x] Kapacitná brána znížená na minimálne 1 voľnú izbu; počet svadobných hostí sa už aj predtým bezpečne prispôsoboval dostupným izbám cez `Math.min(3, weddingFreeRooms)`. Fronta najviac 4 a zákaz počas vykladania autobusu zostávajú zachované.
 - [x] Regresný test pokrýva 1 voľnú izbu, nulovú kapacitu, limit fronty a stavy príchodu/vykladania autobusu.
 - [ ] Po commite overiť CI, rýchly audit všetkých 6 svetov a následne opakovať kompletný 18-scenárový audit. Opravu zatiaľ nepovažovať za potvrdenú, kým report neukáže oprávnenosť, výber a spustenie svadieb.
+
+
+### Svadobná skupina pri plne obsadenom hoteli — 15. 12. 2026
+
+- [x] Rýchly audit po prvej úprave potvrdil, že ani minimálne 1 voľná izba nestačí: v rozhodujúcich kontrolách zostávali izby obsadené. V šiestich svetoch bolo stále 0 oprávnených svadieb.
+- [x] Overený tok recepcie: `spawnGuestAtEntrance` môže bezpečne zaradiť hosťa do fronty aj bez voľnej izby; check-in sa vykoná až po uvoľnení izby. Fronta má limit 8 hostí.
+- [x] Svadba už nevyžaduje okamžite voľnú izbu. Pri frontovej dĺžke najviac 4 a mimo vykladania autobusu môže udalosť vytvoriť skupinu 2–3 hostí, ktorí počkajú na check-in. Tým sa neobchádza kapacita hotela.
+- [x] Diagnostika rozlišuje stav `waitingForRooms` od skutočného blokovania; nedostatok voľných izieb už nie je dôvodom na zablokovanie udalosti.
+- [x] Regresný test overuje, že hosť môže vstúpiť do recepčnej fronty aj pri plne obsadených izbách.
+- [ ] Čaká na CI, rýchly šesťsvetový audit a následný kompletný 18-scenárový audit. Úspech svadieb bude potvrdený až podľa `selected`, `spawnedGuests` a `started`.

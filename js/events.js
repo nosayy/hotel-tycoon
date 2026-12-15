@@ -15,7 +15,7 @@ function ensureDynEvents(){
   if(!Number.isFinite(G.dynEv.failureCount)) G.dynEv.failureCount = 0;
   if(!G.dynEv.weddingDiagnostics || typeof G.dynEv.weddingDiagnostics !== 'object'){
     G.dynEv.weddingDiagnostics = {
-      checks: 0, blockedByBuild: 0, blockedByRooms: 0, blockedByQueue: 0,
+      checks: 0, blockedByBuild: 0, waitingForRooms: 0, blockedByQueue: 0,
       blockedByBus: 0, eligible: 0, offered: 0, selected: 0,
       spawnAttempts: 0, spawnedGuests: 0, started: 0
     };
@@ -157,10 +157,10 @@ function failDynamicEvent(ev){
   d.active = null;
 }
 
-function canStartWedding(freeRooms, queueLength, busState){
-  // One free room is enough to host a small wedding; the guest batch scales to available capacity.
+function canStartWedding(queueLength, busState){
+  // Wedding guests may wait in the reception queue until a room becomes available.
   // Bus guests may remain in the hotel; only block while the bus is unloading.
-  return freeRooms >= 1 && queueLength <= 4 && busState !== 'arrive' && busState !== 'drop';
+  return queueLength <= 4 && busState !== 'arrive' && busState !== 'drop';
 }
 
 function triggerDynamicEvent(forcedType, debugRequest = false){
@@ -183,10 +183,10 @@ function triggerDynamicEvent(forcedType, debugRequest = false){
   const weddingQueueLength = G.q.length;
   const weddingBusState = G.bus ? G.bus.state : 'idle';
   if(built >= 3){
-    if(weddingFreeRooms < 1) weddingDiagnostics.blockedByRooms++;
+    if(weddingFreeRooms === 0) weddingDiagnostics.waitingForRooms++;
     if(weddingQueueLength > 4) weddingDiagnostics.blockedByQueue++;
     if(weddingBusState === 'arrive' || weddingBusState === 'drop') weddingDiagnostics.blockedByBus++;
-    if(canStartWedding(weddingFreeRooms, weddingQueueLength, weddingBusState)){
+    if(canStartWedding(weddingQueueLength, weddingBusState)){
       weddingDiagnostics.eligible++;
       weddingDiagnostics.offered++;
       pool.push('wedding');
@@ -232,7 +232,7 @@ function triggerDynamicEvent(forcedType, debugRequest = false){
   }else if(pick === 'wedding'){
     const batchId = nid++;
     let cnt = 0;
-    for(let k = 0; k < Math.min(3, weddingFreeRooms); k++){
+    for(let k = 0; k < Math.min(3, Math.max(2, weddingFreeRooms)); k++){
       weddingDiagnostics.spawnAttempts++;
       if(spawnGuestAtEntrance(true, false, 0, false)){
         weddingDiagnostics.spawnedGuests++;
