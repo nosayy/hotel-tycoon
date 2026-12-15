@@ -167,7 +167,30 @@ test("corridor navigation edges avoid the active collision geometry", () => {
     });
     return bad;
   })()`);
-  assert.deepEqual(blocked, []);
+  assert.equal(JSON.stringify(blocked), '[]');
+});
+
+test("guest activity choices prioritize unmet needs and reduce repetitive visits", () => {
+  const run = createGame();
+  const result = JSON.parse(run(`(() => {
+    const guest = { prof: createGuestProfile({}) };
+    guest.prof.sat = { c: 20, k: 80, s: 80, f: 20, p: 80 };
+    const funUrgent = getGuestActivityNeedMult(guest, 'cinema');
+    const cleanUrgent = getGuestActivityNeedMult(guest, 'wc');
+    guest.prof.sat.f = 95;
+    guest.prof.sat.c = 95;
+    const funSatisfied = getGuestActivityNeedMult(guest, 'cinema');
+    const cleanSatisfied = getGuestActivityNeedMult(guest, 'wc');
+    guest.activityHistory = { cinema: 3 };
+    const repeated = getGuestActivityNeedMult(guest, 'cinema');
+    guest.lastActivity = 'cinema';
+    const consecutive = getGuestActivityNeedMult(guest, 'cinema');
+    return JSON.stringify({ funUrgent, cleanUrgent, funSatisfied, cleanSatisfied, repeated, consecutive });
+  })()`));
+  assert.ok(result.funUrgent > result.funSatisfied);
+  assert.ok(result.cleanUrgent > result.cleanSatisfied);
+  assert.ok(result.repeated < result.funSatisfied);
+  assert.ok(result.consecutive < result.repeated);
 });
 
 test("incomplete wedding fails instead of paying a success reward", () => {
