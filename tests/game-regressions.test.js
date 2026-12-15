@@ -1075,6 +1075,15 @@ test("automatic maid zones distribute work by specialization", () => {
   });
 });
 
+test("maid staff panel inherits the automatic zone setting for every worker", () => {
+  const run = createGame();
+  assert.equal(run(`(() => {
+    G.S.staffCfg.zones.mai_0 = 'auto';
+    G.S.staff.mai = 3;
+    return [getMaidZoneSetting(0), getMaidZoneSetting(1), getMaidZoneSetting(2)].join('|');
+  })()`), "auto|auto|auto");
+});
+
 test("staff activity labels are translated in all supported languages", () => {
   const run = createGame();
   assert.equal(run(`['en','cz','ru'].every(lang =>
