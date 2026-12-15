@@ -509,3 +509,7 @@ Pracuje sa po ucelených herných blokoch. Každý blok musí priniesť viditeľ
 
 - [x] Opravený názov v balančnom reporte: staré pole `staffMeta.tasks` sa zvyšuje pri pridelení XP, nie výhradne pri dokončení úlohy. Report ho preto už neoznačuje ako počet dokončených úloh ani z neho nepočíta úlohy za minútu; uvádza ho iba ako `xpAwards`.
 - [ ] Samostatné počítadlá skutočne dokončených úloh podľa roly doplniť až pri jednotlivých potvrdených bodoch dokončenia práce, nie cez všeobecnú funkciu XP.
+
+
+- [x] Spresnené odovzdávanie núdzových udalostí automatickým hráčom: udalosť sa prenechá iba najatému pracovníkovi, ktorý je v simulácii skutočne dostupný (nie na prestávke ani so zablokovanou navigáciou). Bezpečnostný pracovník sa nepovažuje za dostupného na požiar, ak práve naháňa zlodeja.
+- [x] Rozšírené regresné testy dostupnosti personálu a núdzového fallbacku automatického hráča.
