@@ -615,6 +615,13 @@ test("co-op host skips snapshots when the data channel is congested", () => {
   assert.equal(run("shouldSendCoopState(974, 900)"), false);
   assert.equal(
     run(`(() => {
+    conn.dataChannel.bufferedAmount = 12 * 1024 + 1;
+    return shouldSendCoopState(1400, 900);
+  })()`),
+    true,
+  );
+  assert.equal(
+    run(`(() => {
     conn.dataChannel.bufferedAmount = 6 * 1024 + 1;
     return shouldSendCoopState(1200, 900);
   })()`),
@@ -623,7 +630,7 @@ test("co-op host skips snapshots when the data channel is congested", () => {
   assert.equal(
     run(`(() => {
     conn.dataChannel.bufferedAmount = 12 * 1024 + 1;
-    return shouldSendCoopState(1400, 900);
+    return shouldSendCoopState(1299, 900);
   })()`),
     false,
   );
