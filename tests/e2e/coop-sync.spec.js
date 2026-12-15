@@ -165,3 +165,87 @@ test("co-op routes reception check-in and luggage prompts to the guest and appli
   }
 });
 
+test("co-op guest actions update shared pricing, staff settings, role and HQ branch resources", async ({ browser }) => {
+  const hostContext = await browser.newContext();
+  const clientContext = await browser.newContext();
+  const host = await hostContext.newPage();
+  const client = await clientContext.newPage();
+
+  try {
+    await host.goto("/?mocknet=1");
+    await host.locator("#bh").click();
+    await expect(host.locator("#bs")).toBeVisible();
+    const roomCode = (await host.locator("#msg").textContent()).match(/\\b\\d{8}\\b/)?.[0];
+    expect(roomCode).toBeTruthy();
+    await host.locator("#bs").click();
+    await expect(host.locator("#menu")).toBeHidden();
+
+    await client.goto("/?mocknet=1");
+    await client.locator("#code").fill(roomCode);
+    await client.locator("#bj").click();
+    await expect(client.locator("#st")).toContainText("Co-op", { timeout: 5000 });
+
+    await host.evaluate(() => {
+      G.S.unlockedWorlds[0] = 1;
+      G.S.unlockedWorlds[1] = 1;
+      G.S.hq.coopBranches = [0, 0];
+      getWorldState(1).resource = 25;
+      G.S.staffCfg = makeDefaultStaffCfg();
+      G.S.prices = makeDefaultPrices();
+      G.S.achievements.unlocked.first_10k = true;
+    });
+
+    await client.evaluate(() => {
+      setPrice("roomStd", "lux");
+      setShift("intense");
+      setStaffZone("mai_0", "rooms");
+      toggleAutoBreak();
+      cycleCoopRole();
+      hqAssignBranch(1, 1);
+      claimAchievement("first_10k");
+    });
+
+    await expect.poll(() => host.evaluate(() => ({
+      price: G.S.prices.roomStd,
+      shift: G.S.staffCfg.shift,
+      zone: G.S.staffCfg.zones.mai_0,
+      autoBreak: G.S.staffCfg.autoBreak,
+      role: G.S.coopRoles[1],
+      branch: G.S.hq.coopBranches[1],
+      achievementClaimed: !!G.S.achievements.claimed.first_10k
+    }))).toEqual({
+      price: "lux",
+      shift: "intense",
+      zone: "rooms",
+      autoBreak: false,
+      role: "front",
+      branch: 1,
+      achievementClaimed: true
+    });
+
+    await client.evaluate(() => hqTransferResource(0, 3));
+    await expect.poll(() => host.evaluate(() => ({
+      source: Math.floor(G.S.worlds[1].resource),
+      imported: G.S.worlds[0].imports[WORLD_DEFS[1].resource.id] || 0
+    }))).toEqual({ source: 22, imported: 3 });
+
+    await expect.poll(() => client.evaluate(() => ({
+      price: G.S.prices.roomStd,
+      shift: G.S.staffCfg.shift,
+      zone: G.S.staffCfg.zones.mai_0,
+      role: G.S.coopRoles[1],
+      branch: G.S.hq.coopBranches[1],
+      imported: G.S.worlds[0].imports[WORLD_DEFS[1].resource.id] || 0
+    }))).toEqual({
+      price: "lux",
+      shift: "intense",
+      zone: "rooms",
+      role: "front",
+      branch: 1,
+      imported: 3
+    });
+  } finally {
+    await Promise.all([hostContext.close(), clientContext.close()]);
+  }
+});
+
