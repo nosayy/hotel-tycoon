@@ -129,6 +129,30 @@ test("guest stay has a hard activity limit", () => {
   })()`), "false:0:1:leave");
 });
 
+test("reception timeout diagnostics distinguish room capacity from desk availability", () => {
+  const run = createGame();
+  const result = run(`(() => {
+    G.q = [10, 11];
+    G.gs = [{ id: 10, mode: 'q' }, { id: 11, mode: 'q' }];
+    G.npc = [{ k: 'rec', x: 545, y: 845, navBlocked: false }];
+    G.rooms.forEach(room => { room.st = 1; });
+    G.rooms[0].st = 0;
+    recordReceptionTimeoutDiagnostics(G.gs[1]);
+    G.rooms[0].st = 2;
+    recordReceptionTimeoutDiagnostics(G.gs[0]);
+    return JSON.stringify(G.receptionTimeoutStats);
+  })()`);
+  const stats = JSON.parse(result);
+  assert.equal(stats.timeouts, 2);
+  assert.equal(stats.withFreeRoom, 1);
+  assert.equal(stats.withoutFreeRoom, 1);
+  assert.equal(stats.queueLengthTotal, 4);
+  assert.equal(stats.queuePositionTotal, 1);
+  assert.equal(stats.receptionistsTotal, 2);
+  assert.equal(stats.receptionistsAtDeskTotal, 2);
+  assert.equal(stats.receptionistsBlockedTotal, 0);
+});
+
 test("guest journey outcomes are aggregated once at finalization", () => {
   const run = createGame();
   const result = run(`(() => {

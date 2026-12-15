@@ -31,6 +31,10 @@ test('balance report continues after the final chapter to complete its requested
   assert.ok(journey.activityCompletionPct >= 0 && journey.activityCompletionPct <= 100);
   assert.ok(journey.averageStaySeconds > 0, "guest stay duration must be measured");
   assert.equal(Object.values(journey.departureReasons).reduce((sum, count) => sum + count, 0), journey.stays);
+  const reception = row.finalState.receptionTimeouts;
+  assert.equal(reception.timeouts || 0, journey.departureReasons['dlhé čakanie na recepcii'] || 0);
+  assert.equal((reception.withFreeRoom || 0) + (reception.withoutFreeRoom || 0), reception.timeouts || 0);
+  assert.ok(reception.averageQueueLength >= 0);
   assert.ok(row.completedSeconds > 0 && row.completedSeconds < 1800,
     JSON.stringify({ completedSeconds: row.completedSeconds, chapterTimes: row.chapterTimes,
       chapter: row.finalState.chapter, progress: row.finalState.progress, built: row.finalState.built,

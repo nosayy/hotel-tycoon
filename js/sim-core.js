@@ -348,6 +348,7 @@ function sim(dt){
           g.mode = 'leave'; g.navKey = ''; g.wps = []; G.q = G.q.filter(i => i !== g.id);
         }
       }else if(!g.vip && g.wt > getGuestPatienceLimit(g)){
+        recordReceptionTimeoutDiagnostics(g);
         adjGuestSat(g, 's', -55);
         finishGuestSatisfaction(g, 'dlhé čakanie na recepcii');
         G.q = G.q.filter(i => i !== g.id);

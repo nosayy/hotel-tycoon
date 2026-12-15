@@ -740,6 +740,13 @@ Toto je záväzný postup pre ďalší vývoj Hotel Tycoon. Priorita je dokončo
 - [x] Úloha uzavretá. Obmedzenie merania: započítava iba hostí, ktorí majú vytvorený objekt journey; nejde o meranie dĺžky pobytu. Herné pravdepodobnosti ani pravidlá výberu sa nemenili.
 
 
+### Diagnostika odchodov z recepcie — 15. 12. 2026
+
+- [ ] Zmerať pri každom odchode z radu počet voľných, obsadených a špinavých izieb, dĺžku fronty, pozíciu hosťa a dostupnosť recepčnej.
+- [ ] Rozlíšiť odchod pri nulovej kapacite izieb od odchodu napriek voľnej izbe a prítomnej recepčnej.
+- [ ] Auditovať šesť svetov; podľa dát vybrať jednu príčinu a až potom navrhovať zmenu správania.
+- [ ] Zmena je iba diagnostická; nemení odbavovanie hostí, časy, kapacitu ani ekonomiku.
+
 ### Meranie dĺžky pobytu a dôvodov odchodu — 15. 12. 2026
 
 - [x] Každý nový hosť dostane runtime čas začiatku pobytu z herných hodín; save formát sa nemení.

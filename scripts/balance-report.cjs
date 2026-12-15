@@ -49,6 +49,23 @@ function runScenario(worldId, seed, seconds){
       chapter: getCurrentChapter().id, progress: getChapterObjectiveProgress(),
       ratingSamples: samples, ratingSampleAverage: average(samples), targetRating,
       activeGuests: guestAverages.length, guestSatisfactionAverage: average(guestAverages),
+      receptionTimeouts: (() => {
+        const stats = G.receptionTimeoutStats || {};
+        const timeouts = Number(stats.timeouts) || 0;
+        const average = key => timeouts ? Math.round((Number(stats[key]) || 0) / timeouts * 100) / 100 : 0;
+        return {
+          ...stats,
+          averageQueueLength: average('queueLengthTotal'),
+          averageQueuePosition: average('queuePositionTotal'),
+          averageFreeRooms: average('freeRoomsTotal'),
+          averageOccupiedRooms: average('occupiedRoomsTotal'),
+          averageDirtyRooms: average('dirtyRoomsTotal'),
+          averageReceptionists: average('receptionistsTotal'),
+          averageReceptionistsAtDesk: average('receptionistsAtDeskTotal'),
+          averageReceptionistsBlocked: average('receptionistsBlockedTotal'),
+          withFreeRoomPct: timeouts ? Math.round((Number(stats.withFreeRoom) || 0) / timeouts * 1000) / 10 : 0
+        };
+      })(),
       guestJourney: (() => {
         const stats = G.guestJourneyStats || {
           stays: 0, selectedActivities: 0, completedActivities: 0,

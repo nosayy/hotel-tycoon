@@ -9,6 +9,37 @@ const hasValidWaitingGuest = () => !!getFrontReadyGuest();
 const hasFreeBuiltRoom = () => !!G && G.rooms.some((r, i) => i < nrooms() && r.st === 0);
 const hasDirtyBuiltRoom = () => !!G && G.rooms.some((r, i) => i < nrooms() && r.st === 2);
 
+// Capture the actual hotel capacity and desk state when a guest abandons the
+// reception queue. This is diagnostic only; it never changes queue behavior.
+function recordReceptionTimeoutDiagnostics(g){
+  if(!G || !g) return;
+  const rooms = (G.rooms || []).slice(0, nrooms());
+  const freeRooms = rooms.filter(room => room.st === 0).length;
+  const occupiedRooms = rooms.filter(room => room.st === 1).length;
+  const dirtyRooms = rooms.filter(room => room.st === 2).length;
+  const receptionists = (G.npc || []).filter(worker => worker && worker.k === 'rec');
+  const atDesk = receptionists.filter(worker => Math.hypot((worker.x || 0) - 545, (worker.y || 0) - 845) <= 55).length;
+  const blocked = receptionists.filter(worker => !!worker.navBlocked).length;
+  const position = Math.max(0, (G.q || []).indexOf(g.id));
+  const stats = G.receptionTimeoutStats || (G.receptionTimeoutStats = {
+    timeouts: 0, withFreeRoom: 0, withoutFreeRoom: 0,
+    queueLengthTotal: 0, queuePositionTotal: 0,
+    freeRoomsTotal: 0, occupiedRoomsTotal: 0, dirtyRoomsTotal: 0,
+    receptionistsTotal: 0, receptionistsAtDeskTotal: 0, receptionistsBlockedTotal: 0
+  });
+  stats.timeouts++;
+  if(freeRooms > 0) stats.withFreeRoom++;
+  else stats.withoutFreeRoom++;
+  stats.queueLengthTotal += (G.q || []).length;
+  stats.queuePositionTotal += position;
+  stats.freeRoomsTotal += freeRooms;
+  stats.occupiedRoomsTotal += occupiedRooms;
+  stats.dirtyRoomsTotal += dirtyRooms;
+  stats.receptionistsTotal += receptionists.length;
+  stats.receptionistsAtDeskTotal += atDesk;
+  stats.receptionistsBlockedTotal += blocked;
+}
+
 function pickBestFreeRoomForGuest(g){
   const prof = ensureGuestProfile(g);
   const rl = curRl();
