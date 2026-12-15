@@ -1256,6 +1256,35 @@ test("co-op guest retry stops after the bounded retry count", () => {
   );
 });
 
+test("co-op retries a room that is still registering with bounded backoff", () => {
+  const run = createGame();
+  assert.equal(
+    run(`(() => {
+      role = 'guest'; autoRetry = true; connecting = false; conn = null;
+      coopRetryCount = 1; lastTry = 10000;
+      const first = scheduleUnavailableRoomRetry(10000);
+      const firstWait = [shouldRetryCoop(10999), shouldRetryCoop(11000)];
+      coopRetryCount = 2; lastTry = 20000;
+      scheduleUnavailableRoomRetry(20000);
+      const secondWait = [shouldRetryCoop(21999), shouldRetryCoop(22000)];
+      return JSON.stringify({first, firstWait, secondWait});
+    })()`),
+    JSON.stringify({first:true, firstWait:[false,true], secondWait:[false,true]}),
+  );
+});
+
+test("co-op stops retrying after the global attempt limit with a clear status", () => {
+  const run = createGame();
+  assert.equal(
+    run(`(() => {
+      role = 'guest'; autoRetry = true; coopRetryCount = COOP_MAX_RETRIES;
+      const retry = scheduleUnavailableRoomRetry(50000);
+      return [retry, autoRetry, document.getElementById('msg').textContent.includes('Skontroluj kód')];
+    })()`),
+    "false,false,true",
+  );
+});
+
 test("saving reports success and storage failures", () => {
   const run = createGame();
   assert.equal(run(`role = 'solo'; G.S.money = 42; save()`), true);
