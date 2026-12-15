@@ -231,6 +231,23 @@ test("staff AI balances task value, urgency, and travel distance", () => {
   );
 });
 
+test("waiter task scoring prioritizes guests near timeout without ignoring distance", () => {
+  const run = createGame();
+  assert.equal(
+    run(`(() => {
+      const tasks = [
+        { id: 'near', value: 100, urgency: 1 + Math.min(1.5, 1 / 20), target: { x: 10, y: 0 } },
+        { id: 'waiting', value: 100, urgency: 1 + Math.min(1.5, 30 / 20), target: { x: 100, y: 0 } }
+      ];
+      const first = chooseStaffTaskCandidate(tasks, 0, 0).id;
+      tasks[1].urgency = 1;
+      const second = chooseStaffTaskCandidate(tasks, 0, 0).id;
+      return first + ':' + second;
+    })()`),
+    "waiting:near",
+  );
+});
+
 test("guest activity choices prioritize unmet needs and reduce repetitive visits", () => {
   const run = createGame();
   const result = JSON.parse(run(`(() => {
