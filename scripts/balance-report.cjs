@@ -30,7 +30,12 @@ function runScenario(worldId, seed, seconds){
     if(row.chapter) chapterTimes.push({ chapter: row.chapter, seconds: elapsed });
     if(firstProfitSeconds === null && row.operatingProfit > 0) firstProfitSeconds = elapsed;
     if(elapsed <= 300) minOperatingProfitFirst300 = Math.min(minOperatingProfitFirst300, row.operatingProfit);
-    if(elapsed === 300) at300 = { operatingProfit: row.operatingProfit, cashFlow: row.cashFlow, cash: Math.round(row.cash), investments: row.investments, built: row.built };
+    if(elapsed === 300) at300 = {
+      operatingProfit: row.operatingProfit, cashFlow: row.cashFlow,
+      cash: Math.round(row.cash), investments: row.investments, built: row.built,
+      totalIn: row.totalIn, totalOut: row.totalOut, paidOut: row.paidOut,
+      outstandingBills: row.outstandingBills
+    };
     if(elapsed >= 300 && chapterTimes.length === row.allChapters){ actualSeconds = elapsed; break; }
   }
   const summary = JSON.parse(game.run('JSON.stringify(getEcoTotals())'));
@@ -50,7 +55,12 @@ function runScenario(worldId, seed, seconds){
       frozenPipes: !!(ws.env && ws.env.frozenPipes),
       heatLevel: ws.env && ws.env.heatLevel,
       powerOut: typeof isPowerOut === 'function' ? !!isPowerOut() : null,
-      waterOut: typeof isWaterOut === 'function' ? !!isWaterOut() : null
+      waterOut: typeof isWaterOut === 'function' ? !!isWaterOut() : null,
+      incomeBreakdown: { ...G.S.eco.income },
+      expenseBreakdown: { ...G.S.eco.expense },
+      paidExpenseBreakdown: { ...G.S.eco.paidExpense },
+      liabilities: { ...G.S.eco.liabilities },
+      eventCosts: G.S.eco.eventCosts || 0
     };
   })())`));
   return { worldId, seed, initialCash, seconds: actualSeconds, limitSeconds: seconds, firstProfitSeconds, at300, minOperatingProfitFirst300,
