@@ -126,6 +126,28 @@ test("corridor pathfinding does not invent a route across disconnected nodes", (
   })()`), 0);
 });
 
+test("corridor navigation edges avoid the active collision geometry", () => {
+  const run = createGame();
+  const blocked = run(`(() => {
+    const OB = obs();
+    const bad = [];
+    NAV_EDGES.forEach(([a, b], edgeIndex) => {
+      const from = NAV_NODES[a], to = NAV_NODES[b];
+      const length = Math.hypot(to[0] - from[0], to[1] - from[1]);
+      const steps = Math.max(1, Math.ceil(length / 8));
+      for(let step = 0; step <= steps; step++) {
+        const t = step / steps;
+        if(!isFreePoint(from[0] + (to[0] - from[0]) * t, from[1] + (to[1] - from[1]) * t, OB, 8)) {
+          bad.push(edgeIndex);
+          break;
+        }
+      }
+    });
+    return bad;
+  })()`);
+  assert.deepEqual(blocked, []);
+});
+
 test("incomplete wedding fails instead of paying a success reward", () => {
   const run = createGame();
   run(`G.S.money = 0; G.S.rate = 3; G.gs = [];
