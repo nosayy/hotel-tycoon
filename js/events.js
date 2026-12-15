@@ -27,7 +27,7 @@ function getEventTargetSpot(ev){
   if(ev.type === 'blackout') return ELEC_BOX;
   if(ev.type === 'water') return WATER_VALVE;
   if(ev.type === 'fire') return FIRE_SPOT;
-  if(ev.type === 'medical'){
+  if(ev.type === 'medical' || ev.type === 'pool_rescue'){
     const g = G && G.gs ? G.gs.find(x => x.id === ev.guestId) : null;
     return g ? [g.x, g.y] : [ev.x || 580, ev.y || 960];
   }
@@ -44,6 +44,7 @@ function getEventBannerText(){
     if(ev.type === 'water') return t('🚰 PORUCHA VODY · {seconds}s', { seconds: rem });
     if(ev.type === 'fire') return t('🔥 POŽIAR PRI REŠTAURÁCII · {seconds}s', { seconds: rem });
     if(ev.type === 'medical') return t('🩺 HOSŤ POTREBUJE POMOC · {seconds}s', { seconds: rem });
+    if(ev.type === 'pool_rescue') return t('🛟 ZÁCHRANA PRI BAZÉNE · {seconds}s', { seconds: rem });
     if(ev.type === 'wedding') return t('💍 SVADBA ({served}/{total}) · {seconds}s', { served: ev.served || 0, total: ev.total || 3, seconds: rem });
   }
   if(d.weather > 0) return t('⛈️ BÚRKA (+45% VNÚTRI) · {seconds}s', { seconds: Math.ceil(d.weather) });
@@ -52,7 +53,7 @@ function getEventBannerText(){
 
 function getRepairCostForEvent(ev){
   if(!ev || !G) return 0;
-  const repairCosts = { blackout: 60, water: 55, fire: 100, medical: 45 };
+  const repairCosts = { blackout: 60, water: 55, fire: 100, medical: 45, pool_rescue: 0 };
   const repairBase = repairCosts[ev.type] || 220;
   return typeof getScaledFine === 'function'
     ? Math.min(Math.floor(G.S.money), getScaledFine(repairBase))
@@ -93,13 +94,15 @@ function completeDynamicEventSuccess(ev, px, py){
   if(ev.type === 'blackout') fx(sx, sy - 44, t('⚡ ELEKTRINA OPRAVENÁ! +${amount}', { amount: rew }));
   else if(ev.type === 'water') fx(sx, sy - 44, t('🚰 VODA OPRAVENÁ! +${amount}', { amount: rew }));
   else if(ev.type === 'fire') fx(sx, sy - 44, t('🔥 POŽIAR UHASENÝ! +${amount}', { amount: rew }));
-  else if(ev.type === 'medical'){
+  else if(ev.type === 'medical' || ev.type === 'pool_rescue'){
     const g = G.gs.find(x => x.id === ev.guestId);
     if(g){
       g.medLock = false;
       if(typeof adjGuestSat === 'function'){ adjGuestSat(g, 's', 25); adjGuestSat(g, 'c', 10); }
     }
-    fx(sx, sy - 44, t('🩺 HOSŤ ZACHRÁNENÝ! +${amount}', { amount: rew }));
+    fx(sx, sy - 44, ev.type === 'pool_rescue'
+      ? t('🛟 PLAVČÍK ZACHRÁNIL HOSŤA! +${amount}', { amount: rew })
+      : t('🩺 HOSŤ ZACHRÁNENÝ! +${amount}', { amount: rew }));
   }else if(ev.type === 'wedding'){
     fx(580, 910, t('💍 SVADBA ÚSPEŠNÁ! +${amount} & +⭐', { amount: rew }));
     burst(580, 930);
@@ -133,11 +136,11 @@ function failDynamicEvent(ev){
   d.failureByType[ev.type] = (d.failureByType[ev.type] || 0) + 1;
   snd('alarm');
 
-  if(ev.type === 'medical'){
+  if(ev.type === 'medical' || ev.type === 'pool_rescue'){
     const g = G.gs.find(x => x.id === ev.guestId);
     if(g){
       g.medLock = false;
-      if(typeof finishGuestSatisfaction === 'function') finishGuestSatisfaction(g, 'chýbajúca zdravotná pomoc');
+      if(typeof finishGuestSatisfaction === 'function') finishGuestSatisfaction(g, ev.type === 'pool_rescue' ? 'neúspešná záchrana pri bazéne' : 'chýbajúca zdravotná pomoc');
       G.q = G.q.filter(i => i !== g.id);
       g.mode = 'leave'; g.navKey = ''; g.wps = [];
     }
@@ -150,13 +153,14 @@ function triggerDynamicEvent(forcedType, debugRequest = false){
   const d = ensureDynEvents();
   const built = curBuilt();
   const forced = debugRequest && typeof debugEnabled === 'function' && debugEnabled()
-    && role !== 'guest' && ['blackout', 'water', 'fire', 'weather'].includes(forcedType);
+    && role !== 'guest' && ['blackout', 'water', 'fire', 'weather', 'pool_rescue'].includes(forcedType);
   if(built < 1 && !forced) return;
 
   const pool = [];
   if(built >= 1) pool.push('water');
   if(built >= 2) pool.push('blackout');
   if(built >= 2 && G.gs.some(g => g.mode !== 'leave' && !g.vip)) pool.push('medical');
+  if(built >= 2 && hasT('pool') && (G.S.staff.lif || 0) > 0 && G.gs.some(g => g.mode === 'pool' && !g.medLock)) pool.push('pool_rescue');
   if(hasT('rest') || built >= 3) pool.push('fire');
   if(built >= 3 && nrooms() >= 2 && G.q.length <= 4 && (!G.bus || !G.bus.active)) pool.push('wedding');
   if(built >= 4 && G.q.length <= 5) pool.push('celebrity');
@@ -180,6 +184,12 @@ function triggerDynamicEvent(forcedType, debugRequest = false){
     cand.medLock = true;
     d.active = { type: 'medical', rem: 36, max: 36, guestId: cand.id, x: cand.x, y: cand.y, prog: 0, reward: 180, fine: 90, repGain: 0.12, repLoss: 0.16 };
     snd('alarm'); fx(cand.x, cand.y - 45, '🩺 HOSŤ POTREBUJE POMOC!');
+  }else if(pick === 'pool_rescue'){
+    const cand = G.gs.find(g => g.mode === 'pool' && !g.medLock);
+    if(!cand) return;
+    cand.medLock = true;
+    d.active = { type: 'pool_rescue', rem: 28, max: 28, guestId: cand.id, x: cand.x, y: cand.y, prog: 0, reward: 150, fine: 85, repGain: 0.12, repLoss: 0.18 };
+    snd('alarm'); vibe([80, 40, 80]); fx(cand.x, cand.y - 45, '🛟 HOSŤ V NEBEZPEČENSTVE! PLAVČÍK!');
   }else if(pick === 'celebrity'){
     if(spawnGuestAtEntrance(true, false, 0, false)){
       const g = G.gs[G.gs.length - 1];
@@ -221,7 +231,7 @@ function tryPlayerHandleEvent(p, dt){
   const d = G && G.dynEv;
   if(!d || !d.active || !p) return false;
   const ev = d.active;
-  if(!['blackout', 'water', 'fire', 'medical'].includes(ev.type)) return false;
+  if(!['blackout', 'water', 'fire', 'medical', 'pool_rescue'].includes(ev.type)) return false;
   const spot = getEventTargetSpot(ev);
   if(!spot) return false;
 
@@ -249,7 +259,7 @@ function updateDynamicEvents(dt){
   if(d.active){
     const ev = d.active;
     ev.rem -= dt;
-    if(ev.type === 'medical'){
+    if(ev.type === 'medical' || ev.type === 'pool_rescue'){
       const g = G.gs.find(x => x.id === ev.guestId);
       if(!g){ d.active = null; return; }
       ev.x = g.x; ev.y = g.y;
