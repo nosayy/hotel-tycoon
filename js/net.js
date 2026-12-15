@@ -12,7 +12,7 @@ const COOP_PROBE_INTERVAL = 2000;
 const COOP_RETRY_INTERVAL = 4500;
 const COOP_MAX_RETRIES = 12;
 const ROOM_CODE_LENGTH = 8;
-let coopRetryCount = 0, peerUnavailableCount = 0;
+let coopRetryCount = 0;
 let peerReconnectCount = 0, peerReconnectTimer = null;
 let lastGuestInputAt = 0;
 const lastCoopReceptionPromptAt = { checkin: null, luggage: null };
@@ -142,6 +142,19 @@ function shouldRetryCoop(now){
   return role === 'guest' && autoRetry && !connecting && !connected()
     && coopRetryCount < COOP_MAX_RETRIES
     && now - lastTry >= COOP_RETRY_INTERVAL;
+}
+
+function scheduleUnavailableRoomRetry(now){
+  if(role !== 'guest' || !autoRetry) return false;
+  if(coopRetryCount >= COOP_MAX_RETRIES){
+    autoRetry = false;
+    setMsg('Miestnosť sa nepodarilo nájsť. Skontroluj kód a skús sa pripojiť znova.');
+    return false;
+  }
+  const delay = Math.min(8000, 1000 * (2 ** Math.max(0, coopRetryCount - 1)));
+  lastTry = now - COOP_RETRY_INTERVAL + delay;
+  setMsg('Miestnosť ' + code + ' sa ešte nepripravila, skúšam znova…');
+  return true;
 }
 
 function validCoopString(value, maxLength = 64){
@@ -332,7 +345,7 @@ function hookConn(c){
   if(conn && conn !== c) try{ conn.close(); }catch(_){}
   conn = c; lastRx = nowt(); netMetaTick = 0;
   const onOpen = () => {
-    lastRx = nowt(); connecting = false; coopRetryCount = 0; peerUnavailableCount = 0; netMetaTick = 0; clearVisualCache();
+    lastRx = nowt(); connecting = false; coopRetryCount = 0; netMetaTick = 0; clearVisualCache();
     netRttMs = null; lastNetProbe = 0;
     if(!userPausedInMenu){ $('menu').style.display = 'none'; updateTopBarsVisibility(); }
     if(role === 'host'){
@@ -539,13 +552,8 @@ function mkPeer(id){
     connecting = false;
     if(sfx.error) sfx.error();
     if(e.type === 'peer-unavailable'){
-      if(role === 'guest' && autoRetry && peerUnavailableCount < 3){
-        peerUnavailableCount++;
-        lastTry = nowt() - COOP_RETRY_INTERVAL + 1000;
-        setMsg('Miestnosť ' + code + ' sa ešte nepripravila, skúšam znova…');
-      }else{
+      if(!scheduleUnavailableRoomRetry(nowt())){
         setMsg('Miestnosť ' + code + ' sa nenašla (skontroluj kód)');
-        autoRetry = false;
       }
     }else if(e.type === 'unavailable-id'){
       if(role === 'host' && net){
@@ -599,7 +607,7 @@ function startNet(isHost, options = {}){
   }
   closeNet();
   role = isHost ? 'host' : 'guest'; myId = isHost ? 0 : 1; net = 1;
-  lastRx = 0; lastTry = 0; coopRetryCount = 0; peerUnavailableCount = 0; lastStateSnapshotSend = 0; lastGuestInputSend = 0; lastPlayerStateSend = 0; userPausedInMenu = isHost; gotFirstState = false;
+  lastRx = 0; lastTry = 0; coopRetryCount = 0; lastStateSnapshotSend = 0; lastGuestInputSend = 0; lastPlayerStateSend = 0; userPausedInMenu = isHost; gotFirstState = false;
   lastCoopReceptionPromptAt.checkin = null;
   lastCoopReceptionPromptAt.luggage = null;
   clearClaimedIds(); clearVisualCache(); chatBubbles = []; mapPins = []; gseq = 0;
