@@ -398,7 +398,7 @@ function verifyStateIntegrity(g = G){
   if(!isFinite(S.stats.rushStreak)){ S.stats.rushStreak = 0; fixes++; }
   if(!S.staff || typeof S.staff !== 'object'){ S.staff = makeDefaultStaff(); fixes++; }
   STAFF_KINDS.forEach(k => {
-    const m = STAFF[k].max + 1;
+    const m = staffMax(k);
     const v = cl(Math.round(Number(S.staff[k]) || 0), 0, m);
     if(v !== S.staff[k]){ S.staff[k] = v; fixes++; }
   });
@@ -1323,7 +1323,7 @@ const botWorkMult = () => 1 + .08 * sk('bot_wrk') + (sk('bot_cap') > 0 ? .15 : 0
 const hireDiscount = () => Math.max(.3, 1 - .10 * sk('bot_hire'));
 const bcost = b => Math.max(1, Math.round(b[1] * buildDiscount()));
 const staffExpansionSlots = () => Math.min(3, Math.floor(Math.max(0, curBuilt()) / 6));
-const staffMax = k => STAFF[k].max + staffExpansionSlots()
+const staffMax = k => STAFF[k].max + (k === 'rec' ? 0 : staffExpansionSlots())
   + (k === 'mai' && sk('bot_slots') >= 1 ? 1 : 0)
   + (k === 'bel' && sk('bot_slots') >= 2 ? 1 : 0);
 
