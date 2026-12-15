@@ -175,7 +175,7 @@ test("co-op guest actions update shared pricing, staff settings, role and HQ bra
     await host.goto("/?mocknet=1");
     await host.locator("#bh").click();
     await expect(host.locator("#bs")).toBeVisible();
-    const roomCode = (await host.locator("#msg").textContent()).match(/\\b\\d{8}\\b/)?.[0];
+    const roomCode = (await host.locator("#msg").textContent()).match(/\b\d{8}\b/)?.[0];
     expect(roomCode).toBeTruthy();
     await host.locator("#bs").click();
     await expect(host.locator("#menu")).toBeHidden();
