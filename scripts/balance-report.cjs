@@ -22,7 +22,8 @@ function runScenario(worldId, seed, seconds){
         chapter: claimed, chaptersClosed: getWorldState().chaptersClosed,
         allChapters: getWorld().chapters.length, debugUsed: !!G.S.debugUsed,
         errors: window.__debugGetSnapshot().errors, stuckDetections: window.__debugGetSnapshot().stuckDetections,
-        stuckByTask: window.__debugGetSnapshot().stuckByTask });
+        stuckByTask: window.__debugGetSnapshot().stuckByTask,
+        stuckEvents: window.__debugGetSnapshot().stuckEvents });
     })()`);
     const row = JSON.parse(snapshot);
     if(row.errors.length || game.errors.length || row.debugUsed) throw new Error(`Invalid simulation: world=${worldId}, seed=${seed}: ${JSON.stringify(row.errors.concat(game.errors))}`);
@@ -39,7 +40,8 @@ function runScenario(worldId, seed, seconds){
       ? chapterTimes[chapterTimes.length - 1].seconds : null,
     ...summary, cash: Math.round(game.run('G.S.money')), finalState, debugGrants: 0,
     stuckDetections: game.run('window.__debugGetSnapshot().stuckDetections'),
-    stuckByTask: JSON.parse(game.run('JSON.stringify(window.__debugGetSnapshot().stuckByTask)')) };
+    stuckByTask: JSON.parse(game.run('JSON.stringify(window.__debugGetSnapshot().stuckByTask)')),
+    stuckEvents: JSON.parse(game.run('JSON.stringify(window.__debugGetSnapshot().stuckEvents)')) };
 }
 
 function balanceReport({ seeds = [7, 42, 2026], seconds = 1800, worlds = [0,1,2,3,4,5], onScenario } = {}){
