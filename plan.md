@@ -487,3 +487,13 @@ Pracuje sa po ucelených herných blokoch. Každý blok musí priniesť viditeľ
 - [x] Automatický hráč teraz prenechá zdravotné udalosti zdravotníkovi, výpadok elektriny/vody technikovi a požiar technikovi alebo bezpečnostnému pracovníkovi. Ľudské ovládanie hráča zostáva nezmenené.
 - [x] Pridané regresné testy pre priradenie udalostí k vhodným rolám.
 - [ ] Po CI a novom audite porovnať využitie rolí, úspešnosť udalostí a prípadné zlyhania. Neznižovať platy ani nerušiť pohotovostné pozície bez dát o reálnom dopyte.
+
+
+#### Konkrétne výsledky personálneho auditu (18 scenárov)
+
+- Recepcia: približne 99,9 % času označeného ako práca; čašník: približne 93,5 % nečinnosti a priemerne 67 zaznamenaných dokončených úkonov naprieč 18 scenármi.
+- Upratovanie a batožina sú najviac vyťažené pohybom: upratovanie približne 92,9 % presunov, poslíček 80,8 % presunov. Obsluha atrakcií má približne 74,1 % presunov.
+- Obsluha kina/lounge/heliportu má približne 97–99 % nečinnosti; tieto roly v súčasnosti hlavne vyberajú hotovosť zo stanovíšť a nemajú nepretržitú servisnú prácu.
+- Zdravotník mal približne 98,1 % nečinnosti, technik 97,7 % a bezpečnosť 99,6 %. V 18 scenároch bolo 111 zdravotných, 121 elektrických, 149 vodných, 124 požiarnych a 15 bazénových záchranných udalostí; žiadna z týchto udalostí nezlyhala.
+- Dôležité obmedzenie: existujúce pole `staffMeta.tasks` sa zvyšuje cez `addStaffXp`, takže nie je čistým počtom pracovných úloh (napr. manažér a obsluha atrakcií dostávajú XP aj za nečinné intervaly; hliadky plavčíka sa doň nezapočítajú). Percentá pohybu/nečinnosti tiež nevyjadrujú priamo kvalitu služby.
+- Ďalší krok: po novej simulácii doplniť skutočné počítadlá dokončených úloh podľa roly a porovnať náklady na mzdy s prínosom. Až potom rozhodnúť o zdieľaných smenách, viacúčelových pracovníkoch alebo úprave dopytu po službách.
