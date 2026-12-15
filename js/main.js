@@ -154,6 +154,7 @@ function loop(now){
     perMinNow: 0,
     avgPerMin: 0,
     stuckCount: 0,
+    stuckByTask: {},
     errors: [],
     warnings: [],
     infos: [],
@@ -391,6 +392,7 @@ function loop(now){
         dbg.startEarned = G.S.stats ? (G.S.stats.earned || 0) : 0;
         dbg.lastEarned = dbg.startEarned;
         dbg.stuckCount = 0;
+        dbg.stuckByTask = {};
         return;
       }
 
@@ -549,7 +551,7 @@ function loop(now){
         goal = { label: t('Staviam: {building}', { building: t(b[0]) }), zone: '', entry: NAV_NODES[nearestNavNode(tx, ty)], target: [tx, ty] };
       }
 
-      if(!goal){
+      if(!goal && !isTaskSkipped('collect_cash', nowMs)){
         const cg = pickCashGoal();
         if(cg){ currentTaskKey = 'collect_cash'; goal = cg; }
         else{ currentTaskKey = 'idle'; goal = { label: t('Čakám v lobby'), zone: '', entry: [580, 965], target: [580, 965] }; }
@@ -573,6 +575,7 @@ function loop(now){
       // counting a stationary player as stuck and retrying the same impossible path.
       if(p.navBlocked){
         dbg.stuckCount++;
+        dbg.stuckByTask[currentTaskKey] = (dbg.stuckByTask[currentTaskKey] || 0) + 1;
         dbg.stuckT = 0;
         dbg.skippedTasks[currentTaskKey] = nowMs + 10000;
         p.wps = []; p.navKey = ''; p.mv = 0;
@@ -594,6 +597,7 @@ function loop(now){
           dbg.stuckT += dt;
           if(dbg.stuckT > 2.5){
             dbg.stuckT = 0; dbg.stuckCount++;
+            dbg.stuckByTask[currentTaskKey] = (dbg.stuckByTask[currentTaskKey] || 0) + 1;
             dbg.skippedTasks[currentTaskKey] = nowMs + 10000;
             teleportHome();
             recordWarn(t('Reset pozície pri "{task}"; úloha preskočená na 10s.', { task: goal.label }));
@@ -644,7 +648,7 @@ function loop(now){
       if($('dbgRes')) $('dbgRes').textContent = `🧻${G.S.wp} | 🧺${lClean} | 🗑️${G.trash ? G.trash.length : 0}`;
     }
   };
-  window.__debugGetSnapshot = () => ({ simSec: dbg.simSec, errors: dbg.errors.slice(), stuckDetections: dbg.stuckCount, homeRecoveries: dbg.stuckCount });
+  window.__debugGetSnapshot = () => ({ simSec: dbg.simSec, errors: dbg.errors.slice(), stuckDetections: dbg.stuckCount, stuckByTask: { ...dbg.stuckByTask }, homeRecoveries: dbg.stuckCount });
 })();
 
 /* ---------- ŠTART HRY & OFFLINE PWA ---------- */
