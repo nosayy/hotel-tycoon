@@ -279,7 +279,7 @@ function updateStaffSimulation(dt, S, stfAll, OB){
       n.actIcon = '🍸';
       const hIdx = hasT('rest') ? (G.tables || []).findIndex((tb, i) => tb.guestId && tb.dish && free('wai_tbl_' + i)) : -1;
       const dirtyIdx = hasT('rest') ? (G.tables || []).findIndex((tb, i) => tb.dirty && free('wai_clean_' + i)) : -1;
-      const skyCashWai = (n.carry || 0) === 0 && hasT('skybar') && !stf.lou ? G.skybar.find(b => b.cash > 0) : null;
+      const skyCashWai = (n.carry || 0) === 0 && hasT('skybar') && !stf.lou ? G.skybar.find(b => b.cash > 0 && free('wai_sky_' + b.id)) : null;
       if(hasT('rest') && hIdx >= 0){
         const hTbl = G.tables[hIdx];
         if((n.carry || 0) === 0){
@@ -321,7 +321,7 @@ function updateStaffSimulation(dt, S, stfAll, OB){
     }else if(n.k === 'cin' || n.k === 'lou' || n.k === 'hel'){
       n.actIcon = n.k === 'cin' ? '🎬' : n.k === 'lou' ? '🥂' : '🚁';
       const A = ATTEND[n.k], spots = G[A.arr] || [], built = hasT(A.type);
-      const spot = built ? spots.find(sp => sp.cash > 0) : null;
+      const spot = built ? spots.find(sp => sp.cash > 0 && free(A.key + sp.id)) : null;
       if(spot){
         setNavTarget(n, A.key + spot.id, { zone: A.type === 'skybar' ? 'skybar' : A.type, entry: A.entry, door: A.door, target: [spot.x, spot.y + A.dy] });
         if(followWaypoints(n, npcSpeed * 1.1, dt)) n.w = (n.w || 0) + dt * 12;
@@ -347,7 +347,7 @@ function updateStaffSimulation(dt, S, stfAll, OB){
       let found = null;
       for(const [zone, spots, room, entry] of eastAreas){
         if(!Array.isArray(spots)) continue;
-        const spot = spots.find(s => (s.cash || 0) > 0);
+        const spot = spots.find(s => (s.cash || 0) > 0 && free('atr_' + zone + '_' + s.id));
         if(spot){ found = { zone, spot, room, entry }; break; }
       }
       if(found){
@@ -393,7 +393,7 @@ function updateStaffSimulation(dt, S, stfAll, OB){
       }
     }else if(n.k === 'chf'){
       n.actIcon = '🍽️';
-      const dirtyTbl = hasT('rest') ? (G.tables || []).find(t => t.dirty) : null;
+      const dirtyTbl = hasT('rest') ? (G.tables || []).find((t, i) => t.dirty && free('chf_tbl_' + i)) : null;
       if(dirtyTbl && !stf.wai){
         const tIdx = G.tables.indexOf(dirtyTbl);
         setNavTarget(n, 'chf_tbl_' + tIdx, { zone: 'rest_t' + tIdx, entry: [785, 855], door: [815, 855], target: [dirtyTbl.x, dirtyTbl.y + 28] });
