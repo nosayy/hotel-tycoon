@@ -335,6 +335,21 @@ test("guests receive varied appearance profiles and rating trend is readable", (
   );
 });
 
+test("hygiene inspection outcomes are counted independently", () => {
+  const run = createGame();
+  assert.deepEqual(
+    JSON.parse(run(`(() => {
+      G.hygiene.successCount = 0;
+      G.hygiene.failureCount = 0;
+      recordHygieneInspectionResult(true);
+      recordHygieneInspectionResult(false);
+      recordHygieneInspectionResult(true);
+      return JSON.stringify({ success: G.hygiene.successCount, failure: G.hygiene.failureCount });
+    })()`)),
+    { success: 2, failure: 1 },
+  );
+});
+
 test("hygiene streak increases inspection rewards without exceeding the cap", () => {
   const run = createGame();
   assert.deepEqual(
