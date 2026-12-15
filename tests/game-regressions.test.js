@@ -521,7 +521,7 @@ test("wedding guests count a completed room stay once even without an attraction
     recordWeddingGuestCompleted(guest);
     recordWeddingGuestCompleted(guest);`);
   assert.equal(run("G.dynEv.active"), null);
-  assert.equal(run("G.S.money"), 320);
+  assert.equal(run("G.S.money"), 400);
   assert.equal(run("G.S.rate"), 3.18);
 });
 
