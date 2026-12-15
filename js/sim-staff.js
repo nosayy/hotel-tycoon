@@ -48,10 +48,18 @@ function setStaffNavTarget(n, key, dest){
   }
 }
 
-function staffCanHandleDynamicEvent(type, staff = (G && G.S && G.S.staff) || {}){
-  if(type === 'medical') return (Number(staff.med) || 0) > 0;
-  if(type === 'blackout' || type === 'water') return (Number(staff.tec) || 0) > 0;
-  if(type === 'fire') return (Number(staff.tec) || 0) > 0 || (Number(staff.sec) || 0) > 0;
+function staffCanHandleDynamicEvent(type, staff = (G && G.S && G.S.staff) || {}, npcs = (G && Array.isArray(G.npc) ? G.npc : [])){
+  const roleAvailable = role => {
+    if((Number(staff[role]) || 0) <= 0) return false;
+    return (npcs || []).some(npc => {
+      if(!npc || npc.k !== role || npc.navBlocked) return false;
+      const meta = typeof getStaffMeta === 'function' ? getStaffMeta(role, npc.i || 0) : null;
+      return !(meta && meta.rest);
+    });
+  };
+  if(type === 'medical') return roleAvailable('med');
+  if(type === 'blackout' || type === 'water') return roleAvailable('tec');
+  if(type === 'fire') return roleAvailable('tec') || (!G.th && roleAvailable('sec'));
   return false;
 }
 
