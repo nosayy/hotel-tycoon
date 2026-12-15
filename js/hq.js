@@ -77,7 +77,9 @@ function hqRenderBranches(content, worlds){
   const section = hqAddSection(content, 'Hotelové pobočky', 'Prehľad všetkých hotelových svetov a ich stavu.');
   const unlocked = worlds.filter(world => world.unlocked);
   section.appendChild(hqNode('p', 'hq-description', hqText('Odomknuté svety: {count}', { count: unlocked.length })));
-  const activeWorld = G.S.worldId;
+  const activeWorld = net && Array.isArray(G.S.hq.coopBranches)
+    ? Number(G.S.hq.coopBranches[myId]) || 0
+    : G.S.worldId;
   worlds.forEach(world => {
     const summary = hqSummary(world.id);
     const card = hqNode('div', 'hq-branch-card');
