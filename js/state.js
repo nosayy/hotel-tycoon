@@ -1126,7 +1126,8 @@ function getStaffEffMult(k, i = 0){
 }
 
 function getMaidZone(i = 0){
-  const z = G && G.S && G.S.staffCfg && G.S.staffCfg.zones ? G.S.staffCfg.zones['mai_' + i] : 'all';
+  const zones = G && G.S && G.S.staffCfg && G.S.staffCfg.zones ? G.S.staffCfg.zones : {};
+  const z = zones['mai_' + i] || zones.mai_0 || 'all';
   if(z === 'auto'){
     const count = Math.max(1, Number(G && G.S && G.S.staff && G.S.staff.mai) || 1);
     if(count <= 1) return 'all';
