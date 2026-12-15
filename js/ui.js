@@ -185,7 +185,7 @@ function renderStaffModal(){
         `<div class="item-desc">${t('Čas personálu')} · ${t('Práca')}: ${formatStaffTime(meta.activity.working)} · ${t('Presun')}: ${formatStaffTime(meta.activity.moving)} · ${t('Čakanie')}: ${formatStaffTime(meta.activity.idle)} · ${t('Prestávka')}: ${formatStaffTime(meta.activity.resting)} · ${t('Zablokované')}: ${formatStaffTime(meta.activity.blocked)}</div>`;
 
       if(k === 'mai'){
-        const curZ = (G.S.staffCfg && G.S.staffCfg.zones && G.S.staffCfg.zones['mai_' + i]) || 'all';
+        const curZ = getMaidZoneSetting(i);
         const zRow = document.createElement('div'); zRow.className = 'seg-row';
         STAFF_ZONES.forEach(z => {
           const zb = document.createElement('button'); zb.type = 'button';
