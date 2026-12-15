@@ -60,6 +60,10 @@ function runScenario(worldId, seed, seconds){
       paidExpenseBreakdown: { ...G.S.eco.paidExpense },
       liabilities: { ...G.S.eco.liabilities },
       eventCosts: G.S.eco.eventCosts || 0,
+      hygieneInspections: {
+        successes: G.hygiene && G.hygiene.successCount || 0,
+        failures: G.hygiene && G.hygiene.failureCount || 0
+      },
       dynamicEvents: {
         successes: G.dynEv && G.dynEv.successCount || 0,
         failures: G.dynEv && G.dynEv.failureCount || 0,
