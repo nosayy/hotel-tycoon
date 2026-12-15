@@ -14,6 +14,16 @@
 
 ## Auditný základ — 15. 12. 2026
 
+### Následné overenia a stav opráv — 15. 12. 2026
+- [x] Kalibrácia cieľového hodnotenia upravená z `1 + spokojnosť / 20` na `1 + spokojnosť / 25`; pri 85 % spokojnosti je cieľ 4,4 hviezdičky. Regresný test používa platný profil hosťa.
+- [x] Diagnostický report zosúladený s rovnakým vzorcom hodnotenia.
+- [x] Oprava svadobného checkoutu započítava hosťa pri odchode z izby aj vtedy, keď pokračuje na atrakciu; evidencia je chránená proti dvojitému započítaniu.
+- [x] Podmienky svadby sprísnené: začína len pri aspoň dvoch voľných izbách a prázdnom rade recepcie; počet hostí sa prispôsobí dostupnej kapacite.
+- [x] CI na commite `d8f9e252`: `npm run check` a `npm run test:e2e` prešli; GitHub Pages deploy úspešný.
+- [ ] Opakovaný 18-scenárový audit na `d8f9e252` je spustený, ale simulácia zatiaľ nedokončila krok 30-minútových behov. Výsledok svadobnej opravy preto ešte nie je potvrdený.
+- [x] Preskúmanie watchdog hlásení: ide o automatizovaného hráča, ktorý preskakuje zablokovanú úlohu/trasu a vracia sa na bezpečnú pozíciu; nejde o priamy dôkaz zaseknutia hostí alebo personálu.
+- [x] Preskúmanie životného cyklu: výber aktivity sa dnes vykonáva pri checkoute izby, ale po dokončení väčšiny atrakcií a služieb sa volá `finishGuestSatisfaction` a hosť sa posiela do režimu `leave`. Viac-krokový pobyt preto vyžaduje spoločný bod dokončenia aktivity, nie iba ďalšie úpravy váh výberu.
+ 
 ### Výsledky 30-minútového balančného auditu
 - [x] Dokončených 18 scenárov: 6 svetov × 3 seedy; všetky dokončili kapitolu.
 - [x] Priemerná spokojnosť hostí približne 85,0 % (rozsah 82,6–87,4 %).
@@ -54,6 +64,18 @@
 
 ### FÁZA 1 — Živý pobyt hostí (hlavný herný základ)
 **Priorita: P0 | Dopad: veľmi vysoký | Riziko: vysoké**
+
+**Technický návrh pred implementáciou (overené podľa aktuálneho toku kódu):**
+1. Zachovať `prof` ako profil hostí (typ, rozpočet, trpezlivosť, dĺžka pobytu, preferencie a spokojnosť); nerozširovať ho o dočasný priebeh pobytu.
+2. Pridať samostatný, verzovaný objekt `stay` na hosťa: fáza pobytu, počet zostávajúcich/plánovaných aktivít, zoznam dokončených typov, čas pobytu a stav hodnotenia. Všetky polia musia mať bezpečné predvolené hodnoty pri načítaní starých hostí/save dát.
+3. Zaviesť jediný centrálny prechod `completeGuestActivity(g, result)`: uvoľní rezerváciu spotu, zapíše výsledok a zmenu potrieb, rozhodne o ďalšom kroku alebo checkoute. Jednotlivé služby nesmú samostatne ukončovať pobyt volaním `finishGuestSatisfaction`, ak má hosť pokračovať.
+4. Po checkoute izby a po každej dokončenej aktivite vyberať ďalší krok z existujúceho `pickNextActivityForGuest`; rozhodnutie musí rešpektovať dostupnosť, potreby, preferencie, rozpočet, cenu, počasie, opakovanie a zostávajúci čas pobytu.
+5. Oddeliť úspešné dokončenie pobytu od dokončenia jednotlivej aktivity. Recenzia, návrat hosťa, svadobná/Bus/VIP evidencia a finálne účtovanie sa vykonajú presne raz pri skutočnom odchode alebo inom definovanom ukončení.
+6. Implementovať po etapách: najprv dátový model a jednotkové testy; potom jedna reprezentatívna atrakcia; následne spoločný adaptér pre ostatné atrakcie/služby/WC/reštauráciu; nakoniec meranie a ladenie ekonomiky.
+7. Pred zmenou serializácie preveriť presný save/load kontrakt a migrácie. Neukladať referencie na budovy/spoty ani funkcie; ukladať stabilné identifikátory a obnoviteľný stav. Staré save dáta musia pokračovať bez resetu hostí alebo sveta.
+
+**Kritické invarianty:** žiadny hosť nesmie držať dve rezervácie naraz; každý spot sa po úspechu, zlyhaní, odchode aj zrušení uvoľní; spokojnosť a recenzia sa uzavrú iba raz; hostia nesmú zostať bez ďalšieho kroku; maximálny počet krokov a čas pobytu musia byť ohraničené; udalosti a odmeny sa nesmú zdvojiť.
+
 - [ ] Navrhnúť dátový model pobytu: príchod, check-in, izba, denný plán, služby, oddych, check-out, recenzia a možný návrat.
 - [ ] Hostia môžu počas jedného pobytu využiť viacero aktivít a služieb; odstrániť pevný limit jednej aktivity.
 - [ ] Zaviesť potreby a preferencie hostí (komfort, hlad, hygiena, zábava, pokoj, luxus, čas).
