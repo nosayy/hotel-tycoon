@@ -210,7 +210,7 @@ function triggerDynamicEvent(forcedType, debugRequest = false){
       }
     }
     if(cnt > 0){
-      d.active = { type: 'wedding', batchId, total: cnt, served: 0, rem: 85, max: 85, x: 580, y: 920, reward: 320, fine: 40, repGain: 0.18, repLoss: 0.08 };
+      d.active = { type: 'wedding', batchId, total: cnt, served: 0, rem: 180, max: 180, x: 580, y: 920, reward: 320, fine: 40, repGain: 0.18, repLoss: 0.08 };
       snd('boost', 580, 960); fx(580, 1100, '💍 SVADOBNÁ SKUPINA PRICHÁDZA!');
     }
   }else if(pick === 'weather'){
