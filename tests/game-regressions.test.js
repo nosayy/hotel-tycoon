@@ -111,13 +111,16 @@ test("corridor navigation graph keeps every waypoint reachable", () => {
 test("corridor pathfinding does not invent a route across disconnected nodes", () => {
   const run = createGame();
   assert.equal(run(`(() => {
-    const original = NAV_ADJ[1].slice();
-    NAV_ADJ[1] = NAV_ADJ[1].filter(node => node !== 0);
-    NAV_ADJ[0] = NAV_ADJ[0].filter(node => node !== 1);
+    const original = NAV_ADJ.map(list => list.slice());
+    NAV_ADJ.forEach((list, index) => {
+      NAV_ADJ[index] = list.filter(node => node !== 1);
+    });
+    NAV_ADJ[1] = [];
     clearNavCache();
     const path = findCorridorPath(...NAV_NODES[0], ...NAV_NODES[1]);
-    NAV_ADJ[1] = original;
-    NAV_ADJ[0].push(1);
+    NAV_ADJ.forEach((list, index) => {
+      NAV_ADJ[index] = original[index];
+    });
     clearNavCache();
     return path.length;
   })()`), 0);
