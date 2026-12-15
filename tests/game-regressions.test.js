@@ -174,6 +174,23 @@ test("staff skips a task target during its navigation cooldown", () => {
   })()`), "true:false:false");
 });
 
+test("emergency responders can retry blocked incidents only after cooldown", () => {
+  const run = createGame();
+  assert.equal(run(`(() => {
+    G.S.clock.elapsed = 100;
+    const responder = { blockedNavKey: 'tec_fire', blockedNavUntil: 112 };
+    const techBlocked = staffTaskIsCoolingDown(responder, 'tec_fire');
+    const otherIncident = staffTaskIsCoolingDown(responder, 'tec_water');
+    responder.blockedNavKey = 'med_help_guest7';
+    const medicBlocked = staffTaskIsCoolingDown(responder, 'med_help_guest7');
+    responder.blockedNavKey = 'sec_fire';
+    const guardBlocked = staffTaskIsCoolingDown(responder, 'sec_fire');
+    G.S.clock.elapsed = 112;
+    const retryAllowed = !staffTaskIsCoolingDown(responder, 'sec_fire');
+    return [techBlocked, otherIncident, medicBlocked, guardBlocked, retryAllowed].join(':');
+  })()`), "true:false:true:true:true");
+});
+
 test("staff navigation marks unreachable destinations blocked instead of arriving", () => {
   const run = createGame();
   assert.equal(
