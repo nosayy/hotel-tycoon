@@ -150,7 +150,7 @@ function fresh(){
     vip: { active: false, timer: 150, rem: 0, max: 42 },
     rush: { active: false, timer: 120, rem: 0, goals: null },
     party: { active: false, timer: 165, rem: 0 },
-    hygiene: { active: false, timer: 140, rem: 0, streak: 0 },
+    hygiene: { active: false, timer: 140, rem: 0, streak: 0, successCount: 0, failureCount: 0 },
     dynEv: { timer: 55, active: null, weather: 0, history: 0 },
     gs: [], q: [], wq: [], sq: [], desk: 0, tipsJar: 0, th: null, npc: [],
     tt: { t: 65, car: 9, trash: 8 }, fx: [], bl: [], it: [], ev: [], bubbles: [], pins: [],
