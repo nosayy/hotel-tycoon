@@ -140,6 +140,16 @@ Pracuje sa po ucelených herných blokoch. Každý blok musí priniesť viditeľ
 - [ ] Vizuálne ešte nie je pixelovo overený každý samostatný objekt, úroveň budovy, stav služby, animácia udalosti a všetky minihry. Render cesta existuje, ale to samo osebe nedokazuje správny výsledný vzhľad.
 - [ ] Mock relay nie je skutočné PeerJS spojenie cez internet; hranie na dvoch samostatných Android zariadeniach zostáva neoverené.
 
+## Pokračovanie auditu personálu — pevné limity rolí
+
+- [x] Rozšírenie hotela už nezvyšuje počet recepčných, plavčíkov, bezpečnostných pracovníkov, obsluhy kina/Lounge/heliportu, technikov, šéfkuchárov, vedúcich ani zdravotníkov. Tieto roly majú jedno pracovisko alebo riešia jednu aktívnu udalosť; všeobecné sloty im neprinášali primeranú paralelnú prácu.
+- [x] Technik má základný limit znížený z 2 na 1.
+- [x] Rozšíriteľné ostávajú roly s viacerými nezávislými cieľmi: upratovačky, poslíčkovia, čašníci a hostitelia atrakcií.
+- [x] Pridaný test, že pevné roly nedostávajú všeobecné sloty a flexibilné roly ich naďalej môžu dostať.
+- [x] Aktualizovaný starší test rastu hotela, ktorý predtým očakával až štyroch recepčných; teraz overuje limit 1.
+- [ ] CI musí potvrdiť nové limity. Predchádzajúci CI na audite personálu zlyhal: regresný test volal UI závislú funkciu `doHire` bez render stubu a starší test stále očakával štyroch recepčných. Obe príčiny boli opravené.
+- [ ] Ďalší krok: pridať simulačné metriky výkonu pre jednotlivé role a porovnať 1/2/3/4 pracovníkov v šiestich svetoch. Až podľa dát rozhodnúť, či zlúčiť kino/Lounge/heliport do univerzálnej obsluhy atrakcií.
+
 ## Audit AI personálu — 15. 12. 2026
 
 **Inventár:** konfigurácia `STAFF` obsahuje 14 rolí (nie 15). Automatický test momentálne overuje, že sa všetkých 14 vytvorí a má platné súradnice; neoveruje však dostatočne pracovný výkon každej roly počas dlhého behu.
