@@ -169,6 +169,7 @@ Pracuje sa po ucelených herných blokoch. Každý blok musí priniesť viditeľ
 - [x] Personál východného krídla pri výbere úloh preskakuje aj ciele v navigačnom cooldown-e, aby sa opakovane nepokúšal dostať na nedostupné miesto; pridaný regresný test.
 - [x] Technik, zdravotník a ochranka pri zásahu rešpektujú cooldown nedostupného cieľa; počas neho sa nevracajú k tej istej neúspešnej navigácii v každom simulačnom kroku. Po vypršaní cooldownu môžu zásah skúsiť znova; doplnený test kľúčov núdzových zásahov.
 - [x] Upratovačky a čašníci pri výbere WC, sprchových, izbových, východných atrakcií, obsluhy stolov, čistenia stolov a skybaru preskakujú ciele v navigačnom cooldown-e; doplnený regresný test alternatívnych úloh.
+- [x] Rozšírené preskakovanie navigačných cooldownov aj na zostávajúce úlohy upratovačiek: bazén, sauna, posilňovňa, kino, kasíno, skybar, heliport a stoly. Tým sa zjednotilo správanie všetkých hlavných typov jej úloh.
 - [x] Poslíček vyberá najbližší voľný kufor a ignoruje ciele v cooldown-e po zablokovanej trase.
 - [ ] Ďalej doplniť počítadlo dokončených úloh a porovnať výkon 1/2/3 pracovníkov podľa reálnych dát; zlúčenie obsluhy atrakcií odložiť.
 
