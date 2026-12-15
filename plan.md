@@ -210,6 +210,18 @@ Pracuje sa po ucelených herných blokoch. Každý blok musí priniesť viditeľ
 - **Údržbár:** pravidelné opravy a preventívna údržba budov, oddelené od technika pre havárie. Pridať iba vtedy, ak zavedieš opotrebovanie a stav budov; dovtedy rozšíriť úlohy existujúceho technika.
 - **Odporúčanie:** zatiaľ nepridávať novú rolu. Najprv upraviť limity, odstrániť nečinné duplicity a zmerať výkon každej súčasnej roly.
 
+### Rozdelenie kompetencií zamestnancov – prvá etapa
+
+- [x] Plavčík je oddelený od wellness upratovania a vyberania tržieb: zostáva na stanovišti pri bazéne (pri absencii bazéna pri saune, inak v hlavnej hale). Jeho vylepšenie teraz zvyšuje rýchlosť hliadky.
+- [x] Upratovačka preberá hygienu spŕch a dopĺňanie uterákov bez ohľadu na to, či je plavčík zamestnaný.
+- [x] Obsluha atrakcií preberá výber hotovosti z bazéna, sauny a posilňovne spolu s aquaparkom a atrakciami Východného krídla. Ak obsluha atrakcií ešte nie je zamestnaná, bazénové a saunové tržby zostávajú v záložnej agende upratovačky.
+- [x] Názvy a preklady rolí boli upravené: „Plavčík“ a „Obsluha atrakcií“. Pridaný regresný test, ktorý kontroluje oddelenie povinností.
+- [ ] Doplniť samostatné bezpečnostné incidenty pri bazéne (napr. záchrana hosťa) – aktuálny systém zatiaľ nemá špecifický bazénový záchranný incident, preto plavčík zatiaľ vykonáva dohľad na stanovišti.
+
+### Východiskové meranie pred zmenou rozdelenia
+
+- [x] 30-minútový balance audit dokončil všetkých 18 behov (6 svetov × 3 seedy), všetky dosiahli koniec kapitoly. Priemerná spokojnosť hostí bola približne 85,2 %. Report ukázal, že plavčík trávil priemerne 86 % sledovaného času nečinne; ide o východiskové meranie pred oddelením povinností, nie o dôkaz výsledku novej úpravy.
+
 ### Nové meranie vyťaženia personálu
 
 - [x] Rozšírený `scripts/balance-report.cjs` o súhrn času každej profesie a každého pracovníka: práca, pohyb, nečinnosť, oddych a zablokovanie, vrátane percentuálneho rozdelenia. Výstup teraz umožní porovnať vyťaženosť profesií v šiestich svetoch a troch seedoch. Doplnil som aj samostatné súčty, percentá a počet pracovníkov pre každú profesiu, aby bolo možné porovnať roly bez skreslenia počtom zamestnancov.
