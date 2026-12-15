@@ -196,6 +196,32 @@ test("guests abandon unreachable activities instead of getting stuck or falsely 
   );
 });
 
+test("staff completed-task counters are separate from XP awards", () => {
+  const run = createGame();
+  const result = JSON.parse(run(`(() => {
+    G.S.clock.elapsed = 125;
+    addStaffXp('atr', 0, 2);
+    addStaffXp('atr', 0, 5, 10, 20, 'attraction_cash_collection');
+    addStaffXp('mgr', 0, 3);
+    addStaffXp('mgr', 0, 4, 10, 20, 'tips_collection');
+    return JSON.stringify({
+      attraction: getStaffMeta('atr', 0).completedTasks,
+      manager: getStaffMeta('mgr', 0).completedTasks,
+      attractionXpAwards: getStaffMeta('atr', 0).tasks,
+      managerXpAwards: getStaffMeta('mgr', 0).tasks
+    });
+  })()`));
+  assert.deepEqual(result, {
+    attraction: { total: 1, byType: { attraction_cash_collection: 1 }, lastAt: 125 },
+    manager: { total: 1, byType: { tips_collection: 1 }, lastAt: 125 },
+    attractionXpAwards: 2,
+    managerXpAwards: 2
+  });
+  const staffSource = fs.readFileSync(path.join(__dirname, "..", "js", "sim-staff.js"), "utf8");
+  assert.match(staffSource, /n\.t = 8; addStaffXp\('atr', ni, 2\);/);
+  assert.match(staffSource, /n\.t = 8; addStaffXp\('mgr', ni, 3\);/);
+});
+
 test("staff activity metrics distinguish duty stations from real work", () => {
   const run = createGame();
   assert.equal(run(`G.S.clock.elapsed = 100; staffHasActiveWork('rec', { navKey: 'rec_desk', workUntil: 99 })`), false);
