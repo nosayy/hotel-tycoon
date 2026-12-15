@@ -120,11 +120,11 @@ test('PR7.2: Co-op smooths player movement and applies host NPC positions on gue
       {x:700,y:800,ph:1.5,mv:1},
       {x:G.p[1].x+20,y:G.p[1].y,ph:0.5,mv:1}
     ]});
-    return JSON.stringify({remote:VM.p0,local:VM.p1,authoritative:G.p[1]});
+    return JSON.stringify({remote:VM.p0,local:VM.p1,authoritative:G.p[1],startX:G.p[1].x-20});
   })()`);
   const targets=JSON.parse(guestPlayerTargets);
   assert.equal(targets.remote.x,700);
-  assert.ok(targets.local.x>targets.authoritative.x);
+  assert.ok(targets.local.x>targets.startX && targets.local.x<targets.authoritative.x);
   const drawSource=readScripts('draw.js');
   assert.match(drawSource,/const vpPlus = V\('p_' \+ idx, vp\)/);
   const remoteGuestPosition=run(`(() => {
