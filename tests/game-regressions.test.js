@@ -527,7 +527,7 @@ test("wedding guests count a completed room stay once even without an attraction
 
 test("wedding room checkout records attendance", () => {
   const source = fs.readFileSync(path.join(__dirname, "..", "js", "sim-core.js"), "utf8");
-  const sleepBlock = source.match(/if\(g\.mode === 'sleep'\)[\s\S]*?\n    }/);
+  const sleepBlock = source.match(/if\(g\.mode === 'sleep'\)[\s\S]*?\n {4}}/);
   assert.ok(sleepBlock);
   assert.match(sleepBlock[0], /recordWeddingGuestCompleted\(g\)/);
 });
