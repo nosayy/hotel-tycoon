@@ -50,7 +50,7 @@ jobs:
           console.log('');
           console.log(`**Scenarios:** ${rows.length}; **failed 300-second profit checks:** ${failures.length}; **temporary early deficits:** ${earlyDeficits.length}.`);
           console.log('');
-          console.log('The report uses a simulated player automation routine; guest and staff AI are not represented by this bot metric.');
+          console.log('The automated player drives construction and progression; guest and staff NPCs run in the simulation, but their task quality is not directly scored by this report.');
           NODE
       - name: Upload detailed report
         if: always() && hashFiles('balance-report.json') != ''
