@@ -152,13 +152,12 @@ function updateStaffSimulation(dt, S, stfAll, OB){
       }
     }else if(n.k === 'lif'){
       n.actIcon = '🛟';
-      const hasPoolPost = hasT('pool');
-      const hasSaunaPost = !hasPoolPost && hasT('sauna');
-      const post = hasPoolPost
-        ? { key: 'lif_watch_pool', zone: 'pool', entry: [325, 200], target: [325, 200] }
-        : hasSaunaPost
-          ? { key: 'lif_watch_sauna', zone: 'sauna', entry: [835, 200], target: [835, 200] }
-          : { key: 'lif_watch_lobby', zone: '', entry: [580, 955], target: [580, 955] };
+      const patrolSpots = hasT('pool') && Array.isArray(G.pool) ? G.pool : [];
+      const patrolIndex = patrolSpots.length ? (n.lifPatrolIndex || 0) % patrolSpots.length : -1;
+      const patrolSpot = patrolIndex >= 0 ? patrolSpots[patrolIndex] : null;
+      const post = patrolSpot
+        ? { key: 'lif_watch_pool_' + patrolSpot.id, zone: 'pool', entry: [325, 200], target: [patrolSpot.x, patrolSpot.y + 15] }
+        : { key: 'lif_watch_lobby', zone: '', entry: [580, 955], target: [580, 955] };
       setStaffNavTarget(n, post.key, { zone: post.zone, entry: post.entry, target: post.target });
       if(followWaypoints(n, npcSpeed, dt)){
         n.w = (n.w || 0) + dt * 10;
@@ -166,7 +165,14 @@ function updateStaffSimulation(dt, S, stfAll, OB){
         n.w = 0;
         wantToMove = false;
         atTarget = true;
-        if(n.t <= 0) n.t = 1.5;
+        if(n.t <= 0){
+          n.t = 1.5;
+          if(patrolSpot){
+            n.lifPatrolIndex = (patrolIndex + 1) % patrolSpots.length;
+            n.navKey = '';
+            n.wps = [];
+          }
+        }
       }
     }else if(n.k === 'mai'){
       n.actIcon = '🧹';
