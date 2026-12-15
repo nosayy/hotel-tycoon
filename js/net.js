@@ -169,7 +169,7 @@ function schedulePeerReconnect(peerRef){
   peerReconnectTimer = setTimeout(() => {
     peerReconnectTimer = null;
     if(peer !== peerRef || peerRef.destroyed || peerRef.open) return;
-    if(role === 'host' && peerReconnectCount >= 7 && net){
+    if(role === 'host' && peerReconnectCount >= 7 && net && !connected()){
       code = makeRoomCode();
       setMsg(t('Signál sa neobnovil. Nový kód miestnosti: {code}', { code }));
       startHostPeer();
