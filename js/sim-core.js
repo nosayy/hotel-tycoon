@@ -442,10 +442,7 @@ function sim(dt){
             G.wq = G.wq.filter(i => i !== g.id);
             moneyCat(Math.max(8, Math.round(pr() * .4)), g.x, g.y - 24, 'wellness');
             adjGuestSat(g, 'c', 6);
-            recordBusGuestCompleted(g); recordVipGuestCompleted(g);
-            if(typeof recordWeddingGuestCompleted === 'function') recordWeddingGuestCompleted(g);
-            finishGuestSatisfaction(g);
-            g.mode = 'leave'; g.navKey = ''; g.wps = [];
+            completeGuestActivity(g);
           }
         }else{
           g.v = (g.v || 0) + dt;
