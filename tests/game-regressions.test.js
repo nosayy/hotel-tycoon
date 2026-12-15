@@ -216,14 +216,17 @@ test("staff activity metrics distinguish duty stations from real work", () => {
 
 test("automated player defers emergencies to qualified hired staff", () => {
   const run = createGame();
-  assert.equal(run("staffCanHandleDynamicEvent('medical', { med: 1 })"), true);
-  assert.equal(run("staffCanHandleDynamicEvent('medical', { med: 0 })"), false);
-  assert.equal(run("staffCanHandleDynamicEvent('blackout', { tec: 1 })"), true);
-  assert.equal(run("staffCanHandleDynamicEvent('water', { tec: 1 })"), true);
-  assert.equal(run("staffCanHandleDynamicEvent('fire', { tec: 1 })"), true);
-  assert.equal(run("staffCanHandleDynamicEvent('fire', { sec: 1 })"), true);
-  assert.equal(run("staffCanHandleDynamicEvent('fire', { sec: 0, tec: 0 })"), false);
-  assert.equal(run("staffCanHandleDynamicEvent('wedding', { med: 1, tec: 1, sec: 1 })"), false);
+  assert.equal(run("staffCanHandleDynamicEvent('medical', { med: 1 }, [{ k: 'med', i: 0 }])"), true);
+  assert.equal(run("staffCanHandleDynamicEvent('medical', { med: 0 }, [{ k: 'med', i: 0 }])"), false);
+  assert.equal(run("staffCanHandleDynamicEvent('blackout', { tec: 1 }, [{ k: 'tec', i: 0 }])"), true);
+  assert.equal(run("staffCanHandleDynamicEvent('water', { tec: 1 }, [{ k: 'tec', i: 0 }])"), true);
+  assert.equal(run("staffCanHandleDynamicEvent('fire', { tec: 1 }, [{ k: 'tec', i: 0 }])"), true);
+  assert.equal(run("staffCanHandleDynamicEvent('fire', { sec: 1 }, [{ k: 'sec', i: 0 }])"), true);
+  assert.equal(run("G.th = {}; staffCanHandleDynamicEvent('fire', { sec: 1 }, [{ k: 'sec', i: 0 }])"), false);
+  assert.equal(run("staffCanHandleDynamicEvent('fire', { sec: 0, tec: 0 }, [])"), false);
+  assert.equal(run("staffCanHandleDynamicEvent('wedding', { med: 1, tec: 1, sec: 1 }, [])"), false);
+  assert.equal(run("G.th = null; G.S.staffMeta.med_0 = { rest: true }; staffCanHandleDynamicEvent('medical', { med: 1 }, [{ k: 'med', i: 0 }])"), false);
+  assert.equal(run("G.S.staffMeta.tec_0 = { rest: false }; staffCanHandleDynamicEvent('blackout', { tec: 1 }, [{ k: 'tec', i: 0, navBlocked: true }])"), false);
   const botSource = fs.readFileSync(path.join(__dirname, "..", "js", "main.js"), "utf8");
   assert.match(botSource, /!staffCanHandleDynamicEvent\(evAct\.type, S\.staff\)/,
     "automated player must defer emergency tasks to hired specialists");
