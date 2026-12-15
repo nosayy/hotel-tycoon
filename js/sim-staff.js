@@ -61,7 +61,7 @@ function updateStaffSimulation(dt, S, stfAll, OB){
     const eff = getStaffEffMult(n.k, ni);
     const bu = (S.bu && S.bu[n.k]) || { spd: 0, wrk: 0, cap: 0 };
     const u = (1 + 0.5 * (bu.wrk || 0)) * botWorkMult() * eff;
-    const npcSpeed = 124 * (1 + 0.14 * (bu.spd || 0)) * botSpeedMult() * eff;
+    const npcSpeed = 124 * (1 + 0.14 * (bu.spd || 0)) * botSpeedMult() * eff * (n.k === 'lif' ? 1 + capX * 0.05 : 1);
     const stf = stfAll;
     const capX = bu.cap || 0, maxTrash = 4 + capX, capSup = 2 + capX, capTow = 2 + capX;
     const payMul = (n.k === 'mai' || n.k === 'sec' || n.k === 'tec' || n.k === 'med' || n.k === 'chf' || n.k === 'mgr') ? 1 : 1 + 0.1 * capX;
