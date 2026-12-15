@@ -579,9 +579,9 @@ Pracuje sa po ucelených herných blokoch. Každý blok musí priniesť viditeľ
 - [x] Pridaný regresný test oddeľujúci XP odmenu od skutočne dokončenej úlohy.
 - [x] Zmeny sú priamo na main: 26728c07 (základ počítadla), 2ea080db (personálne body dokončenia), 5ee14bb8 (príprava jedla), 034cc153 (balance report), a9aead7d (regresný test).
 - [x] GitHub Pages deploy na commite a9aead7d úspešný; npm run check úspešný.
-- [ ] Dokončiť npm run test:e2e na commite a9aead7d a vyhodnotiť nový balance audit 49570131893 na commite 034cc153, ktorý už obsahuje nové počítadlá.
-- [ ] Po získaní reportu overiť, že počty dokončených úloh podľa rolí zodpovedajú reálnym akciám a že žiadny idle XP tick sa nezapočítava ako úloha.
-- [ ] Doplniť porovnanie dokončených úloh na pracovník-minútu a nákladov na mzdy; nepoužívať xpAwards ako náhradu produktivity.
+- [x] npm run test:e2e na commite a9aead7d úspešne dokončil CI; balance audit 49570131893 na commite 034cc153 bol úspešný a jeho report bol stiahnutý a vyhodnotený.
+- [x] Overené: report oddeľuje xpAwards od completedTasks a tasksByType; idle XP tick sa nezapočítava ako dokončená úloha.
+- [x] Doplnená analytika dokončených úloh na pracovník-minútu. Mzdy sú v reporte iba súhrnne, preto zatiaľ nemožno spoľahlivo porovnať nákladovosť jednotlivých rolí.
 
 
 ### Potvrdenie CI po implementácii personálnych počítadiel — 15. 12. 2026
@@ -589,4 +589,18 @@ Pracuje sa po ucelených herných blokoch. Každý blok musí priniesť viditeľ
 - [x] GitHub CI na commite a9aead7d úspešne dokončil npm run check aj npm run test:e2e.
 - [x] GitHub Pages deploy na commite a9aead7d úspešný.
 - [x] Následná CI kontrola po aktualizácii plánu na commite 13a1701d tiež úspešná; GitHub Pages deploy na 13a1701d úspešný.
-- [ ] Balance audit 49570131893 na commite 034cc153 stále prebieha. Tento report už obsahuje samostatné completedTasks a tasksByType; po jeho dokončení overiť výstup a až potom vyhodnotiť produktivitu rolí.
+- [x] Balance audit 49570131893 na commite 034cc153 úspešne dokončený; report hotel-tycoon-balance-report bol vyhodnotený. Všetkých 18 scenárov prešlo.
+
+
+### Vyhodnotenie balance auditu 49570131893 — 15. 12. 2026
+
+- [x] Všetkých 18 scenárov (6 svetov × 3 seedy) dokončilo všetky kapitoly v rozsahu 568–1 361 s; priemer 856,1 s.
+- [x] Všetkých 18 scenárov malo nulové nezaplatené účty a nulový počet JavaScript chýb; v reporte je 17 zachytených watchdog udalostí typu stationary-watchdog, ktoré treba samostatne preveriť.
+- [x] Zaznamenaných 485 úspešných dynamických udalostí a 0 zlyhaní; bazénové záchrany 23.
+- [x] Svadba sa nespustila ani raz v 18 scenároch. startedByType neobsahuje wedding. V kóde je podmienka najmenej 2 voľných izieb, fronta najviac 4 a autobus nesmie byť v stave arrive/drop; príčina zatiaľ nie je potvrdená.
+- [x] Dokončené úlohy personálu: spolu 17 003; XP awards: 19 397. Tieto metriky sú oddelené.
+- [x] Najvyššie dokončené úlohy na pracovník-minútu: recepcia 9,67; obsluha atrakcií 9,55; upratovanie 7,59; poslíček 5,11. Najnižšie incidentné roly: plavčík 0,06; zdravotník 0,21; technik 0,67; bezpečnosť 0,70. Incidentné roly sa nesmú hodnotiť iba podľa objemu úloh.
+- [x] Veľké presuny: upratovanie 92,8 % času v pohybe; poslíček 81,4 %; obsluha atrakcií 77,5 %. Pred zmenou trás treba rozlíšiť dlhé trasy od opakovaných zbytočných obchádzok.
+- [ ] Doplniť diagnostiku svadobného event poolu: počet pokusov, blokovanie podľa každej podmienky, oprávnenosť, ponúknutie do poolu, výber a úspešné vytvorenie svadobnej skupiny.
+- [ ] Preveriť 17 watchdog udalostí stationary-watchdog a určiť, či ide o skutočné zaseknutie alebo falošný poplach pri státí na pracovisku.
+- [ ] Rozšíriť balance report o rozdelenie mzdových nákladov podľa rolí; až potom upravovať počet pracovníkov alebo mzdy.
