@@ -162,19 +162,23 @@
 - Nevykonávať kompletný prepis technológie alebo dátového modelu bez preukázanej potreby.
 - Neoznačovať nízku nečinnosť incidentných profesií za chybu bez analýzy frekvencie incidentov.
 
-## Prvý pracovný blok — začíname teraz
-1. [x] Preskúmať konkrétnu príčinu zlyhaní: checkout po pobyte v izbe nevolal evidenciu dokončenia svadobného hosťa.
-2. [x] Opraviť započítanie úspešného checkoutu a ochranu pred dvojitým započítaním; doplniť regresné testy.
-3. [ ] Po CI a balance audite preveriť 26 zachytených zaseknutí a označiť skutočné chyby.
-4. [ ] Následne pripraviť technický návrh životného cyklu hostí pred prvou väčšou zmenou simulácie.
+## Aktuálny pracovný stav — 15. 12. 2026
+1. [x] Zistiť a opraviť nezapočítaný checkout svadobných hostí; pridať ochranu pred dvojitým započítaním.
+2. [x] Upraviť svadobnú dostupnosť podľa voľných izieb a frontu recepcie; pridať regresné testy.
+3. [x] Upraviť kalibráciu hviezdičiek a zosúladiť diagnostický report.
+4. [x] Roztriediť watchdog hlásenia: ide o automatizovaného hráča, nie potvrdené zaseknutia NPC.
+5. [ ] Dokončiť opakovaný 18-scenárový audit commitu `d8f9e252`; zatiaľ stále beží a svadobná oprava nie je potvrdená výsledkom.
+6. [x] Pripraviť technický návrh viac-krokového pobytu hostí; pred implementáciou ešte preveriť save/load kontrakt a pripraviť regresné testy.
+7. [ ] Po audite implementovať centrálny prechod dokončenia aktivity najprv pre jednu atrakciu, potom rozšíriť na ostatné služby.
 
-**Aktuálny stav:** audit a plán Hotel Tycoon 5.0 zaznamenané. Prvá oprava svadobných udalostí je implementovaná a čaká na CI a balančné overenie. Ďalší krok: dokončiť diagnostiku zaseknutí a navrhnúť živý pobyt hostí.
+**Aktuálny stav:** CI a nasadenie commitu `d8f9e252` sú úspešné. Balančný audit zostáva otvorený. Nasledujúci implementačný blok je bezpečný prototyp viac-krokového pobytu hostí podľa návrhu vo FÁZE 1.
 
 ---
 
-# Hotel Tycoon — plán dokončenia
+# Starší plán dokončenia — zachovaný ako historický kontrolný zoznam
 
-> **Jediný aktívny plán.** Len opravy a overenia potrebné na dokončenie existujúcej hry. Nové nápady, nové svety a rozšírenia sú mimo rozsahu, kým hra nebude pripravená na vydanie.
+> Tento zoznam vznikol pred master plánom Hotel Tycoon 5.0. Nie je samostatným aktívnym plánom a jeho priority sa nesmú používať namiesto vyššie uvedeného poradia. Užitočné testy a kontroly sa prenesú do príslušných fáz master plánu.
+
 
 ## Cieľ a rozsah
 
