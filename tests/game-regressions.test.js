@@ -265,6 +265,39 @@ test("staff AI balances task value, urgency, and travel distance", () => {
   );
 });
 
+test("bell staff chooses nearest available luggage and skips cooling-down targets", () => {
+  const run = createGame();
+  assert.equal(run(`(() => {
+    G.S.clock.elapsed = 50;
+    const porter = { blockedNavKey: 'bel_pick_1', blockedNavUntil: 70 };
+    const bags = [
+      { id: 1, x: 10, y: 0 },
+      { id: 2, x: 90, y: 0 },
+      { id: 3, x: 20, y: 0 }
+    ];
+    const candidates = bags
+      .filter(bag => !staffTaskIsCoolingDown(porter, 'bel_pick_' + bag.id))
+      .map(item => ({ item, target: item, value: 1 }));
+    const selected = chooseStaffTaskCandidate(candidates, 0, 0).item.id;
+    return String(selected);
+  })()`), "3");
+});
+
+test("staff activity metrics track working moving idle rest and blocked time", () => {
+  const run = createGame();
+  const result = JSON.parse(run(`(() => {
+    recordStaffActivity('mai', 0, { navKey: 'mai_rm_1', w: 0 }, 2);
+    recordStaffActivity('mai', 0, { navKey: 'mai_rm_1', w: 1 }, 3);
+    recordStaffActivity('mai', 0, { navKey: 'mai_idle0', w: 0 }, 4);
+    recordStaffActivity('mai', 0, { actIcon: '💤', navKey: 'rest_mai_0' }, 5);
+    recordStaffActivity('mai', 0, { navKey: 'mai_rm_2', navBlocked: true }, 6);
+    return JSON.stringify(getStaffMeta('mai', 0).activity);
+  })()`));
+  assert.deepEqual(result, {
+    working: 2, moving: 3, idle: 4, resting: 5, blocked: 6
+  });
+});
+
 test("waiter task scoring prioritizes guests near timeout without ignoring distance", () => {
   const run = createGame();
   assert.equal(
