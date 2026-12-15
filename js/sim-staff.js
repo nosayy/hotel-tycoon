@@ -1,3 +1,16 @@
+function chooseStaffTaskCandidate(candidates, x, y){
+  let best = null, bestScore = -Infinity;
+  for(const candidate of candidates || []){
+    if(!candidate || !candidate.target) continue;
+    const value = Math.max(0, Number(candidate.value) || 0);
+    const urgency = Math.max(0.1, Number(candidate.urgency) || 1);
+    const distance = Math.hypot(x - candidate.target.x, y - candidate.target.y);
+    const score = value * urgency / (1 + distance / 420);
+    if(score > bestScore){ best = candidate; bestScore = score; }
+  }
+  return best;
+}
+
 const ATTEND = {
   cin: { arr: 'cinema', type: 'cinema', cat: 'cinema', key: 'cin_', entry: [1125, 320], door: [1145, 320], dy: 38, idle: [1365, 390] },
   lou: { arr: 'skybar', type: 'skybar', cat: 'skybar', key: 'lou_', entry: [1125, 775], door: [1145, 775], dy: 40, idle: [1365, 840] },
@@ -95,10 +108,23 @@ function updateStaffSimulation(dt, S, stfAll, OB){
       }
     }else if(n.k === 'lif'){
       n.actIcon = '🏊';
-      const poolCash = hasT('pool') ? G.pool.find(p => p.cash > 0 && free('lif_pool_' + p.id)) : null;
-      const saunaCash = hasT('sauna') ? G.sauna.find(s => s.cash > 0 && free('lif_sauna_' + s.id)) : null;
-      const gymCash = hasT('gym') ? G.gym.find(g => g.cash > 0 && free('lif_gym_' + g.id)) : null;
-      const aquaCash = hasT('aquapark') ? (G.aquapark || []).find(a => a.cash > 0 && free('lif_aqua_' + a.id)) : null;
+      const cashCandidates = [];
+      const addCashCandidates = (kind, items, reservationKey) => {
+        (items || []).forEach(item => {
+          if(item && item.cash > 0 && free(reservationKey(item))){
+            cashCandidates.push({ kind, item, value: item.cash, target: item });
+          }
+        });
+      };
+      if(hasT('pool')) addCashCandidates('pool', G.pool, item => 'lif_pool_' + item.id);
+      if(hasT('sauna')) addCashCandidates('sauna', G.sauna, item => 'lif_sauna_' + item.id);
+      if(hasT('gym')) addCashCandidates('gym', G.gym, item => 'lif_gym_' + item.id);
+      if(hasT('aquapark')) addCashCandidates('aqua', G.aquapark, item => 'lif_aqua_' + item.id);
+      const selectedCashTask = chooseStaffTaskCandidate(cashCandidates, n.x, n.y);
+      const poolCash = selectedCashTask && selectedCashTask.kind === 'pool' ? selectedCashTask.item : null;
+      const saunaCash = selectedCashTask && selectedCashTask.kind === 'sauna' ? selectedCashTask.item : null;
+      const gymCash = selectedCashTask && selectedCashTask.kind === 'gym' ? selectedCashTask.item : null;
+      const aquaCash = selectedCashTask && selectedCashTask.kind === 'aqua' ? selectedCashTask.item : null;
       const dirtyShw = hasT('shw') ? G.showers.find(s => (s.st === 2 || s.cash > 0) && free('lif_shw_' + s.id)) : null;
       const needShwTowels = hasT('shw') && (S.towels || 0) <= 4;
 
