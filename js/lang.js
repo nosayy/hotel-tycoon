@@ -23,6 +23,7 @@ const TRANSLATIONS = {
   'Kancelária vylepšení': { en: 'Upgrade Office', cz: 'Kancelář vylepšení', ru: 'Офис улучшений' },
   'Centrála hotelov': { en: 'Hotel HQ', cz: 'Centrála hotelů', ru: 'Штаб-квартира' },
   'Manažment personálu': { en: 'Staff Management', cz: 'Správa personálu', ru: 'Персонал' },
+  '🤖 Automaticky': { en: '🤖 Automatic', cz: '🤖 Automaticky', ru: '🤖 Автоматически' },
   'Čas personálu': { en: 'Staff time', cz: 'Čas personálu', ru: 'Время персонала' },
   'Práca': { en: 'Working', cz: 'Práce', ru: 'Работа' },
   'Presun': { en: 'Moving', cz: 'Přesun', ru: 'Перемещение' },
