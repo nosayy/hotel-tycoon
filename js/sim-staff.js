@@ -243,7 +243,11 @@ function updateStaffSimulation(dt, S, stfAll, OB){
       }
       const eastCashCandidate = chooseStaffTaskCandidate(eastCashOptions, n.x, n.y);
 
-      const floorTrash = allowCommon ? (G.trash.find(t => free('mai_tr_' + t.id)) || null) : null;
+      const floorTrashCandidates = allowCommon ? G.trash
+        .filter(item => free('mai_tr_' + item.id))
+        .map(item => ({ item, value: 1, target: item })) : [];
+      const floorTrashTask = chooseStaffTaskCandidate(floorTrashCandidates, n.x, n.y);
+      const floorTrash = floorTrashTask ? floorTrashTask.item : null;
       const urgent = dirtyWc || dirtyShw || dirtyRoomIdx >= 0 || (allowHyg && S.wp <= 4) || (allowHyg && !hasLif && hasT('shw') && (S.towels || 0) <= 4);
 
       if((n.trash || 0) >= maxTrash - 1 || ((n.trash || 0) > 0 && !urgent && !poolCash && !saunaCash && !cinemaCash && !casinoCash && !skybarCash && !heliCash && !eastCashCandidate && !floorTrash)){
