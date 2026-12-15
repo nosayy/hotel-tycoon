@@ -43,7 +43,7 @@ function runScenario(worldId, seed, seconds){
     const samples = Array.isArray(G.S.ratingSamples) ? G.S.ratingSamples.slice(-12) : [];
     const guestAverages = (G.gs || []).filter(g => !g.dead && g.mode !== 'leave').map(g => getGuestSatAvg(g));
     const average = values => values.length ? values.reduce((sum, value) => sum + value, 0) / values.length : null;
-    const targetRating = samples.length ? 1 + average(samples) / 20 : null;
+    const targetRating = samples.length ? 1 + average(samples) / 25 : null;
     return {
       built: curBuilt(), stars: G.S.rate, resource: ws.resource,
       chapter: getCurrentChapter().id, progress: getChapterObjectiveProgress(),
