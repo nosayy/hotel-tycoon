@@ -276,6 +276,12 @@ test("co-op guest UI controls update shared pricing, staff settings, role and HQ
       branch: 1,
       imported: 3
     });
+    const synergyRow = client.locator("#hqPanel .hq-example-row").filter({ hasText: "Mestské kontakty" });
+    await synergyRow.getByRole("button", { name: "Prepojiť" }).click();
+    await expect.poll(() => host.evaluate(() => G.S.hq.links.some(link =>
+      link.source === 0 && link.target === 1 && link.type === "contacts-manager"
+    ))).toBe(true);
+    await expect(synergyRow.getByRole("button", { name: "Odpojiť" })).toBeVisible();
     await client.locator("#hqClose").click();
 
     // Host transfers must also use the host's assigned branch, not merely the currently displayed world.
