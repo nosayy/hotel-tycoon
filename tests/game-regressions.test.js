@@ -201,7 +201,10 @@ test("staff activity metrics distinguish duty stations from real work", () => {
   assert.equal(run(`G.S.clock.elapsed = 100; staffHasActiveWork('rec', { navKey: 'rec_desk', workUntil: 99 })`), false);
   assert.equal(run(`staffHasActiveWork('rec', { navKey: 'rec_desk', workUntil: 101 })`), true);
   assert.equal(run(`staffHasActiveWork('chf', { navKey: 'chf_kit' })`), false);
-  assert.equal(run(`G.kitchen.stock = 4; G.S.staff.chf = 1; G.built.rest = true; staffHasActiveWork('chf', { navKey: 'chf_kit' })`), true);
+  const restIndex = run(`bl().findIndex(building => building[2] === 'rest')`);
+  assert.ok(restIndex >= 0, "restaurant building must exist in the starter world");
+  assert.equal(run(`getWorldState().built = ${restIndex + 1}; G.kitchen.stock = 4; G.S.staff.chf = 1; staffHasActiveWork('chf', { navKey: 'chf_kit' })`), true);
+  assert.equal(run(`G.kitchen.stock = 10; staffHasActiveWork('chf', { navKey: 'chf_kit' })`), false);
   assert.equal(run(`staffHasActiveWork('wai', { navKey: 'wai_idle' })`), false);
   assert.equal(run(`staffHasActiveWork('wai', { navKey: 'wai_tbl_0' })`), true);
   run(`G.S.staffMeta = {}; G.S.clock.elapsed = 100;`);
