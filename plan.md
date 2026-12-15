@@ -24,10 +24,10 @@ Dokončiť existujúci Hotel Tycoon ako stabilnú mobilnú webovú hru pre jedn�
 
 ### 1. Ekonomika a správnosť účtovania
 - [ ] Zmapovať všetky zdroje príjmov a nákladov: vstupy, služby, izby, ceny, mzdy, údržba, energie, udalosti, odmeny, investície a Prestige.
-- [ ] Opraviť účtovanie nezaplatených účtov. Pri nedostatku hotovosti sa časť nákladu môže nezaplatiť bez evidencie dlhu.
-- [ ] Zjednotiť definície prevádzkového zisku, čistého výsledku, investícií, hotovosti a záväzkov. Vysvetliť a otestovať ich vzájomné zosúladenie.
+- [ ] Opraviť účtovanie nezaplatených účtov. Potvrdená chyba: `updateEconomy()` obmedzí úhradu na 18 % hotovosti nad 20 a zaúčtuje iba zaplatenú časť; zvyšok faktúry sa neuloží ako záväzok ani ako budúci účet.
+- [ ] Zjednotiť definície prevádzkového zisku, čistého výsledku, investícií, hotovosti a záväzkov. Finančný panel dnes zobrazuje príjmy, výdavky a investície, ale nemá položku záväzkov/nevyplatených účtov.
 - [ ] Preskúmať Safari: v 2 z 3 behov bol konečný vykázaný prevádzkový výsledok záporný (-6 452 a -122 010), hoci konečná hotovosť bola vysoká. Nejde automaticky o dôkaz chyby; najprv vysledovať výpočet a peňažné toky.
-- [ ] Overiť, či rozpočet hosťa `prof.b` reálne obmedzuje nákupy. Ak nie, buď ho zapojiť do rozhodovania, alebo odstrániť ako mŕtvy údaj.
+- [ ] Overiť ekonomickú rolu rozpočtu hosťa `prof.b`: používa sa ako základ násobiteľa platby za izbu, ale nefunguje ako limit výdavkov na služby. Rozhodnúť, či má byť limitom, alebo iba profilom platobnej sily; podľa toho zjednotiť UI a správanie.
 - [ ] Otestovať ekonomiku vo všetkých 6 svetoch na viacerých seedoch; zachytiť exploity, nekonečné zisky, nevyhnutnú stratu a neúčtované náklady.
 
 **Akceptácia:** každý pohyb peňazí má dohľadateľný dôvod a správnu kategóriu; nezaplatené náklady sa nestratia; reporty sa dajú zosúladiť s hotovosťou; výsledky všetkých svetov sú vysvetlené a stabilné.
