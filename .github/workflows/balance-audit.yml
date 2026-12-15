@@ -7,6 +7,8 @@ on:
     paths:
       - "scripts/balance-report.cjs"
       - "js/economy.js"
+      - "js/main.js"
+      - "js/nav.js"
       - "js/config.js"
       - "tests/helpers/game-harness.cjs"
       - ".github/workflows/balance-audit.yml"
@@ -42,10 +44,10 @@ jobs:
           const earlyDeficits = rows.filter(row => row.minOperatingProfitFirst300 < 0);
           console.log('# Hotel Tycoon – 30-minute balance audit');
           console.log('');
-          console.log('| World | Seed | First profit (s) | Profit at 300s | Cash flow at 300s | End cash | Operating result | Chapters | Stuck detections |');
+          console.log('| World | Seed | First profit (s) | Profit at 300s | Cash flow at 300s | End cash | Operating result | Chapters | Stuck detections by task |');
           console.log('|---:|---:|---:|---:|---:|---:|---:|---:|---:|');
           for (const row of rows) {
-            console.log(`| ${row.worldId + 1} | ${row.seed} | ${fmt(row.firstProfitSeconds)} | ${fmt(row.at300?.operatingProfit)} | ${fmt(row.at300?.cashFlow)} | ${fmt(row.cash)} | ${fmt(row.operatingProfit)} | ${row.chapterTimes.length} | ${row.stuckDetections} |`);
+            console.log(`| ${row.worldId + 1} | ${row.seed} | ${fmt(row.firstProfitSeconds)} | ${fmt(row.at300?.operatingProfit)} | ${fmt(row.at300?.cashFlow)} | ${fmt(row.cash)} | ${fmt(row.operatingProfit)} | ${row.chapterTimes.length} | ${row.stuckDetections} — ${JSON.stringify(row.stuckByTask)} |`);
           }
           console.log('');
           console.log(`**Scenarios:** ${rows.length}; **failed 300-second profit checks:** ${failures.length}; **temporary early deficits:** ${earlyDeficits.length}.`);
