@@ -250,3 +250,18 @@ Pracuje sa po ucelených herných blokoch. Každý blok musí priniesť viditeľ
 
 **Ďalší krok:** spustiť audit s throughput metrikou, doplniť cielené testy priority upratovania a porovnať 1/2/3 pracovníkov; potom vyhodnotiť, či treba meniť ďalšie role. Nepridávať novú rolu bez existujúcej samostatnej hernej mechaniky.
 
+
+
+### Výber úloh obsluhy kina, Lounge a heliportu — 15. 12. 2026
+
+- [x] Obsluha kina, Lounge a heliportu už nevyberá prvé miesto s hotovosťou podľa poradia v poli. Každá rola porovná dostupné ciele podľa hodnoty tržby, naliehavosti a vzdialenosti.
+- [x] Výber rešpektuje spoločnú kontrolu rezervácií a navigačný cooldown; zablokovaný cieľ sa znovu neprideľuje počas cooldownu.
+- [x] Pridaný regresný test pre výber najlepšieho dostupného cieľa a kontrola integrácie do všetkých troch rolí.
+- [ ] Samotné vyberanie hotovosti zatiaľ nie je plnohodnotná obsluha hostí. Ďalší krok je prejsť existujúce návštevnícke interakcie kina, Lounge a heliportu a priradiť každej role reálne prevádzkové úlohy bez vymýšľania duplicitných systémov.
+
+### Výsledok 30-minútového auditu po prvej etape rozdelenia personálu — 15. 12. 2026
+
+- [x] Audit dokončil 18 behov (6 svetov × 3 seedy), všetky dosiahli koniec kapitoly a všetky mali nulové nezaplatené účty.
+- [x] Priemerná spokojnosť hostí: približne 85,0 %.
+- [x] Priemerná vyťaženosť odhalila ďalšie úzke miesta: plavčík dokončil 0 úloh (hliadka sa eviduje ako práca/pohyb), čašník bol nečinný približne 97,4 % času, kino/Lounge/heliport približne 99 % času. Chyžná a poslíček strávili približne 93 % a 86 % času presunom.
+- [ ] Tieto percentá samy osebe neznamenajú chybu simulácie; pri incidentných rolách treba odlíšiť nízku frekvenciu udalostí od nefunkčnej práce. Pred zmenou miezd alebo počtov pracovníkov treba overiť skutočný dopyt, návštevnosť a časy čakania.
