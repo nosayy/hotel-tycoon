@@ -78,7 +78,10 @@ function createMockConnection(room){
     },
     send(data){
       const message = { id: `${localId}_${++sequence}`, from: localId, data };
-      if(channel) channel.postMessage(message);
+      if(channel){
+        channel.postMessage(message);
+        return;
+      }
       fetch(endpoint, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -114,7 +117,9 @@ function createMockConnection(room){
         if(!closed) pollTimer = setTimeout(poll, 80);
       });
   };
-  poll();
+  // BroadcastChannel already delivers instantly between same-origin test tabs.
+  // Use HTTP polling only as a compatibility fallback, not alongside it.
+  if(!channel) poll();
   if(role === 'guest') connection.send({ __mockHello: 1 });
   return connection;
 }
