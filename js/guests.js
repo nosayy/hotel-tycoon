@@ -403,12 +403,21 @@ function recordGuestJourneyOutcome(g, reason = ''){
     G.guestJourneyStats = {
       stays: 0, selectedActivities: 0, completedActivities: 0,
       multiActivityStays: 0, incompleteActivities: 0, reasonedFinishes: 0,
+      totalStaySeconds: 0, minStaySeconds: null, maxStaySeconds: 0, departureReasons: {},
       activityCounts: { 0: 0, 1: 0, 2: 0, 3: 0 }
     };
   }
   const stats = G.guestJourneyStats;
   const bucket = String(Math.min(MAX_GUEST_STAY_ACTIVITIES, selected));
+  const now = Math.max(0, Number(G.S && G.S.clock && G.S.clock.elapsed) || 0);
+  const startedAt = Math.max(0, Number(g.journey.startedAt) || 0);
+  const duration = Math.max(0, now - startedAt);
+  const departureReason = reason || 'normal_checkout';
   stats.stays++;
+  stats.totalStaySeconds += duration;
+  stats.minStaySeconds = stats.minStaySeconds === null ? duration : Math.min(stats.minStaySeconds, duration);
+  stats.maxStaySeconds = Math.max(stats.maxStaySeconds, duration);
+  stats.departureReasons[departureReason] = (stats.departureReasons[departureReason] || 0) + 1;
   stats.selectedActivities += selected;
   stats.completedActivities += completed;
   stats.activityCounts[bucket] = (stats.activityCounts[bucket] || 0) + 1;

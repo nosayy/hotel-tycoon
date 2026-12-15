@@ -123,7 +123,9 @@ function spawnGuestAtEntrance(rich = false, isBus = false, busBatch = 0, isVip =
     mode: 'q', rich: isRich, bus: isBus, busBatch, vip: isVip,
     entrance: spawnX > 1500 ? 'east' : 'front',
     pt: isBus ? 55 : 0, wt: 0, inZone: '', wps: [], navKey: '',
-    prof, wantIcon: want
+    prof, wantIcon: want,
+    journey: { selectedActivities: 0, completedActivities: 0, completedSelectedActivities: 0,
+      startedAt: Math.max(0, Number(G.S && G.S.clock && G.S.clock.elapsed) || 0) }
   });
   if(isVip) G.q.unshift(gid);
   else G.q.push(gid);

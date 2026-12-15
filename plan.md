@@ -738,3 +738,12 @@ Toto je záväzný postup pre ďalší vývoj Hotel Tycoon. Priorita je dokončo
 - [x] Viac-krokové pobyty: 796/1 301 (60,9 %); priemer 1,88 vybranej dodatočnej aktivity na zaznamenaný pobyt.
 - [x] Všetkých šesť svetov dokončilo finálnu kapitolu; dynamické udalosti bez zlyhaní.
 - [x] Úloha uzavretá. Obmedzenie merania: započítava iba hostí, ktorí majú vytvorený objekt journey; nejde o meranie dĺžky pobytu. Herné pravdepodobnosti ani pravidlá výberu sa nemenili.
+
+
+### Meranie dĺžky pobytu a dôvodov odchodu — 15. 12. 2026
+
+- [x] Každý nový hosť dostane runtime čas začiatku pobytu z herných hodín; save formát sa nemení.
+- [x] Pri finálnom hodnotení sa zaznamená dĺžka pobytu v simulačných sekundách a dôvod odchodu; bežný checkout má vlastnú kategóriu.
+- [x] Report dopĺňa priemernú dĺžku pobytu a rozdelenie dôvodov odchodu.
+- [x] Regresný test kontroluje presnú dĺžku pobytu a jednorazové započítanie; report test kontroluje nenulovú dĺžku a úplný súčet dôvodov.
+- [ ] Čaká na CI/E2E, šesťsvetový audit a kontrolu nových údajov. Bez zmeny správania hostí.

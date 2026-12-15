@@ -133,7 +133,8 @@ test("guest journey outcomes are aggregated once at finalization", () => {
   const run = createGame();
   const result = run(`(() => {
     G.guestJourneyStats = null;
-    const guest = { journey: { selectedActivities: 3, completedActivities: 4, completedSelectedActivities: 2 } };
+    G.S.clock.elapsed = 130;
+    const guest = { journey: { selectedActivities: 3, completedActivities: 4, completedSelectedActivities: 2, startedAt: 30 } };
     recordGuestJourneyOutcome(guest, "blocked route");
     recordGuestJourneyOutcome(guest, "duplicate finish");
     return JSON.stringify(G.guestJourneyStats);
@@ -145,6 +146,10 @@ test("guest journey outcomes are aggregated once at finalization", () => {
     multiActivityStays: 1,
     incompleteActivities: 1,
     reasonedFinishes: 1,
+    totalStaySeconds: 100,
+    minStaySeconds: 100,
+    maxStaySeconds: 100,
+    departureReasons: { "blocked route": 1 },
     activityCounts: { 0: 0, 1: 0, 2: 0, 3: 1 }
   });
 });

@@ -53,6 +53,7 @@ function runScenario(worldId, seed, seconds){
         const stats = G.guestJourneyStats || {
           stays: 0, selectedActivities: 0, completedActivities: 0,
           multiActivityStays: 0, incompleteActivities: 0, reasonedFinishes: 0,
+          totalStaySeconds: 0, minStaySeconds: null, maxStaySeconds: 0, departureReasons: {},
           activityCounts: { 0: 0, 1: 0, 2: 0, 3: 0 }
         };
         const stays = Number(stats.stays) || 0;
@@ -63,6 +64,8 @@ function runScenario(worldId, seed, seconds){
           averageActivitiesPerStay: stays ? Math.round(selected / stays * 100) / 100 : 0,
           multiActivityRatePct: stays ? Math.round((Number(stats.multiActivityStays) || 0) / stays * 1000) / 10 : 0,
           activityCompletionPct: selected ? Math.round((Number(stats.completedActivities) || 0) / selected * 1000) / 10 : 0,
+          averageStaySeconds: stays ? Math.round((Number(stats.totalStaySeconds) || 0) / stays) : 0,
+          departureReasons: { ...(stats.departureReasons || {}) },
           activeGuestsWithJourney: (G.gs || []).filter(g => !g.dead && g.mode !== 'leave' && g.journey).length
         };
       })(),
