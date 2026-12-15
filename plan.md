@@ -1,100 +1,101 @@
 # Hotel Tycoon — plán dokončenia
 
-> Tento súbor je jediný aktívny plán dokončenia. Udržiavať ho stručný a aktualizovať po každej väčšej oprave. Počas dokončovania nepridávať nové nápady ani herné systémy.
+> **Jediný aktívny plán práce.** Udržiavať ho stručný. Zoznam obsahuje iba nedokončené úlohy potrebné na dokončenie existujúcej hry. Nové nápady a rozšírenia sem nepatria.
 
-## Cieľ vydania
+## Cieľ
 
-Dokončiť existujúci Hotel Tycoon 4.0.7 ako stabilnú mobilnú webovú hru pre jedného alebo dvoch hráčov. Najprv funkčnosť, AI, ekonomika a postup; potom mobilné doladenie a vydanie.
+Dokončiť existujúci Hotel Tycoon ako stabilnú mobilnú webovú hru pre jedného alebo dvoch hráčov. Najprv opraviť a overiť ekonomiku, NPC, postup a ukladanie; potom vykonať zariadeniové testy a vydať stabilnú verziu.
 
-**Rozsah je uzamknutý:** šesť existujúcich svetov, existujúce budovy, služby, personál, udalosti, kapitoly, Prestige, ukladanie a Co-op. Žiadne nové svety, veľké systémy ani herné režimy, kým nie sú splnené kritériá vydania.
+**Rozsah je uzamknutý:** existujúcich 6 svetov, budovy, služby, personál, udalosti, kapitoly, Prestige, ukladanie a Co-op. Žiadne nové svety, herné režimy ani veľké systémy, kým nie sú splnené podmienky vydania.
 
-## Aktuálny stav
+## Overený stav
 
-- [x] Opravené opakované zaseknutia automatizovaného hráča pri úlohe zberu hotovosti; pridaná telemetria podľa úloh.
-- [x] Opravené rezervácie a opakovanie nedostupných trás zamestnancov; pridané regresné testy.
+- [x] Oprava hotelového hodnotenia: koeficient poklesu je prevedený na správne časové jednotky.
+- [x] Opravené viaceré chyby navigácie, rezervácií a opakovania zablokovaných úloh; pridané regresné testy.
 - [x] Opravený cooldown návratu hráča na recepciu.
-- [x] Opravený príliš rýchly pokles hotelového hodnotenia: koeficient prevedený z minútových na sekundové jednotky.
-- [x] CI na Node 24, syntax/lint/jednotkové/regresné testy a E2E prešli na commite 040b7ee.
-- [x] Balančný report po oprave hodnotenia prešiel: všetkých 6 svetov dokončilo všetky 4 kapitoly vo všetkých 3 seedoch (18/18 scenárov).
-- [ ] Balančný report nedokazuje kvalitu NPC AI: automatizovaný hráč riadi stavbu a postup, úlohy hostí a personálu nie sú priamo skórované.
-- [ ] Safari malo v 2 z 3 behov záporný konečný kumulatívny prevádzkový výsledok (-6 452 a -122 010), hoci malo vysokú hotovosť. Treba zosúladiť účtovanie, investície, príjmy a náklady.
-- [ ] Automatické testy nepotvrdzujú skutočné hranie na Androide ani PeerJS spojenie medzi dvoma fyzickými zariadeniami.
+- [x] CI používa Node 24.
+- [x] Posledný CI beh: `npm run check` aj `npm run test:e2e` prešli — commit `040b7ee`.
+- [x] Balančný beh po oprave hodnotenia: 6 svetov × 3 seedy; všetkých 18 behov dokončilo 4 kapitoly. Bez debug grantov.
+- [x] Zaznamenaných 20 zaseknutí automatizovaného hráča v 18 behoch; najčastejšie zber odpadu, stavba a obsluha služieb.
 
-## Priorita 0 — blokátory dokončenia
+**Dôležité obmedzenia merania:** balančný skript používa automatizovaného hráča na stavbu a postup. Nie je to dôkaz plnej kvality hernej AI ani kompletného hrania človekom. Playwright/mock Co-op nie je dôkaz skutočného PeerJS spojenia medzi dvoma Android zariadeniami.
 
-### 1. Ekonomika a účtovníctvo
-- [ ] Prejsť všetky príjmy, prevádzkové náklady, mzdy, údržbu, ceny, odmeny, investície a Prestige.
-- [ ] Opraviť účtovanie nezaplatených účtov: súčasný mechanizmus môže pri nedostatku hotovosti znížiť platbu a zvyšok nezaznamenať ako dlh.
-- [ ] Oddeliť prevádzkový zisk, investície, odmeny, hotovosť a prípadné záväzky; žiadny náklad nesmie zmiznúť z reportov.
-- [ ] Vysvetliť záporný konečný prevádzkový výsledok Safari v 2/3 seedov pri vysokej hotovosti.
-- [ ] Rozhodnúť, či sa profilový rozpočet hosťa prof.b má reálne uplatňovať pri nákupoch; javí sa ako nepoužitý údaj. Buď ho zapojiť, alebo odstrániť.
-- [ ] Overiť ceny a dopyt v každom svete; odstrániť bezrizikové ziskové exploity aj nevyhnutné straty.
+## P0 — dokončiť pred ďalším rozširovaním
 
-**Hotovo, keď:** všetkých 6 svetov má vysvetliteľné účtovníctvo, všetky náklady sú zaúčtované, výsledok sa zhoduje s pohybom hotovosti a 3 seedované 30-minútové testy na svet neukazujú nevysvetlené straty ani exploity.
+### 1. Ekonomika a správnosť účtovania
+- [ ] Zmapovať všetky zdroje príjmov a nákladov: vstupy, služby, izby, ceny, mzdy, údržba, energie, udalosti, odmeny, investície a Prestige.
+- [ ] Opraviť účtovanie nezaplatených účtov. Pri nedostatku hotovosti sa časť nákladu môže nezaplatiť bez evidencie dlhu.
+- [ ] Zjednotiť definície prevádzkového zisku, čistého výsledku, investícií, hotovosti a záväzkov. Vysvetliť a otestovať ich vzájomné zosúladenie.
+- [ ] Preskúmať Safari: v 2 z 3 behov bol konečný vykázaný prevádzkový výsledok záporný (-6 452 a -122 010), hoci konečná hotovosť bola vysoká. Nejde automaticky o dôkaz chyby; najprv vysledovať výpočet a peňažné toky.
+- [ ] Overiť, či rozpočet hosťa `prof.b` reálne obmedzuje nákupy. Ak nie, buď ho zapojiť do rozhodovania, alebo odstrániť ako mŕtvy údaj.
+- [ ] Otestovať ekonomiku vo všetkých 6 svetoch na viacerých seedoch; zachytiť exploity, nekonečné zisky, nevyhnutnú stratu a neúčtované náklady.
 
-### 2. Hostia a zamestnanci — skutočná kvalita AI
-- [ ] Pridať samostatné behaviorálne merania hostí: vybraná aktivita, čakanie v rade, odmietnutie služby, spokojnosť, opakovanie aktivít, odchod a uviaznutie.
-- [ ] Pridať merania personálu podľa roly: prijatá/dokončená úloha, čas cesty, rezervácia cieľa, prestávka, energia, zablokovaná cesta a opakované zlyhanie.
-- [ ] Overiť zánik rezervácií pri dokončení, zrušení, odchode NPC a nedostupnej trase.
-- [ ] Preveriť každú pracovnú rolu a špeciálnu službu v každom svete; personál nesmie predstierať dokončenie, míňať energiu bez práce ani cykliť medzi cieľmi.
-- [ ] Preveriť hostí pri plných radoch, nedostupných službách, nedostatku peňazí a nízkej spokojnosti.
+**Akceptácia:** každý pohyb peňazí má dohľadateľný dôvod a správnu kategóriu; nezaplatené náklady sa nestratia; reporty sa dajú zosúladiť s hotovosťou; výsledky všetkých svetov sú vysvetlené a stabilné.
 
-**Hotovo, keď:** behaviorálne testy pokrývajú každú rolu a typ aktivity, úlohy sa dokončujú alebo korektne rušia, rezervácie nezostávajú visieť a dlhý test neukazuje trvalé slučky ani nekontrolované hromadenie NPC.
+### 2. Hostia a personál — správanie NPC
+- [ ] Vytvoriť samostatné behaviorálne testy hostí: výber aktivity, potreby, rozpočet, fronty, odmietnutie služby, spokojnosť, opakovanie aktivít a odchod.
+- [ ] Vytvoriť testy každej roly personálu: výber úlohy, priorita, cesta, rezervácia, dokončenie/zrušenie, energia a prestávka.
+- [ ] Skontrolovať uvoľnenie rezervácií pri dokončení úlohy, zrušení, odchode NPC a nedostupnej trase.
+- [ ] Vysledovať zvyšné zaseknutia automatizovaného hráča (20/18 behov), najmä zber odpadu, stavbu a obsluhu služieb; oddeliť chyby hráča od chýb NPC.
+- [ ] Spustiť dlhé simulácie s plným hotelom a kontrolovať slučky, hromadenie NPC, čakanie a neukončené úlohy.
 
-### 3. Navigácia a stabilita simulácie
-- [ ] Rozšíriť testy dosiahnuteľnosti pre všetky mapy, vstupy budov, zóny a prekážky.
-- [ ] Overiť blokované cesty hráča, hostí a zamestnancov vrátane cooldownov a návratu domov.
-- [ ] Zmerať a vysvetliť každý zvyšný prípad zaseknutia; počet sa musí ďalej znižovať.
-- [ ] Overiť dlhý beh bez NaN, chýb konzoly, nekonečných časovačov a poškodenia stavu.
+**Akceptácia:** každá rola a hlavná aktivita má test; úlohy sa dokončia alebo korektne zrušia; rezervácie nezostávajú visieť; dlhý beh neukáže trvalé slučky ani nekontrolované hromadenie NPC.
 
-**Hotovo, keď:** všetky mapy prejdú testami dosiahnuteľnosti a v 18 balančných scenároch nevznikne opakovaná slučka ani nevysvetlené zaseknutie.
+### 3. Navigácia a stabilita sveta
+- [ ] Otestovať dosiahnuteľnosť cieľov na všetkých 6 mapách, vrátane vstupov, služieb, zón a prekážok.
+- [ ] Otestovať zablokované trasy hráča, hostí a personálu, cooldowny, opakovanie pokusu a návrat domov.
+- [ ] Opraviť každé opakované alebo nevysvetlené zaseknutie.
+- [ ] Dlhý beh musí sledovať chyby konzoly, NaN/Infinity, časovače, poškodenie stavu a úniky entít.
 
-### 4. Postup a dokončenie hry
-- [ ] Otestovať celý reťazec odomknutia svetov cez Prestige podľa aktuálnych pravidiel: Mesto → Pláž → Hory → Palác → Ostrov → Safari.
-- [ ] Overiť, že Prestige resetuje iba určený postup, zachová trvalé vylepšenia a správne sprístupní ďalší svet.
-- [ ] Overiť všetky 4 kapitoly v každom svete pri reálnom postupe bez debug zásahov.
-- [ ] Skontrolovať tutoriál, denné úlohy, udalosti, úspechy a odmeny: dokončenie, jednorazové prevzatie a uloženie postupu.
+**Akceptácia:** žiadne opakované zaseknutie bez vysvetlenia a bezpečnej obnovy; stav simulácie zostáva platný počas dlhého behu.
 
-**Hotovo, keď:** nová hra sa dá dokončiť od prvého sveta po Safari bez debug príkazov, preskočených podmienok alebo ručnej opravy uloženia.
+### 4. Postup a obsah existujúcej hry
+- [ ] Overiť celý postup od novej hry cez všetkých 6 svetov a Prestige podľa aktuálnych pravidiel odomykania.
+- [ ] Overiť všetky kapitoly a ich podmienky bez debug zásahov; report musí potvrdiť nielen označenie kapitoly ako dokončenej, ale aj splnenie každej požiadavky.
+- [ ] Overiť Prestige: čo sa resetuje, čo sa zachová a či sa ďalší svet správne odomkne.
+- [ ] Prejsť tutoriál, denné úlohy, udalosti, úspechy a odmeny: dokončenie, jednorazové prevzatie a uloženie postupu.
 
-## Priorita 1 — úplná funkčná kontrola
+**Akceptácia:** nová hra sa dá dokončiť až po posledný svet bez preskakovania podmienok, debug príkazov alebo ručnej opravy postupu.
 
-### 5. Ukladanie, načítanie a Co-op
-- [ ] Otestovať vytvorenie, načítanie, prepínanie a mazanie všetkých troch slotov sólo aj Co-op vrátane automatických záloh.
-- [ ] Otestovať migráciu starších uložených hier a import/export záloh; poškodený alebo čiastočný save nesmie potichu prepísať platný postup.
-- [ ] Otestovať hostiteľa a hosťa pri nákupoch, stavbách, personáli, udalostiach, odmenách, odpojení, opätovnom pripojení a súčasných akciách.
-- [ ] Overiť autoritu hostiteľa, ochranu pred duplicitnými transakciami a obnovu po strate spojenia.
-- [ ] Vykonať skutočný PeerJS test medzi dvoma Android zariadeniami cez internet; mocknet/Playwright nie je náhrada.
+## P1 — úplná funkčná kontrola
 
-**Hotovo, keď:** save/load/migrácie prejdú automatickými testami a dve fyzické zariadenia zvládnu súvislú Co-op reláciu bez straty alebo zdvojenia postupu.
+### 5. Ukladanie a Co-op
+- [ ] Otestovať vytvorenie, načítanie, prepínanie a mazanie všetkých slotov sólo aj v Co-op.
+- [ ] Otestovať automatické zálohy, import/export a migráciu starších uložených hier; poškodený save nesmie prepísať platný postup.
+- [ ] Otestovať hostiteľa a hosťa pri stavbe, nákupoch, personáli, udalostiach a odmenách, vrátane súčasných akcií.
+- [ ] Otestovať odpojenie, opätovné pripojenie, stratu paketov a ochranu pred duplicitnými transakciami.
+- [ ] Overiť skutočné PeerJS spojenie medzi dvoma Android zariadeniami cez internet.
 
-### 6. Rozhrania a herné systémy
-- [ ] Prejsť všetky tlačidlá a panely: stavba, vylepšenia, nábor, financie, úlohy, udalosti, kapitoly, štatistiky, úspechy, Prestige, nastavenia, jazyk a zvuk.
-- [ ] Overiť všetky typy budov a služieb: postavenie, cena, dosah, kapacita, prevádzka, vylepšenie, obsluha a odstránenie.
-- [ ] Skontrolovať texty SK/EN/CZ/RU; odstrániť chýbajúce preklady, placeholdery a texty mimo panelov.
-- [ ] Overiť dotykové ciele, klávesnicu, gamepad, kontrast, zmenu veľkosti HUD a prefers-reduced-motion.
+**Akceptácia:** save/load/migrácie prejdú automatickými testami a dve fyzické zariadenia zvládnu súvislú Co-op reláciu bez straty alebo zdvojenia postupu.
 
-**Hotovo, keď:** každá existujúca funkcia má automatický test alebo zdokumentovaný manuálny akceptačný krok a v hre nie sú nefunkčné tlačidlá ani nedokončené panely.
+### 6. Rozhrania a funkcie
+- [ ] Prejsť všetky existujúce panely a tlačidlá: stavba, vylepšenia, nábor, financie, úlohy, udalosti, kapitoly, štatistiky, úspechy, Prestige, nastavenia, jazyk a zvuk.
+- [ ] Prejsť všetky typy budov a služieb: postavenie, cena, dosah, kapacita, prevádzka, vylepšenie, obsluha a odstránenie.
+- [ ] Skontrolovať preklady SK/EN/CZ/RU, placeholdery, texty mimo panelov a chýbajúce popisy.
+- [ ] Overiť dotykové ovládanie, klávesnicu, gamepad, zmenu veľkosti HUD a prístupnosť nastavení pohybu.
 
-## Priorita 2 — mobilné doladenie a vydanie
+**Akceptácia:** žiadne nefunkčné tlačidlo, nedokončený panel ani kritická chyba textu; každá existujúca funkcia má automatický test alebo jasný manuálny akceptačný krok.
 
-### 7. Mobilný výkon a vizuálne doladenie
-- [ ] Otestovať Android telefón aj tablet v portréte a na šírku; skontrolovať HUD, modálne okná, dotyk, zoom, pohyb a safe-area.
-- [ ] Zmerať FPS, pamäť a odozvu pri plnom hoteli, veľkom počte hostí a počas efektov/počasia.
-- [ ] Opraviť vizuálne chyby, prekrývanie panelov, nečitateľné texty a výrazné poklesy výkonu.
-- [ ] Skontrolovať offline štart PWA, aktualizáciu service worker cache a načítanie novej verzie bez straty hry.
+## P2 — mobilné doladenie a vydanie
+
+### 7. Android a výkon
+- [ ] Otestovať Android telefón aj tablet, portrét aj šírku; skontrolovať HUD, modálne okná, dotyk, zoom a safe-area.
+- [ ] Zmerať FPS, pamäť a odozvu pri plnom hoteli, veľkom počte hostí a počas počasia/efektov.
+- [ ] Opraviť prekrývanie panelov, nečitateľné texty a výrazné poklesy výkonu.
+- [ ] Overiť PWA štart, service worker cache a aktualizáciu verzie bez straty uloženia.
 
 ### 8. Vydanie
-- [ ] CI: Node 24, lint, jednotkové/regresné testy a E2E musia prejsť na poslednom commite.
-- [ ] Balančný report: 6 svetov × 3 seedy × 1 800 sekúnd, všetky kapitoly dokončené a ekonomické výsledky vysvetlené.
-- [ ] Manuálna kontrola na Android telefóne a tablete.
-- [ ] Skutočný Co-op test na dvoch zariadeniach a z rôznych internetových pripojení.
-- [ ] Skontrolovať verziu, README, PWA manifest/cache, zálohovanie a finálny zoznam známych obmedzení.
+- [ ] CI na poslednom commite: Node 24, kontrola kódu, regresné testy a E2E.
+- [ ] Finálny balančný report: 6 svetov × aspoň 3 seedy × 1 800 sekúnd; vysvetlené financie a splnené podmienky kapitol.
+- [ ] Manuálny test na Android telefóne a tablete.
+- [ ] Reálny Co-op test na dvoch zariadeniach a dvoch internetových pripojeniach.
+- [ ] Skontrolovať verziu, README, PWA manifest/cache, zálohovanie a zoznam známych obmedzení.
 
 ## Pravidlá práce
-1. Opravovať najprv P0, potom P1 a nakoniec P2. Nezačínať ďalšiu prioritu, kým aktuálna nemá dôkaz o splnení.
-2. Pred úpravou preskúmať súvisiaci systém a jeho závislosti; nepridávať náhodné zmeny ani neprepisovať funkčné časti bez dôkazu.
-3. Každú opravu sprevádza regresný test. Po zmene spustiť npm run check a relevantné E2E; po ekonomike/AI aj balančný report.
-4. Commitovať priamo do main. Po každom commite skontrolovať CI a nasadenie.
-5. Stav označiť [x] až po úspešnom teste. Mock test nikdy nevydávať za reálny Android alebo internetový Co-op test.
-6. Plán obsahuje iba prácu potrebnú na dokončenie existujúcej hry. Budúce rozšírenia patria mimo neho.
+
+1. Postupovať v poradí P0 → P1 → P2. Nové funkcie nepridávať.
+2. Pred úpravou preskúmať celý súvisiaci systém a závislosti; neopravovať odhadom.
+3. Každú opravu doplniť regresným testom. Po zmene spustiť `npm run check` a relevantné E2E; po ekonomike alebo AI aj balančný/behaviorálny test.
+4. Commitovať priamo do `main`; po commite skontrolovať CI a nasadenie.
+5. Úlohu označiť [x] až po dôkaze z testu. Simulácia/mock nikdy nie je náhradou za reálny Android alebo internetový Co-op test.
+6. Po každom dokončenom bloku aktualizovať tento súbor. Dokončené úlohy presunúť do stručného overeného stavu, nie ponechávať v aktívnom zozname.
