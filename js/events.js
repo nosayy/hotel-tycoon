@@ -163,7 +163,8 @@ function triggerDynamicEvent(forcedType, debugRequest = false){
   if(built >= 2 && G.gs.some(g => g.mode !== 'leave' && !g.vip)) pool.push('medical');
   if(built >= 2 && hasT('pool') && (G.S.staff.lif || 0) > 0 && G.gs.some(g => g.mode === 'pool' && !g.medLock)) pool.push('pool_rescue');
   if(hasT('rest') || built >= 3) pool.push('fire');
-  if(built >= 3 && nrooms() >= 2 && G.q.length <= 4 && (!G.bus || !G.bus.active)) pool.push('wedding');
+  const weddingFreeRooms = G.rooms.reduce((count, room, index) => count + (index < nrooms() && room.st === 0 ? 1 : 0), 0);
+  if(built >= 3 && weddingFreeRooms >= 2 && G.q.length === 0 && (!G.bus || !G.bus.active)) pool.push('wedding');
   if(built >= 4 && G.q.length <= 5) pool.push('celebrity');
   if(built >= 4 && d.weather <= 0) pool.push('weather');
 
@@ -203,7 +204,7 @@ function triggerDynamicEvent(forcedType, debugRequest = false){
   }else if(pick === 'wedding'){
     const batchId = nid++;
     let cnt = 0;
-    for(let k = 0; k < 3; k++){
+    for(let k = 0; k < Math.min(3, weddingFreeRooms); k++){
       if(spawnGuestAtEntrance(true, false, 0, false)){
         const g = G.gs[G.gs.length - 1];
         if(g){ g.wedBatch = batchId; if(g.prof) g.prof.b = Math.max(g.prof.b, 1.45); cnt++; }
