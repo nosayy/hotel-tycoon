@@ -450,12 +450,20 @@ function updateStaffSimulation(dt, S, stfAll, OB){
         ['rooftop', G.rooftop, ROOF_ROOM, [1850,575]],
         ['vipwing', G.vipwing, VIPW_ROOM, [1850,910]]
       ];
-      let found = null;
+      const attractionTasks = [];
       for(const [zone, spots, room, entry] of eastAreas){
         if(!Array.isArray(spots)) continue;
-        const spot = spots.find(s => (s.cash || 0) > 0 && free('atr_' + zone + '_' + s.id));
-        if(spot){ found = { zone, spot, room, entry }; break; }
+        for(const spot of spots){
+          if(!spot || (spot.cash || 0) <= 0 || !free('atr_' + zone + '_' + spot.id)) continue;
+          attractionTasks.push({
+            zone, spot, room, entry,
+            value: spot.cash,
+            urgency: 1 + Math.min(1, spot.cash / 150),
+            target: spot
+          });
+        }
       }
+      const found = chooseStaffTaskCandidate(attractionTasks, n.x, n.y);
       if(found){
         setStaffNavTarget(n, 'atr_' + found.zone + '_' + found.spot.id, {
           zone: found.zone,
