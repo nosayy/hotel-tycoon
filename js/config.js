@@ -613,6 +613,7 @@ const STAFF = {
 const STAFF_KINDS = Object.keys(STAFF);
 
 const STAFF_ZONES = [
+  { id: 'auto', label: '🤖 Automaticky' },
   { id: 'all', label: '🌐 Všetko' },
   { id: 'rooms', label: '🛏️ Izby' },
   { id: 'hygiene', label: '🚻 WC/Sprchy' },
