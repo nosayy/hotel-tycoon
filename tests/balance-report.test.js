@@ -20,6 +20,12 @@ test('balance report: all six fresh worlds reach positive operating profit by 30
   }
 });
 
+test('balance report continues after the final chapter to complete its requested horizon', {timeout:120000}, () => {
+  const row = runScenario(1, 42, 700);
+  assert.equal(row.seconds, 700);
+  assert.ok(row.completedSeconds > 0 && row.completedSeconds < 700);
+});
+
 test('balance report is reproducible for the same seed and reports unfinished chapters as null', {timeout:120000}, () => {
   const first = runScenario(0, 7, 300);
   const repeat = runScenario(0, 7, 300);
