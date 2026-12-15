@@ -596,6 +596,20 @@ test("a late disconnect event cannot clear a replacement co-op connection", () =
   );
 });
 
+test("co-op keepalive continues while players wait in the room menu", () => {
+  const run = createGame();
+  assert.equal(
+    run(`(() => {
+    const sent=[];
+    conn={open:true,dataChannel:{bufferedAmount:0},send(message){sent.push(message);}};
+    lastRx=0;lastNetProbe=0;
+    tickNetworkProbe(2000);
+    return sent.length===1 && Number.isFinite(sent[0].np);
+  })()`),
+    true,
+  );
+});
+
 test("co-op host skips snapshots when the data channel is congested", () => {
   const run = createGame();
   assert.equal(
