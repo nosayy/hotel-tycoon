@@ -379,7 +379,9 @@ function updateStaffSimulation(dt, S, stfAll, OB){
       const waiterTask = chooseStaffTaskCandidate(waiterTables, n.x, n.y);
       const hIdx = waiterTask ? waiterTask.index : -1;
       const dirtyTables = hasT('rest') ? (G.tables || []).map((tb, i) => ({
-        item: tb, index: i, value: 55, urgency: 1, target: tb
+        item: tb, index: i, value: 55,
+        urgency: tb.dirty ? 1.25 : 1,
+        target: tb
       })).filter(task => task.item.dirty && free('wai_clean_' + task.index)) : [];
       const dirtyTask = chooseStaffTaskCandidate(dirtyTables, n.x, n.y);
       const dirtyIdx = dirtyTask ? dirtyTask.index : -1;
