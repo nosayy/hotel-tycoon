@@ -2,6 +2,12 @@ name: Balance audit
 
 on:
   workflow_dispatch:
+    inputs:
+      full:
+        description: Run the complete 18-scenario, 30-minute audit
+        required: true
+        type: boolean
+        default: true
   push:
     branches: [main]
     paths:
@@ -37,8 +43,15 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
-      - name: Run 30-minute simulations for all six worlds
+      - name: Run quick six-world smoke audit
+        if: github.event_name == 'push'
+        run: node scripts/balance-report.cjs --seconds=300 --seed=42 --json --progress > balance-report.json
+      - name: Run full 18-scenario audit
+        if: github.event_name == 'workflow_dispatch' && inputs.full
         run: node scripts/balance-report.cjs --seconds=1800 --json --progress > balance-report.json
+      - name: Run quick six-world audit
+        if: github.event_name == 'workflow_dispatch' && !inputs.full
+        run: node scripts/balance-report.cjs --seconds=300 --seed=42 --json --progress > balance-report.json
       - name: Publish balance summary
         if: always() && hashFiles('balance-report.json') != ''
         run: |
@@ -48,7 +61,9 @@ jobs:
           const fmt = value => value == null ? '—' : Math.round(value).toLocaleString('en-US');
           const failures = rows.filter(row => row.firstProfitSeconds == null || row.at300?.operatingProfit < 0);
           const earlyDeficits = rows.filter(row => row.minOperatingProfitFirst300 < 0);
-          console.log('# Hotel Tycoon – 30-minute balance audit');
+          console.log('# Hotel Tycoon – balance audit');
+          console.log('');
+          console.log(`**Mode:** ${rows.length === 18 ? 'Full (18 scenarios)' : 'Quick (six worlds)'}`);
           console.log('');
           console.log('| World | Seed | First profit (s) | Profit at 300s | Cash flow at 300s | Bills due at 300s | End cash | Operating result | Unpaid at end | Chapters | Stuck detections by task |');
           console.log('|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|');

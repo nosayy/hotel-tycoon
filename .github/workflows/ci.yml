@@ -4,8 +4,25 @@ on:
   push:
   pull_request:
 
+concurrency:
+  group: hotel-tycoon-ci-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
-  test:
+  checks:
+    name: Code checks and unit tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run check
+
+  e2e:
+    name: Browser E2E tests
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -25,5 +42,4 @@ jobs:
       - name: Install Playwright browser on cache miss
         if: steps.playwright-cache.outputs.cache-hit != 'true'
         run: npx playwright install chromium
-      - run: npm run check
       - run: npm run test:e2e
