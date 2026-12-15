@@ -74,8 +74,6 @@ function updateStaffSimulation(dt, S, stfAll, OB){
         n.navBlocked = false;
         n.navKey = '';
         n.wps = [];
-        n.blockedNavKey = '';
-        n.blockedNavUntil = 0;
         n.t = Math.max(n.t || 0, 1);
         n.actIcon = '';
         return;
