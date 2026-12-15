@@ -32,7 +32,14 @@ function runScenario(worldId, seed, seconds){
     if(elapsed <= 300) minOperatingProfitFirst300 = Math.min(minOperatingProfitFirst300, row.operatingProfit);
     if(elapsed === 300) at300 = JSON.parse(game.run(`JSON.stringify((() => {
       const totals = getEcoTotals();
-      return { ...totals, cash: Math.round(G.S.money), built: curBuilt() };
+      return {
+        ...totals, cash: Math.round(G.S.money), built: curBuilt(),
+        roomCash: Math.round((G.rooms || []).slice(0, nrooms()).reduce((sum, room) => sum + (Number(room.cash) || 0), 0)),
+        deskCash: Math.round(Number(G.desk) || 0),
+        tipsJarCash: Math.round(Number(G.tipsJar) || 0),
+        recyclerCash: Math.round(Number(G.recycler && G.recycler.cash) || 0),
+        activeRoomOccupants: (G.rooms || []).slice(0, nrooms()).reduce((sum, room) => sum + (Array.isArray(room.occupants) ? room.occupants.length : 0), 0)
+      };
     })())`));
     // Continue for the full requested horizon after the final chapter.
     // Post-progression play is required to measure long-run finances and NPC stability.

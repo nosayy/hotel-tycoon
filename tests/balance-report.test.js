@@ -15,7 +15,8 @@ test('balance report: all six fresh worlds reach positive operating profit by 30
     assert.ok(row.firstProfitSeconds > 0 && row.firstProfitSeconds <= 300);
     assert.ok(Number.isFinite(row.minOperatingProfitFirst300), `world ${worldId}: early operating result must be measured`);
     assert.ok(row.at300.operatingProfit > 0, `world ${worldId}: operating result at 300 seconds`);
-    assert.ok(Math.abs(row.initialCash+row.at300.cashFlow-row.at300.cash) <= 1, `world ${worldId}: cash accounting`);
+    const cashAccountingDelta = row.initialCash + row.at300.cashFlow - row.at300.cash;
+    assert.ok(Math.abs(cashAccountingDelta) <= 1, `world ${worldId}: cash accounting ${JSON.stringify({ cashAccountingDelta, initialCash: row.initialCash, at300: row.at300 })}`);
     assert.ok(row.completedSeconds === null || row.completedSeconds <= 300);
   }
 });
