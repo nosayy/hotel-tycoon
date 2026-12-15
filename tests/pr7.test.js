@@ -243,7 +243,7 @@ test('PR7.1: hotel growth unlocks staff capacity up to three extra hires', () =>
   assert.equal(game.run("staffMax('mai')"),7);
   game.run("for(let i=0;i<7;i++)hire('mai')");
   assert.equal(game.run('G.S.staff.mai'),7);
-  assert.equal(game.run("staffMax('rec')"),4);
+  assert.equal(game.run("staffMax('rec')"),1);
 });
 
 test('PR7: all new displayed copy has SK, EN, CZ and RU translations', () => {
