@@ -221,12 +221,15 @@ function hqRenderCoop(content, worlds){
     [0, 1].forEach(playerId => {
       const row = hqNode('div', 'hq-coop-row');
       row.appendChild(hqNode('span', '', hqText('Hráč {player}', { player: playerId + 1 })));
-      row.appendChild(hqSelect(unlocked.map(world => ({ value: world.id, label: world.name })),
+      const branchSelect = hqSelect(unlocked.map(world => ({ value: world.id, label: world.name })),
         unlocked.some(world => world.id === coopBranches[playerId]) ? coopBranches[playerId] : (unlocked[0] && unlocked[0].id),
         value => {
           hqAssignBranch(playerId, Number(value));
           renderHQPanel();
-        }));
+        });
+      // Guests may manage only their own assigned branch; do not present the host's selector as actionable.
+      if(role === 'guest' && playerId !== myId) branchSelect.disabled = true;
+      row.appendChild(branchSelect);
       section.appendChild(row);
     });
   }
