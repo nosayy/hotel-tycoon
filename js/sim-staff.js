@@ -232,7 +232,7 @@ function updateStaffSimulation(dt, S, stfAll, OB){
         .map(item => ({ item, value: 1, target: item })), n.x, n.y) : null;
       const dirtyShw = dirtyShwTask ? dirtyShwTask.item : null;
       const dirtyRoomTask = allowRooms ? chooseStaffTaskCandidate(G.rooms
-        .map((item, index) => ({ item, index, value: 1, target: { x: ROOMX[index][0] + 20, y: ROOMX[index][1] + 26 } }))
+        .map((item, index) => ({ item, index, value: 1, target: ROOMX[index] ? { x: ROOMX[index][0] + 20, y: ROOMX[index][1] + 26 } : { x: n.x, y: n.y } }))
         .filter(task => task.index < nrooms() && (task.item.st === 2 || task.item.cash > 0) && free('mai_rm_' + task.index)), n.x, n.y) : null;
       const dirtyRoomIdx = dirtyRoomTask ? dirtyRoomTask.index : -1;
       const gymCash = (allowAttr && !hasLif && hasT('gym')) ? G.gym.find(g => g.cash > 0 && free('mai_gym_' + g.id)) : null;
