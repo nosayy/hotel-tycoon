@@ -235,14 +235,14 @@ function updateStaffSimulation(dt, S, stfAll, OB){
         .map((item, index) => ({ item, index, value: 1, target: ROOMX[index] ? { x: ROOMX[index][0] + 20, y: ROOMX[index][1] + 26 } : { x: n.x, y: n.y } }))
         .filter(task => task.index < nrooms() && (task.item.st === 2 || task.item.cash > 0) && free('mai_rm_' + task.index) && !staffTaskIsCoolingDown(n, 'mai_rm_' + task.index)), n.x, n.y) : null;
       const dirtyRoomIdx = dirtyRoomTask ? dirtyRoomTask.index : -1;
-      const gymCash = (allowAttr && !hasLif && hasT('gym')) ? G.gym.find(g => g.cash > 0 && free('mai_gym_' + g.id)) : null;
-      const poolCash = (allowAttr && !hasLif && hasT('pool')) ? G.pool.find(p => p.cash > 0 && free('mai_pool_' + p.id)) : null;
-      const saunaCash = (allowAttr && !hasLif && hasT('sauna')) ? G.sauna.find(s => s.cash > 0 && free('mai_sauna_' + s.id)) : null;
-      const cinemaCash = (allowAttr && hasT('cinema') && !stf.cin) ? G.cinema.find(c => c.cash > 0 && free('mai_cin_' + c.id)) : null;
-      const casinoCash = (allowAttr && hasT('casino')) ? G.casino.find(c => c.cash > 0 && free('mai_cas_' + c.id)) : null;
-      const skybarCash = (allowAttr && hasT('skybar') && !stf.lou) ? G.skybar.find(b => b.cash > 0 && free('mai_sky_' + b.id)) : null;
-      const heliCash = (allowAttr && hasT('heli') && !stf.hel) ? G.heli.find(h => h.cash > 0 && free('mai_heli_' + h.id)) : null;
-      const dirtyTbl = (allowAttr && hasT('rest')) ? (G.tables || []).find((tb, ti) => (tb.dirty || tb.cash > 0) && free('mai_tbl_' + ti)) : null;
+      const gymCash = (allowAttr && !hasLif && hasT('gym')) ? G.gym.find(g => g.cash > 0 && free('mai_gym_' + g.id) && !staffTaskIsCoolingDown(n, 'mai_gym_' + g.id)) : null;
+      const poolCash = (allowAttr && !hasLif && hasT('pool')) ? G.pool.find(p => p.cash > 0 && free('mai_pool_' + p.id) && !staffTaskIsCoolingDown(n, 'mai_pool_' + p.id)) : null;
+      const saunaCash = (allowAttr && !hasLif && hasT('sauna')) ? G.sauna.find(s => s.cash > 0 && free('mai_sauna_' + s.id) && !staffTaskIsCoolingDown(n, 'mai_sauna_' + s.id)) : null;
+      const cinemaCash = (allowAttr && hasT('cinema') && !stf.cin) ? G.cinema.find(c => c.cash > 0 && free('mai_cin_' + c.id) && !staffTaskIsCoolingDown(n, 'mai_cin_' + c.id)) : null;
+      const casinoCash = (allowAttr && hasT('casino')) ? G.casino.find(c => c.cash > 0 && free('mai_cas_' + c.id) && !staffTaskIsCoolingDown(n, 'mai_cas_' + c.id)) : null;
+      const skybarCash = (allowAttr && hasT('skybar') && !stf.lou) ? G.skybar.find(b => b.cash > 0 && free('mai_sky_' + b.id) && !staffTaskIsCoolingDown(n, 'mai_sky_' + b.id)) : null;
+      const heliCash = (allowAttr && hasT('heli') && !stf.hel) ? G.heli.find(h => h.cash > 0 && free('mai_heli_' + h.id) && !staffTaskIsCoolingDown(n, 'mai_heli_' + h.id)) : null;
+      const dirtyTbl = (allowAttr && hasT('rest')) ? (G.tables || []).find((tb, ti) => (tb.dirty || tb.cash > 0) && free('mai_tbl_' + ti) && !staffTaskIsCoolingDown(n, 'mai_tbl_' + ti)) : null;
 
       const eastCashOptions = [];
       if(allowAttr){
