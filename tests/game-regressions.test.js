@@ -196,6 +196,18 @@ test("guests abandon unreachable activities instead of getting stuck or falsely 
   );
 });
 
+test("automated player defers emergencies to qualified hired staff", () => {
+  const run = createGame();
+  assert.equal(run("staffCanHandleDynamicEvent('medical', { med: 1 })"), true);
+  assert.equal(run("staffCanHandleDynamicEvent('medical', { med: 0 })"), false);
+  assert.equal(run("staffCanHandleDynamicEvent('blackout', { tec: 1 })"), true);
+  assert.equal(run("staffCanHandleDynamicEvent('water', { tec: 1 })"), true);
+  assert.equal(run("staffCanHandleDynamicEvent('fire', { tec: 1 })"), true);
+  assert.equal(run("staffCanHandleDynamicEvent('fire', { sec: 1 })"), true);
+  assert.equal(run("staffCanHandleDynamicEvent('fire', { sec: 0, tec: 0 })"), false);
+  assert.equal(run("staffCanHandleDynamicEvent('wedding', { med: 1, tec: 1, sec: 1 })"), false);
+});
+
 test("staff skips a task target during its navigation cooldown", () => {
   const run = createGame();
   assert.equal(run(`(() => {
