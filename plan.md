@@ -497,3 +497,11 @@ Pracuje sa po ucelených herných blokoch. Každý blok musí priniesť viditeľ
 - Zdravotník mal približne 98,1 % nečinnosti, technik 97,7 % a bezpečnosť 99,6 %. V 18 scenároch bolo 111 zdravotných, 121 elektrických, 149 vodných, 124 požiarnych a 15 bazénových záchranných udalostí; žiadna z týchto udalostí nezlyhala.
 - Dôležité obmedzenie: existujúce pole `staffMeta.tasks` sa zvyšuje cez `addStaffXp`, takže nie je čistým počtom pracovných úloh (napr. manažér a obsluha atrakcií dostávajú XP aj za nečinné intervaly; hliadky plavčíka sa doň nezapočítajú). Percentá pohybu/nečinnosti tiež nevyjadrujú priamo kvalitu služby.
 - Ďalší krok: po novej simulácii doplniť skutočné počítadlá dokončených úloh podľa roly a porovnať náklady na mzdy s prínosom. Až potom rozhodnúť o zdieľaných smenách, viacúčelových pracovníkoch alebo úprave dopytu po službách.
+
+
+### Oprava presnosti metrík vyťaženia personálu — 15. 12. 2026
+
+- [x] Odhalená chyba merania: recepčný a šéfkuchár boli klasifikovaní ako pracujúci len preto, že mali trvalý cieľ `rec_desk` alebo `chf_kit`, aj keď práve neobsluhovali hostí / kuchyňa bola plná.
+- [x] Metrika teraz odlišuje presun, aktívnu prácu a čakanie na pevných pracoviskách. Recepčný sa počíta ako pracujúci iba počas spracovania úspešnej obsluhy alebo výberu peňazí; šéfkuchár iba pri dopĺňaní zásob kuchyne.
+- [x] Pridané regresné testy pre recepciu, kuchyňu a bežné aktívne/idle ciele.
+- [ ] Po úspešnom CI a novom balančnom audite prepočítať vyťaženosť všetkých rolí; staré percentá recepcie a šéfkuchára už nepoužívať ako smerodajné.
