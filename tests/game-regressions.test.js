@@ -194,6 +194,32 @@ test("multiple guests reserve separate beds and room is dirtied after final chec
   assert.deepEqual(result,{firstReserved:true,secondDeniedAtLevel1:false,secondReserved:true,slots:[0,1],afterFirst:{state:1,occupants:1,dirty:0},final:{state:2,occupants:0,dirty:1,linen:true}});
 });
 
+test("each bed has an independent sleep timer and room dirties only after final checkout",()=>{
+  const run=createGame();
+  const result=JSON.parse(run(`(()=>{
+    G.S.worlds[G.S.worldId].built=bl().length;
+    G.S.worlds[G.S.worldId].rl[0]=2;
+    const room=G.rooms[0];room.st=1;room.t=5;room.hasStayed=true;room.cash=0;room.occupants=[
+      {guestId:910,bedIndex:0,remaining:2,started:true},
+      {guestId:911,bedIndex:1,remaining:5,started:true}
+    ];
+    const first={id:910,room:0,bedIndex:0,mode:'sleep',pay:100,x:500,y:300};
+    const second={id:911,room:0,bedIndex:1,mode:'sleep',pay:120,x:600,y:330};
+    G.gs=[first,second];G.laundry.dirty=0;
+    finishGuestSatisfaction=()=>{};
+    continueGuestStay=guest=>{guest.mode='leave';return false;};
+    recordWeddingGuestCompleted=()=>{};
+    sim(2);
+    const afterFirst={state:room.st,occupants:room.occupants.length,secondRemaining:room.occupants[0]&&room.occupants[0].remaining,dirty:G.laundry.dirty};
+    sim(3);
+    return JSON.stringify({afterFirst,final:{state:room.st,occupants:room.occupants.length,dirty:G.laundry.dirty,linen:room.dirtyLinen,cash:room.cash}});
+  })()`));
+  assert.deepEqual(result,{
+    afterFirst:{state:1,occupants:1,secondRemaining:3,dirty:0},
+    final:{state:2,occupants:0,dirty:1,linen:true,cash:220}
+  });
+});
+
 test("guest journey outcomes are aggregated once at finalization", () => {
   const run = createGame();
   const result = run(`(() => {
