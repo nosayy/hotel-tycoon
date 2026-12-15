@@ -214,13 +214,19 @@ function buildEntityPath(entity, dest){
 function setNavTarget(entity, key, dest){
   if(entity.navKey === key && entity.wps && entity.wps.length > 0) return;
   if(entity.navKey === key && (!entity.wps || entity.wps.length === 0)){
-    if(Math.hypot(entity.x - dest.target[0], entity.y - dest.target[1]) <= 6) return;
+    if(Math.hypot(entity.x - dest.target[0], entity.y - dest.target[1]) <= 6){
+      entity.navBlocked = false;
+      return;
+    }
   }
   entity.navKey = key;
   entity.wps = buildEntityPath(entity, dest);
+  entity.navBlocked = entity.wps.length === 0 &&
+    Math.hypot(entity.x - dest.target[0], entity.y - dest.target[1]) > 6;
 }
 
 function followWaypoints(entity, speed, dt){
+  if(entity.navBlocked) return true;
   if(!entity.wps || !entity.wps.length) return false;
   let moved = false, rem = speed * dt, maxIter = 20;
   while(entity.wps.length && rem > 0 && maxIter-- > 0){
