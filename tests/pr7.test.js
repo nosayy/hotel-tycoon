@@ -125,8 +125,8 @@ test('PR7.2: Co-op smooths player movement and applies host NPC positions on gue
   const targets=JSON.parse(guestPlayerTargets);
   assert.equal(targets.remote.x,700);
   assert.ok(targets.local.x>targets.authoritative.x);
-  const draw=readScripts('draw.js');
-  assert.match(draw,/const vpPlus = V\('p_' \+ idx, vp\)/);
+  const drawSource=readScripts('draw.js');
+  assert.match(drawSource,/const vpPlus = V\('p_' \+ idx, vp\)/);
   const remoteGuestPosition=run(`(() => {
     const incoming=fresh(),local=fresh();
     incoming.gs=[{id:919,x:900,y:1100,mode:'q',entrance:'front',inZone:'',pt:0,wt:0,wps:[],navKey:'',prof:{t:'tourist'}}];
