@@ -494,6 +494,20 @@ test("co-op guest can equip outfits and themes and claim daily and chapter rewar
     await expect(chapterClaim).toBeVisible({ timeout: 10000 });
     await chapterClaim.click({ timeout: 5000 });
     await expect.poll(() => host.evaluate(() => getWorldState(0).chapterClaimed.city_1)).toBe(true);
+
+    // Prestige skill purchases are shared actions and must be applied by the host.
+    await host.evaluate(() => {
+      G.S.pr.pts = 5;
+      G.S.pr.skills = {};
+    });
+    await expect.poll(() => client.evaluate(() => G.S.pr.pts)).toBe(5);
+    await client.locator("#worldBtn").click();
+    await client.locator("#worldList").getByRole("button", { name: /Strom schopností/ }).click();
+    await expect(client.locator("#prestigeModal")).toBeVisible();
+    const firstSkill = client.locator("#prestigeList .item-row").first();
+    await firstSkill.getByRole("button", { name: "1 b." }).click();
+    await expect.poll(() => host.evaluate(() => G.S.pr.skills.eco_profit)).toBe(1);
+    await expect.poll(() => host.evaluate(() => G.S.pr.pts)).toBe(4);
   } finally {
     await Promise.all([hostContext.close(), clientContext.close()]);
   }
