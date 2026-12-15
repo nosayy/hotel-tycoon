@@ -55,6 +55,7 @@ function getRepairCostForEvent(ev){
   if(!ev || !G) return 0;
   const repairCosts = { blackout: 60, water: 55, fire: 100, medical: 45, pool_rescue: 0 };
   const repairBase = repairCosts[ev.type] ?? 220;
+  if(repairBase <= 0) return 0;
   return typeof getScaledFine === 'function'
     ? Math.min(Math.floor(G.S.money), getScaledFine(repairBase))
     : Math.round(repairBase * getWorld().payMult);
