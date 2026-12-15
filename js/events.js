@@ -221,7 +221,8 @@ function triggerDynamicEvent(forcedType, debugRequest = false){
 
 function recordWeddingGuestCompleted(g){
   const d = ensureDynEvents();
-  if(!g || !g.wedBatch || !d || !d.active || d.active.type !== 'wedding' || d.active.batchId !== g.wedBatch) return;
+  if(!g || !g.wedBatch || g.wedCompleted || !d || !d.active || d.active.type !== 'wedding' || d.active.batchId !== g.wedBatch) return;
+  g.wedCompleted = true;
   d.active.served = (d.active.served || 0) + 1;
   if(d.active.served >= d.active.total){
     completeDynamicEventSuccess(d.active, 580, 920);
