@@ -70,6 +70,7 @@ function runScenario(worldId, seed, seconds){
         successByType: { ...(G.dynEv && G.dynEv.successByType || {}) },
         failureByType: { ...(G.dynEv && G.dynEv.failureByType || {}) },
         startedByType: { ...(G.dynEv && G.dynEv.startedByType || {}) },
+        weddingDiagnostics: { ...(G.dynEv && G.dynEv.weddingDiagnostics || {}) },
         active: G.dynEv && G.dynEv.active ? G.dynEv.active.type : null
       }
     };

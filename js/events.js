@@ -13,6 +13,13 @@ function ensureDynEvents(){
   if(!G.dynEv.failureByType || typeof G.dynEv.failureByType !== 'object') G.dynEv.failureByType = {};
   if(!Number.isFinite(G.dynEv.successCount)) G.dynEv.successCount = 0;
   if(!Number.isFinite(G.dynEv.failureCount)) G.dynEv.failureCount = 0;
+  if(!G.dynEv.weddingDiagnostics || typeof G.dynEv.weddingDiagnostics !== 'object'){
+    G.dynEv.weddingDiagnostics = {
+      checks: 0, blockedByBuild: 0, blockedByRooms: 0, blockedByQueue: 0,
+      blockedByBus: 0, eligible: 0, offered: 0, selected: 0,
+      spawnAttempts: 0, spawnedGuests: 0, started: 0
+    };
+  }
   return G.dynEv;
 }
 
@@ -158,6 +165,9 @@ function canStartWedding(freeRooms, queueLength, busState){
 function triggerDynamicEvent(forcedType, debugRequest = false){
   const d = ensureDynEvents();
   const built = curBuilt();
+  const weddingDiagnostics = d.weddingDiagnostics;
+  weddingDiagnostics.checks++;
+  if(built < 3) weddingDiagnostics.blockedByBuild++;
   const forced = debugRequest && typeof debugEnabled === 'function' && debugEnabled()
     && role !== 'guest' && ['blackout', 'water', 'fire', 'weather', 'pool_rescue'].includes(forcedType);
   if(built < 1 && !forced) return;
@@ -169,12 +179,24 @@ function triggerDynamicEvent(forcedType, debugRequest = false){
   if(built >= 2 && hasT('pool') && (G.S.staff.lif || 0) > 0 && G.gs.some(g => g.mode === 'pool' && !g.medLock)) pool.push('pool_rescue');
   if(hasT('rest') || built >= 3) pool.push('fire');
   const weddingFreeRooms = G.rooms.reduce((count, room, index) => count + (index < nrooms() && room.st === 0 ? 1 : 0), 0);
-  if(built >= 3 && canStartWedding(weddingFreeRooms, G.q.length, G.bus ? G.bus.state : 'idle')) pool.push('wedding');
+  const weddingQueueLength = G.q.length;
+  const weddingBusState = G.bus ? G.bus.state : 'idle';
+  if(built >= 3){
+    if(weddingFreeRooms < 2) weddingDiagnostics.blockedByRooms++;
+    if(weddingQueueLength > 4) weddingDiagnostics.blockedByQueue++;
+    if(weddingBusState === 'arrive' || weddingBusState === 'drop') weddingDiagnostics.blockedByBus++;
+    if(canStartWedding(weddingFreeRooms, weddingQueueLength, weddingBusState)){
+      weddingDiagnostics.eligible++;
+      weddingDiagnostics.offered++;
+      pool.push('wedding');
+    }
+  }
   if(built >= 4 && G.q.length <= 5) pool.push('celebrity');
   if(built >= 4 && d.weather <= 0) pool.push('weather');
 
   if(!pool.length && !forced) return;
   const pick = forced ? forcedType : pool[Math.floor(Math.random() * pool.length)];
+  if(pick === 'wedding') weddingDiagnostics.selected++;
 
   if(pick === 'blackout'){
     d.active = { type: 'blackout', rem: 42, max: 42, x: ELEC_BOX[0], y: ELEC_BOX[1], prog: 0, reward: 140, fine: 75, repGain: 0.08, repLoss: 0.12 };
@@ -210,12 +232,15 @@ function triggerDynamicEvent(forcedType, debugRequest = false){
     const batchId = nid++;
     let cnt = 0;
     for(let k = 0; k < Math.min(3, weddingFreeRooms); k++){
+      weddingDiagnostics.spawnAttempts++;
       if(spawnGuestAtEntrance(true, false, 0, false)){
+        weddingDiagnostics.spawnedGuests++;
         const g = G.gs[G.gs.length - 1];
         if(g){ g.wedBatch = batchId; if(g.prof) g.prof.b = Math.max(g.prof.b, 1.45); cnt++; }
       }
     }
     if(cnt > 0){
+      weddingDiagnostics.started++;
       if(!d.startedByType || typeof d.startedByType !== 'object') d.startedByType = {};
       d.startedByType.wedding = (d.startedByType.wedding || 0) + 1;
       d.active = { type: 'wedding', batchId, total: cnt, served: 0, rem: 180, max: 180, x: 580, y: 920, reward: 320, fine: 40, repGain: 0.18, repLoss: 0.08 };

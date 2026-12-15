@@ -604,3 +604,10 @@ Pracuje sa po ucelených herných blokoch. Každý blok musí priniesť viditeľ
 - [ ] Doplniť diagnostiku svadobného event poolu: počet pokusov, blokovanie podľa každej podmienky, oprávnenosť, ponúknutie do poolu, výber a úspešné vytvorenie svadobnej skupiny.
 - [ ] Preveriť 17 watchdog udalostí stationary-watchdog a určiť, či ide o skutočné zaseknutie alebo falošný poplach pri státí na pracovisku.
 - [ ] Rozšíriť balance report o rozdelenie mzdových nákladov podľa rolí; až potom upravovať počet pracovníkov alebo mzdy.
+
+
+### Diagnostika svadobných udalostí — 15. 12. 2026
+
+- [x] Pridané počítadlá pokusov, blokovania podľa odomknutia/voľných izieb/fronty/autobusu, oprávnenosti, zaradenia do poolu, výberu a vytvorenia svadobnej skupiny.
+- [x] Balance report bude ukladať diagnostiku pre každý svet a seed; pridaný regresný test pre pokusy blokované pred odomknutím svadieb.
+- [ ] Overiť CI a E2E; po nasadení spustiť nový 18-scenárový audit a podľa skutočných počtov rozhodnúť, či treba meniť podmienky svadby.

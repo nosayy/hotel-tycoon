@@ -610,6 +610,15 @@ test("guest activity choices prioritize unmet needs and reduce repetitive visits
   assert.ok(result.consecutive < result.repeated);
 });
 
+test("wedding event diagnostics count attempts blocked before the event unlocks", () => {
+  const run = createGame();
+  run("triggerDynamicEvent()");
+  assert.equal(run("G.dynEv.weddingDiagnostics.checks"), 1);
+  assert.equal(run("G.dynEv.weddingDiagnostics.blockedByBuild"), 1);
+  assert.equal(run("G.dynEv.weddingDiagnostics.eligible"), 0);
+  assert.equal(run("G.dynEv.weddingDiagnostics.offered"), 0);
+});
+
 test("weddings may start while bus guests are staying, but not during bus unloading", () => {
   const run = createGame();
   assert.equal(run("canStartWedding(2, 4, 'idle')"), true);
