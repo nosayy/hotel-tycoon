@@ -214,6 +214,23 @@ test("corridor navigation edges avoid the active collision geometry", () => {
   assert.equal(JSON.stringify(blocked), '[]');
 });
 
+test("emergency staff reservations assign one responder per incident", () => {
+  const run = createGame();
+  assert.equal(
+    run(`(() => {
+      const first = { k: 'tec', navKey: '' };
+      const second = { k: 'tec', navKey: '' };
+      const medic = { k: 'med', navKey: '' };
+      const before = staffTaskIsFree([first, second], second, 'tec_fire');
+      first.navKey = 'tec_fire';
+      const after = staffTaskIsFree([first, second], second, 'tec_fire');
+      const otherRole = staffTaskIsFree([first, medic], medic, 'tec_fire');
+      return [before, after, otherRole].join(':');
+    })()`),
+    "true:false:true",
+  );
+});
+
 test("staff AI balances task value, urgency, and travel distance", () => {
   const run = createGame();
   assert.equal(
