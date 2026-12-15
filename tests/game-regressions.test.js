@@ -315,6 +315,17 @@ test("waiter task scoring prioritizes guests near timeout without ignoring dista
   );
 });
 
+test("waiter cleanup selection chooses the nearest available dirty table", () => {
+  const run = createGame();
+  assert.equal(run(`(() => {
+    const tasks = [
+      { index: 0, value: 55, urgency: 1, target: { x: 700, y: 0 } },
+      { index: 1, value: 55, urgency: 1, target: { x: 25, y: 0 } }
+    ];
+    return String(chooseStaffTaskCandidate(tasks, 0, 0).index);
+  })()`), "1");
+});
+
 test("guest activity choices prioritize unmet needs and reduce repetitive visits", () => {
   const run = createGame();
   const result = JSON.parse(run(`(() => {
