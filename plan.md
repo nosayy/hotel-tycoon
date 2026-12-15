@@ -582,3 +582,11 @@ Pracuje sa po ucelených herných blokoch. Každý blok musí priniesť viditeľ
 - [ ] Dokončiť npm run test:e2e na commite a9aead7d a vyhodnotiť nový balance audit 49570131893 na commite 034cc153, ktorý už obsahuje nové počítadlá.
 - [ ] Po získaní reportu overiť, že počty dokončených úloh podľa rolí zodpovedajú reálnym akciám a že žiadny idle XP tick sa nezapočítava ako úloha.
 - [ ] Doplniť porovnanie dokončených úloh na pracovník-minútu a nákladov na mzdy; nepoužívať xpAwards ako náhradu produktivity.
+
+
+### Potvrdenie CI po implementácii personálnych počítadiel — 15. 12. 2026
+
+- [x] GitHub CI na commite a9aead7d úspešne dokončil npm run check aj npm run test:e2e.
+- [x] GitHub Pages deploy na commite a9aead7d úspešný.
+- [x] Následná CI kontrola po aktualizácii plánu na commite 13a1701d tiež úspešná; GitHub Pages deploy na 13a1701d úspešný.
+- [ ] Balance audit 49570131893 na commite 034cc153 stále prebieha. Tento report už obsahuje samostatné completedTasks a tasksByType; po jeho dokončení overiť výstup a až potom vyhodnotiť produktivitu rolí.
