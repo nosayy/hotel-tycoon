@@ -567,3 +567,18 @@ Pracuje sa po ucelených herných blokoch. Každý blok musí priniesť viditeľ
 - [ ] Ďalšia implementačná etapa: pridať samostatné completedTasks a počítadlá podľa typu práce iba v skutočných bodoch dokončenia (obsluha hosťa, upratanie, doručenie batožiny, doplnenie zásob, výber tržby, oprava/incident, hliadka/záchrana). Idle XP tick nesmie vytvárať dokončenú úlohu.
 - [ ] Upraviť report tak, aby vedľa xpAwards zobrazoval skutočné dokončené úlohy a ich typy; potom porovnať výkon a mzdy podľa rolí.
 - [ ] Svadobný event pool doplniť o diagnostiku dôvodov, prečo sa svadba nedostala do výberu, a o počítadlo pokusov/spustení. Nemeníť podmienky naslepo.
+
+
+### Implementácia skutočných počítadiel úloh personálu — 15. 12. 2026
+
+- [x] Pridaná samostatná evidencia completedTasks.total a completedTasks.byType do existujúceho staffMeta; staré uložené dáta zostávajú kompatibilné a staré pole tasks sa nemení.
+- [x] addStaffXp prijíma voliteľný typ dokončenej práce. XP odmeny a dokončené úlohy sa tak evidujú oddelene.
+- [x] Označené skutočné body dokončenia pre recepciu, batožinu, plavčíka, upratovanie, reštauračnú obsluhu, obsluhu atrakcií, technika, kuchára, manažéra, zdravotníka a bezpečnosť.
+- [x] Pravidelné XP odmeny obsluhy atrakcií a manažéra pri čakaní zostávajú v xpAwards, ale nezapočítavajú sa ako dokončená úloha.
+- [x] Balance report teraz uvádza xpAwards oddelene od completedTasks a rozpisu tasksByType.
+- [x] Pridaný regresný test oddeľujúci XP odmenu od skutočne dokončenej úlohy.
+- [x] Zmeny sú priamo na main: 26728c07 (základ počítadla), 2ea080db (personálne body dokončenia), 5ee14bb8 (príprava jedla), 034cc153 (balance report), a9aead7d (regresný test).
+- [x] GitHub Pages deploy na commite a9aead7d úspešný; npm run check úspešný.
+- [ ] Dokončiť npm run test:e2e na commite a9aead7d a vyhodnotiť nový balance audit 49570131893 na commite 034cc153, ktorý už obsahuje nové počítadlá.
+- [ ] Po získaní reportu overiť, že počty dokončených úloh podľa rolí zodpovedajú reálnym akciám a že žiadny idle XP tick sa nezapočítava ako úloha.
+- [ ] Doplniť porovnanie dokončených úloh na pracovník-minútu a nákladov na mzdy; nepoužívať xpAwards ako náhradu produktivity.
