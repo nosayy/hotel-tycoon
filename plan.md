@@ -689,7 +689,7 @@ Toto je záväzný postup pre ďalší vývoj Hotel Tycoon. Priorita je dokončo
 - [x] Zachované záporné dopady zlyhaných udalostí, odpadu a pasívneho opotrebovania reputácie.
 - [x] Texty odmien upravené tak, aby už nesľubovali hviezdičky, ktoré sa nepripisujú.
 - [x] Pridaná regresná poistka: mimo centrálneho hodnotenia pobytu nesmie iný modul priamo zvyšovať hviezdičky.
-- [ ] Čaká na CI a E2E; následne spustiť 18-scenárový audit a porovnať finálne hviezdičky s priemerom vzoriek recenzií. Až potom uzavrieť úlohu.
+- [x] CI/E2E prešli a kompletný 18-scenárový audit 49593166330 potvrdil väzbu hviezdičiek na recenzie; podrobné výsledky sú v záverečnom zázname auditu.
 
 
 ### Zosúladenie záverečných skúšok s hodnotením recenzií — 15. 12. 2026
@@ -698,7 +698,7 @@ Toto je záväzný postup pre ďalší vývoj Hotel Tycoon. Priorita je dokončo
 - [x] Záverečné skúšky mesta, pláže a hôr upravené na 4.2, 4.2 a 4.4 hviezdičky; ich náročnosť ďalej tvoria požiadavky na stavby a suroviny.
 - [x] Odstránený aj samostatný pevný bonus +0.18 za spokojného VIP/celebrity hosťa; finančná odmena zostáva.
 - [x] Regresné očakávanie svadobnej odmeny aktualizované tak, aby úspešná udalosť nepridávala hviezdičky.
-- [ ] Čaká na nové CI, E2E a šesťsvetový audit; následne overiť aj 18 scenárov.
+- [x] Následné CI/E2E a šesťsvetový audit prešli; kompletné potvrdenie všetkých 18 scenárov je zaznamenané nižšie.
 
 
 ### Korekcia horskej záverečnej skúšky podľa auditu — 15. 12. 2026
@@ -706,4 +706,16 @@ Toto je záväzný postup pre ďalší vývoj Hotel Tycoon. Priorita je dokončo
 - [x] Šesťsvetový audit na commite `6fa4393e`: päť svetov dokončilo finálnu kapitolu; horský svet skončil na 67 %, pretože po predchádzajúcej kapitole rating prirodzene klesol na 4.29 a finálna skúška stále vyžadovala 4.4.
 - [x] Horská finálna požiadavka znížená na 4.2; náročnosť skúšky zostáva v požiadavkách 18 stavieb a 120 energie.
 - [x] Pridaná regresná kontrola, ktorá stráži dosiahnuteľnosť ratingovej hranice vo finálnych skúškach prvých troch svetov.
-- [ ] Čaká na opakovaný šesťsvetový audit, CI/E2E a nasadenie; potom porovnať ratingy a dokončenie všetkých svetov.
+- [x] Opakovaný šesťsvetový audit, CI/E2E a GitHub Pages deploy prešli; všetky svety dokončili finálnu kapitolu. Kompletné porovnanie je zaznamenané nižšie.
+
+### Uzavretie zjednotenia hotelového hodnotenia — 15. 12. 2026
+
+- [x] Kompletný balančný audit `49593166330` na commite `735b05dad2d1959242ada6ab10d889d849db2e32` úspešne dokončil všetkých 18 scenárov (6 svetov × 3 seedy), každý s horizontom 1 800 simulačných sekúnd.
+- [x] Všetkých 18 scenárov dokončilo finálnu kapitolu; čas dokončenia 760–1 520 s, priemer 1 086 s.
+- [x] Konečné hviezdičky: priemer 4,397 (rozsah 4,213–4,546); cieľ podľa recenzií: priemer 4,447 (rozsah 4,270–4,643). Priemer recenzií 86,18 % a priemerná spokojnosť aktívnych hostí 85,70 %. Hodnotenie už nie je umelo nafukované prevádzkovými bonusmi a drží sa cieľa odvodeného od recenzií.
+- [x] Nezaplatené účty: 0 vo všetkých 18 scenároch.
+- [x] Dynamické udalosti: 488 úspešných, 0 neúspešných; z toho 26 úspešne dokončených svadieb.
+- [x] Predchádzajúci šesťsvetový audit na rovnakom commite `735b05d` prešiel; CI/E2E run `49591224349` úspešný; GitHub Pages deploy `49591221389` úspešný.
+- [x] Kompletný audit `49593166330` dokončený so záverom `success`; report artifact `16904009948` bol stiahnutý a vyhodnotený.
+- [x] Zaznamenaných 23 watchdog detekcií automatizovaného hráča naprieč 18 scenármi. Sú to diagnostické signály preskočených/zablokovaných úloh, nie automaticky potvrdené chyby hostí alebo personálu; ostávajú samostatnou diagnostickou témou.
+- [x] Úloha zjednotenia hodnotenia je uzavretá. Ďalšia práca má pokračovať ďalšou samostatnou prioritou v pláne, bez opätovného otvárania ratingu bez nového reprodukovateľného dôkazu.
