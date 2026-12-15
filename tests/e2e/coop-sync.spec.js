@@ -192,6 +192,7 @@ test("co-op guest UI controls update shared pricing, staff settings, role and HQ
       G.S.hq.coopBranches = [0, 0];
       G.S.money = 100000;
       G.S.hq.expo.active = true;
+      G.S.hq.expo.activeFor = 90;
       getWorldState(1).resource = 25;
       getWorldState(2).resource = 31;
       G.S.staff.mai = 1;
