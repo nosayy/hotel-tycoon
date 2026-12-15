@@ -117,11 +117,11 @@ function updateStaffSimulation(dt, S, stfAll, OB){
           n.t = 3.5 / u;
           if(serve(false)){
             n.workUntil = (Number(G.S.clock && G.S.clock.elapsed) || 0) + 3.5 / u;
-            addStaffXp('rec', ni, 4, n.x, n.y);
+            addStaffXp('rec', ni, 4, n.x, n.y, 'guest_checkin');
           }else if(G.desk > 0){
             money(G.desk, n.x, n.y, 'rooms'); G.desk = 0; snd('cash', n.x, n.y);
             n.workUntil = (Number(G.S.clock && G.S.clock.elapsed) || 0) + 0.25 / u;
-            addStaffXp('rec', ni, 2, n.x, n.y);
+            addStaffXp('rec', ni, 2, n.x, n.y, 'desk_cash_collection');
           }
         }
       }
@@ -146,7 +146,7 @@ function updateStaffSimulation(dt, S, stfAll, OB){
             S.rate = cl(S.rate + .04, 1, 5);
             if(typeof progCoopTask === 'function') progCoopTask('bags', 1);
             spawnSparks(n.x, n.y - 10, 10, 'star');
-            snd('cash', n.x, n.y); addStaffXp('bel', ni, 6, n.x, n.y);
+            snd('cash', n.x, n.y); addStaffXp('bel', ni, 6, n.x, n.y, 'luggage_delivery');
           }
         }
       }else if(Array.isArray(G.luggage) && G.luggage.some(b => free('bel_pick_' + b.id) && !staffTaskIsCoolingDown(n, 'bel_pick_' + b.id))){
@@ -184,7 +184,7 @@ function updateStaffSimulation(dt, S, stfAll, OB){
           if(Math.random() < 0.25) spawnSparks(rescueSpot[0], rescueSpot[1], 2, 'star');
           if(rescueEv.prog >= 1){
             completeDynamicEventSuccess(rescueEv, rescueSpot[0], rescueSpot[1]);
-            addStaffXp('lif', ni, 10, n.x, n.y);
+            addStaffXp('lif', ni, 10, n.x, n.y, 'pool_rescue');
             n.navKey = ''; n.wps = [];
           }
         }
@@ -298,22 +298,22 @@ function updateStaffSimulation(dt, S, stfAll, OB){
             spawnSparks(RECYCLER_BINS[0], RECYCLER_BINS[1], 10, 'recycle');
             snd('recycle', RECYCLER_BINS[0], RECYCLER_BINS[1]);
             if(G.recycler.cash > 0){ money(G.recycler.cash, n.x, n.y, 'recycle'); G.recycler.cash = 0; snd('cash', n.x, n.y); }
-            addStaffXp('mai', ni, 4 * dumped, n.x, n.y);
+            addStaffXp('mai', ni, 4 * dumped, n.x, n.y, 'recycling_batch');
             n.inZone = 'recyc'; n.navKey = ''; n.wps = [];
           }
         }
       }else if(poolCash){
         setStaffNavTarget(n, 'mai_pool_' + poolCash.id, { zone: 'pool', entry: [325, 200], target: [poolCash.x, poolCash.y + 10] });
         if(followWaypoints(n, npcSpeed, dt)) n.w = (n.w || 0) + dt * 11;
-        else{ n.w = 0; wantToMove = false; if(n.t <= 0){ n.t = 0.25 / u; money(poolCash.cash, n.x, n.y, 'wellness'); poolCash.cash = 0; snd('cash', n.x, n.y); addStaffXp('mai', ni, 3, n.x, n.y); n.navKey = ''; } }
+        else{ n.w = 0; wantToMove = false; if(n.t <= 0){ n.t = 0.25 / u; money(poolCash.cash, n.x, n.y, 'wellness'); poolCash.cash = 0; snd('cash', n.x, n.y); addStaffXp('mai', ni, 3, n.x, n.y, 'pool_cash_collection'); n.navKey = ''; } }
       }else if(saunaCash){
         setStaffNavTarget(n, 'mai_sauna_' + saunaCash.id, { zone: 'sauna', entry: [835, 200], target: [saunaCash.x, saunaCash.y + 10] });
         if(followWaypoints(n, npcSpeed, dt)) n.w = (n.w || 0) + dt * 11;
-        else{ n.w = 0; wantToMove = false; if(n.t <= 0){ n.t = 0.25 / u; money(saunaCash.cash, n.x, n.y, 'wellness'); saunaCash.cash = 0; snd('cash', n.x, n.y); addStaffXp('mai', ni, 3, n.x, n.y); n.navKey = ''; } }
+        else{ n.w = 0; wantToMove = false; if(n.t <= 0){ n.t = 0.25 / u; money(saunaCash.cash, n.x, n.y, 'wellness'); saunaCash.cash = 0; snd('cash', n.x, n.y); addStaffXp('mai', ni, 3, n.x, n.y, 'sauna_cash_collection'); n.navKey = ''; } }
       }else if(gymCash){
         setStaffNavTarget(n, 'mai_gym_' + gymCash.id, { zone: 'gm' + gymCash.id, entry: [355, 955], door: [355, 978], target: [gymCash.x, gymCash.y + 42] });
         if(followWaypoints(n, npcSpeed, dt)) n.w = (n.w || 0) + dt * 11;
-        else{ n.w = 0; wantToMove = false; if(n.t <= 0){ n.t = 0.25 / u; money(gymCash.cash, n.x, n.y, 'gym'); gymCash.cash = 0; snd('cash', n.x, n.y); addStaffXp('mai', ni, 3, n.x, n.y); n.navKey = ''; } }
+        else{ n.w = 0; wantToMove = false; if(n.t <= 0){ n.t = 0.25 / u; money(gymCash.cash, n.x, n.y, 'gym'); gymCash.cash = 0; snd('cash', n.x, n.y); addStaffXp('mai', ni, 3, n.x, n.y, 'gym_cash_collection'); n.navKey = ''; } }
       }else if(needSupply && (n.carry || 0) < capSup){
         setStaffNavTarget(n, 'mai_sup', { zone: 'sup', entry: [246, 715], door: [217, 715], target: [165, 715] });
         if(followWaypoints(n, npcSpeed, dt)) n.w = (n.w || 0) + dt * 11;
@@ -321,11 +321,11 @@ function updateStaffSimulation(dt, S, stfAll, OB){
       }else if(dirtyWc && (n.carry || 0) > 0){
         setStaffNavTarget(n, 'mai_wc_clean_' + dirtyWc.id, { zone: 'wc', entry: [246, 865], door: [217, 865], target: [dirtyWc.x + 35, dirtyWc.y] });
         if(followWaypoints(n, npcSpeed, dt)) n.w = (n.w || 0) + dt * 11;
-        else{ n.w = 0; wantToMove = false; if(n.t <= 0){ n.t = 1.1 / u; n.carry--; dirtyWc.dirty = false; if(S.stats) S.stats.cleaned = (S.stats.cleaned || 0) + 1; spawnSparks(dirtyWc.x, dirtyWc.y, 10, 'star'); snd('clean', dirtyWc.x, dirtyWc.y); addStaffXp('mai', ni, 5, n.x, n.y); n.navKey = ''; } }
+        else{ n.w = 0; wantToMove = false; if(n.t <= 0){ n.t = 1.1 / u; n.carry--; dirtyWc.dirty = false; if(S.stats) S.stats.cleaned = (S.stats.cleaned || 0) + 1; spawnSparks(dirtyWc.x, dirtyWc.y, 10, 'star'); snd('clean', dirtyWc.x, dirtyWc.y); addStaffXp('mai', ni, 5, n.x, n.y, 'wc_clean'); n.navKey = ''; } }
       }else if(allowHyg && S.wp <= 4 && (n.carry || 0) > 0){
         setStaffNavTarget(n, 'mai_wc', { zone: 'wc', entry: [246, 865], door: [217, 865], target: [168, 845] });
         if(followWaypoints(n, npcSpeed, dt)) n.w = (n.w || 0) + dt * 11;
-        else{ n.w = 0; wantToMove = false; if(n.t <= 0){ n.t = 1.0 / u; n.carry--; S.wp = Math.min(15, S.wp + 5); spawnSparks(WC_PAPER_RACK[0], WC_PAPER_RACK[1], 8, 'star'); snd('clean', WC_PAPER_RACK[0], WC_PAPER_RACK[1]); addStaffXp('mai', ni, 4, n.x, n.y); n.navKey = ''; } }
+        else{ n.w = 0; wantToMove = false; if(n.t <= 0){ n.t = 1.0 / u; n.carry--; S.wp = Math.min(15, S.wp + 5); spawnSparks(WC_PAPER_RACK[0], WC_PAPER_RACK[1], 8, 'star'); snd('clean', WC_PAPER_RACK[0], WC_PAPER_RACK[1]); addStaffXp('mai', ni, 4, n.x, n.y, 'wc_restock'); n.navKey = ''; } }
       }else if(G.laundry && G.laundry.clean > 0 && (n.towels || 0) < capTow && ((allowHyg && hasT('shw') && (S.towels || 0) <= 4) || dirtyRoomIdx >= 0)){
         setStaffNavTarget(n, 'mai_laun', { zone: 'laun', entry: [246, 1050], door: [217, 1050], target: [168, 1075] });
         if(followWaypoints(n, npcSpeed, dt)) n.w = (n.w || 0) + dt * 11;
@@ -333,37 +333,37 @@ function updateStaffSimulation(dt, S, stfAll, OB){
       }else if(allowHyg && hasT('shw') && (S.towels || 0) <= 4 && ((n.towels || 0) > 0 || (n.carry || 0) > 0)){
         setStaffNavTarget(n, 'mai_towels', { zone: 'sh0', entry: [355, 955], door: [355, 827], target: [355, 795] });
         if(followWaypoints(n, npcSpeed, dt)) n.w = (n.w || 0) + dt * 11;
-        else{ n.w = 0; wantToMove = false; if(n.t <= 0){ n.t = 1.0 / u; if((n.towels || 0) > 0) n.towels--; else n.carry--; S.towels = Math.min(10, (S.towels || 0) + 5); spawnSparks(SHOWER_ZONE[0], SHOWER_ZONE[1], 8, 'star'); snd('clean', SHOWER_ZONE[0], SHOWER_ZONE[1]); addStaffXp('mai', ni, 4, n.x, n.y); n.navKey = ''; } }
+        else{ n.w = 0; wantToMove = false; if(n.t <= 0){ n.t = 1.0 / u; if((n.towels || 0) > 0) n.towels--; else n.carry--; S.towels = Math.min(10, (S.towels || 0) + 5); spawnSparks(SHOWER_ZONE[0], SHOWER_ZONE[1], 8, 'star'); snd('clean', SHOWER_ZONE[0], SHOWER_ZONE[1]); addStaffXp('mai', ni, 4, n.x, n.y, 'towel_restock'); n.navKey = ''; } }
       }else if(dirtyShw){
         setStaffNavTarget(n, 'mai_shw_' + dirtyShw.id, { zone: 'sh' + dirtyShw.id, entry: [355, 955], door: [355, 827], target: [dirtyShw.x, 785] });
         if(followWaypoints(n, npcSpeed, dt)) n.w = (n.w || 0) + dt * 11;
-        else{ n.w = 0; wantToMove = false; if(n.t <= 0){ n.t = 1.6 / u; if(dirtyShw.cash > 0){ money(dirtyShw.cash, n.x, n.y, 'wellness'); dirtyShw.cash = 0; snd('cash', n.x, n.y); } if(dirtyShw.st === 2){ dirtyShw.st = 0; if(S.stats) S.stats.cleaned = (S.stats.cleaned || 0) + 1; spawnSparks(dirtyShw.x, dirtyShw.y, 10, 'star'); snd('clean', dirtyShw.x, dirtyShw.y); addStaffXp('mai', ni, 5, n.x, n.y); } n.navKey = ''; } }
+        else{ n.w = 0; wantToMove = false; if(n.t <= 0){ n.t = 1.6 / u; if(dirtyShw.cash > 0){ money(dirtyShw.cash, n.x, n.y, 'wellness'); dirtyShw.cash = 0; snd('cash', n.x, n.y); } if(dirtyShw.st === 2){ dirtyShw.st = 0; if(S.stats) S.stats.cleaned = (S.stats.cleaned || 0) + 1; spawnSparks(dirtyShw.x, dirtyShw.y, 10, 'star'); snd('clean', dirtyShw.x, dirtyShw.y); addStaffXp('mai', ni, 5, n.x, n.y, 'shower_clean'); } n.navKey = ''; } }
       }else if(dirtyRoomIdx >= 0){
         const [rx, ry] = ROOMX[dirtyRoomIdx];
         setStaffNavTarget(n, 'mai_rm_' + dirtyRoomIdx, { zone: 'r' + dirtyRoomIdx, entry: ROOM_ENTRY(dirtyRoomIdx), door: ROOM_DOOR(dirtyRoomIdx), target: [rx + 20, ry + 26] });
         if(followWaypoints(n, npcSpeed, dt)) n.w = (n.w || 0) + dt * 11;
-        else{ n.w = 0; wantToMove = false; if(n.t <= 0){ n.t = 1.8 / u; const r = G.rooms[dirtyRoomIdx]; if(r.cash > 0){ money(r.cash, n.x, n.y, 'rooms'); r.cash = 0; snd('cash', n.x, n.y); } if(r.st === 2){ r.st = 0; r.dirtyLinen = false; if((n.towels || 0) > 0) n.towels--; if(S.stats) S.stats.cleaned = (S.stats.cleaned || 0) + 1; spawnSparks(rx, ry, 12, 'star'); snd('clean', rx, ry); addStaffXp('mai', ni, 6, n.x, n.y); } n.navKey = ''; } }
+        else{ n.w = 0; wantToMove = false; if(n.t <= 0){ n.t = 1.8 / u; const r = G.rooms[dirtyRoomIdx]; if(r.cash > 0){ money(r.cash, n.x, n.y, 'rooms'); r.cash = 0; snd('cash', n.x, n.y); } if(r.st === 2){ r.st = 0; r.dirtyLinen = false; if((n.towels || 0) > 0) n.towels--; if(S.stats) S.stats.cleaned = (S.stats.cleaned || 0) + 1; spawnSparks(rx, ry, 12, 'star'); snd('clean', rx, ry); addStaffXp('mai', ni, 6, n.x, n.y, 'room_clean'); } n.navKey = ''; } }
       }else if(eastCashCandidate){
         const { kind: kName, item: targetSpot, offset: oy } = eastCashCandidate;
         setStaffNavTarget(n, `mai_e_${kName}_${targetSpot.id}`, { zone: kName, entry: [targetSpot.x, targetSpot.y + oy], target: [targetSpot.x, targetSpot.y + oy] });
         if(followWaypoints(n, npcSpeed * 1.1, dt)) n.w = (n.w || 0) + dt * 11;
-        else{ n.w = 0; wantToMove = false; if(n.t <= 0){ n.t = 0.25 / u; money(targetSpot.cash, n.x, n.y, 'east'); targetSpot.cash = 0; snd('cash', n.x, n.y); addStaffXp('mai', ni, 4, n.x, n.y); n.navKey = ''; } }
+        else{ n.w = 0; wantToMove = false; if(n.t <= 0){ n.t = 0.25 / u; money(targetSpot.cash, n.x, n.y, 'east'); targetSpot.cash = 0; snd('cash', n.x, n.y); addStaffXp('mai', ni, 4, n.x, n.y, 'east_cash_collection'); n.navKey = ''; } }
       }else if(heliCash){
         setStaffNavTarget(n, 'mai_heli_' + heliCash.id, { zone: 'heli', entry: [1125, 1015], door: [1145, 1015], target: [heliCash.x, heliCash.y + 42] });
         if(followWaypoints(n, npcSpeed, dt)) n.w = (n.w || 0) + dt * 11;
-        else{ n.w = 0; wantToMove = false; if(n.t <= 0){ n.t = 0.25 / u; money(heliCash.cash, n.x, n.y, 'heli'); heliCash.cash = 0; snd('cash', n.x, n.y); addStaffXp('mai', ni, 4, n.x, n.y); n.navKey = ''; } }
+        else{ n.w = 0; wantToMove = false; if(n.t <= 0){ n.t = 0.25 / u; money(heliCash.cash, n.x, n.y, 'heli'); heliCash.cash = 0; snd('cash', n.x, n.y); addStaffXp('mai', ni, 4, n.x, n.y, 'heli_cash_collection'); n.navKey = ''; } }
       }else if(cinemaCash){
         setStaffNavTarget(n, 'mai_cin_' + cinemaCash.id, { zone: 'cinema', entry: [1125, 320], door: [1145, 320], target: [cinemaCash.x, cinemaCash.y + 38] });
         if(followWaypoints(n, npcSpeed, dt)) n.w = (n.w || 0) + dt * 11;
-        else{ n.w = 0; wantToMove = false; if(n.t <= 0){ n.t = 0.25 / u; money(cinemaCash.cash, n.x, n.y, 'cinema'); cinemaCash.cash = 0; snd('cash', n.x, n.y); addStaffXp('mai', ni, 4, n.x, n.y); n.navKey = ''; } }
+        else{ n.w = 0; wantToMove = false; if(n.t <= 0){ n.t = 0.25 / u; money(cinemaCash.cash, n.x, n.y, 'cinema'); cinemaCash.cash = 0; snd('cash', n.x, n.y); addStaffXp('mai', ni, 4, n.x, n.y, 'cinema_cash_collection'); n.navKey = ''; } }
       }else if(casinoCash){
         setStaffNavTarget(n, 'mai_cas_' + casinoCash.id, { zone: 'casino', entry: [1125, 545], door: [1145, 545], target: [casinoCash.x, casinoCash.y + 42] });
         if(followWaypoints(n, npcSpeed, dt)) n.w = (n.w || 0) + dt * 11;
-        else{ n.w = 0; wantToMove = false; if(n.t <= 0){ n.t = 0.25 / u; money(casinoCash.cash, n.x, n.y, 'casino'); casinoCash.cash = 0; snd('cash', n.x, n.y); addStaffXp('mai', ni, 4, n.x, n.y); n.navKey = ''; } }
+        else{ n.w = 0; wantToMove = false; if(n.t <= 0){ n.t = 0.25 / u; money(casinoCash.cash, n.x, n.y, 'casino'); casinoCash.cash = 0; snd('cash', n.x, n.y); addStaffXp('mai', ni, 4, n.x, n.y, 'casino_cash_collection'); n.navKey = ''; } }
       }else if(skybarCash){
         setStaffNavTarget(n, 'mai_sky_' + skybarCash.id, { zone: 'skybar', entry: [1125, 775], door: [1145, 775], target: [skybarCash.x, skybarCash.y + 40] });
         if(followWaypoints(n, npcSpeed, dt)) n.w = (n.w || 0) + dt * 11;
-        else{ n.w = 0; wantToMove = false; if(n.t <= 0){ n.t = 0.25 / u; money(skybarCash.cash, n.x, n.y, 'skybar'); skybarCash.cash = 0; snd('cash', n.x, n.y); addStaffXp('mai', ni, 4, n.x, n.y); n.navKey = ''; } }
+        else{ n.w = 0; wantToMove = false; if(n.t <= 0){ n.t = 0.25 / u; money(skybarCash.cash, n.x, n.y, 'skybar'); skybarCash.cash = 0; snd('cash', n.x, n.y); addStaffXp('mai', ni, 4, n.x, n.y, 'skybar_cash_collection'); n.navKey = ''; } }
       }else if(floorTrash && (n.trash || 0) < maxTrash){
         const trNode = NAV_NODES[nearestNavNode(floorTrash.x, floorTrash.y)];
         setStaffNavTarget(n, 'mai_tr_' + floorTrash.id, { zone: '', entry: trNode, target: [floorTrash.x, floorTrash.y] });
@@ -408,7 +408,7 @@ function updateStaffSimulation(dt, S, stfAll, OB){
         }else{
           setStaffNavTarget(n, 'wai_tbl_' + hIdx, { zone: 'rest_t' + hIdx, entry: [785, 855], door: [815, 855], target: [hTbl.x, hTbl.y + 28] });
           if(followWaypoints(n, npcSpeed, dt)) n.w = (n.w || 0) + dt * 11;
-          else{ n.w = 0; wantToMove = false; if(n.t <= 0){ n.t = 1.3 / u; n.carry = 0; hTbl.dish = false; hTbl.eatT = 3.5; fx(hTbl.x, hTbl.y - 20, '🍸🍽️'); spawnSparks(hTbl.x, hTbl.y - 8, 6, 'steam'); snd('pick'); addStaffXp('wai', ni, 5, n.x, n.y); n.navKey = ''; } }
+          else{ n.w = 0; wantToMove = false; if(n.t <= 0){ n.t = 1.3 / u; n.carry = 0; hTbl.dish = false; hTbl.eatT = 3.5; fx(hTbl.x, hTbl.y - 20, '🍸🍽️'); spawnSparks(hTbl.x, hTbl.y - 8, 6, 'steam'); snd('pick'); addStaffXp('wai', ni, 5, n.x, n.y, 'meal_delivery'); n.navKey = ''; } }
         }
       }else if(dirtyIdx >= 0){
         const dirtyTbl = G.tables[dirtyIdx];
@@ -424,7 +424,7 @@ function updateStaffSimulation(dt, S, stfAll, OB){
               dirtyTbl.dirty = false;
               if(S.stats) S.stats.cleaned = (S.stats.cleaned || 0) + 1;
               spawnSparks(dirtyTbl.x, dirtyTbl.y, 8, 'star'); snd('clean', dirtyTbl.x, dirtyTbl.y);
-              addStaffXp('wai', ni, 4, n.x, n.y);
+              addStaffXp('wai', ni, 4, n.x, n.y, 'restaurant_table_clean');
             }
             n.navKey = ''; n.wps = [];
           }
@@ -432,7 +432,7 @@ function updateStaffSimulation(dt, S, stfAll, OB){
       }else if(skyCashWai){
         setStaffNavTarget(n, 'wai_sky_' + skyCashWai.id, { zone: 'skybar', entry: [1125, 775], door: [1145, 775], target: [skyCashWai.x, skyCashWai.y + 40] });
         if(followWaypoints(n, npcSpeed, dt)) n.w = (n.w || 0) + dt * 11;
-        else{ n.w = 0; wantToMove = false; if(n.t <= 0){ n.t = 0.25 / u; money(skyCashWai.cash, n.x, n.y, 'skybar'); skyCashWai.cash = 0; snd('cash', n.x, n.y); addStaffXp('wai', ni, 3, n.x, n.y); n.navKey = ''; } }
+        else{ n.w = 0; wantToMove = false; if(n.t <= 0){ n.t = 0.25 / u; money(skyCashWai.cash, n.x, n.y, 'skybar'); skyCashWai.cash = 0; snd('cash', n.x, n.y); addStaffXp('wai', ni, 3, n.x, n.y, 'skybar_cash_collection'); n.navKey = ''; } }
       }else{
         setStaffNavTarget(n, 'wai_idle', { zone: 'rest_k', entry: [785, 855], door: [815, 855], target: [865, 775] });
         if(followWaypoints(n, npcSpeed, dt)) n.w = (n.w || 0) + dt * 11;
@@ -448,7 +448,7 @@ function updateStaffSimulation(dt, S, stfAll, OB){
       if(spot){
         setStaffNavTarget(n, A.key + spot.id, { zone: A.type === 'skybar' ? 'skybar' : A.type, entry: A.entry, door: A.door, target: [spot.x, spot.y + A.dy] });
         if(followWaypoints(n, npcSpeed * 1.1, dt)) n.w = (n.w || 0) + dt * 12;
-        else{ n.w = 0; wantToMove = false; if(n.t <= 0){ n.t = 0.25 / u; money(spot.cash, n.x, n.y, A.cat); spot.cash = 0; snd('cash', n.x, n.y); addStaffXp(n.k, ni, 4, n.x, n.y); n.navKey = ''; } }
+        else{ n.w = 0; wantToMove = false; if(n.t <= 0){ n.t = 0.25 / u; money(spot.cash, n.x, n.y, A.cat); spot.cash = 0; snd('cash', n.x, n.y); addStaffXp(n.k, ni, 4, n.x, n.y, 'attraction_cash_collection'); n.navKey = ''; } }
       }else{
         setStaffNavTarget(n, A.key + 'idle', { zone: A.type, entry: A.entry, door: A.door, target: A.idle });
         if(followWaypoints(n, npcSpeed, dt)) n.w = (n.w || 0) + dt * 11;
@@ -498,7 +498,7 @@ function updateStaffSimulation(dt, S, stfAll, OB){
         if(followWaypoints(n, npcSpeed, dt)) n.w = (n.w || 0) + dt * 12;
         else{
           n.w = 0; wantToMove = false;
-          if(n.t <= 0){ n.t = 0.8 / u; money(found.spot.cash, n.x, n.y, found.moneyCategory); found.spot.cash = 0; snd('cash', n.x, n.y); addStaffXp('atr', ni, 5, n.x, n.y); n.navKey = ''; }
+          if(n.t <= 0){ n.t = 0.8 / u; money(found.spot.cash, n.x, n.y, found.moneyCategory); found.spot.cash = 0; snd('cash', n.x, n.y); addStaffXp('atr', ni, 5, n.x, n.y, 'attraction_cash_collection'); n.navKey = ''; }
         }
       }else{
         setStaffNavTarget(n, 'atr_idle_' + ni, { zone: '', entry: [1445,1122], target: [1660 + ni * 28, 1122] });
@@ -520,7 +520,7 @@ function updateStaffSimulation(dt, S, stfAll, OB){
           if(Math.random() < 0.25) spawnSparks(spot[0], spot[1], 2, ev.type === 'fire' ? 'water' : 'star');
           if(ev.prog >= 1){
             completeDynamicEventSuccess(ev, spot[0], spot[1]);
-            addStaffXp('tec', ni, 10, n.x, n.y);
+            addStaffXp('tec', ni, 10, n.x, n.y, 'technical_repair');
             n.navKey = ''; n.wps = [];
           }
         }
@@ -546,7 +546,7 @@ function updateStaffSimulation(dt, S, stfAll, OB){
       if((G.tipsJar || 0) > 0){
         setStaffNavTarget(n, 'mgr_tips', { zone: '', entry: [690, 845], target: [TIPS_JAR[0] + 15, TIPS_JAR[1] + 20] });
         if(followWaypoints(n, npcSpeed, dt)) n.w = (n.w || 0) + dt * 11;
-        else{ n.w = 0; wantToMove = false; if(n.t <= 0){ n.t = 0.4; money(G.tipsJar, n.x, n.y, 'tips'); G.tipsJar = 0; snd('cash', n.x, n.y); addStaffXp('mgr', ni, 4, n.x, n.y); n.navKey = ''; } }
+        else{ n.w = 0; wantToMove = false; if(n.t <= 0){ n.t = 0.4; money(G.tipsJar, n.x, n.y, 'tips'); G.tipsJar = 0; snd('cash', n.x, n.y); addStaffXp('mgr', ni, 4, n.x, n.y, 'tips_collection'); n.navKey = ''; } }
       }else{
         setStaffNavTarget(n, 'mgr_idle', { zone: '', entry: [690, 965], target: [655, 920] });
         if(followWaypoints(n, npcSpeed, dt)) n.w = (n.w || 0) + dt * 11;
@@ -566,7 +566,7 @@ function updateStaffSimulation(dt, S, stfAll, OB){
           if(Math.random() < 0.25) spawnSparks(spot[0], spot[1], 2, 'star');
           if(ev.prog >= 1){
             completeDynamicEventSuccess(ev, spot[0], spot[1]);
-            addStaffXp('med', ni, 10, n.x, n.y);
+            addStaffXp('med', ni, 10, n.x, n.y, 'medical_response');
             n.navKey = ''; n.wps = [];
           }
         }
@@ -585,7 +585,7 @@ function updateStaffSimulation(dt, S, stfAll, OB){
         if(dTh <= catchRadius){
           catchThiefReward(G.th.x, G.th.y);
           n.navKey = ''; n.wps = []; n.w = 0; wantToMove = false;
-          addStaffXp('sec', ni, 8, n.x, n.y);
+          addStaffXp('sec', ni, 8, n.x, n.y, 'thief_caught');
         }else if(n.y < 885 && Math.abs(n.x - 580) < 75){
           setStaffNavTarget(n, 'sec_thief', { zone: '', entry: [690, 965], target: [690, 965] });
           if(followWaypoints(n, pursueSpeed, dt)) n.w = (n.w || 0) + dt * 13;
@@ -598,7 +598,7 @@ function updateStaffSimulation(dt, S, stfAll, OB){
           if(Math.hypot(G.th.x - n.x, G.th.y - n.y) <= catchRadius){
             catchThiefReward(G.th.x, G.th.y);
             n.w = 0; wantToMove = false;
-            addStaffXp('sec', ni, 8, n.x, n.y);
+            addStaffXp('sec', ni, 8, n.x, n.y, 'thief_caught');
           }
         }
       }else if(evFire && !(stf.tec > 0) && !staffTaskIsCoolingDown(n, 'sec_fire')){
@@ -607,7 +607,7 @@ function updateStaffSimulation(dt, S, stfAll, OB){
         else{
           n.w = 0; wantToMove = false;
           evFire.prog = (evFire.prog || 0) + (dt * u) / 1.8;
-          if(evFire.prog >= 1){ completeDynamicEventSuccess(evFire, FIRE_SPOT[0], FIRE_SPOT[1]); addStaffXp('sec', ni, 8, n.x, n.y); n.navKey = ''; }
+          if(evFire.prog >= 1){ completeDynamicEventSuccess(evFire, FIRE_SPOT[0], FIRE_SPOT[1]); addStaffXp('sec', ni, 8, n.x, n.y, 'fire_response'); n.navKey = ''; }
         }
       }else{
         setStaffNavTarget(n, 'sec_idle', { zone: '', entry: [580, 965], target: [645, 1005] });
