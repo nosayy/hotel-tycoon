@@ -1,5 +1,22 @@
 const RATE_DECAY = 0.012;
 
+// A guest must never interpret an unreachable route as successful arrival.
+function followGuestWaypoints(g, speed, dt){
+  const moving = followGuestWaypoints(g, speed, dt);
+  if(!g.navBlocked) return moving;
+  if(g.mode === 'leave'){
+    g.dead = 1;
+    return true;
+  }
+  if(typeof adjGuestSat === 'function') adjGuestSat(g, 'c', -8);
+  if(typeof finishGuestSatisfaction === 'function') finishGuestSatisfaction(g, 'cesta bola zablokovaná');
+  g.mode = 'leave';
+  g.navKey = '';
+  g.wps = [];
+  g.navBlocked = false;
+  return true;
+}
+
 function spawnTrash(){
   if(!G) return;
   if(!Array.isArray(G.trash)) G.trash = [];
@@ -329,7 +346,7 @@ function sim(dt){
         else{ finishGuestSatisfaction(g); g.mode = 'leave'; g.navKey = ''; g.wps = []; return; }
       }
       setNavTarget(g, 'go_' + g.room, { zone: 'r' + g.room, entry: ROOM_ENTRY(g.room), door: ROOM_DOOR(g.room), target: BED_SPOT(g.room) });
-      if(followWaypoints(g, 142, dt)) g.w = (g.w || 0) + dt * 11;
+      if(followGuestWaypoints(g, 142, dt)) g.w = (g.w || 0) + dt * 11;
       else{
         const [bx, by] = BED_SPOT(g.room); g.x = bx; g.y = by; g.inZone = 'r' + g.room; g.mode = 'sleep'; g.w = 0; g.wantIcon = '💤';
         const stayM = (g.prof && g.prof.stay) ? g.prof.stay : 1;
@@ -348,7 +365,7 @@ function sim(dt){
       const sp = spotArr ? spotArr[g[idxKey]] : null;
       if(!sp || sp.guestId !== g.id){ finishGuestSatisfaction(g); g.mode = 'leave'; g.navKey = ''; g.wps = []; return; }
       setNavTarget(g, `${spKey}_${g[idxKey]}`, { zone: zName, entry: entryPt, door: doorPt, target: defTarget ? defTarget(sp) : [sp.x, sp.y] });
-      if(followWaypoints(g, 138, dt)) g.w = (g.w || 0) + dt * 11;
+      if(followGuestWaypoints(g, 138, dt)) g.w = (g.w || 0) + dt * 11;
       else{
         g.x = defTarget ? defTarget(sp)[0] : sp.x; g.y = defTarget ? defTarget(sp)[1] : sp.y;
         g.inZone = zName; g.w = 0;
@@ -381,7 +398,7 @@ function sim(dt){
       if(tIdx < 0){ finishGuestSatisfaction(g); g.mode = 'leave'; g.navKey = ''; g.wps = []; return; }
       const tbl = G.tables[tIdx];
       setNavTarget(g, 'eat_' + tIdx, { zone: 'rest_t' + tIdx, entry: [785, 855], door: [815, 855], target: [tbl.x, tbl.y + 34] });
-      if(followWaypoints(g, 138, dt)) g.w = (g.w || 0) + dt * 11;
+      if(followGuestWaypoints(g, 138, dt)) g.w = (g.w || 0) + dt * 11;
       else{ g.x = tbl.x; g.y = tbl.y + 34; g.inZone = 'rest_t' + tIdx; g.w = 0; }
       return;
     }
@@ -389,7 +406,7 @@ function sim(dt){
       const stallIdx = g.wcStall !== undefined ? g.wcStall : 0;
       const stall = G.wcStalls[stallIdx] || G.wcStalls[0];
       setNavTarget(g, 'wc_stall_' + stallIdx, { zone: 'wc', entry: [246, 865], door: [217, 865], target: [stall.x, stall.y] });
-      if(followWaypoints(g, 138, dt)) g.w = (g.w || 0) + dt * 11;
+      if(followGuestWaypoints(g, 138, dt)) g.w = (g.w || 0) + dt * 11;
       else{
         g.x = stall.x; g.y = stall.y; g.inZone = 'wc'; g.w = 0;
         if(!wtrOut && S.wp > 0 && !stall.dirty){
@@ -424,7 +441,7 @@ function sim(dt){
     if(!g.ratedDone) finishGuestSatisfaction(g);
     const exit = getGuestExitDestination(g);
     setNavTarget(g, 'leave_' + g.entrance, { zone: '', entry: exit.entry, target: exit.target });
-    if(followWaypoints(g, 144, dt)) g.w = (g.w || 0) + dt * 11;
+    if(followGuestWaypoints(g, 144, dt)) g.w = (g.w || 0) + dt * 11;
     else if(g.y >= 1210) g.dead = 1;
   });
 
