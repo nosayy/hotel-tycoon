@@ -223,9 +223,18 @@ function updateStaffSimulation(dt, S, stfAll, OB){
       }
       const hasLif = (stf.lif || 0) > 0;
       const needSupply = allowHyg && ((S.wp <= 4) || G.wcStalls.some(s => s.dirty));
-      const dirtyWc = allowHyg ? G.wcStalls.find(s => s.dirty && free('mai_wc_clean_' + s.id)) : null;
-      const dirtyShw = (allowHyg && !hasLif && hasT('shw')) ? G.showers.find(s => (s.st === 2 || s.cash > 0) && free('mai_shw_' + s.id)) : null;
-      const dirtyRoomIdx = allowRooms ? G.rooms.findIndex((r, i) => i < nrooms() && (r.st === 2 || r.cash > 0) && free('mai_rm_' + i)) : -1;
+      const dirtyWcTask = allowHyg ? chooseStaffTaskCandidate(G.wcStalls
+        .filter(s => s.dirty && free('mai_wc_clean_' + s.id))
+        .map(item => ({ item, value: 1, target: item })), n.x, n.y) : null;
+      const dirtyWc = dirtyWcTask ? dirtyWcTask.item : null;
+      const dirtyShwTask = (allowHyg && !hasLif && hasT('shw')) ? chooseStaffTaskCandidate(G.showers
+        .filter(s => (s.st === 2 || s.cash > 0) && free('mai_shw_' + s.id))
+        .map(item => ({ item, value: 1, target: item })), n.x, n.y) : null;
+      const dirtyShw = dirtyShwTask ? dirtyShwTask.item : null;
+      const dirtyRoomTask = allowRooms ? chooseStaffTaskCandidate(G.rooms
+        .map((item, index) => ({ item, index, value: 1, target: { x: ROOMX[index][0] + 20, y: ROOMX[index][1] + 26 } }))
+        .filter(task => task.index < nrooms() && (task.item.st === 2 || task.item.cash > 0) && free('mai_rm_' + task.index)), n.x, n.y) : null;
+      const dirtyRoomIdx = dirtyRoomTask ? dirtyRoomTask.index : -1;
       const gymCash = (allowAttr && !hasLif && hasT('gym')) ? G.gym.find(g => g.cash > 0 && free('mai_gym_' + g.id)) : null;
       const poolCash = (allowAttr && !hasLif && hasT('pool')) ? G.pool.find(p => p.cash > 0 && free('mai_pool_' + p.id)) : null;
       const saunaCash = (allowAttr && !hasLif && hasT('sauna')) ? G.sauna.find(s => s.cash > 0 && free('mai_sauna_' + s.id)) : null;
