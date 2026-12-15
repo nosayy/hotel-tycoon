@@ -206,6 +206,9 @@ test("automated player defers emergencies to qualified hired staff", () => {
   assert.equal(run("staffCanHandleDynamicEvent('fire', { sec: 1 })"), true);
   assert.equal(run("staffCanHandleDynamicEvent('fire', { sec: 0, tec: 0 })"), false);
   assert.equal(run("staffCanHandleDynamicEvent('wedding', { med: 1, tec: 1, sec: 1 })"), false);
+  const botSource = fs.readFileSync(path.join(__dirname, "..", "js", "main.js"), "utf8");
+  assert.match(botSource, /!staffCanHandleDynamicEvent\(evAct\.type, S\.staff\)/,
+    "automated player must defer emergency tasks to hired specialists");
 });
 
 test("staff skips a task target during its navigation cooldown", () => {
