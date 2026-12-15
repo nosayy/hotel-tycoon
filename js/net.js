@@ -1,9 +1,9 @@
 let netMetaTick = 0;
 let netRttMs = null, lastNetProbe = 0;
 const MOCKNET_MODE = typeof URLSearchParams !== 'undefined' && new URLSearchParams(window.location.search).get('mocknet') === '1';
-const COOP_STATE_INTERVAL = 140;
-const COOP_STATE_INTERVAL_BUSY = 180;
-const COOP_STATE_INTERVAL_CONGESTED = 240;
+const COOP_STATE_INTERVAL = 250;
+const COOP_STATE_INTERVAL_BUSY = 350;
+const COOP_STATE_INTERVAL_CONGESTED = 500;
 const COOP_PLAYER_STATE_INTERVAL = 50;
 const COOP_MAX_BUFFERED_BYTES = 32 * 1024;
 const COOP_BACKPRESSURE_BYTES = 12 * 1024;
