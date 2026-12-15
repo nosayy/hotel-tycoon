@@ -1112,9 +1112,22 @@ function recordStaffActivity(k, i = 0, npc, dt = 0){
   activity[key] = (activity[key] || 0) + dt;
 }
 
-function addStaffXp(k, i = 0, gain = 5, px, py){
+function recordStaffTask(k, i = 0, taskType = 'other'){
+  const m = getStaffMeta(k, i);
+  if(!m.completedTasks || typeof m.completedTasks !== 'object') m.completedTasks = { total: 0, byType: {} };
+  if(!m.completedTasks.byType || typeof m.completedTasks.byType !== 'object') m.completedTasks.byType = {};
+  if(!Number.isFinite(m.completedTasks.total) || m.completedTasks.total < 0) m.completedTasks.total = 0;
+  const type = /^[a-z0-9_]{1,48}$/.test(String(taskType)) ? String(taskType) : 'other';
+  m.completedTasks.total++;
+  m.completedTasks.byType[type] = (Number(m.completedTasks.byType[type]) || 0) + 1;
+  m.completedTasks.lastAt = Math.max(0, Number(G && G.S && G.S.clock && G.S.clock.elapsed) || 0);
+  return m.completedTasks.total;
+}
+
+function addStaffXp(k, i = 0, gain = 5, px, py, taskType){
   const m = getStaffMeta(k, i);
   m.tasks = (m.tasks || 0) + 1;
+  if(taskType) recordStaffTask(k, i, taskType);
   if(m.lvl >= 10) return;
   const xpBonus = 1 + 0.25 * (typeof sk === 'function' ? sk('bot_xp') : 0);
   m.xp += Math.round(gain * xpBonus);
