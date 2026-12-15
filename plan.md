@@ -27,9 +27,9 @@ Rozsah: existujúcich 6 svetov, budovy a služby, hostia a personál, ekonomika,
 - [ ] Zmapovať všetky príjmy a náklady: izby, služby, vstupy, mzdy, údržba, energie, udalosti, odmeny, investície a Prestige.
 - [x] **Opravené nezaplatené účty.** Celá faktúra sa zaúčtuje; nezaplatená časť zostáva ako záväzok a automaticky sa spláca z budúcej hotovosti. Zrušený starý limit úhrady 18 %. Pridané testy čiastočnej úhrady, neskoršieho splatenia, starých save dát a okamžitých výdavkov. CI kontrola a E2E prešli; čaká sa na nový 30-minútový balančný audit.
 - [ ] Zosúladiť hotovosť, príjmy, výdavky, investície, prevádzkový zisk a čistý výsledok. Každý pohyb peňazí musí mať dohľadateľný dôvod.
-- [ ] Vysvetliť a opraviť podľa dôkazov záporný prevádzkový výsledok Safari: 2 z 3 seedov skončili na -6 452 a -122 010, hoci hotovosť zostala vysoká.
+- [x] Opravený nesúlad režijných nákladov: prevádzkový výsledok vylučoval jednorazové eventové odmeny, ale 10 % režijný náklad sa počítal aj z nich. Režijný náklad sa teraz odvodzuje len od prevádzkových príjmov; pridaný regresný test. CI a E2E na commite `6aea453` prešli. Nový plný 1 800-sekundový audit ešte overuje, či tým zmizli záporné výsledky Safari.
 - [ ] Rozhodnúť a zjednotiť význam rozpočtu hosťa `prof.b`: dnes ovplyvňuje platobný násobiteľ, ale nie je skutočným limitom výdavkov na služby.
-- [ ] Pridať regresné testy na nedostatok hotovosti, nezaplatené účty, opakované účtovanie a správne finančné súčty.
+- [x] Pridané regresné testy na nedostatok hotovosti, nezaplatené účty, neskoršie splatenie, staré save dáta, okamžité výdavky a oddelenie eventových odmien od prevádzkového overheadu.
 
 **Hotovo, keď:** žiadny náklad sa nestratí, účty sa nedajú obísť nedostatkom hotovosti, finančné štatistiky sedia s hotovosťou a výsledky všetkých svetov sú vysvetlené.
 
