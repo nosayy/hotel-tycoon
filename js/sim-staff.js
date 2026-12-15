@@ -11,6 +11,10 @@ function chooseStaffTaskCandidate(candidates, x, y){
   return best;
 }
 
+function staffTaskIsFree(npcs, current, key){
+  return !(npcs || []).some(other => other !== current && other.k === current.k && other.navKey === key);
+}
+
 const ATTEND = {
   cin: { arr: 'cinema', type: 'cinema', cat: 'cinema', key: 'cin_', entry: [1125, 320], door: [1145, 320], dy: 38, idle: [1365, 390] },
   lou: { arr: 'skybar', type: 'skybar', cat: 'skybar', key: 'lou_', entry: [1125, 775], door: [1145, 775], dy: 40, idle: [1365, 840] },
@@ -48,9 +52,7 @@ function updateStaffSimulation(dt, S, stfAll, OB){
       return;
     }
 
-    const takenKeys = new Set();
-    G.npc.forEach(o => { if(o !== n && o.k === n.k && o.navKey) takenKeys.add(o.navKey); });
-    const free = key => !takenKeys.has(key);
+    const free = key => staffTaskIsFree(G.npc, n, key);
 
     if(n.k === 'rec'){
       n.actIcon = '🛎️';
@@ -416,7 +418,7 @@ function updateStaffSimulation(dt, S, stfAll, OB){
       n.actIcon = '🔧';
       const ev = G.dynEv && G.dynEv.active;
       const fixable = ev && (ev.type === 'blackout' || ev.type === 'water' || ev.type === 'fire');
-      if(fixable){
+      if(fixable && free('tec_' + ev.type)){
         const spot = getEventTargetSpot(ev);
         const node = NAV_NODES[nearestNavNode(spot[0], spot[1])];
         setNavTarget(n, 'tec_' + ev.type, { zone: '', entry: node, target: [spot[0], spot[1]] });
@@ -463,7 +465,7 @@ function updateStaffSimulation(dt, S, stfAll, OB){
     }else if(n.k === 'med'){
       n.actIcon = '🩺';
       const ev = G.dynEv && G.dynEv.active;
-      if(ev && ev.type === 'medical'){
+      if(ev && ev.type === 'medical' && free('med_help_' + ev.guestId)){
         const spot = getEventTargetSpot(ev);
         const node = NAV_NODES[nearestNavNode(spot[0], spot[1])];
         setNavTarget(n, 'med_help_' + ev.guestId, { zone: '', entry: node, target: [spot[0], spot[1]] });
@@ -486,7 +488,7 @@ function updateStaffSimulation(dt, S, stfAll, OB){
     }else if(n.k === 'sec'){
       n.actIcon = '🛡️';
       const evFire = (G.dynEv && G.dynEv.active && G.dynEv.active.type === 'fire') ? G.dynEv.active : null;
-      if(G.th){
+      if(G.th && free('sec_thief')){
         const catchRadius = 40 + u * 5 + capX * 8;
         const pursueSpeed = npcSpeed * (1.55 + u * 0.08);
         const dxTh = G.th.x - n.x, dyTh = G.th.y - n.y, dTh = Math.hypot(dxTh, dyTh);
@@ -495,10 +497,10 @@ function updateStaffSimulation(dt, S, stfAll, OB){
           n.navKey = ''; n.wps = []; n.w = 0; wantToMove = false;
           addStaffXp('sec', ni, 8, n.x, n.y);
         }else if(n.y < 885 && Math.abs(n.x - 580) < 75){
-          setNavTarget(n, 'sec_around', { zone: '', entry: [690, 965], target: [690, 965] });
+          setNavTarget(n, 'sec_thief', { zone: '', entry: [690, 965], target: [690, 965] });
           if(followWaypoints(n, pursueSpeed, dt)) n.w = (n.w || 0) + dt * 13;
         }else{
-          n.navKey = ''; n.wps = [];
+          n.navKey = 'sec_thief'; n.wps = [];
           const step = Math.min(dTh, pursueSpeed * dt);
           if(dTh > 0.01){ n.x += (dxTh / dTh) * step; n.y += (dyTh / dTh) * step; }
           col(n, OB, 9);
