@@ -136,5 +136,4 @@ Pracuje sa po ucelených herných blokoch. Každý blok musí priniesť viditeľ
 - [ ] Mock relay nie je skutočné PeerJS spojenie cez internet; hranie na dvoch samostatných Android zariadeniach zostáva neoverené.
 
 **Ďalší krok:** dokončiť cielené testy zostávajúcich Co-op akcií a následne sa vrátiť k dokončovaniu herného jadra. Neotvárať ďalšie všeobecné testovacie kolá bez konkrétneho podozrenia alebo nájdenej chyby.
- vytvoriť úplnú maticu ovládacích prvkov (solo / hostiteľ / hosť / očakávaný výsledok), doplniť cielené testy pre nepokryté akcie a až potom označiť konkrétne ovládanie za funkčné alebo opraviť preukázané chyby. Vizuálny inventár musí prejsť všetky budovy a stavy, nielen farebné palety.
 
