@@ -145,6 +145,7 @@ Pracuje sa po ucelených herných blokoch. Každý blok musí priniesť viditeľ
 - [x] Poslíček už nevyberá prvý kufor v zozname: vyberá najbližší dostupný kufor podľa vzdialenosti a preskakuje cieľ počas cooldownu po neúspešnej navigácii.
 - [x] Každý pracovník priebežne zaznamenáva čas v piatich stavoch: práca, presun, čakanie, prestávka a zablokovaná navigácia. Údaje sú uložené v `staffMeta` a pri načítaní sa bezpečne doplnia aj v starších save dátach.
 - [x] Panel personálu zobrazuje časové metriky každého zamestnanca; nové popisy sú preložené do SK/EN/CZ/RU.
+- [x] Upratovačky majú nový režim zóny **Automaticky**: pri jednej pokrýva všetko, pri dvoch sa rozdelia na izby a hygienu, pri troch na izby, hygienu a atrakcie. Ručné nastavenie zón zostáva zachované; UI správne zvýrazňuje aj automatický režim.
 - [x] Pridané regresné testy na výber najbližšej batožiny, cooldown cieľa, počítanie všetkých piatich stavov a preklady.
 - [ ] Po CI overiť, že metriky korektne rastú v skutočnej simulácii, nie iba pri priamom volaní pomocnej funkcie.
 - [ ] Ďalej pridať agregované porovnanie efektivity medzi zamestnancami rovnakej roly a simuláciu 1/2/3/4 pracovníkov.
