@@ -513,6 +513,25 @@ test("guest activity choices prioritize unmet needs and reduce repetitive visits
   assert.ok(result.consecutive < result.repeated);
 });
 
+test("wedding guests count a completed room stay once even without an attraction visit", () => {
+  const run = createGame();
+  run(`G.S.money = 0; G.S.rate = 3;
+    G.dynEv.active = { type: 'wedding', batchId: 7, total: 1, served: 0, rem: 40, reward: 320, fine: 0, repGain: 0.18, repLoss: 0.08 };
+    const guest = { id: 77, wedBatch: 7 };
+    recordWeddingGuestCompleted(guest);
+    recordWeddingGuestCompleted(guest);`);
+  assert.equal(run("G.dynEv.active"), null);
+  assert.equal(run("G.S.money"), 320);
+  assert.equal(run("G.S.rate"), 3.18);
+});
+
+test("wedding room checkout records attendance", () => {
+  const source = fs.readFileSync(path.join(__dirname, "..", "js", "sim-core.js"), "utf8");
+  const sleepBlock = source.match(/if\(g\.mode === 'sleep'\)[\s\S]*?\n    }/);
+  assert.ok(sleepBlock);
+  assert.match(sleepBlock[0], /recordWeddingGuestCompleted\(g\)/);
+});
+
 test("incomplete wedding fails instead of paying a success reward", () => {
   const run = createGame();
   run(`G.S.money = 0; G.S.rate = 3; G.gs = [];
