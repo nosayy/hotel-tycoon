@@ -223,6 +223,7 @@ test("co-op guest actions update shared pricing, staff settings, role and HQ bra
       achievementClaimed: true
     });
 
+    await expect.poll(() => client.evaluate(() => G.S.hq.coopBranches[1])).toBe(1);
     await client.evaluate(() => hqTransferResource(0, 3));
     await expect.poll(() => host.evaluate(() => ({
       source: Math.floor(G.S.worlds[1].resource),
