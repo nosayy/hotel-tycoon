@@ -90,6 +90,15 @@
 | 44 | Detail Art s. r. o. | Autodetailing, renovácia vozidiel, leštenie a keramická ochrana laku | info@detailart.sk | https://www.detailart.sk/ | **Bez nájdenej online kalkulačky** na hlavnej stránke, ponuke služieb a kontaktnej stránke. Web opisuje programy keramickej ochrany, renovácie a prípravy vozidla na predaj; uvádza individuálny prístup a priamy kontakt. |
 
 
+| 45 | NATALUX, s.r.o. | Upratovanie firiem, domácností, tepovanie a vypratávanie priestorov | natalux@natalux.sk | https://natalux.sk/ | **Bez nájdenej automatickej cenovej kalkulačky.** Kontakt ponúka výber typu služby a odoslanie dopytu; cenník je rozdelený na samostatné položky/služby. Firma poskytuje aj tepovanie áut, čistenie sedačiek a vypratávanie firemných priestorov. |
+| 46 | Benest B2B s.r.o. / Benest | Upratovanie komerčných a obytných priestorov, tepovanie a vypratávanie | info@benest.sk | https://www.benest.sk/ | **Bez nájdenej samoobslužnej kalkulačky.** Web uvádza orientačné ceny podľa typu priestoru a frekvencie, ale predbežná ponuka sa rieši konzultáciou a záväzná po obhliadke. Na webe sú uvedené aj služby tepovania, vypratávania, čistenia okien a fasád. |
+| 47 | CleaNest s.r.o. | Upratovanie domácností a firiem, tepovanie interiérov vozidiel | info@cleanest.sk | https://www.cleanest.sk/ | **Bez nájdenej interaktívnej kalkulačky.** Web zverejňuje pevné/od štartovacie ceny za hodinu alebo kus (napr. tepovanie vozidiel), ale zákazník nezadáva viacero parametrov do kalkulátora s výsledným súčtom. Kontakt obsahuje bežný formulár. |
+| 48 | BONK s.r.o. | Upratovanie, tepovanie, umývanie okien a vypratávanie | bonk@bonk.sk | https://www.bonk.sk/ | **Bez automatického výpočtu ceny.** Web má stránku nazvanú „Kalkulácia“, ale formulár iba odošle údaje firme; následne firma zašle orientačnú cenu alebo dohodne obhliadku. Zverejnený je aj statický cenník podľa m² a kusov. |
+| 49 | Office Clean, s.r.o. | Upratovanie domácností a firiem, čistenie po stavebných prácach | info@officeclean.sk | https://officeclean.sk/ | **Bez nájdenej online kalkulačky.** Cenník uvádza hodinové sadzby a individuálne nacenenie kancelárií po osobnej prehliadke. Kontakt obsahuje štandardný dopytový formulár. |
+| 50 | Rapid Shine | Autodetailing, keramická ochrana, korekcia a leštenie laku, čistenie interiéru | info@rapidshine.sk | https://www.rapidshine.sk/ | **Bez nájdenej cenovej kalkulačky.** Web uvádza, že cena závisí od veľkosti vozidla, stavu povrchov a rozsahu služby; ponuku pripravujú po konzultácii. Online rezervácia termínu nie je kalkulačka ceny. |
+| 51 | Grand Detailing | Autodetailing, keramická ochrana, leštenie laku, kompletné čistenie interiéru a exteriéru | otazky@granddetailing.sk | https://www.granddetailing.sk/ | **Bez nájdenej samoobslužnej kalkulačky.** Web má statický cenník a kontaktný formulár, ktorý zbiera značku, model, rok a druh servisu; výslednú cenu automaticky nevypočíta. Cena keramickej ochrany je prezentovaná ako pevná štartovacia cena od 495 €. |
+
+
 ## Nejednoznačné – zatiaľ nezapočítavať medzi potvrdené leady
 
 | Firma | Kategória | E-mail | Web | Dôvod |
@@ -105,16 +114,24 @@
 
 ## Priebežný stav
 
-- Potenciálni klienti s verejným e-mailom a bez nájdenej interaktívnej kalkulačky na kontrolovaných stránkach: **44**
+- Potenciálni klienti s verejným e-mailom a bez nájdenej interaktívnej kalkulačky na kontrolovaných stránkach: **51**
 - Nejednoznačné – nezapočítané: **1**
 - Kandidáti čakajúci na úplný audit: **2**
 - Vyradené po tejto novej kontrole: **1** (EASYTEP – webový AI asistent uvádza odhad ceny; radšej nezapočítavať bez ďalšieho rozlíšenia, či ide o cenový výpočet)
 - Cieľ: **200 potvrdených unikátnych firiem**
-- Zostáva získať: **156 potvrdených firiem**
+- Zostáva získať: **149 potvrdených firiem**
 
 ## Záznam zdrojov a kontroly
 
 Dátum tejto dávky: **19. 12. 2026**
+
+- NATALUX – hlavná stránka, zoznam služieb, cenník a kontakt: https://natalux.sk/ ; https://natalux.sk/kontakt
+- Benest – služby, cenník, proces tvorby ponuky a kontakt: https://www.benest.sk/
+- CleaNest – služby, cenník, tepovanie vozidiel a kontakt: https://www.cleanest.sk/ ; https://www.cleanest.sk/interier-vozidiel/
+- BONK – upratovanie, statický cenník, formulár „Kalkulácia“ a kontakt: https://www.bonk.sk/ ; https://www.bonk.sk/cennik-kalkulacia/ ; https://www.bonk.sk/kontakt/
+- Office Clean – služby, cenník a kontakt: https://officeclean.sk/ ; https://officeclean.sk/cennik ; https://officeclean.sk/kontakt
+- Rapid Shine – služby, FAQ o tvorbe ceny, rezervácia a kontakt: https://www.rapidshine.sk/
+- Grand Detailing – služby, cenník, kontaktný formulár a e-mail: https://www.granddetailing.sk/ ; https://www.granddetailing.sk/kontakt
 
 - Jovitep – cenník, formulár na vyžiadanie ponuky, postup nacenenia a kontakt: https://www.jovitep.sk/cennik/ ; https://www.jovitep.sk/
 - Tepovanie NATALY – služby, cenník a verejné kontaktné e-maily: https://www.tepovanienataly.sk/ ; https://www.tepovanienataly.sk/cennik/
