@@ -1,18 +1,23 @@
 # Zoznam potenciálnych klientov – online cenové kalkulačky
 
-**Trh:** Slovensko  
+**Trh:** výhradne Slovensko  
 **Cieľ:** 200 unikátnych firiem  
-**Zameranie:** výhradne 13 kategórií definovaných používateľom.
+**Posledná aktualizácia:** 19. 12. 2026  
+**Priorita prvej fázy:** okolie domu a záhrady.
+
+> Databázu som vyčistil od starých neoverených kandidátov a začínam evidovať iba firmy, pri ktorých je dohľadateľný oficiálny web a verejný e-mail. „Bez nájdenej kalkulačky“ znamená, že na uvedených kontrolovaných stránkach sa nenašiel interaktívny samoobslužný výpočet ceny. Neznamená to absolútnu záruku, že sa kalkulačka nemôže nachádzať na inej, neindexovanej podstránke.
 
 ## Pravidlá zaradenia
 
-- Firma musí pôsobiť na Slovensku a patriť aspoň do jednej z cieľových kategórií.
-- Pred zaradením treba skontrolovať jej oficiálny web a relevantné podstránky.
+- Firma musí pôsobiť na Slovensku a patriť aspoň do jednej z 13 cieľových kategórií.
+- Kontroluje sa oficiálny web, kontaktná stránka a relevantné produktové/službové podstránky.
 - Ak zákazník vie zadať parametre a systém mu vypočíta alebo zobrazí cenu, firmu vyradiť.
-- Bežný kontaktný formulár alebo formulár na vyžiadanie cenovej ponuky sa za kalkulačku nepovažuje.
-- Uvádzať len verejný e-mail nájdený na oficiálnom webe. E-mail označený ako „verejne uvedený“ nie je automaticky technicky otestovaný (SMTP).
-- Každá firma sa počíta iba raz, aj keď má viac e-mailových adries alebo pôsobí vo viacerých kategóriách.
-- Neoverené kontakty a firmy sa nesmú tváriť ako hotové leady. Používať stav **ČAKÁ NA OVERENIE**.
+- Bežný kontaktný formulár, online dopyt alebo formulár na vyžiadanie ponuky sa za kalkulačku nepovažuje.
+- Statický cenník nie je automaticky kalkulačka. V poznámke sa však uvedie, ak firma už zverejňuje jednotkové ceny.
+- Uvádzať len verejný e-mail nájdený na oficiálnom webe.
+- E-mail je overený iba ako verejne zverejnený na webe; nebol vykonaný SMTP test doručiteľnosti.
+- Každá firma sa počíta iba raz, aj keď pôsobí vo viacerých kategóriách.
+- Ak je kontrola neúplná alebo nejednoznačná, firma sa nezapočítava medzi potvrdené leady.
 
 ## Cieľové kategórie
 
@@ -30,59 +35,54 @@
 12. Autodetailing a leštenie laku.
 13. Upratovacie firmy.
 
-## Zoznam firiem
+## Potenciálni klienti – skontrolované weby
 
-> Toto je prvá čistá pracovná verzia. Do potvrdených leadov zaraďujem iba záznamy, pri ktorých mám v tejto rešerši oporu pre oficiálny web aj verejný e-mail. Zatiaľ sa nepodarilo potvrdiť 200 firiem; nebudem dopĺňať vymyslené kontakty.
+| # | Firma | Kategória | Verejný e-mail | Oficiálny web | Výsledok kontroly |
+|---:|---|---|---|---|---|
+| 1 | Profi Exteriér s.r.o. | Zámková dlažba, terasy, ploty, závlahy a záhrady | info@profiexterier.sk | https://profiexterier.sk/ | **Bez nájdenej online kalkulačky** na hlavnej stránke. Stránka uvádza služby a kontaktný formulár/bezplatnú obhliadku; ide o vhodný prípad pre výpočet plochy dlažby, obrubníkov a doplnkových prác. |
+| 2 | Exterierstav s.r.o. | Zámková dlažba, ploty, terasy a zemné práce | info@exterierstav.sk | https://exterierstav.sk/ | **Bez nájdenej interaktívnej kalkulačky.** Firma má statický cenník s jednotkovými cenami (napr. €/m², €/bm); cenové ponuky ďalej tvorí individuálne po zameraní. Kalkulačka by mohla spojiť položky, výkop a odvoz. |
+| 3 | K.V. systems s. r. o. – značka Závlahy Záhrady | Závlahy, trávniky, zámková dlažba, čerpadlá | zavlahazahradask@gmail.com | https://zavlahyzahrady.sk/ | **Bez nájdenej online kalkulačky** na hlavnej a kontaktnej stránke. Web má kontaktný formulár a služby na mieru. Vhodný konfigurátor plochy trávnika, počtu zón a zdroja vody. |
+| 4 | Neltim s.r.o. | Zámková dlažba, závlahy, záhrady, bazény a zemné práce | info@neltim.sk | https://neltim.sk/ | **Bez nájdenej online kalkulačky** na hlavnej, kontaktnej a uvedených službových stránkach. Web používa kontaktný formulár a individuálne riešenia. |
+| 5 | Dr.Design s.r.o. | Záhrady, drevené terasy, závlahy a zámková dlažba | info@drdesign.sk | https://drdesign.sk/ | **Bez nájdenej interaktívnej kalkulačky** na hlavnej, kontaktnej a ponukovej stránke. Web obsahuje katalóg/cenník niektorých produktov, nie však zákaznícky výpočet ceny realizácie. |
+| 6 | PetRas – RN partner / záhradné realizácie | Záhrady, závlahy, ploty a výkopové práce | zahradypetras@gmail.com | https://zahradypetras.sk/ | **Bez nájdenej online kalkulačky** na preskúmanej hlavnej a kontaktnej stránke. Firma ponúka viacero prác na mieru; vhodná kalkulačka exteriéru a zemných prác. |
+| 7 | Surea-N s.r.o. | Rekonštrukcie, exteriéry, dlažba a stavebné práce | surean.sro@gmail.com | https://www.surea-n.sk/ | **Bez nájdenej online kalkulačky** na hlavnej, kontaktnej a preskúmanej stránke exteriérových služieb. Kontakt a firemné údaje sú zverejnené na oficiálnom webe. |
+| 8 | PRO-ZEMINA s.r.o. – Plotové centrum Pezinok | Zámková dlažba, ploty a exteriérové práce | prozemina@prozemina.sk | https://pro-zemina.sk/ | **Bez nájdenej cenovej kalkulačky.** Web má online objednávku/dopytový formulár, ale ten iba zbiera požiadavku; zákazníkovi automaticky nevypočíta cenu. |
 
-| # | Firma | Kategória | E-mail | Oficiálny web | Kontrola kalkulačky | Stav |
-|---:|---|---|---|---|---|---|
-| 1 | WPC Slovakia BB, s.r.o. | Terasové dosky WPC, ploty a fasády | info@wpcslovakia.sk | https://www.wpcslovakia.sk/ | Na preskúmanej hlavnej stránke sú uvedené produktové kategórie a cenník; samoobslužný výpočet ceny nebol nájdený. Treba skontrolovať všetky podstránky pred oslovením. | KANDIDÁT – ČIASTOČNÝ AUDIT |
+## Nejednoznačné – zatiaľ nezapočítavať medzi potvrdené leady
 
-## Firmy vyradené – existujúca online kalkulačka alebo konfigurátor
+| Firma | Kategória | E-mail | Web | Dôvod |
+|---|---|---|---|---|
+| DC TerraPro s.r.o. | Zámková dlažba, spevnené plochy a stavebné práce | dusan.capkovic@gmail.com | https://www.dcterrapro.eu/ | Na webe sú položky „Cenník“, „Cenová ponuka“ a košík. Preskúmané stránky zobrazili formulár, nie výpočet ceny, ale kvôli prvkom e-shopu treba pred zaradením ešte dôkladnejšie preveriť celý nákupný tok. |
 
-| Firma | Kategória | Web / kalkulačka | Dôvod vyradenia |
-|---|---|---|---|
-| Alumax Slovakia s.r.o. | Ploty, brány, pergoly, zimné záhrady | https://www.alumax.sk/kalkulacka/ | Online kalkulačky a konfigurátory s rozmermi a orientačnou cenou. |
-| Centrum terás | WPC terasy | https://centrum-teras.sk/ | Kalkulačka počíta materiál a orientačnú cenu terasy. |
-| TerraNova | Terasy – drevo a WPC | https://terranova.builders/ | Kalkulačka plochy, materiálu a odhadu ceny. |
-| GST Pergola | Pergoly a zasklenie terás | https://gstpergola.com/cenova-ponuka/ | Online kalkulačka pergoly, rozmery a doplnky. |
-| Timbermax | WPC terasy a fasády | https://timbermax.sk/cennik | Vlastný naceňovací systém/konfigurátor. |
-| Teravio | Pergoly a terasy | https://teravio.sk/konfigurator | Viackrokový konfigurátor s rozmermi, materiálmi a cenou. |
-| Nocko Woodwork | Prístrešky, terasy, pergoly a záhradné stavby | https://www.nockowoodwork.sk/cenova-ponuka/ | Konfigurátor realizácie s parametrami a orientačným cenovým rozpätím. |
-| GUMIdeck | Terasy | https://www.gumideck.sk/kalkulacka/ | Online výpočet ceny terasy vrátane komponentov. |
+## Kandidáti čakajúci na úplný audit
 
-## Kandidáti na ďalšie preverenie – zatiaľ bez potvrdeného oficiálneho e-mailu
+| Firma | Kategória | E-mail | Web | Čo chýba |
+|---|---|---|---|---|
+| WPC Slovakia BB, s.r.o. | WPC terasy, ploty a fasády | info@wpcslovakia.sk | https://www.wpcslovakia.sk/ | E-mail a web sú evidované z predchádzajúcej kontroly. Treba znovu prejsť všetky podstránky a potvrdiť, že neexistuje kalkulačka. |
 
-Tieto firmy patria do cieľových kategórií, ale nesmú sa počítať medzi hotové leady, kým sa nenájde e-mail na ich oficiálnom webe a nedokončí sa kontrola kalkulačky.
+## Priebežný stav
 
-| Firma | Kategória | Web / zdroj | Čo chýba |
-|---|---|---|---|
-| HOBBYTEC Slovensko | Pergoly, prístrešky, zimné záhrady | Web treba potvrdiť | Nájsť oficiálny web a e-mail; skontrolovať všetky cenové nástroje. |
-| WPC PLASTIC | WPC terasy, ploty, fasády | Web treba potvrdiť | Nájsť oficiálny web a e-mail; preveriť kalkulačku. |
-| WPC Projekty | WPC terasy, ploty, fasády | Web treba potvrdiť | Nájsť oficiálny web a e-mail; preveriť kalkulačku. |
-| Neltim s.r.o. | Zámková dlažba, závlahy, záhrady a terénne práce | Web treba potvrdiť | Nájsť oficiálny e-mail a preveriť kalkulačku. |
-| PTC SYSTEM | Hliníkové pergoly a prístrešky | Web treba potvrdiť | Nájsť oficiálny web a e-mail; preveriť kalkulačku. |
-| Mont-Alu, s.r.o. | Pergoly, prístrešky, zimné záhrady | Web treba potvrdiť | Nájsť oficiálny web/e-mail a preveriť konfigurátor. |
-| VYBET | Pokládka zámkovej dlažby | Web treba potvrdiť | Nájsť oficiálny web/e-mail a preveriť kalkulačku. |
-| Aquatec VFL Ltd. | ČOV a odpadové vody | Web treba potvrdiť | Nájsť oficiálny web a e-mail; preveriť kalkulačku. |
-| ECOPLANET SLOVAKIA | Koreňové ČOV, žumpy a vodné hospodárstvo | https://ekocisticky.sk/ | Potvrdiť e-mail a preveriť kalkulačku. |
-| Topservis-Tepovanie | Tepovanie, upratovanie a čistenie | Web treba potvrdiť | Nájsť oficiálny e-mail a preveriť cenový výpočet. |
-
-## Pracovný stav databázy
-
-- Potvrdené unikátne leady s verejným e-mailom a čiastočným auditom: **1**
-- Kandidáti čakajúci na overenie kontaktu a kalkulačky: **10**
-- Vyradené firmy s nájdenou kalkulačkou/konfigurátorom: **8**
+- Potenciálni klienti s verejným e-mailom a bez nájdenej interaktívnej kalkulačky na kontrolovaných stránkach: **8**
+- Nejednoznačné – nezapočítané: **1**
+- Kandidáti čakajúci na úplný audit: **1**
+- Vyradené po tejto novej kontrole: **0**
 - Cieľ: **200 potvrdených unikátnych firiem**
+- Zostáva získať: **192 potvrdených firiem**
 
-## Záznam kontroly
+## Záznam zdrojov a kontroly
 
-Pri každej ďalšej firme doplniť:
+Dátum tejto dávky: **19. 12. 2026**
 
-- dátum kontroly,
-- presnú URL skontrolovanej stránky,
-- verejne uvedený e-mail a URL kontaktnej stránky,
-- výsledok kontroly: **BEZ KALKULAČKY / MÁ KALKULAČKU / NEJASNÉ**,
-- kategóriu a poznámku, aký typ kalkulačky by firme dával zmysel.
+- Profi Exteriér – hlavná stránka, služby a kontakty: https://profiexterier.sk/
+- Exterierstav – profil, cenník, kontakty: https://exterierstav.sk/o-nas ; https://exterierstav.sk/cennik
+- K.V. systems / Závlahy Záhrady – hlavná stránka a kontakt: https://zavlahyzahrady.sk/ ; https://zavlahyzahrady.sk/kontakt/
+- Neltim – hlavná stránka, služby a kontakt: https://neltim.sk/ ; https://neltim.sk/kontakt/
+- Dr.Design – ponuka, hlavná stránka a kontakt: https://drdesign.sk/ponuka/ ; https://drdesign.sk/kontakt/
+- PetRas – hlavná stránka a kontaktné údaje: https://zahradypetras.sk/
+- Surea-N – exteriérové služby a kontakty: https://www.surea-n.sk/exterier ; https://www.surea-n.sk/kontakty
+- PRO-ZEMINA – kontakt a online objednávka: https://pro-zemina.sk/kontakt/ ; https://pro-zemina.sk/online-objednavka/
+- DC TerraPro – kontakt, cenník a cenová ponuka: https://www.dcterrapro.eu/kontakt2/ ; https://www.dcterrapro.eu/nas-tim/ ; https://www.dcterrapro.eu/cenova-ponuka/
 
-**Poznámka:** Vyhľadanie e-mailovej adresy na webe nepotvrdzuje, že schránka prijíma poštu. Bezpečné označenie je „verejne uvedený e-mail“, nie „technicky overený e-mail“.
+Pri každej ďalšej firme doplniť dátum kontroly, presnú URL kontaktnej stránky, relevantné služby, výsledok kontroly kalkulačky a poznámku o vhodnom type kalkulačky.
+
+**Dôležité:** Verejný e-mail na firemnom webe nepotvrdzuje technickú doručiteľnosť schránky. Pred hromadným oslovením treba rešpektovať pravidlá ochrany osobných údajov a elektronického marketingu.
