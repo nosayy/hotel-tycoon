@@ -123,6 +123,15 @@
 | 69 | Gardn, s.r.o. | Návrh a realizácia automatických závlahových systémov a sadových úprav | info@gardn.sk | https://www.gardn.sk/ | **Bez nájdenej automatickej kalkulačky.** Web prezentuje návrh a montáž závlah, realizácie a priamy kontakt; sídlo Hronské Kľačany. |
 | 70 | ArsNelli s. r. o. | Výroba a montáž pergol, prístreškov, terás a zimných záhrad | info@arsnelli.sk | https://www.arsnelli.sk/ | **Bez nájdenej automatickej kalkulačky.** Web uvádza zákazkovú výrobu na mieru a nezáväznú cenovú ponuku po konzultácii; sídlo Štvrtok na Ostrove. |
 
+| 71 | TERASY SK, s.r.o. – WPCdosky.sk | WPC terasy a plotové dosky, predaj a montáž | info@wpcdosky.sk | https://www.wpcdosky.sk/ | **Bez nájdenej interaktívnej kalkulačky.** Firma pôsobí v celej SR. Cenník obsahuje pevné ceny za m²/bm a montáž; zákazník zadáva dopyt, ale web mu automaticky nespočíta cenu realizácie. Kontrola: cenník a kontakt. |
+| 72 | Terasoviny s.r.o. | Drevené a WPC terasy, fasády, predaj a montáž | info@terasoviny.sk | https://terasoviny.sk/ | **Bez nájdenej automatickej kalkulačky.** Web opisuje návrh a montáž terás a používa formulár na nezáväznú cenovú ponuku; cena sa po zadaní parametrov automaticky nezobrazuje. Sídlo Hlohovec. |
+| 73 | Zemmco Timber Group s.r.o. – Zemmco Systems | Exotické drevo, WPC terasy, fasády, ploty, pergoly a drevené výrobky | info@zemmco.sk | https://zemmco.sk/ | **Bez nájdenej samoobslužnej kalkulačky.** Web prezentuje zákazkové riešenia a formulár na vyžiadanie nezáväznej cenovej ponuky; cenu stanovujú individuálne. Sídlo Bratislava. |
+| 74 | Wooddeck s.r.o. | Drevené terasy, fasády a doplnky na mieru | info@wooddeck.sk | https://www.wooddeck.sk/ | **Bez nájdenej online kalkulačky.** Projekty navrhujú individuálne a zákazníka vyzývajú na kontakt pre nezáväznú ponuku. Sídlo Spišská Nová Ves. |
+| 75 | ABRA s.r.o. – ABRADREVO | Drevené a WPC terasy, predaj materiálu, montáž a údržba | abradrevo@gmail.com | https://www.abradrevo.sk/ | **Bez nájdenej interaktívnej kalkulačky.** Web zverejňuje statický/stiahnuteľný cenník 2026/2027 a ponúka obhliadku a individuálne poradenstvo; formulár iba odosiela dopyt. Sídlo Zeleneč pri Trnave. |
+| 76 | InSteel s.r.o. – WPC projekty | WPC terasy, ploty a fasády | info@wpcprojekty.sk | https://www.wpcprojekty.sk/ | **Bez nájdenej automatickej kalkulačky.** Web má samostatné cenníky dosiek a príslušenstva a kontaktný formulár s výberom produktu/regiónu; ceny realizácie automaticky nevypočítava. |
+| 77 | BIG-STAV s.r.o. | Zámková dlažba, obklady, dlažby, fasády, podlahy, sadrokartón a maľovanie | info@bigstav.sk | https://bigstav.sk/ | **Bez nájdenej online kalkulačky.** Službová stránka ponúka nezáväzný dopyt a firma uvádza, že orientačnú ponuku pripravuje po konzultácii podľa rozsahu projektu. Pôsobí najmä v Dunajskej Strede a okolí. |
+| 78 | CUMARU s.r.o. | Drevené a WPC terasy, fasády, podlahy a renovácie dreva | cumaru@cumaru.sk | https://cumaru.sk/ | **Bez nájdenej samoobslužnej kalkulačky.** Výzva „odhad ceny zadarmo“ smeruje na kontakt/žiadosť o ponuku; web neukazuje automatický výpočet ceny po zadaní parametrov. Firma ponúka individuálnu montáž a renovácie. |
+| 79 | WPC Slovakia BB, s.r.o. | WPC terasy, fasády, ploty a záhradné doplnky | info@wpcslovakia.sk | https://www.wpcslovakia.sk/ | **Audit dokončený – bez nájdenej interaktívnej kalkulačky.** Web zverejňuje statické ceny vybraných terasových dosiek za m², informácie o doprave a montáži a kontaktný formulár; zákazníkovi automaticky nespočíta cenu celej realizácie. Pôsobnosť a predaj po celej SR. |
 
 ## Nejednoznačné – zatiaľ nezapočítavať medzi potvrdené leady
 
@@ -131,20 +140,18 @@
 | DC TerraPro s.r.o. | Zámková dlažba, spevnené plochy a stavebné práce | dusan.capkovic@gmail.com | https://www.dcterrapro.eu/ | Na webe sú položky „Cenník“, „Cenová ponuka“ a košík. Preskúmané stránky zobrazili formulár, nie výpočet ceny, ale kvôli prvkom e-shopu treba pred zaradením ešte dôkladnejšie preveriť celý nákupný tok. |
 
 ## Kandidáti čakajúci na úplný audit
-
 | Firma | Kategória | E-mail | Web | Čo chýba |
 |---|---|---|---|---|
-| WPC Slovakia BB, s.r.o. | WPC terasy, ploty a fasády | info@wpcslovakia.sk | https://www.wpcslovakia.sk/ | E-mail a web sú evidované z predchádzajúcej kontroly. Treba znovu prejsť všetky podstránky a potvrdiť, že neexistuje kalkulačka. |
 | DK Plast s.r.o. | Pergoly, žalúzie, posuvné systémy, zimné záhrady a siete proti hmyzu | info@dkplast.sk | https://www.dkplast.sk/ | Hlavná stránka potvrdzuje sortiment a verejný e-mail, ale podstránky pergol a kontaktu sa pri kontrole nepodarilo načítať. Pred započítaním treba dokončiť audit relevantných podstránok a vylúčiť prípadnú kalkulačku. |
 
 ## Priebežný stav
 
-- Potenciálni klienti s verejným e-mailom a bez nájdenej interaktívnej kalkulačky na kontrolovaných stránkach: **70**
+- Potenciálni klienti s verejným e-mailom a bez nájdenej interaktívnej kalkulačky na kontrolovaných stránkach: **79**
 - Nejednoznačné – nezapočítané: **1**
 - Kandidáti čakajúci na úplný audit: **2**
 - Vyradené po tejto novej kontrole: **1** (EASYTEP – webový AI asistent uvádza odhad ceny; radšej nezapočítavať bez ďalšieho rozlíšenia, či ide o cenový výpočet)
 - Cieľ: **200 potvrdených unikátnych firiem**
-- Zostáva získať: **130 potvrdených firiem**
+- Zostáva získať: **121 potvrdených firiem**
 
 ## Záznam zdrojov a kontroly
 
@@ -238,3 +245,14 @@ Pri každej ďalšej firme doplniť dátum kontroly, presnú URL kontaktnej str�
 - Penipol – altánky, prístrešky, terasy, formulár a kontakt: https://www.penipol.sk/ ; https://www.penipol.sk/kontakt
 - Gardn – automatické závlahové systémy a kontaktné údaje: https://www.gardn.sk/ ; https://www.gardn.sk/kontakt
 - ArsNelli – výroba pergol, prístreškov, terás a zimných záhrad, kontaktné údaje: https://www.arsnelli.sk/ ; https://www.arsnelli.sk/kontakt
+
+
+- WPCdosky.sk – cenník WPC materiálov a montáže, kontaktné údaje a pôsobnosť v celej SR: https://www.wpcdosky.sk/wpc-dosky-cennik/ ; https://www.wpcdosky.sk/kontakt/
+- Terasoviny – WPC/drevené terasy, dopytový formulár a kontaktné údaje: https://terasoviny.sk/wpc/
+- Zemmco Systems – terasy, fasády, pergoly, kontakt a individuálna ponuka: https://zemmco.sk/
+- Wooddeck – drevené terasy a fasády, realizácie a kontaktný e-mail: https://www.wooddeck.sk/
+- ABRADREVO – drevené a WPC terasy, cenník 2026/2027, montáž a kontakt: https://www.abradrevo.sk/
+- WPC projekty – cenníky dosiek a príslušenstva, kontakt a formulár: https://www.wpcprojekty.sk/cennik/ ; https://www.wpcprojekty.sk/kontakt/
+- BIG-STAV – zámková dlažba, služby, dopytový formulár, kontakt a FAQ o cenovej ponuke: https://bigstav.sk/obklady-dlazby-a-zamkova/ ; https://bigstav.sk/kontakt/
+- CUMARU – drevené a WPC terasy, fasády, podlahy a žiadosť o cenovú ponuku: https://cumaru.sk/
+- WPC Slovakia – dokončený audit cenníka, montáže, kontaktu a rozsahu pôsobnosti: https://www.wpcslovakia.sk/o-nas ; https://www.wpcslovakia.sk/
