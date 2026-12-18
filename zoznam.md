@@ -108,6 +108,13 @@
 | 58 | Fairpro.sk | Vypratávanie, sťahovanie, búracie práce, záhradné práce a odvoz odpadu | podpora@fairpro.sk | https://www.fairpro.sk/ | **Bez samoobslužnej kalkulačky.** Formulár umožňuje priložiť fotografie a opísať službu; firma následne pripraví ponuku, spravidla do jednej hodiny. Nejde o automatický výpočet ceny na stránke. |
 
 
+| 59 | DNS Parkety | Pokládka laminátových a vinylových podláh, brúsenie a renovácia parkiet | kontakt@dnsparkety.sk | https://www.dnsparkety.sk/ | **Bez samoobslužnej kalkulačky.** Web uvádza, že presná cena sa vypočíta na základe informácií od zákazníka alebo po obhliadke; formulár iba zbiera kontaktné údaje a požiadavku. Firma pôsobí v Bratislave a okolí. |
+| 60 | KAP s.r.o. | Zámková dlažba, prírodný kameň, ploty a oporné múry | kap.zamkovadlazba@gmail.com | https://www.kap-bj.sk/ | **Bez nájdenej automatickej kalkulačky.** Web uvádza služby a bežný kontaktný formulár s poľom správy; cenu zákazky zákazníkovi automaticky nevypočíta. Pôsobnosť: Bardejov a okolie. |
+| 61 | Renovaparket s. r. o. | Brúsenie, tmelenie, lakovanie a pokládka parkiet a drevených podláh | renovaparket.sk@gmail.com | https://www.renovaparket.sk/ | **Bez samoobslužnej kalkulačky.** Web zverejňuje statický cenník (napr. brúsenie a povrchová úprava 18 €/m², soklové lišty 6 €/bm), ale nemá zákaznícky formulár s automatickým súčtom. |
+| 62 | Renovujeme, s. r. o. – Parketarstvo.sk | Renovácie a pokládka drevených podláh, parkiet, schodísk a dverí | info@parketarstvo.sk | https://parketarstvo.sk/ | **Bez nájdenej cenovej kalkulačky.** Web ponúka rozsiahle služby a kontaktný formulár; cenu zákazky rieši individuálne. Pôsobnosť uvádza po celom Slovensku. |
+| 63 | ŠKROVANSTAV s.r.o. – DlazbaTT.sk | Zámková dlažba, spevnené plochy, obrubníky, výkopové práce, ploty a altánky | info@dlazbatt.sk | https://dlazbatt.sk/ | **Bez nájdenej automatickej kalkulačky.** Web ponúka vyžiadanie cenovej ponuky a individuálne realizácie na kľúč; zákazník zadáva dopyt, ale nezíska okamžitý výpočet ceny. Pôsobnosť uvádza po celom Slovensku. |
+
+
 ## Nejednoznačné – zatiaľ nezapočítavať medzi potvrdené leady
 
 | Firma | Kategória | E-mail | Web | Dôvod |
@@ -123,16 +130,22 @@
 
 ## Priebežný stav
 
-- Potenciálni klienti s verejným e-mailom a bez nájdenej interaktívnej kalkulačky na kontrolovaných stránkach: **58**
+- Potenciálni klienti s verejným e-mailom a bez nájdenej interaktívnej kalkulačky na kontrolovaných stránkach: **63**
 - Nejednoznačné – nezapočítané: **1**
 - Kandidáti čakajúci na úplný audit: **2**
 - Vyradené po tejto novej kontrole: **1** (EASYTEP – webový AI asistent uvádza odhad ceny; radšej nezapočítavať bez ďalšieho rozlíšenia, či ide o cenový výpočet)
 - Cieľ: **200 potvrdených unikátnych firiem**
-- Zostáva získať: **142 potvrdených firiem**
+- Zostáva získať: **137 potvrdených firiem**
 
 ## Záznam zdrojov a kontroly
 
 Dátum tejto dávky: **19. 12. 2026**
+
+- DNS Parkety – služby, formulár na cenovú ponuku a kontaktný e-mail: https://www.dnsparkety.sk/ (najmä časti služieb, presná cena a kontaktné údaje)
+- KAP s.r.o. – služby zámkovej dlažby, kontakt a štandardný dopytový formulár: https://www.kap-bj.sk/ (služby a kontakt)
+- Renovaparket – služby, statický cenník a kontaktné údaje: https://www.renovaparket.sk/ (služby, cenník a kontakt)
+- Renovujeme s.r.o. / Parketarstvo.sk – služby, pôsobnosť a kontaktný formulár: https://parketarstvo.sk/ (služby a kontakt)
+- ŠKROVANSTAV s.r.o. / DlazbaTT – služby, dopyt na cenovú ponuku a firemný kontakt: https://dlazbatt.sk/
 
 - Express Moving – vypratávanie, cenník podľa objemu, požiadavky na presnú ponuku a kontakt: https://www.expressmoving.sk/sluzby/vypratavanie-odvoz-odpadu/
 - NN Detailing – leštenie laku, statický cenník a kontaktný formulár: https://cardetailingnn.sk/lestenie-laku/ ; https://cardetailingnn.sk/kontakt/
