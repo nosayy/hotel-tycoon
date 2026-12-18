@@ -47,6 +47,9 @@
 | 6 | PetRas – RN partner / záhradné realizácie | Záhrady, závlahy, ploty a výkopové práce | zahradypetras@gmail.com | https://zahradypetras.sk/ | **Bez nájdenej online kalkulačky** na preskúmanej hlavnej a kontaktnej stránke. Firma ponúka viacero prác na mieru; vhodná kalkulačka exteriéru a zemných prác. |
 | 7 | Surea-N s.r.o. | Rekonštrukcie, exteriéry, dlažba a stavebné práce | surean.sro@gmail.com | https://www.surea-n.sk/ | **Bez nájdenej online kalkulačky** na hlavnej, kontaktnej a preskúmanej stránke exteriérových služieb. Kontakt a firemné údaje sú zverejnené na oficiálnom webe. |
 | 8 | PRO-ZEMINA s.r.o. – Plotové centrum Pezinok | Zámková dlažba, ploty a exteriérové práce | prozemina@prozemina.sk | https://pro-zemina.sk/ | **Bez nájdenej cenovej kalkulačky.** Web má online objednávku/dopytový formulár, ale ten iba zbiera požiadavku; zákazníkovi automaticky nevypočíta cenu. |
+| 9 | Eltemax s. r. o. | Vonkajšie a vnútorné žalúzie, rolety, pergoly a siete proti hmyzu | info@eltemax.sk | https://www.eltemax.sk/ | **Bez nájdeného automatického výpočtu ceny.** Skontrolovaná hlavná stránka, produkty a formulár „Nezáväzná cenová ponuka“. Zákazník vyberá prevedenie, produkt, farbu a rozmery, ale formulár iba odošle dopyt firme; na stránke sa nezobrazí vypočítaná cena. Je to veľmi vhodný kandidát na doplnenie okamžitej cenovej kalkulačky. |
+| 10 | FORVIN, s.r.o. | Plastové a hliníkové okná, dvere, zimné záhrady, rolety, žalúzie a siete proti hmyzu | obchod@forvin.sk | https://forvin.sk/ | **Bez nájdenej online kalkulačky** na hlavnej, produktovej navigácii a kontaktnej stránke. Web prezentuje produktové systémy a bežný kontaktný formulár; verejný e-mail je uvedený priamo na oficiálnom webe. |
+| 11 | PRO-SKY GROUP s.r.o. | Pergoly, zimné záhrady, žalúzie, rolety a siete proti hmyzu | info@pro-sky.sk | https://pro-sky.sk/ | **Bez nájdeného automatického výpočtu ceny.** Skontrolovaná hlavná stránka, kontakt a produktové stránky pre pergoly, žalúzie a siete. Firma používa dopytové formuláre a po zameraní pripravuje cenovú ponuku; aj stránka označená ako „nezáväzná kalkulácia“ iba zbiera údaje a neukazuje vypočítanú cenu. |
 
 ## Nejednoznačné – zatiaľ nezapočítavať medzi potvrdené leady
 
@@ -59,15 +62,16 @@
 | Firma | Kategória | E-mail | Web | Čo chýba |
 |---|---|---|---|---|
 | WPC Slovakia BB, s.r.o. | WPC terasy, ploty a fasády | info@wpcslovakia.sk | https://www.wpcslovakia.sk/ | E-mail a web sú evidované z predchádzajúcej kontroly. Treba znovu prejsť všetky podstránky a potvrdiť, že neexistuje kalkulačka. |
+| DK Plast s.r.o. | Pergoly, žalúzie, posuvné systémy, zimné záhrady a siete proti hmyzu | info@dkplast.sk | https://www.dkplast.sk/ | Hlavná stránka potvrdzuje sortiment a verejný e-mail, ale podstránky pergol a kontaktu sa pri kontrole nepodarilo načítať. Pred započítaním treba dokončiť audit relevantných podstránok a vylúčiť prípadnú kalkulačku. |
 
 ## Priebežný stav
 
-- Potenciálni klienti s verejným e-mailom a bez nájdenej interaktívnej kalkulačky na kontrolovaných stránkach: **8**
+- Potenciálni klienti s verejným e-mailom a bez nájdenej interaktívnej kalkulačky na kontrolovaných stránkach: **11**
 - Nejednoznačné – nezapočítané: **1**
-- Kandidáti čakajúci na úplný audit: **1**
+- Kandidáti čakajúci na úplný audit: **2**
 - Vyradené po tejto novej kontrole: **0**
 - Cieľ: **200 potvrdených unikátnych firiem**
-- Zostáva získať: **192 potvrdených firiem**
+- Zostáva získať: **189 potvrdených firiem**
 
 ## Záznam zdrojov a kontroly
 
@@ -81,6 +85,10 @@ Dátum tejto dávky: **19. 12. 2026**
 - PetRas – hlavná stránka a kontaktné údaje: https://zahradypetras.sk/
 - Surea-N – exteriérové služby a kontakty: https://www.surea-n.sk/exterier ; https://www.surea-n.sk/kontakty
 - PRO-ZEMINA – kontakt a online objednávka: https://pro-zemina.sk/kontakt/ ; https://pro-zemina.sk/online-objednavka/
+- Eltemax – hlavná stránka, produkty a formulár cenovej ponuky: https://www.eltemax.sk/ ; https://www.eltemax.sk/produkty/ ; https://www.eltemax.sk/nezavazna-cenova-ponuka/
+- FORVIN – hlavná stránka, produktová ponuka a kontakt: https://forvin.sk/ ; https://forvin.sk/contact-us/
+- PRO-SKY GROUP – hlavná stránka, kontakt a produktové ponuky: https://pro-sky.sk/ ; https://pro-sky.sk/kontakt/ ; https://pro-sky.sk/pergoly/ ; https://pro-sky.sk/vonkajsie-zaluzie/ ; https://pro-sky.sk/siete-proti-hmyzu/
+- DK Plast – hlavná stránka a produktová navigácia; podstránky kontaktu a pergol sa nepodarilo načítať: https://www.dkplast.sk/
 - DC TerraPro – kontakt, cenník a cenová ponuka: https://www.dcterrapro.eu/kontakt2/ ; https://www.dcterrapro.eu/nas-tim/ ; https://www.dcterrapro.eu/cenova-ponuka/
 
 Pri každej ďalšej firme doplniť dátum kontroly, presnú URL kontaktnej stránky, relevantné služby, výsledok kontroly kalkulačky a poznámku o vhodnom type kalkulačky.
