@@ -67,6 +67,15 @@
 | 24 | malovaniefasad.sk | Maľovanie a čistenie fasád budov | info@malovaniefasad.sk | https://malovaniefasad.sk/ | **Bez nájdenej automatickej kalkulačky.** Web uvádza cenník a bezplatnú obhliadku; cenu ponuky pripraví technik po posúdení stavu fasády. Pôsobnosť a pobočky uvádza po celom Slovensku. |
 | 25 | STAVLO s.r.o. | Rekonštrukcie bytov a domov, maliarske a sadrokartonárske práce | cenoveponuky@stavlo.sk | https://www.stavlo.sk/ | **Bez nájdenej interaktívnej kalkulačky.** Hlavná stránka a služby prezentujú nezáväzné cenové ponuky zdarma a kontaktný formulár. Automatický výpočet ceny podľa parametrov zákazníka sa na kontrolovaných stránkach nenašiel. |
 
+| 26 | ATVIS s.r.o. | Vonkajšie a vnútorné žalúzie, rolety a siete proti hmyzu | atvis@atvis.sk | https://atvis.sk/ | **Bez automatického výpočtu ceny.** Stránka cenovej ponuky umožňuje vybrať produkt, pohon, počet kusov a zadať rozmery až pre viacero kusov, ale výslovne ide o odoslanie žiadosti na individuálnu cenovú ponuku; cena sa na stránke nevypočíta ani nezobrazí. Veľmi vhodný lead na okamžitý cenový konfigurátor. |
+| 27 | FORES | Žalúzie, rolety, atypické tienenie a siete proti hmyzu | fores@fores.sk | https://www.fores.sk/ | **Bez nájdenej online kalkulačky** na preskúmanej stránke o firme a v produktovej navigácii. Firma pôsobí v Galante a ponúka výrobu a montáž tieniacej techniky vrátane atypických okien. |
+| 28 | R1 Faktor, s.r.o. | Plastové a hliníkové okná, dvere, žalúzie, rolety a siete | info@r1faktor.sk | https://r1faktor.sk/ | **Bez nájdenej online kalkulačky** na hlavnej, produktovej a kontaktnej stránke. Web ponúka bezplatnú nezáväznú cenovú ponuku a individuálne riešenie; cena sa automaticky nevypočíta. |
+| 29 | MAHAGON | Okná, dvere, vonkajšie a vnútorné tienenie, siete proti hmyzu | mahagonokna@gmail.com; mahagonzaluzie@gmail.com | https://www.mahagonokna.sk/ | **Bez nájdenej automatickej kalkulačky** na hlavnej stránke a preskúmanej produktovej stránke vonkajších žalúzií. Web používa nezáväzný kontaktný formulár; kontakty sú rozdelené na okná a tieniacu techniku. Počíta sa ako jedna firma. |
+| 30 | MB Žalúzie – Michal Bučo | Žalúzie, rolety, markízy, siete proti hmyzu, okná a dvere | info@mbzarosie.sk | https://mbzarosie.sk/ | **Bez nájdenej online kalkulačky.** Stránka má žiadosť o cenovú ponuku a zákazník môže opísať zákazku, no presná ponuka sa vypracuje až po kontaktovaní firmy. Pôsobnosť uvádza v Bratislavskom, Trenčianskom a Žilinskom kraji. |
+| 31 | HAMAX s.r.o. | Okná, žalúzie, rolety, pergoly, markízy, siete proti hmyzu a prístrešky | hamax@hamax.sk | https://www.hamax.sk/ | **Bez nájdenej samoobslužnej kalkulačky** na stránke o firme a kontaktnej stránke. Web ponúka nezáväzný dopyt a individuálnu ponuku. Verejný e-mail je uvedený na oficiálnom webe. |
+| 32 | NORDIA s.r.o. | Screenové a vonkajšie rolety, žalúzie, siete, pergoly a garážové brány | nordia@nordia.sk | https://nordia.sk/ | **Bez nájdenej automatickej kalkulačky** na hlavnej stránke, produktovej navigácii a kontaktnej časti. Formulár zbiera miesto montáže, produkt a kontaktné údaje; cenu automaticky nezobrazuje. Firma uvádza pobočky v Ružomberku a Bratislave. |
+| 33 | Alniko, s.r.o. | Okná, dvere, fasádne konštrukcie, žalúzie, siete a garážové brány | obchod@alniko.sk | https://nova.alniko.sk/ | **Bez nájdenej online kalkulačky** na preskúmanej hlavnej, službovej a kontaktnej stránke. Výrobno-obchodná spoločnosť ponúka výrobu, predaj a montáž okien, tienenia a sietí; web smeruje zákazníka na kontakt. |
+
 ## Nejednoznačné – zatiaľ nezapočítavať medzi potvrdené leady
 
 | Firma | Kategória | E-mail | Web | Dôvod |
@@ -82,16 +91,25 @@
 
 ## Priebežný stav
 
-- Potenciálni klienti s verejným e-mailom a bez nájdenej interaktívnej kalkulačky na kontrolovaných stránkach: **25**
+- Potenciálni klienti s verejným e-mailom a bez nájdenej interaktívnej kalkulačky na kontrolovaných stránkach: **33**
 - Nejednoznačné – nezapočítané: **1**
 - Kandidáti čakajúci na úplný audit: **2**
 - Vyradené po tejto novej kontrole: **1** (EASYTEP – webový AI asistent uvádza odhad ceny; radšej nezapočítavať bez ďalšieho rozlíšenia, či ide o cenový výpočet)
 - Cieľ: **200 potvrdených unikátnych firiem**
-- Zostáva získať: **175 potvrdených firiem**
+- Zostáva získať: **167 potvrdených firiem**
 
 ## Záznam zdrojov a kontroly
 
 Dátum tejto dávky: **19. 12. 2026**
+
+- ATVIS – hlavná stránka, produkty, cenová ponuka s rozmerovým dopytom a kontakt: https://atvis.sk/ ; https://atvis.sk/cenova-ponuka/
+- FORES – profil firmy a produktová navigácia: https://www.fores.sk/o-nas
+- R1 Faktor – hlavná stránka, produkty a kontakt: https://r1faktor.sk/ ; https://r1faktor.sk/kontakt/
+- MAHAGON – hlavná stránka, produktová stránka žalúzií a kontakty: https://www.mahagonokna.sk/ ; https://www.mahagonokna.sk/vonkajsie-zaluzie
+- MB Žalúzie – ponuka, kontakt a žiadosť o cenovú ponuku: https://mbzarosie.sk/
+- HAMAX – informácie o firme a kontakt: https://www.hamax.sk/o-nas/ ; https://www.hamax.sk/kontakt/
+- NORDIA – produktová ponuka, kontakt a dopytový formulár: https://nordia.sk/
+- Alniko – hlavná stránka, služby a kontakt: https://nova.alniko.sk/ ; https://nova.alniko.sk/kontakt/
 
 - PoPoSa s.r.o. – ponuka, cenník a kontaktné údaje: https://sadrokarton-podkrovie.sk/
 - MT-Stav – služby, referencie a kontakt: https://www.mtstav.sk/ ; https://www.mtstav.sk/kontakt/
