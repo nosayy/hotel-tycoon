@@ -84,6 +84,12 @@
 | 39 | SINEKO Engineering SK s.r.o. | Domové ČOV, žumpy, septiky a nádrže na dažďovú vodu | obchod@sineko-sk.sk | https://www.sineko-sk.sk/ | **Bez nájdenej zákazkovej kalkulačky.** Web má e-shopový košík a online objednávku produktov s pevnými cenami, nie však kalkuláciu celkovej realizácie podľa počtu osôb, podložia, výkopu a montáže. Započítava sa len ako potenciál pre kalkuláciu realizácie na kľúč; treba rozlišovať od bežného nákupu tovaru. |
 | 40 | EVH SK s.r.o. | Technológie a realizácie ČOV, úprava vody a kalové hospodárstvo | vh@evh.sk | https://evh.sk/ | **Bez nájdenej automatickej kalkulačky.** Web opisuje technologické riešenia a realizácie ČOV doma aj v zahraničí; kontakt tvorí štandardný dopytový formulár. Vhodnejšia je projektová kalkulačka pre firmy a prevádzky než jednoduchý spotrebiteľský konfigurátor. |
 
+| 41 | Jovitep s. r. o. | Tepovanie sedačiek, kobercov, matracov a čistenie povrchov | info@jovitep.sk | https://www.jovitep.sk/ | **Bez samoobslužnej kalkulačky.** Má statický cenník s cenami podľa typu nábytku a plochy. Formulár označený ako „nezáväzná kalkulácia“ iba zbiera kontaktné údaje a opis požiadavky; firma následne kontaktuje zákazníka a cenu stanovuje po obhliadke. Pôsobí v Bratislave, Košiciach a ďalších regiónoch. |
+| 42 | Tepovanie NATALY | Tepovanie sedačiek, kobercov, matracov, vozidiel a požičovňa čistiacej techniky | info@tepovanienataly.sk; tepovanienataly@gmail.com | https://www.tepovanienataly.sk/ | **Bez nájdenej interaktívnej kalkulačky.** Web uvádza statický cenník a vysvetľuje, že zákazníka vopred informuje o cene podľa cenníka a rozsahu prác. Cena dopravy sa určuje podľa vzdialenosti a veľkosti zákazky. |
+| 43 | AUTO SLOVAKIA – DEKK s.r.o. | Autodetailing, leštenie laku, keramická ochrana, PPF fólie a čistenie interiéru | info@autoslovakia.sk | https://autoslovakia.sk/ | **Bez nájdenej online kalkulačky** na stránke autodetailingu a kontaktnej stránke. Firma uvádza leštenie laku, keramické ochrany, hĺbkové čistenie a PPF fólie; zákazníka smeruje na konzultáciu/kontakt. |
+| 44 | Detail Art s. r. o. | Autodetailing, renovácia vozidiel, leštenie a keramická ochrana laku | info@detailart.sk | https://www.detailart.sk/ | **Bez nájdenej online kalkulačky** na hlavnej stránke, ponuke služieb a kontaktnej stránke. Web opisuje programy keramickej ochrany, renovácie a prípravy vozidla na predaj; uvádza individuálny prístup a priamy kontakt. |
+
+
 ## Nejednoznačné – zatiaľ nezapočítavať medzi potvrdené leady
 
 | Firma | Kategória | E-mail | Web | Dôvod |
@@ -99,16 +105,23 @@
 
 ## Priebežný stav
 
-- Potenciálni klienti s verejným e-mailom a bez nájdenej interaktívnej kalkulačky na kontrolovaných stránkach: **40**
+- Potenciálni klienti s verejným e-mailom a bez nájdenej interaktívnej kalkulačky na kontrolovaných stránkach: **44**
 - Nejednoznačné – nezapočítané: **1**
 - Kandidáti čakajúci na úplný audit: **2**
 - Vyradené po tejto novej kontrole: **1** (EASYTEP – webový AI asistent uvádza odhad ceny; radšej nezapočítavať bez ďalšieho rozlíšenia, či ide o cenový výpočet)
 - Cieľ: **200 potvrdených unikátnych firiem**
-- Zostáva získať: **160 potvrdených firiem**
+- Zostáva získať: **156 potvrdených firiem**
 
 ## Záznam zdrojov a kontroly
 
 Dátum tejto dávky: **19. 12. 2026**
+
+- Jovitep – cenník, formulár na vyžiadanie ponuky, postup nacenenia a kontakt: https://www.jovitep.sk/cennik/ ; https://www.jovitep.sk/
+- Tepovanie NATALY – služby, cenník a verejné kontaktné e-maily: https://www.tepovanienataly.sk/ ; https://www.tepovanienataly.sk/cennik/
+- AUTO SLOVAKIA – autodetailing, leštenie laku, keramická ochrana a kontaktné údaje: https://autoslovakia.sk/autodetailing/ ; https://autoslovakia.sk/kontakt/
+- Detail Art – služby, programy renovácie a keramickej ochrany, kontaktné údaje: https://www.detailart.sk/ ; https://www.detailart.sk/kontakt.html
+- Kontrola vyradenia PROGO – oficiálna cenová kalkulačka pre sťahovanie, vypratávanie a búranie: https://www.progo.sk/kalkulacka
+- Kontrola vyradenia Vytepujto.sk – oficiálna kalkulačka vrátane dopravy a súčtu objednávky: https://www.vytepujto.sk/cennik/
 
 - TOP DRILL – Studne Čemez, kontakt, dopyt a FAQ o cene za meter: https://studnecemez.sk/kontakt/
 - O.M.R. PLUS / Hydrovrty – kontakt, bezplatná ponuka a FAQ: https://hydrovrty.sk/kontakt/
