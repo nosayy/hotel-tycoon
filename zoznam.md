@@ -115,6 +115,15 @@
 | 63 | ŠKROVANSTAV s.r.o. – DlazbaTT.sk | Zámková dlažba, spevnené plochy, obrubníky, výkopové práce, ploty a altánky | info@dlazbatt.sk | https://dlazbatt.sk/ | **Bez nájdenej automatickej kalkulačky.** Web ponúka vyžiadanie cenovej ponuky a individuálne realizácie na kľúč; zákazník zadáva dopyt, ale nezíska okamžitý výpočet ceny. Pôsobnosť uvádza po celom Slovensku. |
 
 
+| 64 | DKsteel s. r. o. | Výroba a montáž drevených a kovových pergol, altánkov a prístreškov | dksteelsc@gmail.com | https://dksteel.sk/ | **Bez nájdenej automatickej kalkulačky.** Zákazková výroba na mieru; web uvádza osobnú návštevu pred vyhotovením ponuky. Pôsobnosť najmä Bratislava, Senec, Pezinok, Dunajská Streda, Malacky, Trnava a Galanta. |
+| 65 | Podbitia – Ing. Jaroslav Mrenica | Výroba altánkov, montáž prístreškov a pergol, podlahy a sadrokartón | podbitia@podbitia.sk | https://www.podbitia.sk/ | **Bez nájdenej automatickej kalkulačky.** Web prezentuje služby a kontakt; firma uvádza realizácie kdekoľvek na Slovensku. |
+| 66 | Zamplier, s.r.o. | Výroba a montáž bioklimatických pergol, prístreškov, brán a oplotení | zampliersro@gmail.com | https://www.zamplier.sk/ | **Bez nájdenej automatickej kalkulačky.** Slovenský výrobca zákazkových kovových a hliníkových konštrukcií; web uvádza kontakt a produktové kategórie. Sídlo: Trnava. |
+| 67 | Ambisio | Výroba pergol, prístreškov, terás, zimných záhrad a oplotení | ambisio@ambisio.sk | https://www.ambisio.sk/ | **Bez nájdenej automatickej kalkulačky.** Prémiové zákazkové riešenia s návrhom a vizualizáciami; web smeruje zákazníkov na konzultáciu a kontakt. Showroom: Trnava. |
+| 68 | PENIPOL s. r. o. | Drevené altánky, garáže, prístrešky a terasy | info@penipol.sk | https://www.penipol.sk/ | **Bez nájdenej automatickej kalkulačky.** Web ponúka bezplatné zameranie v Prešove a okolí a formulár na vyžiadanie ponuky; nejde o automatický výpočet ceny. |
+| 69 | Gardn, s.r.o. | Návrh a realizácia automatických závlahových systémov a sadových úprav | info@gardn.sk | https://www.gardn.sk/ | **Bez nájdenej automatickej kalkulačky.** Web prezentuje návrh a montáž závlah, realizácie a priamy kontakt; sídlo Hronské Kľačany. |
+| 70 | ArsNelli s. r. o. | Výroba a montáž pergol, prístreškov, terás a zimných záhrad | info@arsnelli.sk | https://www.arsnelli.sk/ | **Bez nájdenej automatickej kalkulačky.** Web uvádza zákazkovú výrobu na mieru a nezáväznú cenovú ponuku po konzultácii; sídlo Štvrtok na Ostrove. |
+
+
 ## Nejednoznačné – zatiaľ nezapočítavať medzi potvrdené leady
 
 | Firma | Kategória | E-mail | Web | Dôvod |
@@ -130,12 +139,12 @@
 
 ## Priebežný stav
 
-- Potenciálni klienti s verejným e-mailom a bez nájdenej interaktívnej kalkulačky na kontrolovaných stránkach: **63**
+- Potenciálni klienti s verejným e-mailom a bez nájdenej interaktívnej kalkulačky na kontrolovaných stránkach: **70**
 - Nejednoznačné – nezapočítané: **1**
 - Kandidáti čakajúci na úplný audit: **2**
 - Vyradené po tejto novej kontrole: **1** (EASYTEP – webový AI asistent uvádza odhad ceny; radšej nezapočítavať bez ďalšieho rozlíšenia, či ide o cenový výpočet)
 - Cieľ: **200 potvrdených unikátnych firiem**
-- Zostáva získať: **137 potvrdených firiem**
+- Zostáva získať: **130 potvrdených firiem**
 
 ## Záznam zdrojov a kontroly
 
@@ -221,3 +230,11 @@ Dátum tejto dávky: **19. 12. 2026**
 Pri každej ďalšej firme doplniť dátum kontroly, presnú URL kontaktnej stránky, relevantné služby, výsledok kontroly kalkulačky a poznámku o vhodnom type kalkulačky.
 
 **Dôležité:** Verejný e-mail na firemnom webe nepotvrdzuje technickú doručiteľnosť schránky. Pred hromadným oslovením treba rešpektovať pravidlá ochrany osobných údajov a elektronického marketingu.
+
+- DKsteel – výroba drevených a kovových pergol a prístreškov, kontaktné údaje a oblasť realizácií: https://dksteel.sk/ ; https://dksteel.sk/kontakt
+- Podbitia – služby, realizácie po Slovensku a verejný e-mail: https://www.podbitia.sk/ ; https://www.podbitia.sk/kontakt
+- Zamplier – produktové kategórie pergol a prístreškov a kontakt výrobcu: https://www.zamplier.sk/
+- Ambisio – výroba pergol, prístreškov a terás, služby a kontaktné údaje: https://www.ambisio.sk/ ; https://www.ambisio.sk/kontakt
+- Penipol – altánky, prístrešky, terasy, formulár a kontakt: https://www.penipol.sk/ ; https://www.penipol.sk/kontakt
+- Gardn – automatické závlahové systémy a kontaktné údaje: https://www.gardn.sk/ ; https://www.gardn.sk/kontakt
+- ArsNelli – výroba pergol, prístreškov, terás a zimných záhrad, kontaktné údaje: https://www.arsnelli.sk/ ; https://www.arsnelli.sk/kontakt
