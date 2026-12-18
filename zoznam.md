@@ -76,6 +76,14 @@
 | 32 | NORDIA s.r.o. | Screenové a vonkajšie rolety, žalúzie, siete, pergoly a garážové brány | nordia@nordia.sk | https://nordia.sk/ | **Bez nájdenej automatickej kalkulačky** na hlavnej stránke, produktovej navigácii a kontaktnej časti. Formulár zbiera miesto montáže, produkt a kontaktné údaje; cenu automaticky nezobrazuje. Firma uvádza pobočky v Ružomberku a Bratislave. |
 | 33 | Alniko, s.r.o. | Okná, dvere, fasádne konštrukcie, žalúzie, siete a garážové brány | obchod@alniko.sk | https://nova.alniko.sk/ | **Bez nájdenej online kalkulačky** na preskúmanej hlavnej, službovej a kontaktnej stránke. Výrobno-obchodná spoločnosť ponúka výrobu, predaj a montáž okien, tienenia a sietí; web smeruje zákazníka na kontakt. |
 
+| 34 | TOP DRILL – Studne Čemez | Vŕtanie studní a čerpacia technológia | info@studnecemez.sk | https://studnecemez.sk/ | **Bez nájdenej automatickej kalkulačky.** Kontakt obsahuje formulár na nezáväznú ponuku. FAQ uvádza orientačnú cenu vŕtania za meter, pričom výsledná cena závisí od geologického podložia, hĺbky a čerpacej technológie; web cenu automaticky nespočítava. |
+| 35 | O.M.R. PLUS, s.r.o. – Hydrovrty | Vŕtanie studní | hydrovrty@hydrovrty.sk | https://hydrovrty.sk/ | **Bez nájdenej online kalkulačky.** Kontakt ponúka bezplatnú cenovú ponuku a FAQ vysvetľuje závislosť realizácie od umiestnenia a podmienok pozemku. Zákazník nedostane automatický výpočet ceny. |
+| 36 | Vyvrtanie Studne | Vŕtanie studní na západnom Slovensku | info@vyvrtaniestudne.sk | https://www.vyvrtaniestudne.sk/ | **Bez nájdenej samoobslužnej kalkulačky.** Web ponúka bezplatnú obhliadku a individuálnu cenovú ponuku; pôsobnosť uvádza v okolí Bratislavy a západného Slovenska. |
+| 37 | O&L Vrty, s.r.o. | Vŕtanie, čistenie a zakladanie studní | objednavka@olvrty.sk | https://www.olvrty.sk/ | **Bez nájdenej automatickej kalkulačky.** Firma uvádza, že cena za meter závisí od podložia, náročnosti a priemeru vrtu a určuje sa po dohode. Web prezentuje individuálne riešenie a kontakt. |
+| 38 | DARAS, s.r.o. | Predaj, montáž a servis domových ČOV | daras@daras.sk | https://www.daras.sk/ | **Bez nájdenej interaktívnej kalkulačky.** Firma zverejňuje statický cenník viacerých modelov ČOV a balíkov s montážou. Doprava sa rieši podľa lokality a podrobná ponuka sa vyžaduje e-mailom; nejde o kalkulačku parametrov zákazky. |
+| 39 | SINEKO Engineering SK s.r.o. | Domové ČOV, žumpy, septiky a nádrže na dažďovú vodu | obchod@sineko-sk.sk | https://www.sineko-sk.sk/ | **Bez nájdenej zákazkovej kalkulačky.** Web má e-shopový košík a online objednávku produktov s pevnými cenami, nie však kalkuláciu celkovej realizácie podľa počtu osôb, podložia, výkopu a montáže. Započítava sa len ako potenciál pre kalkuláciu realizácie na kľúč; treba rozlišovať od bežného nákupu tovaru. |
+| 40 | EVH SK s.r.o. | Technológie a realizácie ČOV, úprava vody a kalové hospodárstvo | vh@evh.sk | https://evh.sk/ | **Bez nájdenej automatickej kalkulačky.** Web opisuje technologické riešenia a realizácie ČOV doma aj v zahraničí; kontakt tvorí štandardný dopytový formulár. Vhodnejšia je projektová kalkulačka pre firmy a prevádzky než jednoduchý spotrebiteľský konfigurátor. |
+
 ## Nejednoznačné – zatiaľ nezapočítavať medzi potvrdené leady
 
 | Firma | Kategória | E-mail | Web | Dôvod |
@@ -91,16 +99,24 @@
 
 ## Priebežný stav
 
-- Potenciálni klienti s verejným e-mailom a bez nájdenej interaktívnej kalkulačky na kontrolovaných stránkach: **33**
+- Potenciálni klienti s verejným e-mailom a bez nájdenej interaktívnej kalkulačky na kontrolovaných stránkach: **40**
 - Nejednoznačné – nezapočítané: **1**
 - Kandidáti čakajúci na úplný audit: **2**
 - Vyradené po tejto novej kontrole: **1** (EASYTEP – webový AI asistent uvádza odhad ceny; radšej nezapočítavať bez ďalšieho rozlíšenia, či ide o cenový výpočet)
 - Cieľ: **200 potvrdených unikátnych firiem**
-- Zostáva získať: **167 potvrdených firiem**
+- Zostáva získať: **160 potvrdených firiem**
 
 ## Záznam zdrojov a kontroly
 
 Dátum tejto dávky: **19. 12. 2026**
+
+- TOP DRILL – Studne Čemez, kontakt, dopyt a FAQ o cene za meter: https://studnecemez.sk/kontakt/
+- O.M.R. PLUS / Hydrovrty – kontakt, bezplatná ponuka a FAQ: https://hydrovrty.sk/kontakt/
+- Vyvrtanie Studne – hlavná stránka, oblasť pôsobenia, ponuka a kontakt: https://www.vyvrtaniestudne.sk/
+- O&L Vrty – služby, vysvetlenie ceny za meter a kontaktné údaje: https://www.olvrty.sk/
+- DARAS – cenník ČOV, kontakt a individuálna ponuka: https://www.daras.sk/-cennik ; https://www.daras.sk/-kontakt
+- SINEKO – produktový sortiment, kontakt a obchodné podmienky online objednávky: https://www.sineko-sk.sk/ ; https://www.sineko-sk.sk/kontakt/index.html ; https://www.sineko-sk.sk/obchodne-podmienky.html
+- EVH SK – technológie ČOV, realizácie a kontakt: https://evh.sk/sk/ ; https://evh.sk/sk/kontakt
 
 - ATVIS – hlavná stránka, produkty, cenová ponuka s rozmerovým dopytom a kontakt: https://atvis.sk/ ; https://atvis.sk/cenova-ponuka/
 - FORES – profil firmy a produktová navigácia: https://www.fores.sk/o-nas
