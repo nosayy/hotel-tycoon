@@ -59,6 +59,14 @@
 | 17 | MG-Parkety | Pokládka a renovácia parkiet, podláh a hĺbkové čistenie | info@mg-parkety.sk | https://mg-parkety.sk/ | **Bez nájdenej interaktívnej kalkulačky** na preskúmanej ponuke a cenníku. Firma zverejňuje jednotkové ceny za brúsenie, lakovanie, lištovanie a pokládku; väčšie zákazky nacení individuálne. |
 | 18 | Profi Cleaning – proficleaning | Upratovanie domácností, kancelárií a priestorov po rekonštrukcii | proficleaning.office@gmail.com | https://www.proficleaning.eu/ | **Bez nájdenej online kalkulačky.** Oficiálny web opisuje individuálne nacenenie a obsahuje dopytový formulár s typom priestoru a približnou veľkosťou; automatický výpočet ceny sa nezobrazuje. |
 
+| 19 | PoPoSa s.r.o. | Sadrokartónové podkrovia, priečky, podhľady, omietky a maľovanie | poposasro@gmail.com | https://sadrokarton-podkrovie.sk/ | **Bez nájdenej automatickej kalkulačky.** Web má podrobný statický cenník (napr. €/m² za podhľady, priečky a maľovanie), ale zákazník nezadáva plochy do nástroja s automatickým súčtom. Pôsobnosť uvádza v rámci celej SR. |
+| 20 | MT-Stav, s.r.o. | Zateplenie rodinných domov, sadrokartón a rekonštrukcie | mtstav@mtstav.sk | https://www.mtstav.sk/ | **Bez nájdenej online kalkulačky.** Hlavná stránka, ponuka služieb, referencie a kontakt uvádzajú bezplatnú obhliadku a dopyt na cenovú ponuku. Verejný e-mail je zobrazený na webe. |
+| 21 | Wall Systems, s.r.o. | Zateplenie a renovácia fasád, maliarske práce a renovácia interiérov | info@wallsystems.sk | https://www.wallsystems.sk/ | **Bez nájdenej automatickej kalkulačky.** Skontrolované služby, zateplenie fasády, renovácia a kontakt. Web vyzýva na kontakt a individuálnu ponuku na mieru; formulár iba zbiera správu a kontaktné údaje. |
+| 22 | ESPRON s.r.o. | Zatepľovanie fasád, finálne omietky, čistenie fasád a sadrokartón | info@espron.sk | https://www.espron.sk/ | **Bez nájdenej samoobslužnej kalkulačky.** Web má stránku „Naceniť projekt“ a krátky dotazník na získanie podkladov, nie automatický výpočet alebo zobrazenie ceny. Kontakt a e-mail sú potvrdené na oficiálnej kontaktnej stránke. |
+| 23 | Warm house s.r.o. | Zateplenie budov, fasády, sadrokartón, omietky, podlahy a maľovanie | info@warmhouse.sk | https://www.warmhouse.sk/ | **Bez nájdenej online kalkulačky.** Skontrolovaná ponuka služieb, cenník a kontakt. Cenníková podstránka neposkytla samoobslužný výpočet; kontakt obsahuje štandardný formulár. |
+| 24 | malovaniefasad.sk | Maľovanie a čistenie fasád budov | info@malovaniefasad.sk | https://malovaniefasad.sk/ | **Bez nájdenej automatickej kalkulačky.** Web uvádza cenník a bezplatnú obhliadku; cenu ponuky pripraví technik po posúdení stavu fasády. Pôsobnosť a pobočky uvádza po celom Slovensku. |
+| 25 | STAVLO s.r.o. | Rekonštrukcie bytov a domov, maliarske a sadrokartonárske práce | cenoveponuky@stavlo.sk | https://www.stavlo.sk/ | **Bez nájdenej interaktívnej kalkulačky.** Hlavná stránka a služby prezentujú nezáväzné cenové ponuky zdarma a kontaktný formulár. Automatický výpočet ceny podľa parametrov zákazníka sa na kontrolovaných stránkach nenašiel. |
+
 ## Nejednoznačné – zatiaľ nezapočítavať medzi potvrdené leady
 
 | Firma | Kategória | E-mail | Web | Dôvod |
@@ -74,16 +82,24 @@
 
 ## Priebežný stav
 
-- Potenciálni klienti s verejným e-mailom a bez nájdenej interaktívnej kalkulačky na kontrolovaných stránkach: **18**
+- Potenciálni klienti s verejným e-mailom a bez nájdenej interaktívnej kalkulačky na kontrolovaných stránkach: **25**
 - Nejednoznačné – nezapočítané: **1**
 - Kandidáti čakajúci na úplný audit: **2**
 - Vyradené po tejto novej kontrole: **1** (EASYTEP – webový AI asistent uvádza odhad ceny; radšej nezapočítavať bez ďalšieho rozlíšenia, či ide o cenový výpočet)
 - Cieľ: **200 potvrdených unikátnych firiem**
-- Zostáva získať: **182 potvrdených firiem**
+- Zostáva získať: **175 potvrdených firiem**
 
 ## Záznam zdrojov a kontroly
 
 Dátum tejto dávky: **19. 12. 2026**
+
+- PoPoSa s.r.o. – ponuka, cenník a kontaktné údaje: https://sadrokarton-podkrovie.sk/
+- MT-Stav – služby, referencie a kontakt: https://www.mtstav.sk/ ; https://www.mtstav.sk/kontakt/
+- Wall Systems – služby fasád a interiérov, kontakt: https://www.wallsystems.sk/ ; https://www.wallsystems.sk/kontakt/
+- ESPRON – zatepľovanie, sadrokartón, „Naceniť projekt“ a kontakt: https://www.espron.sk/ ; https://www.espron.sk/kontakt
+- Warm house – služby, cenník a kontakt: https://www.warmhouse.sk/ ; https://www.warmhouse.sk/cennik/ ; https://www.warmhouse.sk/kontakt/
+- Maľovanie fasád – cenník, postup obhliadky a kontakt: https://malovaniefasad.sk/
+- STAVLO – služby a kontaktné údaje: https://www.stavlo.sk/
 
 - Profi Exteriér – hlavná stránka, služby a kontakty: https://profiexterier.sk/
 - Exterierstav – profil, cenník, kontakty: https://exterierstav.sk/o-nas ; https://exterierstav.sk/cennik
