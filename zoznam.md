@@ -99,6 +99,15 @@
 | 51 | Grand Detailing | Autodetailing, keramická ochrana, leštenie laku, kompletné čistenie interiéru a exteriéru | otazky@granddetailing.sk | https://www.granddetailing.sk/ | **Bez nájdenej samoobslužnej kalkulačky.** Web má statický cenník a kontaktný formulár, ktorý zbiera značku, model, rok a druh servisu; výslednú cenu automaticky nevypočíta. Cena keramickej ochrany je prezentovaná ako pevná štartovacia cena od 495 €. |
 
 
+| 52 | Duo Consult s. r. o. – Sťahovanie Express Moving | Vypratávanie bytov, domov, pivníc, kancelárií a odvoz odpadu; sťahovanie | info@expressmoving.sk | https://www.expressmoving.sk/ | **Bez samoobslužnej kalkulačky.** Web uvádza orientačné cenové rozpätia podľa objemu a likvidácie odpadu, ale presnú cenu stanovuje po zaslaní fotografií a údajov o poschodí, výťahu, parkovaní a demontáži. |
+| 53 | NN Detailing | Autodetailing, leštenie laku, keramická ochrana a čistenie interiéru | car.detailingnn@gmail.com | https://cardetailingnn.sk/ | **Bez nájdenej automatickej kalkulačky.** Stránka leštenia uvádza statické ceny od 180 €, 230 € a 280 € podľa rozsahu korekcie; cenová ponuka sa vyžiada kontaktným formulárom. |
+| 54 | ultio, s.r.o. – Pulir | Autodetailing, leštenie laku, čistenie interiéru a renovácia svetiel | pulir@pulir.sk | https://www.pulir.sk/ | **Bez nájdenej online kalkulačky.** Web má statický cenník služieb a samostatnú rezerváciu termínu; zákazník nezadáva konfiguráciu služieb s automatickým výpočtom súčtu. |
+| 55 | Total Services s.r.o. | Autodetailing, leštenie, tepovanie a čistenie nákladných vozidiel | p.fieber@icloud.com | https://www.totalservices.sk/ | **Bez nájdenej interaktívnej kalkulačky.** Cenník uvádza balíkové ceny podľa veľkosti vozidla a doplnkové služby; objednanie a dopyt prebieha cez kontakt. |
+| 56 | T.A.M. Detailing | Autoumyváreň, detailing, leštenie laku, keramická ochrana a tepovanie | tomasslovak1988@gmail.com | https://www.tamdetailing.sk/ | **Bez nájdenej samoobslužnej kalkulačky.** Web má rozsiahly statický cenník podľa veľkosti vozidla a jednotlivých úkonov, ale neponúka formulár, ktorý by zákazníkovi sčítal zvolenú konfiguráciu. |
+| 57 | Prime Finish – Auto Detailing | Autodetailing, korekcia a leštenie laku, keramická ochrana | info@primefinish.sk | https://www.primefinish.sk/ | **Bez nájdenej automatickej kalkulačky.** Cenník obsahuje orientačné ceny, ale výsledná suma závisí od veľkosti auta, stavu laku a obhliadky. Rezervačný formulár vyberá balík, no nezobrazuje automaticky vypočítanú cenu. |
+| 58 | Fairpro.sk | Vypratávanie, sťahovanie, búracie práce, záhradné práce a odvoz odpadu | podpora@fairpro.sk | https://www.fairpro.sk/ | **Bez samoobslužnej kalkulačky.** Formulár umožňuje priložiť fotografie a opísať službu; firma následne pripraví ponuku, spravidla do jednej hodiny. Nejde o automatický výpočet ceny na stránke. |
+
+
 ## Nejednoznačné – zatiaľ nezapočítavať medzi potvrdené leady
 
 | Firma | Kategória | E-mail | Web | Dôvod |
@@ -114,16 +123,24 @@
 
 ## Priebežný stav
 
-- Potenciálni klienti s verejným e-mailom a bez nájdenej interaktívnej kalkulačky na kontrolovaných stránkach: **51**
+- Potenciálni klienti s verejným e-mailom a bez nájdenej interaktívnej kalkulačky na kontrolovaných stránkach: **58**
 - Nejednoznačné – nezapočítané: **1**
 - Kandidáti čakajúci na úplný audit: **2**
 - Vyradené po tejto novej kontrole: **1** (EASYTEP – webový AI asistent uvádza odhad ceny; radšej nezapočítavať bez ďalšieho rozlíšenia, či ide o cenový výpočet)
 - Cieľ: **200 potvrdených unikátnych firiem**
-- Zostáva získať: **149 potvrdených firiem**
+- Zostáva získať: **142 potvrdených firiem**
 
 ## Záznam zdrojov a kontroly
 
 Dátum tejto dávky: **19. 12. 2026**
+
+- Express Moving – vypratávanie, cenník podľa objemu, požiadavky na presnú ponuku a kontakt: https://www.expressmoving.sk/sluzby/vypratavanie-odvoz-odpadu/
+- NN Detailing – leštenie laku, statický cenník a kontaktný formulár: https://cardetailingnn.sk/lestenie-laku/ ; https://cardetailingnn.sk/kontakt/
+- Pulir – cenník služieb, rezervácia a kontakt: https://www.pulir.sk/cennik/ ; https://www.pulir.sk/kontakt/
+- Total Services – cenník detailingových programov a kontakt: https://www.totalservices.sk/cenn%C3%ADk
+- T.A.M. Detailing – cenník, samostatné služby a kontaktné údaje: https://www.tamdetailing.sk/cennik
+- Prime Finish – cenník, FAQ o individuálnom nacenení a kontakt: https://www.primefinish.sk/
+- Fairpro – služby, FAQ, ponukový formulár s fotografiami a verejný e-mail: https://www.fairpro.sk/
 
 - NATALUX – hlavná stránka, zoznam služieb, cenník a kontakt: https://natalux.sk/ ; https://natalux.sk/kontakt
 - Benest – služby, cenník, proces tvorby ponuky a kontakt: https://www.benest.sk/
