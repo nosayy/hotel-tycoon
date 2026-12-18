@@ -51,6 +51,14 @@
 | 10 | FORVIN, s.r.o. | Plastové a hliníkové okná, dvere, zimné záhrady, rolety, žalúzie a siete proti hmyzu | obchod@forvin.sk | https://forvin.sk/ | **Bez nájdenej online kalkulačky** na hlavnej, produktovej navigácii a kontaktnej stránke. Web prezentuje produktové systémy a bežný kontaktný formulár; verejný e-mail je uvedený priamo na oficiálnom webe. |
 | 11 | PRO-SKY GROUP s.r.o. | Pergoly, zimné záhrady, žalúzie, rolety a siete proti hmyzu | info@pro-sky.sk | https://pro-sky.sk/ | **Bez nájdeného automatického výpočtu ceny.** Skontrolovaná hlavná stránka, kontakt a produktové stránky pre pergoly, žalúzie a siete. Firma používa dopytové formuláre a po zameraní pripravuje cenovú ponuku; aj stránka označená ako „nezáväzná kalkulácia“ iba zbiera údaje a neukazuje vypočítanú cenu. |
 
+| 12 | PARTNERS SK s.r.o. | Upratovanie domácností, kancelárií a novostavieb | info@partnerspro.sk | https://www.partnerspro.sk/ | **Bez nájdenej samoobslužnej kalkulačky.** Stránka upratovania uvádza balíkové ceny podľa typu a veľkosti bytu alebo domu; nejde o výpočet ceny z parametrov zadaných zákazníkom. Firma uvádza, že cenu môže upraviť po obhliadke. |
+| 13 | DuvoTep – Dušan Voda | Tepovanie sedačiek, kobercov, matracov a čistenie kože | info@duvotep.sk | https://www.duvotep.sk/ | **Bez nájdenej interaktívnej kalkulačky.** Má podrobný statický cenník podľa kusov, miest a m² a kontaktný formulár. Zákazník si však na webe nezadá parametre s automatickým súčtom ceny. |
+| 14 | OLSI Tepovanie – Nikola Šimková | Tepovanie sedačiek, kobercov, matracov a nábytku | info@olsi.sk | https://olsi.sk/ | **Bez nájdenej online kalkulačky.** Web uvádza orientačný cenník, ale presnú kalkuláciu poskytuje e-mailom po zaslaní fotografií. Kontakt a verejný e-mail sú uvedené na oficiálnej stránke. |
+| 15 | ĽUDMILA, s.r.o. – SKcleaning | Upratovanie, tepovanie, čistenie podláh a okien | info@skcleaning.sk | https://www.skcleaning.sk/ | **Bez nájdenej automatickej kalkulačky.** Web má cenník a formulár na vyžiadanie cenovej ponuky, ktorý zbiera napr. približnú rozlohu a typ upratovania; cenu automaticky nezobrazuje. |
+| 16 | Roman Mont – Roman Feitl | Pokládka vinylových, laminátových a drevených podláh, renovácie a nivelizácia | parkety@romanmont.sk | https://www.romanmont.sk/ | **Bez nájdenej online kalkulačky.** Web ponúka bezplatnú cenovú ponuku cez kontaktný formulár a prezentuje realizácie a služby. Zákazník nedostane automatický výpočet ceny po zadaní plochy a typu podlahy. |
+| 17 | MG-Parkety | Pokládka a renovácia parkiet, podláh a hĺbkové čistenie | info@mg-parkety.sk | https://mg-parkety.sk/ | **Bez nájdenej interaktívnej kalkulačky** na preskúmanej ponuke a cenníku. Firma zverejňuje jednotkové ceny za brúsenie, lakovanie, lištovanie a pokládku; väčšie zákazky nacení individuálne. |
+| 18 | Profi Cleaning – proficleaning | Upratovanie domácností, kancelárií a priestorov po rekonštrukcii | proficleaning.office@gmail.com | https://www.proficleaning.eu/ | **Bez nájdenej online kalkulačky.** Oficiálny web opisuje individuálne nacenenie a obsahuje dopytový formulár s typom priestoru a približnou veľkosťou; automatický výpočet ceny sa nezobrazuje. |
+
 ## Nejednoznačné – zatiaľ nezapočítavať medzi potvrdené leady
 
 | Firma | Kategória | E-mail | Web | Dôvod |
@@ -66,12 +74,12 @@
 
 ## Priebežný stav
 
-- Potenciálni klienti s verejným e-mailom a bez nájdenej interaktívnej kalkulačky na kontrolovaných stránkach: **11**
+- Potenciálni klienti s verejným e-mailom a bez nájdenej interaktívnej kalkulačky na kontrolovaných stránkach: **18**
 - Nejednoznačné – nezapočítané: **1**
 - Kandidáti čakajúci na úplný audit: **2**
-- Vyradené po tejto novej kontrole: **0**
+- Vyradené po tejto novej kontrole: **1** (EASYTEP – webový AI asistent uvádza odhad ceny; radšej nezapočítavať bez ďalšieho rozlíšenia, či ide o cenový výpočet)
 - Cieľ: **200 potvrdených unikátnych firiem**
-- Zostáva získať: **189 potvrdených firiem**
+- Zostáva získať: **182 potvrdených firiem**
 
 ## Záznam zdrojov a kontroly
 
@@ -90,6 +98,15 @@ Dátum tejto dávky: **19. 12. 2026**
 - PRO-SKY GROUP – hlavná stránka, kontakt a produktové ponuky: https://pro-sky.sk/ ; https://pro-sky.sk/kontakt/ ; https://pro-sky.sk/pergoly/ ; https://pro-sky.sk/vonkajsie-zaluzie/ ; https://pro-sky.sk/siete-proti-hmyzu/
 - DK Plast – hlavná stránka a produktová navigácia; podstránky kontaktu a pergol sa nepodarilo načítať: https://www.dkplast.sk/
 - DC TerraPro – kontakt, cenník a cenová ponuka: https://www.dcterrapro.eu/kontakt2/ ; https://www.dcterrapro.eu/nas-tim/ ; https://www.dcterrapro.eu/cenova-ponuka/
+
+- PARTNERS SK – upratovanie a kontakt: https://www.partnerspro.sk/upratovanie ; https://www.partnerspro.sk/kontakt
+- DuvoTep – cenník služieb a kontakt: https://www.duvotep.sk/sluzby-a-cennik/ ; https://www.duvotep.sk/kontakt/
+- OLSI Tepovanie – cenník a kontakt: https://olsi.sk/cennik/ ; https://olsi.sk/kontakt/
+- SKcleaning – tepovanie, cenník a kontakt/dopytový formulár: https://www.skcleaning.sk/sluzby/tepovanie/ ; https://www.skcleaning.sk/kontakt/
+- Roman Mont – hlavná stránka, služby a kontakt: https://www.romanmont.sk/ ; https://www.romanmont.sk/kontakt/
+- MG-Parkety – služby, cenník a kontaktné údaje uvedené na oficiálnom webe: https://mg-parkety.sk/cennik/ ; https://mg-parkety.sk/kontakt/
+- Profi Cleaning – služby, dopytový formulár a verejný e-mail: https://www.proficleaning.eu/
+- EASYTEP – cenník, kontakt a AI asistent, ktorý uvádza odhad ceny: https://www.easytep.sk/cennik
 
 Pri každej ďalšej firme doplniť dátum kontroly, presnú URL kontaktnej stránky, relevantné služby, výsledok kontroly kalkulačky a poznámku o vhodnom type kalkulačky.
 
