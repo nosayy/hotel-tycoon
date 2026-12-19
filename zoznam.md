@@ -245,6 +245,15 @@
 | 175 | eVŕtanieStudní.sk | Vŕtanie studní pre domácnosti a komerčných zákazníkov | info@evrtaniestudni.sk | https://evrtaniestudni.sk/ | **Priorita A – bez nájdenej samoobslužnej kalkulačky.** Web deklaruje viac než 23 rokov praxe a individuálnu cenovú ponuku cez formulár; neponúka výpočet ceny po zadaní parametrov. Vhodný predvýpočet: lokalita, účel vrtu, odhad hĺbky, prístup techniky, priemer, vystrojenie a doplnkové práce; finálna cena po posúdení geológie. Trnava a okolie, web deklaruje širšie pokrytie Slovenska. Kontakt: https://evrtaniestudni.sk/kontakt/ |
 | 176 | ILL – upratovacie a čistiace služby | Upratovanie domácností a firiem, tepovanie, čistenie kobercov, okien a interiérov áut | ill@ill.sk | https://www.ill.sk/ | **Priorita B – bez nájdenej samoobslužnej kalkulačky; má statický cenník.** Cenník uvádza sadzby za m², kus, hodinu a typ služby; zákazník však nezadáva množstvá do online nástroja. Vhodná kalkulačka: typ priestoru, plocha, počet kusov nábytku, koberce, okná, interiér auta, doprava a frekvencia upratovania. Bratislava. Cenník a kontakt: https://www.ill.sk/upratovanie/cennik/ |
 
+| 177 | WoodSteel SK s. r. o. | Výroba a montáž hliníkových a drevených pergol, zimných záhrad, prístreškov a zasklenia terás | info@woodsteel.sk | https://woodsteel.sk/ | **Priorita A – bez nájdenej automatickej cenovej kalkulačky.** Web ponúka samostatný dopyt na obhliadku alebo cenovú ponuku; zákazník nedostáva cenu priamo po zadaní parametrov. Vhodný konfigurátor: typ konštrukcie, šírka a hĺbka, materiál, zasklenie, strecha, tienenie, doplnky, montáž a lokalita. Showroom Rovinka, realizácie na mieru. Kontakt: https://woodsteel.sk/ |
+| 178 | Vrtná spoločnosť Bratislava s.r.o. | Vŕtanie a čistenie studní, geologické a hydrogeologické vrty, čerpacie systémy | info@geologickevrty.sk | https://www.studna-vrtanie.sk/ | **Priorita B – bez nájdenej samoobslužnej kalkulačky.** Oficiálny web opisuje vŕtanie štandardných aj širokoprofilových studní, čistenie a testovanie; zákazníka smeruje na kontakt, nie na online výpočet ceny. Vhodný predvýpočet: účel vrtu, lokalita, odhad hĺbky, priemer, geologické podmienky, prístup techniky, čerpacia technológia a doplnkové práce; finálna cena po odbornom posúdení. Bratislava a širšie územie podľa zákazky. Kontakt: https://www.studna-vrtanie.sk/ |
+| 179 | Rimori | Pokládka, vizualizácia, čistenie a impregnácia zámkovej dlažby | rimori@rimori.sk | https://www.rimori.sk/ | **Priorita A – bez nájdenej samoobslužnej kalkulačky.** Web ponúka cenovú ponuku na mieru a prezentuje pokládku, vizualizáciu a čistenie dlažby; automatický výpočet sa nenašiel. Vhodná kalkulačka: plocha v m², typ a formát dlažby, hrúbka podkladových vrstiev, výkop, obrubníky, schody, odvoz zeminy, čistenie/impregnácia a doprava. Pôsobnosť treba potvrdiť pri prvom kontakte. Kontakt: https://www.rimori.sk/ |
+| 180 | SEDA INTERIÉR, s. r. o. – Teptop | Tepovanie sedačiek, kobercov, matracov, interiérov vozidiel, umývanie okien a upratovanie | teptop@teptop.sk | https://teptop.sk/ | **Priorita A – bez nájdenej samoobslužnej kalkulačky; má podrobný statický cenník.** Cenník obsahuje jednotkové ceny za sedadlá, matrace, koberce, vozidlá a okná; kontaktný formulár iba prijíma správu. Vhodná kalkulačka: typ sedačky a počet miest, matrace a strany, m² koberca, typ vozidla, okná, doprava a minimálna cena výjazdu. Bratislava a okolie. Kontakt a cenník: https://teptop.sk/ |
+| 181 | v-system s.r.o. – Záhrady Vrabec | Realizácia záhrad, automatické závlahy, trávniky, výsadba, úpravy terénu a údržba | info@zahradyvrabec.sk | https://zahradyvrabec.sk/ | **Priorita A – bez nájdenej samoobslužnej kalkulačky.** Web vyzýva na bezplatnú cenovú ponuku cez obyčajný kontaktný formulár; nepočíta cenu po zadaní parametrov. Vhodná kalkulačka: plocha trávnika, výsev alebo koberec, počet závlahových zón, typ výsadby, frézovanie, úprava terénu a pravidelná údržba. Galanta, Bratislava, Senec, Pezinok, Trnava a okolie; po dohode aj inde na Slovensku. Kontakt: https://zahradyvrabec.sk/kontakt/ |
+| 182 | VYBET s.r.o. – Pokládka zámkovej dlažby | Pokládka zámkovej dlažby a súvisiace prípravné práce | pokladka.doka@gmail.com | https://www.pokladkadlazby.com/ | **Priorita A – bez nájdenej samoobslužnej kalkulačky.** Web má statický cenník s vysvetlením, že rozpočet sa pripravuje až po obhliadke a zameraní; cenu automaticky nepočíta. Vhodná kalkulačka: m² dlažby, typ materiálu, výkop a odvoz zeminy, hrúbka podkladu, obrubníky, palisády, prístup mechanizácie a doprava. Senec a región podľa realizácií na webe. Kontakt a cenník: https://www.pokladkadlazby.com/cennik/ |
+| 183 | RemeselníciBA | Pokládka a čistenie zámkovej dlažby, príprava podkladu a ďalšie remeselné práce | info@remeselniciba.sk | https://remeselniciba.sk/ | **Priorita B – bez nájdenej samoobslužnej kalkulačky.** Stránka uvádza cenu na vyžiadanie a objednávkový formulár s PSČ, druhom služby a možnosťou nahrať fotografie; formulár cenu nevypočítava. Vhodná kalkulačka: plocha, typ dlažby, odstránenie starej vrstvy, výkop, podklad, obrubníky a odvoz odpadu. Bratislava a okolie, na webe uvedené aj vybrané obce v okolí. Kontakt: https://remeselniciba.sk/pokladka-zamkovej-dlazby/ |
+| 184 | Pneufit s.r.o. – Malltex | Výroba a montáž hliníkových pergol, zimných záhrad, vchodových striešok a prístreškov | malltex.sk@gmail.com | https://malltex.sk/ | **Priorita A – bez nájdenej automatickej cenovej kalkulačky.** Dôležité rozlíšenie: web má 3D vizuálny konfigurátor na výber rozmerov, farieb a materiálov, ale zobrazuje vizuálny náhľad, nie výslednú cenu. Cenový formulár zbiera rozmery a technické voľby na následné vypracovanie ponuky. Vhodné rozšírenie: okamžitý orientačný cenový odhad podľa konfigurácie, dopravy a montáže. Výroba na Orave, montáž po celom Slovensku. Kontakt a ponuka: https://malltex.sk/kontakt |
+
 ## Nejednoznačné – zatiaľ nezapočítavať medzi potvrdené leady
 
 | Firma | Kategória | E-mail | Web | Dôvod |
@@ -258,13 +267,14 @@
 
 ## Priebežný stav
 
-- Potenciálni klienti s verejným e-mailom a bez nájdenej interaktívnej kalkulačky na kontrolovaných stránkach: **176**
+- Potenciálni klienti s verejným e-mailom a bez nájdenej interaktívnej kalkulačky na kontrolovaných stránkach: **184**
 - Nejednoznačné – nezapočítané: **1**
 - Kandidáti čakajúci na úplný audit: **1**
 - Vyradené po predchádzajúcich kontrolách: **1** (EASYTEP – webový AI asistent uvádza odhad ceny; radšej nezapočítavať bez ďalšieho rozlíšenia, či ide o cenový výpočet)
 - Posledná dávka: **30 kandidátov skrínovaných, 20 nových firiem zaradených**; ostatní kandidáti boli duplicity alebo mimo cieľových kategórií.
+- Predchádzajúca dávka: **30 kandidátov skrínovaných, 8 nových firiem zaradených**; ďalší kandidáti boli duplicity, neúplne overiteľné alebo mali iba vizuálny konfigurátor bez cenového výpočtu.
 - Cieľ: **200 potvrdených unikátnych firiem**
-- Zostáva získať: **24 potvrdených firiem**
+- Zostáva získať: **16 potvrdených firiem**
 
 ## Záznam zdrojov a kontroly
 
@@ -519,3 +529,23 @@ Skríning ďalších kandidátov v tejto dávke:
 - JetWash, ProRoof a MM výškové práce – nezaradené, pretože ich preverované služby sú najmä čistenie striech/fasád a výškové práce, nie cieľové kategórie zo zadania.
 - NS-PRO, Hliníkové Pergoly/Gazebo, Alumontgarden, PRO-SKY, Profi Exteriér, Záhrady.sk, PetRas a GRASS RAIN – nezaradené ako duplicity už evidovaných firiem alebo značiek v databáze.
 - CSJ – nezaradené, pretože pri kontrole oficiálneho webu sa nepodarilo potvrdiť verejný e-mail.
+
+
+Doplnenie – ďalší 30-kandidátový audit: pergoly, studne, závlahy, tepovanie a zámková dlažba (19. 12. 2026):
+- WoodSteel SK – pergoly, zimné záhrady, zasklenia a prístrešky; verejný e-mail a kontaktný formulár: https://woodsteel.sk/kontakt/ ; stránka opisuje individuálnu cenovú ponuku podľa parametrov, nie automatický cenový výpočet.
+- Vrtná spoločnosť Bratislava s.r.o. – vŕtanie a čistenie studní, geologické a hydrogeologické vrty; verejný e-mail: https://www.studna-vrtanie.sk/ (kontakt a firemná identita na oficiálnej stránke).
+- Rimori – pokládka, vizualizácia, čistenie a impregnácia dlažby; verejný e-mail: https://www.rimori.sk/.
+- SEDA INTERIÉR / Teptop – tepovanie, upratovanie a statický cenník; verejný e-mail a ceny: https://teptop.sk/.
+- v-system s.r.o. / Záhrady Vrabec – závlahy, trávniky, výsadba a údržba; verejný e-mail, firemné údaje a kontaktný formulár: https://zahradyvrabec.sk/.
+- VYBET s.r.o. – pokládka zámkovej dlažby; oficiálny cenník potvrdzuje individuálny rozpočet po obhliadke, verejný e-mail: https://www.pokladkadlazby.com/cennik/ ; https://www.pokladkadlazby.com/kontakt/.
+- RemeselníciBA – pokládka a čistenie zámkovej dlažby; cena na vyžiadanie a obyčajný objednávkový formulár, verejný e-mail: https://remeselniciba.sk/pokladka-zamkovej-dlazby/.
+- Pneufit s.r.o. / Malltex – výroba a montáž pergol, zimných záhrad a prístreškov; verejný e-mail a ponukový formulár. Web má 3D konfigurátor vzhľadu, ale podľa popisu nezobrazuje cenu; formulár zbiera parametre na následné vypracovanie ponuky: https://malltex.sk/ ; https://malltex.sk/kontakt/.
+
+Ďalší preverení, ale nezaradení:
+- Studne 123 – služby vŕtania a čistenia studní sú relevantné, ale oficiálny web e-mail skrýva za JavaScript/spamovú ochranu; verejná adresa sa nedá spoľahlivo skopírovať z kontaktnej stránky, preto nesplnil podmienku verejne uvedeného e-mailu: https://studne123.sk/kontakt.
+- AKSIS EU – na oficiálnom webe sú priamo odkazy „Výpočet ceny“ pri pergolách, prístreškoch a zasklení; vyradené pre existujúce cenové kalkulačky: https://www.aksis.eu/.
+- Malltex nebol vyradený: jeho 3D konfigurátor je vizuálny, nie cenový; samostatný cenový formulár iba odošle parametre firme.
+- WEMA záhrady – relevantné služby a verejný e-mail sa našli vo výsledkoch vyhľadávania, ale oficiálna stránka pri otvorení zobrazila technickú chybu servera; bez úplného auditu nezaradené.
+- RAINMAN, GRASS RAIN, PROFI EXTERIÉR, Exterierstav, DuvoTep a MBD-STEEL – už evidované v zozname, duplicity.
+- PRO-ZEMINA – už evidovaná v zozname; duplicita.
+- VIJA PLUS, ArsNelli, Luxusné Pergoly, PolákStav, O&L Vrty, Alumontgarden, ATVIS a Eltemax – už evidované; duplicity.
