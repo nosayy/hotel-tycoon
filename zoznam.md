@@ -165,6 +165,13 @@
 | 104 | Linhart Design | Oceľové konštrukcie na mieru, pergoly a prístrešky | info@linhart-design.sk | https://www.linhart-design.sk/ | **Priorita B – bez nájdenej online kalkulačky** na preskúmanej hlavnej stránke a portfóliu. Firma ponúka konzultáciu, návrh, výrobu a montáž atypických oceľových konštrukcií; verejný e-mail je uvedený v sekcii Kontakt. Vhodná kalkulačka: rozmery, typ konštrukcie, profil/materiál, povrchová úprava, krytina a montáž; výsledok len orientačný pre atypické projekty. Rovinka. |
 | 105 | Gazebo s.r.o. – Záhradné Pergoly | Hliníkové a drevené pergoly, prístrešky a zimné záhrady | info@zahradnepergoly.sk | https://zahradnepergoly.sk/ | **Priorita B – bez nájdeného samoobslužného výpočtu ceny** na kontaktnej stránke. Trojkrokový formulár je opísaný ako konzultácia a odovzdanie údajov na následné upresnenie riešenia; zákazníkovi sa cena automaticky nezobrazuje. Vhodná kalkulačka: model pergoly, šírka a hĺbka, materiál, strecha, tienenie/zasklenie a montáž. Pôsobnosť Bratislavský, Trnavský a Nitriansky kraj. |
 
+| 106 | STOLINEX | Drevené altánky, pergoly, prístrešky na autá a záhradné domčeky | altanky@stolinex.sk | https://www.altanky-pergoly.sk/ | **Priorita A – bez nájdenej samoobslužnej kalkulačky.** Slovenský výrobca vyrába produkty na mieru, zabezpečuje zameranie, výrobu, náter, montáž a 3D vizualizáciu; cenová ponuka sa vyžaduje cez formulár a cena sa automaticky nezobrazuje. Vhodná kalkulačka: typ stavby, rozmery, drevo, krytina, náter, doplnky a montáž. Bzince pod Javorinou. |
+| 107 | PA3K GARDEN – Ing. Milan Trenčanský | Montáž drevených a WPC terás, obkladov, fasád a schodov | milan.trencansky@gmail.com | https://pa3kgarden.sk/ | **Priorita B – bez nájdenej kalkulačky realizácie.** Web prezentuje montáž terás a fasád z viacerých druhov dreva a WPC. Na webe je aj e-shop, ale ten nepredstavuje výpočet ceny zákazkovej montáže podľa parametrov. Vhodná kalkulačka: plocha, typ materiálu, podklad, výška terasy, schody, zábradlie a montáž. Nitra; realizácie uvádzané po Slovensku. |
+| 108 | estrela s.r.o. – WPC4U | Montáž WPC terás a servis terasových systémov | info@wpc4u.sk | https://wpc4u.sk/ | **Priorita A – bez nájdenej online kalkulačky.** Web uvádza montáž od 25 €/m² a formulár „Získať ponuku“, ktorý odošle požiadavku na následnú konzultáciu; zákazníkovi automaticky nespočíta cenu. Vhodná kalkulačka: plocha, typ a profil dosiek, smer kladenia, podklad, schody, zakončenia a montáž. Nitra a okolie približne 100 km. |
+| 109 | DUS WOOD s.r.o. | Drevené terasy, renovácie terás, prístrešky, parkety a stolárstvo | prirodneterasy@prirodneterasy.sk | https://prirodneterasy.sk/ | **Priorita B – bez nájdenej samoobslužnej cenovej kalkulačky** na hlavnej stránke, ponuke a kontakte. Firma realizuje terasy, renovácie, drevené obklady a prístrešky; zákazkové práce rieši individuálne. Vhodná kalkulačka: nová terasa/renovácia, plocha, drevina, podklad, povrchová úprava, demontáž starej terasy a doplnky. Bratislava. |
+| 110 | Steel and Wood Construction | Drevené a WPC terasy, pergoly, altánky, prístrešky, fasády a ploty | marko.minarovic@gmail.com | https://www.swconstruction.sk/ | **Priorita A – bez nájdenej online kalkulačky** na preskúmanej prezentácii služieb a kontaktu. Firma navrhuje, vyrába a montuje exteriérové riešenia na mieru; proces zahŕňa obhliadku, konzultáciu a následnú cenovú ponuku. Vhodná kalkulačka: typ projektu, materiál drevo/oceľ/WPC, rozmery, povrchová úprava, krytina, doplnky a montáž. Bratislavský kraj. |
+| 111 | RIA MONT s. r. o. – Terasa Snov | Montáž drevených, WPC, kompozitných a ďalších typov terás | info@terasa-snov.sk | https://www.terasa-snov.sk/ | **Priorita A – bez nájdenej samoobslužnej kalkulačky.** Web má rozsiahlu ponuku typov terás a samostatnú službu montáže WPC; zákazníkom ponúka bezplatnú obhliadku a nezáväznú cenovú ponuku, nie automatický výpočet. Vhodná kalkulačka: typ terasy, plocha, materiál, výška, podklad, schody, zábradlie, zastrešenie a montáž. Západné Slovensko. |
+
 ## Nejednoznačné – zatiaľ nezapočítavať medzi potvrdené leady
 
 | Firma | Kategória | E-mail | Web | Dôvod |
@@ -178,12 +185,12 @@
 
 ## Priebežný stav
 
-- Potenciálni klienti s verejným e-mailom a bez nájdenej interaktívnej kalkulačky na kontrolovaných stránkach: **105**
+- Potenciálni klienti s verejným e-mailom a bez nájdenej interaktívnej kalkulačky na kontrolovaných stránkach: **111**
 - Nejednoznačné – nezapočítané: **1**
 - Kandidáti čakajúci na úplný audit: **1**
 - Vyradené po tejto novej kontrole: **1** (EASYTEP – webový AI asistent uvádza odhad ceny; radšej nezapočítavať bez ďalšieho rozlíšenia, či ide o cenový výpočet)
 - Cieľ: **200 potvrdených unikátnych firiem**
-- Zostáva získať: **95 potvrdených firiem**
+- Zostáva získať: **89 potvrdených firiem**
 
 ## Záznam zdrojov a kontroly
 
@@ -325,3 +332,12 @@ Pri každej ďalšej firme doplniť dátum kontroly, presnú URL kontaktnej str�
 - DKsteel – výroba drevených a kovových pergol, altánkov a prístreškov; kontrola produktových stránok a kontaktu: https://dksteel.sk/drevene-altanky-pergoly-a-pristresky-na-mieru/ ; https://dksteel.sk/kovove-altanky-pergoly-a-pristresky-na-mieru/ ; https://dksteel.sk/kontakt/
 - Linhart Design – oceľové konštrukcie, pergoly a prístrešky na mieru; hlavná stránka, projekty a verejný e-mail: https://www.linhart-design.sk/
 - Gazebo s.r.o. / Záhradné Pergoly – sortiment pergol, prístreškov a zimných záhrad; kontaktný formulár, jeho účel a verejný e-mail: https://zahradnepergoly.sk/kontakt/
+
+
+Doplnenie – ďalší audit slovenských firiem:
+- STOLINEX – výroba altánkov, pergol a prístreškov na mieru; produkty, výrobný proces, cenová ponuka a kontakt: https://www.altanky-pergoly.sk/o-nas/ ; https://www.altanky-pergoly.sk/
+- PA3K GARDEN – realizácia drevených a WPC terás, fasád a obkladov; služby a verejný e-mail: https://pa3kgarden.sk/
+- WPC4U / estrela s.r.o. – montáž WPC terás, jednotková cena montáže a formulár cenovej ponuky: https://wpc4u.sk/
+- DUS WOOD – realizácie a renovácie terás, prístrešky a kontakt: https://prirodneterasy.sk/
+- Steel and Wood Construction – portfólio terás, pergol a exteriérových konštrukcií; proces ponuky a kontakt: https://www.swconstruction.sk/
+- RIA MONT / Terasa Snov – ponuka typov terás, montáž WPC, bezplatná obhliadka a kontaktné údaje: https://www.terasa-snov.sk/montaz-wpc-terasy/
