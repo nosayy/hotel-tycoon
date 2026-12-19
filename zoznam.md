@@ -133,6 +133,14 @@
 | 78 | CUMARU s.r.o. | Drevené a WPC terasy, fasády, podlahy a renovácie dreva | cumaru@cumaru.sk | https://cumaru.sk/ | **Bez nájdenej samoobslužnej kalkulačky.** Výzva „odhad ceny zadarmo“ smeruje na kontakt/žiadosť o ponuku; web neukazuje automatický výpočet ceny po zadaní parametrov. Firma ponúka individuálnu montáž a renovácie. |
 | 79 | WPC Slovakia BB, s.r.o. | WPC terasy, fasády, ploty a záhradné doplnky | info@wpcslovakia.sk | https://www.wpcslovakia.sk/ | **Audit dokončený – bez nájdenej interaktívnej kalkulačky.** Web zverejňuje statické ceny vybraných terasových dosiek za m², informácie o doprave a montáži a kontaktný formulár; zákazníkovi automaticky nespočíta cenu celej realizácie. Pôsobnosť a predaj po celej SR. |
 
+| 80 | Danaqua – Danaqua s.r.o. | Závlahové systémy, projektovanie záhrad, jazierka | danaqua@danaqua.sk | https://danaqua.sk/ | **Bez nájdenej interaktívnej kalkulačky** na preskúmaných oficiálnych stránkach. Automatické závlahy a projektovanie záhrad; na hlavnej stránke a v navigácii nie je zobrazený samoobslužný cenový výpočet. Kontakt je priamo na webe. Sídlo: Bratislava. |
+| 81 | RAINMAN, s.r.o. | Návrh, projektovanie, montáž a servis automatických závlah | f.majernik@rainman.sk | https://rainman.sk/ | **Bez nájdenej interaktívnej kalkulačky** na preskúmaných oficiálnych stránkach. Projektuje a realizuje závlahy pre záhrady, komerčné areály a športoviská. Cenová ponuka je individuálna; na preskúmanej hlavnej, službovej a kontaktnej stránke sa nezobrazuje samoobslužná kalkulačka. Sídlo: Bratislava. |
+| 82 | GRASS RAIN s.r.o. | Automatické závlahy, trávniky, sadové úpravy | info@grassrain.sk | https://www.grassrain.sk/ | **Bez nájdenej interaktívnej kalkulačky** na preskúmaných oficiálnych stránkach. Návrh závlahy začína obhliadkou a individuálnym projektom. Kontaktný formulár slúži na dopyt; na preskúmaných stránkach sa nenašiel automatický výpočet ceny. Sídlo: Veľké Orvište. |
+| 83 | Amex závlahy | Realizácia a servis automatických závlahových systémov | amexzavlahy@gmail.com | https://amexzavlahy.sk/ | **Bez nájdenej interaktívnej kalkulačky** na preskúmaných oficiálnych stránkach. Realizáciu naceňuje individuálne po zameraní plochy a zistení výdatnosti zdroja vody; web výslovne opisuje individuálnu cenovú kalkuláciu, nie online samoobslužný výpočet. Sídlo: Miloslavov. |
+| 84 | Aquatec VFL s.r.o. | Domové ČOV, plastové nádrže a čistiarne odpadových vôd | info@aquatec.sk | https://www.aquatec.sk/ | **Bez nájdenej interaktívnej kalkulačky** na preskúmaných oficiálnych stránkach. Výrobca domových ČOV a nádrží. Kontakt vyzýva na vypracovanie nezáväznej cenovej ponuky; web má aj e-shop, preto treba odlíšiť produktový nákup od kalkulácie realizácie. Na preskúmanej kontaktnej stránke sa automatický výpočet ceny nenachádza. Sídlo: Dubnica nad Váhom. |
+| 85 | Artini s.r.o. | Rekonštrukcie fasád, omietky, pokládka dlažieb a zatepľovanie | info@artini.sk | https://www.artini.sk/ | **Bez nájdenej interaktívnej kalkulačky** na preskúmaných oficiálnych stránkach. Oficiálny web prezentuje fasády, omietky, dlažby a zateplenie a ponúka získanie cenovej ponuky e-mailom. Na preskúmanej hlavnej stránke sa nenašla samoobslužná kalkulačka. Sídlo: Modra. |
+| 86 | ECOTHERM spol. s r.o. | Zateplenie a obnova fasád, rekonštrukcie bytových domov | ecotherm@ecotherm.sk | https://www.ecotherm.sk/ | **Bez nájdenej interaktívnej kalkulačky** na preskúmaných oficiálnych stránkach. Dlhoročná firma na obnovu bytových domov, zateplenie a sanáciu fasád. Na preskúmanej stránke činností sa nenašla samoobslužná cenová kalkulačka; zákazky sú projektového charakteru. Sídlo: Turzovka. |
+| 87 | OPTIMMUS s.r.o. | Odvetrané fasády, zateplenie, rekonštrukcie a obklady | optimmus16@gmail.com | https://optimmus.sk/ | **Bez nájdenej interaktívnej kalkulačky** na preskúmaných oficiálnych stránkach. Web prezentuje odvetrané fasády a individuálne stavebné riešenia. Na preskúmanej stránke služieb a FAQ navigácii sa nenašla samoobslužná cenová kalkulačka. Sídlo: Bratislava-Rača. |
 ## Nejednoznačné – zatiaľ nezapočítavať medzi potvrdené leady
 
 | Firma | Kategória | E-mail | Web | Dôvod |
@@ -146,12 +154,12 @@
 
 ## Priebežný stav
 
-- Potenciálni klienti s verejným e-mailom a bez nájdenej interaktívnej kalkulačky na kontrolovaných stránkach: **79**
+- Potenciálni klienti s verejným e-mailom a bez nájdenej interaktívnej kalkulačky na kontrolovaných stránkach: **89**
 - Nejednoznačné – nezapočítané: **1**
 - Kandidáti čakajúci na úplný audit: **2**
 - Vyradené po tejto novej kontrole: **1** (EASYTEP – webový AI asistent uvádza odhad ceny; radšej nezapočítavať bez ďalšieho rozlíšenia, či ide o cenový výpočet)
 - Cieľ: **200 potvrdených unikátnych firiem**
-- Zostáva získať: **121 potvrdených firiem**
+- Zostáva získať: **111 potvrdených firiem**
 
 ## Záznam zdrojov a kontroly
 
@@ -256,3 +264,15 @@ Pri každej ďalšej firme doplniť dátum kontroly, presnú URL kontaktnej str�
 - BIG-STAV – zámková dlažba, služby, dopytový formulár, kontakt a FAQ o cenovej ponuke: https://bigstav.sk/obklady-dlazby-a-zamkova/ ; https://bigstav.sk/kontakt/
 - CUMARU – drevené a WPC terasy, fasády, podlahy a žiadosť o cenovú ponuku: https://cumaru.sk/
 - WPC Slovakia – dokončený audit cenníka, montáže, kontaktu a rozsahu pôsobnosti: https://www.wpcslovakia.sk/o-nas ; https://www.wpcslovakia.sk/
+
+
+- Danaqua – projektovanie záhrad a automatické závlahy, kontaktné údaje: https://danaqua.sk/ ; https://danaqua.sk/kontakt/
+- RAINMAN – projekcia, inštalácia, servis závlah a kontakt: https://rainman.sk/ ; https://rainman.sk/nase-sluzby/ ; https://rainman.sk/instalacia/
+- GRASS RAIN – služby závlah a trávnikov, kontakt a individuálny návrh: https://www.grassrain.sk/ ; https://www.grassrain.sk/kontakt/
+- Amex závlahy – realizácia, individuálne nacenenie a kontakt: https://amexzavlahy.sk/
+- Aquatec VFL – domové ČOV, plastové nádrže, nezáväzná cenová ponuka a kontakt: https://www.aquatec.sk/sk/kontakt/ ; https://www.aquatec.sk/
+- Artini – fasády, dlažby, zatepľovanie a kontaktná ponuka: https://www.artini.sk/
+- M. S. STAV – zateplenie, obnova budov, cenová ponuka a kontakt: https://ms-stav.eu/ ; https://ms-stav.eu/kontakt/
+- Mannviess – obnova budov, zateplenie fasád, formulár a kontakt: https://mannviess.sk/kontakt
+- Ecotherm – činnosti obnovy fasád, zateplenia a kontakt: https://www.ecotherm.sk/o-firme/
+- OPTIMMUS – odvetrané fasády, služby a kontaktné údaje: https://optimmus.sk/sluzby/ ; https://optimmus.sk/kontakt/
