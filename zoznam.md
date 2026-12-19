@@ -187,6 +187,12 @@
 | 122 | Charlie Sadrokartón – Karol Kantor | Sadrokartónové priečky, stropy, podkrovia, suché podlahy a maľovanie | sadrokartonar@gmail.com | https://www.sadrokartonar.sk/ | **Priorita B – bez nájdenej samoobslužnej kalkulačky.** Oficiálny web uvádza špecializované sadrokartonárske práce a štandardný kontaktný formulár; automatický výpočet ceny sa nenašiel. Vhodná kalkulačka: typ systému, plocha stropov/priečok/podkrovia, atypické prvky, izolácia, suchá podlaha Rigidur, maľovanie a doprava. Bratislava a západné Slovensko. Kontrola: https://www.sadrokartonar.sk/kontakt/ (služby, identifikácia dodávateľa a verejný e-mail). |
 | 123 | Entity & Company, s.r.o. | Zateplenie budov ETICS, fasádne omietky, obklady a obnova fasád | info@entity-company.com | https://entity-company.com/ | **Priorita C – bez nájdenej samoobslužnej kalkulačky.** Slovenská spoločnosť so sídlom v Košiciach a stavebným portfóliom popri ďalších obchodných a logistických činnostiach. Fasádna stránka ponúka nezáväzný dopyt a individuálnu cenovú ponuku. Vhodná kalkulačka: plocha fasády, počet podlaží, typ a hrúbka izolácie, sokel, ostenia, povrchová úprava, lešenie a stav podkladu; technické výnimky potvrdiť obhliadkou. Košice, obchodné zastúpenie aj v Bratislave. Kontrola: https://entity-company.com/fasady/ (rozsah prác, dopyt, kontakt a e-mail). |
 
+| 124 | VIJA PLUS, s.r.o. | Vŕtanie a čistenie studní, čerpadlá, automatické závlahy a vodoinštalácie | info@vija.sk | https://www.vija.sk/web/ | **Priorita A – bez nájdenej samoobslužnej kalkulačky.** Firma zabezpečuje studne od vrtu po čerpaciu technológiu a záhradné rozvody; pôsobí najmä na západnom Slovensku. Vhodná kalkulačka: typ a predpokladaná hĺbka vrtu (iba orientačne), čistenie/dezinfekcia, šachta, čerpadlo, riadiaca jednotka a rozvody; geologické a technické parametre potvrdiť po obhliadke. Kontakt uvádza aj info@vija.sk. |
+| 125 | Štefan Hudec – GEOVRTY | Vŕtanie studní, hydrogeologický a inžinierskogeologický prieskum, vrty a posudky | geovrty.hudec@gmail.com | https://geovrty.sk/ | **Priorita B – bez nájdenej samoobslužnej kalkulačky.** Web uvádza vŕtanie studní pre rodinné domy, chaty a záhrady, hydrogeologické posudky aj ďalšie geologické práce; cenu je potrebné viazať na miestne podmienky a odborné posúdenie. Vhodný je skôr kalkulačný predvýber/rozpočet: typ vrtu, účel, prístup techniky, požadované podklady a lokalita; konečnú cenu potvrdiť po konzultácii. Belá pri Žiline. |
+| 126 | EkoArt-SK, s.r.o. | Domové a verejné ČOV, žumpy, septiky, plastové nádrže a šachty | ekoart@ekoart.sk | https://ekoart.sk/ | **Priorita B – bez nájdenej samoobslužnej kalkulačky.** Výrobno-obchodná, montážna a servisná spoločnosť s produktmi pre odpadové vody a nádrže. Vhodná kalkulačka: typ zariadenia, počet osôb/kapacita, objem nádrže, miesto osadenia, prístup techniky, výkop, doprava a montáž. Ceny pri špecifických zariadeniach vyžadujú technické potvrdenie; e-mail je zverejnený na oficiálnom webe. Petrovany pri Prešove. |
+| 127 | VLASTNA STUDNA – Martin Kotris | Vŕtanie studní, vsakovacie/trativodové a prieskumné vrty | info@vlastnastudna.sk | https://vlastnastudna.sk/ | **Priorita A – bez nájdenej samoobslužnej kalkulačky.** Špecializovaný realizátor vrtov na Žitnom ostrove; web opisuje postup po obhliadke a technickom vytýčení. Vhodná kalkulačka: účel vrtu, lokalita, prístup techniky, orientačná hĺbka/rozsah, vystrojenie a doplnkové práce; výsledok len ako predbežný odhad, pretože geológia rozhoduje o konečnej cene. Rovinka, pôsobnosť Žitný ostrov a okolie. |
+| 128 | ZAPPA s.r.o. | Betónové žumpy, retenčné a akumulačné nádrže, vodomerné šachty, odlučovače a lapače tukov | zappa@zappa.sk | https://www.zappa.sk/ | **Priorita B – bez nájdenej interaktívnej kalkulačky, ale s rozsiahlym statickým cenníkom.** Web zverejňuje ceny žúmp podľa objemu a prevedenia, ceny vodomerných šácht a doplnkov; objednávkový formulár je iba textový dopyt/objednávka, nepočíta cenu. Vhodná kalkulačka: objem a typ nádrže, prevedenie EKONOMIK/KLASIK/MIDI/MAXI, komory, zaťaženie, úpravy otvorov, doprava podľa km, výkop a osadenie. Borovce pri Piešťanoch, dodávky deklarované po celom Slovensku. |
+
 ## Nejednoznačné – zatiaľ nezapočítavať medzi potvrdené leady
 
 | Firma | Kategória | E-mail | Web | Dôvod |
@@ -200,12 +206,12 @@
 
 ## Priebežný stav
 
-- Potenciálni klienti s verejným e-mailom a bez nájdenej interaktívnej kalkulačky na kontrolovaných stránkach: **123**
+- Potenciálni klienti s verejným e-mailom a bez nájdenej interaktívnej kalkulačky na kontrolovaných stránkach: **128**
 - Nejednoznačné – nezapočítané: **1**
 - Kandidáti čakajúci na úplný audit: **1**
 - Vyradené po tejto novej kontrole: **1** (EASYTEP – webový AI asistent uvádza odhad ceny; radšej nezapočítavať bez ďalšieho rozlíšenia, či ide o cenový výpočet)
 - Cieľ: **200 potvrdených unikátnych firiem**
-- Zostáva získať: **77 potvrdených firiem**
+- Zostáva získať: **72 potvrdených firiem**
 
 ## Záznam zdrojov a kontroly
 
@@ -377,3 +383,11 @@ Doplnenie – audit sadrokartónu a maliarskych prác (19. 12. 2026):
 - Kovács a syn – maliarske a stavebné práce – služby, cenník, kontakt a verejný e-mail: https://maliari-bratislava.sk/
 - Charlie Sadrokartón – služby, kontaktné údaje a verejný e-mail: https://www.sadrokartonar.sk/kontakt/
 - Entity & Company – fasádne práce, ETICS, nezáväzný dopyt a kontakt: https://entity-company.com/fasady/
+
+
+Doplnenie – audit studní a ČOV (19. 12. 2026):
+- VIJA PLUS – služby studní, čerpadiel a závlah; kontaktná stránka a verejné e-maily: https://www.vija.sk/web/
+- Štefan Hudec – GEOVRTY – vŕtanie studní, hydrogeologické a inžinierskogeologické práce; kontaktné údaje: https://geovrty.sk/
+- EkoArt-SK – produkty ČOV, žúmp a nádrží, firemné informácie a verejný e-mail: https://ekoart.sk/o-nas.html
+- VLASTNA STUDNA – opis vŕtania studní a vsakov, kontaktné údaje a verejný e-mail: https://vlastnastudna.sk/
+- ZAPPA – statický cenník žúmp a šácht, objednávkový formulár a verejný e-mail: https://www.zappa.sk/index.php/cennik ; https://www.zappa.sk/index.php/objednavka
