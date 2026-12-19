@@ -148,6 +148,11 @@
 | 92 | HEC – Altánky a strechy | Drevené altánky, prístrešky, strechy a doplnkové exteriérové konštrukcie | projekty@altankyastrechy.sk | https://altankyastrechy.sk/ | **Bez nájdenej samoobslužnej cenovej kalkulačky.** Web vyzýva poslať rozmery, fotografie a opis; FAQ opisuje zameranie a následné vypracovanie ponuky. Formulár iba zbiera dopyt, cenu automaticky nevypočíta. Pôsobnosť: Prešov a okolie. Vhodná kalkulačka: rozmery, typ strechy/krytiny, drevená alebo oceľová konštrukcia, nátery a doprava. |
 | 93 | MBD-STEEL, s.r.o. | Hliníkové a oceľové pergoly, prístrešky, balkóny a plotové systémy | info@mbdsteel.sk | https://www.mbdsteel.sk/ | **Bez nájdenej interaktívnej cenovej kalkulačky** na stránke pergol a prístreškov. Web ponúka individuálny návrh, zameranie a nezáväznú ponuku; kontaktný formulár je dopytový. Sídlo: Topoľčany. Vhodná kalkulačka: typ konštrukcie, rozmery, materiál, strešná výplň, farba a montáž. |
 
+
+| 94 | ZÁHRADY, s.r.o. | Návrhy a realizácie záhrad, závlahové systémy, terasy, údržba zelene | info@zahrady.sk | https://www.zahrady.sk/ | **Priorita A – bez nájdenej samoobslužnej cenovej kalkulačky** na preskúmanej ponuke záhrad, závlah a kontaktnej stránke. Firma robí záhrady na kľúč, projektovanie, montáž závlah a terasy; kontakt uvádza verejný e-mail. Vhodný nástroj: orientačný rozpočet záhrady podľa plochy, trávnika, výsadby, závlahy a terás s jasným označením položiek vyžadujúcich obhliadku. Sídlo: Žilina. |
+| 95 | Sunwood s.r.o. | Zimné záhrady, pergoly, prestrešenia bazénov, prístrešky a hliníkové okná | sales@sunwood.sk; peter.ponya@sunwood.sk | https://www.sunwoodzimnezahrady.sk/ | **Priorita A – bez nájdenej interaktívnej kalkulačky.** Firma zverejňuje statické orientačné ceny zimných záhrad za m² (približne od 1 300 €/m² + DPH podľa prevedenia), ale upozorňuje na vplyv snehovej záťaže, materiálu a zasklenia. Vhodná kalkulačka: plocha, konštrukčný materiál, bočné steny, typ skla a doplnky; výsledok ako orientačné cenové rozpätie, nie záväzná ponuka. Slovenská adresa: Štúrovo. |
+| 96 | Luxusné Pergoly | Pergoly, terasy, prístrešky, zásteny a zimné záhrady | info@luxusnepergoly.sk | https://www.luxusnepergoly.sk/ | **Priorita B – bez nájdenej online kalkulačky** na hlavnej a kontaktnej stránke. Web prezentuje slovenskú výrobu na mieru a vyzýva na dohodnutie zamerania; kontakt obsahuje verejný e-mail a bežný formulár. Vhodná kalkulačka: rozmery, typ pergoly, strešná krytina, bočné tienenie/zasklenie a montáž. |
+
 ## Nejednoznačné – zatiaľ nezapočítavať medzi potvrdené leady
 
 | Firma | Kategória | E-mail | Web | Dôvod |
@@ -161,12 +166,12 @@
 
 ## Priebežný stav
 
-- Potenciálni klienti s verejným e-mailom a bez nájdenej interaktívnej kalkulačky na kontrolovaných stránkach: **93**
+- Potenciálni klienti s verejným e-mailom a bez nájdenej interaktívnej kalkulačky na kontrolovaných stránkach: **96**
 - Nejednoznačné – nezapočítané: **1**
 - Kandidáti čakajúci na úplný audit: **1**
 - Vyradené po tejto novej kontrole: **1** (EASYTEP – webový AI asistent uvádza odhad ceny; radšej nezapočítavať bez ďalšieho rozlíšenia, či ide o cenový výpočet)
 - Cieľ: **200 potvrdených unikátnych firiem**
-- Zostáva získať: **107 potvrdených firiem**
+- Zostáva získať: **104 potvrdených firiem**
 
 ## Záznam zdrojov a kontroly
 
@@ -293,3 +298,7 @@ Pri každej ďalšej firme doplniť dátum kontroly, presnú URL kontaktnej str�
 - Mannviess – obnova budov, zateplenie fasád, formulár a kontakt: https://mannviess.sk/kontakt
 - Ecotherm – činnosti obnovy fasád, zateplenia a kontakt: https://www.ecotherm.sk/o-firme/
 - OPTIMMUS – odvetrané fasády, služby a kontaktné údaje: https://optimmus.sk/sluzby/ ; https://optimmus.sk/kontakt/
+
+- ZÁHRADY, s.r.o. – závlahy, návrhy záhrad, kontaktné údaje a verejný e-mail: https://www.zahrady.sk/referencie/realizacia-zavlah/ ; https://www.zahrady.sk/kontakt/
+- Sunwood s.r.o. – kontakt a verejné e-maily; statické orientačné ceny zimných záhrad: https://www.sunwoodzimnezahrady.sk/kontakt/ ; https://www.sunwoodzimnezahrady.sk/zimna-zahrada-ceny/
+- Luxusné Pergoly – sortiment pergol, terás a prístreškov, kontaktné údaje a verejný e-mail: https://www.luxusnepergoly.sk/ ; https://www.luxusnepergoly.sk/kontakt/
