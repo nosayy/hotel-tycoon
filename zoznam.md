@@ -154,12 +154,12 @@
 
 ## Priebežný stav
 
-- Potenciálni klienti s verejným e-mailom a bez nájdenej interaktívnej kalkulačky na kontrolovaných stránkach: **89**
+- Potenciálni klienti s verejným e-mailom a bez nájdenej interaktívnej kalkulačky na kontrolovaných stránkach: **87**
 - Nejednoznačné – nezapočítané: **1**
-- Kandidáti čakajúci na úplný audit: **2**
+- Kandidáti čakajúci na úplný audit: **1**
 - Vyradené po tejto novej kontrole: **1** (EASYTEP – webový AI asistent uvádza odhad ceny; radšej nezapočítavať bez ďalšieho rozlíšenia, či ide o cenový výpočet)
 - Cieľ: **200 potvrdených unikátnych firiem**
-- Zostáva získať: **111 potvrdených firiem**
+- Zostáva získať: **113 potvrdených firiem**
 
 ## Záznam zdrojov a kontroly
 
