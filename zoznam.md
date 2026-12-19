@@ -254,6 +254,14 @@
 | 183 | RemeselníciBA | Pokládka a čistenie zámkovej dlažby, príprava podkladu a ďalšie remeselné práce | info@remeselniciba.sk | https://remeselniciba.sk/ | **Priorita B – bez nájdenej samoobslužnej kalkulačky.** Stránka uvádza cenu na vyžiadanie a objednávkový formulár s PSČ, druhom služby a možnosťou nahrať fotografie; formulár cenu nevypočítava. Vhodná kalkulačka: plocha, typ dlažby, odstránenie starej vrstvy, výkop, podklad, obrubníky a odvoz odpadu. Bratislava a okolie, na webe uvedené aj vybrané obce v okolí. Kontakt: https://remeselniciba.sk/pokladka-zamkovej-dlazby/ |
 | 184 | Pneufit s.r.o. – Malltex | Výroba a montáž hliníkových pergol, zimných záhrad, vchodových striešok a prístreškov | malltex.sk@gmail.com | https://malltex.sk/ | **Priorita A – bez nájdenej automatickej cenovej kalkulačky.** Dôležité rozlíšenie: web má 3D vizuálny konfigurátor na výber rozmerov, farieb a materiálov, ale zobrazuje vizuálny náhľad, nie výslednú cenu. Cenový formulár zbiera rozmery a technické voľby na následné vypracovanie ponuky. Vhodné rozšírenie: okamžitý orientačný cenový odhad podľa konfigurácie, dopravy a montáže. Výroba na Orave, montáž po celom Slovensku. Kontakt a ponuka: https://malltex.sk/kontakt |
 
+| 185 | Majstri záhrad | Kompletné realizácie záhrad, automatické a kvapkové závlahy, jazierka, altánky, pergoly a trávniky | info@majstrizahrad.sk | https://www.majstrizahrad.sk/ | **Priorita A – bez nájdenej samoobslužnej kalkulačky.** Web ponúka bezplatnú cenovú ponuku cez bežný kontaktný formulár, ktorý nepočíta cenu. Vhodná kalkulačka: plocha pozemku a trávnika, typ trávnika, závlahové zóny, jazierko, výsadby, altánok/pergola a terénne práce. Firma prezentuje kompletné záhrady na kľúč; lokalitu treba potvrdiť pri prvom kontakte. Kontakt: https://www.majstrizahrad.sk/ |
+| 186 | Desire SK s.r.o. – Modern Garden | Návrh a realizácia záhrad, závlahy, trávniky, zámková dlažba, drevené pergoly a prístrešky | fischer@moderngarden.sk; klima@moderngarden.sk | https://moderngarden.sk/ | **Priorita A – bez nájdenej samoobslužnej kalkulačky; má statický jednotkový cenník.** Cenník uvádza orientačné ceny za m² záhrady na kľúč, pokládku dlažby, kosenie a údržbu; upozorňuje, že presná ponuka vznikne po bezplatnej obhliadke. Vhodný kalkulátor: plocha, balík realizácie, závlaha, trávnik, výsadba, dlažba, doprava a odvoz. Malacky a okolie podľa sídla a kontaktných údajov. Cenník: https://moderngarden.sk/cennik.html; kontakt: https://moderngarden.sk/kontakt.php |
+| 187 | Elkar s.r.o. | Návrh a realizácia okrasných záhrad, automatické závlahy Rain Bird, trávniky, terénne úpravy a údržba zelene | elkarslovakia@gmail.com | https://elkar.sk/ | **Priorita A – bez nájdenej samoobslužnej kalkulačky.** Web opisuje obhliadku, zameranie pozemku a individuálny návrh závlahy; cena sa rieši cez konzultáciu, nie automatickým výpočtom. Vhodná kalkulačka: m² trávnika, výsev/koberec, zdroj a tlak vody, počet zón, výsadby, terénne úpravy, drenáž a doprava. Sídlo Nitra, firma deklaruje pôsobenie na území celej SR. Kontakt: https://elkar.sk/ |
+| 188 | ELTE PRO s.r.o. – CreaNatura | Záhradná architektúra, návrhy a realizácie záhrad, závlahy, terasy, pergoly a záhradné osvetlenie | info@creanatura.sk | https://www.creanatura.sk/ | **Priorita A – bez nájdenej samoobslužnej kalkulačky.** Web jasne opisuje postup: obhliadka a analýza, projekt záhrady, následná cenová kalkulácia a realizácia. Cenová kalkulácia sa pripravuje individuálne po schválení projektu; nie je to samoobslužný online výpočet. Vhodný predbežný rozpočtový nástroj: plocha a členitosť pozemku, 2D/3D projekt, závlaha, trávnik, výsadba, osvetlenie a záhradné stavby. Limbach; primárne Bratislavský a Trnavský kraj. Kontakt: https://www.creanatura.sk/ |
+| 189 | Záhrady a závlahy s.r.o. | Krajinná architektúra, projektovanie a realizácia záhrad, sadové úpravy, hydroosev a terénne práce | info@zahradyazavlahy.sk | https://www.zahradyazavlahy.sk/ | **Priorita B – bez nájdenej samoobslužnej kalkulačky.** Web prezentuje ateliér, projekciu a realizačný tím pre rezidenčné záhrady aj rozsiahle developerské projekty; na stránke je kontakt a galéria, nie cenový výpočet. Vhodný predbežný rozpočtový nástroj: typ projektu, plocha, hydroosev/trávnik, terénne úpravy, výruby, výsadby a rozsah projektovej dokumentácie. Bratislava. Kontakt: https://www.zahradyazavlahy.sk/ |
+| 190 | Ing. Imrich Tóth – AJWA Závlahy a záhrady | Návrh, realizácia a údržba závlahových systémov a záhrad | info@zavlahy-zahrady.sk | https://www.zavlahy-zahrady.sk/ | **Priorita A – bez nájdenej samoobslužnej kalkulačky.** Web obsahuje žiadosť o ponuku a kontaktné údaje; zákazník zadáva dopyt, ale stránka mu cenu automaticky nevypočíta. Vhodná kalkulačka: plocha trávnika, počet závlahových zón, zdroj vody, členitosť pozemku, výsadby a servis. Pôsobnosť Senec, Galanta, Trnava, Bratislava a Šaľa. Kontakt: https://www.zavlahy-zahrady.sk/kontakt.html |
+| 191 | TvojTrávnik.sk | Zakladanie trávnikov výsevom a kobercovým trávnikom, automatické závlahy, regenerácia a údržba | info@tvojtravnik.sk | https://www.tvojtravnik.sk/ | **Priorita B – bez nájdenej samoobslužnej kalkulačky; má podrobný dopytový formulár.** Formulár zbiera plochu, druh trávnika, stav pozemku, zdroj vody, nákres a lokalitu, následne firma požiadavku posúdi a pripraví ponuku. Nezobrazuje vypočítanú cenu. Vhodný ďalší krok je premeniť existujúci zber údajov na orientačný cenový odhad, napr. m² trávnika, príprava pôdy, závlaha, dovoz zeminy a doprava. Západné Slovensko. Kontakt: https://www.tvojtravnik.sk/cenova-ponuka/
+
 ## Nejednoznačné – zatiaľ nezapočítavať medzi potvrdené leady
 
 | Firma | Kategória | E-mail | Web | Dôvod |
@@ -267,14 +275,15 @@
 
 ## Priebežný stav
 
-- Potenciálni klienti s verejným e-mailom a bez nájdenej interaktívnej kalkulačky na kontrolovaných stránkach: **184**
+- Potenciálni klienti s verejným e-mailom a bez nájdenej interaktívnej kalkulačky na kontrolovaných stránkach: **191**
 - Nejednoznačné – nezapočítané: **1**
 - Kandidáti čakajúci na úplný audit: **1**
 - Vyradené po predchádzajúcich kontrolách: **1** (EASYTEP – webový AI asistent uvádza odhad ceny; radšej nezapočítavať bez ďalšieho rozlíšenia, či ide o cenový výpočet)
 - Posledná dávka: **30 kandidátov skrínovaných, 20 nových firiem zaradených**; ostatní kandidáti boli duplicity alebo mimo cieľových kategórií.
 - Predchádzajúca dávka: **30 kandidátov skrínovaných, 8 nových firiem zaradených**; ďalší kandidáti boli duplicity, neúplne overiteľné alebo mali iba vizuálny konfigurátor bez cenového výpočtu.
+- Posledná dávka: **30 kandidátov skrínovaných, 7 nových firiem zaradených**; ďalší kandidáti boli duplicity, mali skryté e-maily, neúplne dostupné weby alebo už zobrazovali cenu.
 - Cieľ: **200 potvrdených unikátnych firiem**
-- Zostáva získať: **16 potvrdených firiem**
+- Zostáva získať: **9 potvrdených firiem**
 
 ## Záznam zdrojov a kontroly
 
@@ -549,3 +558,25 @@ Doplnenie – ďalší 30-kandidátový audit: pergoly, studne, závlahy, tepova
 - RAINMAN, GRASS RAIN, PROFI EXTERIÉR, Exterierstav, DuvoTep a MBD-STEEL – už evidované v zozname, duplicity.
 - PRO-ZEMINA – už evidovaná v zozname; duplicita.
 - VIJA PLUS, ArsNelli, Luxusné Pergoly, PolákStav, O&L Vrty, Alumontgarden, ATVIS a Eltemax – už evidované; duplicity.
+
+
+Doplnenie – 30-kandidátový audit: záhrady, závlahy, pergoly, terasy, tepovanie a studne (19. 12. 2026):
+- Majstri záhrad – kompletné realizácie záhrad, závlahy, jazierka a drevostavby; oficiálny web zverejňuje e-mail a bežný formulár na bezplatnú cenovú ponuku: https://www.majstrizahrad.sk/.
+- Modern Garden / Desire SK s.r.o. – oficiálny cenník uvádza statické orientačné jednotkové ceny a vyžaduje obhliadku pre individuálnu ponuku; verejné e-maily a identita firmy na stránke: https://moderngarden.sk/cennik.html ; https://moderngarden.sk/kontakt.php.
+- Elkar s.r.o. – realizácie záhrad, závlah a trávnikov, obhliadka a individuálny návrh; e-mail a sídlo Nitra, pôsobenie deklarované v SR: https://elkar.sk/.
+- CreaNatura / ELTE PRO s.r.o. – proces obhliadka → projekt → individuálna kalkulácia → realizácia; neponúka samoobslužný výpočet, verejný e-mail a firemné údaje: https://www.creanatura.sk/.
+- Záhrady a závlahy s.r.o. – krajinná architektúra, projektovanie a realizácie; verejný e-mail a kontaktné údaje: https://www.zahradyazavlahy.sk/.
+- AJWA – Ing. Imrich Tóth – návrh, realizácia a údržba záhrad a závlah; verejný e-mail, IČO a obsluhované okresy: https://www.zavlahy-zahrady.sk/kontakt.html.
+- TvojTrávnik.sk – detailný dopytový formulár pre trávnik a závlahu vrátane plochy, stavu pozemku a nákresu; firma pripravuje ponuku až po posúdení, neukazuje vypočítanú cenu: https://www.tvojtravnik.sk/cenova-ponuka/.
+
+Ďalší preverení, ale nezaradení:
+- Garden Monster – nezaradené: na stránke kontaktu je IČO 12 345 678, čo vyzerá ako zástupný údaj; bez spoľahlivo potvrdenej firemnej identity nie je vhodné pridávať do obchodného zoznamu: https://gardenmonster.sk/kontakt.
+- Studne 123 – služby sú relevantné a web uvádza, že ponuka vzniká po osobnej konzultácii a obhliadke, ale e-mail je chránený proti robotom a v otvorenom oficiálnom webe nie je verejne čitateľný; nespĺňa podmienku verejne uvedeného e-mailu: https://studne123.sk/.
+- Záhrady Wistéria – výsledok vyhľadávania uvádza služby aj e-mail, ale oficiálny web sa nepodarilo otvoriť a dokončiť audit; nezaradené.
+- Ján Pospiech / Čistenie studní – vyhľadávanie zobrazilo kontakt a e-mail, ale oficiálny web pri otvorení vracal chybu; nezaradené bez úplného auditu.
+- Tepovanie áut Bratislava s.r.o. – vyradené: online objednávka zobrazuje pevné ceny balíkov a doplnkov už pri výbere programu a typu vozidla; to už predstavuje cenový výber, nie iba termínový formulár: https://tepovanieautbratislava.sk/tepovanie-auta-online-objednavka/.
+- TopZávlahy, Stellagarden, GREENOVA, Gardeniero, Danaqua, Amex závlahy, Hunter/ECOREKORD, O&L Vrty, SKcleaning, Exterierstav a PROFI EXTERIÉR – už evidované v zozname; duplicity.
+- Záhradné Pergoly / Gazebo s.r.o. – už evidované v zozname; duplicita.
+- Steel and Wood Construction – už evidovaná v zozname; duplicita.
+- Zemmco, WoodSteel, Rimori a Teptop – už evidované v zozname; duplicity.
+- TvojTrávnik – zaradený napriek dlhému dopytovému formuláru: formulár zhromažďuje technické parametre, ale podľa textu webu sa ponuka pripravuje až po ručnom posúdení a cena sa zákazníkovi automaticky nezobrazuje.
