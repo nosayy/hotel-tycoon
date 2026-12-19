@@ -161,6 +161,10 @@
 | 101 | TopZávlahy | Automatické závlahy, kobercové trávniky, úprava terénu a robotické kosačky | info@topzavlahy.sk | https://www.topzavlahy.sk/ | **Priorita A – bez nájdenej samoobslužnej kalkulačky.** Web vyzýva na nacenenie projektu a uvádza realizácie závlah a trávnikov; zákazníkovi však na kontaktnej stránke nezobrazuje cenu podľa zadaných parametrov. Vhodná kalkulačka: plocha trávnika, typ zavlažovania, počet sekcií, zdroj vody, úprava terénu a pokládka kobercového trávnika. Cabaj-Čápor/Šurany, pôsobnosť západné Slovensko. |
 | 102 | PTC SYSTEM | Hliníkové pergoly, lamelové a termoklimatické pergoly, prístrešky na autá a tienenie | patuc@ptcsystem.sk; p.patuc@ptcsystem.sk | https://www.ptcsystem.sk/ | **Priorita A – bez nájdenej automatickej kalkulačky.** Slovenský výrobca vlastného systému hliníkových profilov. Web má samostatné formuláre cenovej ponuky pre pergoly, prístrešky a slnolamy, ale ide o dopyt na vypracovanie ponuky, nie o zobrazenie vypočítanej ceny. Vhodná kalkulačka: rozmery, model, strešné lamely/krytina, tienenie, osvetlenie, doplnky a montáž. Veľké Zálužie pri Nitre. |
 
+| 103 | DKsteel s.r.o. | Drevené a kovové pergoly, altánky, prístrešky, záhradné domčeky, brány a ploty | dksteelsc@gmail.com | https://dksteel.sk/ | **Priorita A – bez nájdenej samoobslužnej kalkulačky** na preskúmanej ponuke a kontaktnej stránke. Firma vyrába konštrukcie na mieru; na webe uvádza individuálne nacenenie po návšteve, zameraní a špecifikácii. Vhodná kalkulačka: typ konštrukcie, materiál (drevo/kov), rozmery, krytina, povrchová úprava, doplnky a montáž. Zlaté Klasy/Vlky. Kontrola: https://dksteel.sk/drevene-altanky-pergoly-a-pristresky-na-mieru/ ; https://dksteel.sk/kovove-altanky-pergoly-a-pristresky-na-mieru/ ; https://dksteel.sk/kontakt/ |
+| 104 | Linhart Design | Oceľové konštrukcie na mieru, pergoly a prístrešky | info@linhart-design.sk | https://www.linhart-design.sk/ | **Priorita B – bez nájdenej online kalkulačky** na preskúmanej hlavnej stránke a portfóliu. Firma ponúka konzultáciu, návrh, výrobu a montáž atypických oceľových konštrukcií; verejný e-mail je uvedený v sekcii Kontakt. Vhodná kalkulačka: rozmery, typ konštrukcie, profil/materiál, povrchová úprava, krytina a montáž; výsledok len orientačný pre atypické projekty. Rovinka. |
+| 105 | Gazebo s.r.o. – Záhradné Pergoly | Hliníkové a drevené pergoly, prístrešky a zimné záhrady | info@zahradnepergoly.sk | https://zahradnepergoly.sk/ | **Priorita B – bez nájdeného samoobslužného výpočtu ceny** na kontaktnej stránke. Trojkrokový formulár je opísaný ako konzultácia a odovzdanie údajov na následné upresnenie riešenia; zákazníkovi sa cena automaticky nezobrazuje. Vhodná kalkulačka: model pergoly, šírka a hĺbka, materiál, strecha, tienenie/zasklenie a montáž. Pôsobnosť Bratislavský, Trnavský a Nitriansky kraj. |
+
 ## Nejednoznačné – zatiaľ nezapočítavať medzi potvrdené leady
 
 | Firma | Kategória | E-mail | Web | Dôvod |
@@ -174,12 +178,12 @@
 
 ## Priebežný stav
 
-- Potenciálni klienti s verejným e-mailom a bez nájdenej interaktívnej kalkulačky na kontrolovaných stránkach: **102**
+- Potenciálni klienti s verejným e-mailom a bez nájdenej interaktívnej kalkulačky na kontrolovaných stránkach: **105**
 - Nejednoznačné – nezapočítané: **1**
 - Kandidáti čakajúci na úplný audit: **1**
 - Vyradené po tejto novej kontrole: **1** (EASYTEP – webový AI asistent uvádza odhad ceny; radšej nezapočítavať bez ďalšieho rozlíšenia, či ide o cenový výpočet)
 - Cieľ: **200 potvrdených unikátnych firiem**
-- Zostáva získať: **98 potvrdených firiem**
+- Zostáva získať: **95 potvrdených firiem**
 
 ## Záznam zdrojov a kontroly
 
@@ -317,3 +321,7 @@ Pri každej ďalšej firme doplniť dátum kontroly, presnú URL kontaktnej str�
 - ModerneBrany.sk – sortiment pergol, zimných záhrad a prístreškov; kontaktná stránka a verejný e-mail: https://www.modernebrany.sk/kontakt
 - TopZávlahy – služby závlah a trávnikov, oblasť pôsobenia a verejný e-mail: https://www.topzavlahy.sk/kontakt
 - PTC SYSTEM – výrobca hliníkových pergol, formuláre cenových ponúk a verejné e-maily: https://www.ptcsystem.sk/kontakt/
+
+- DKsteel – výroba drevených a kovových pergol, altánkov a prístreškov; kontrola produktových stránok a kontaktu: https://dksteel.sk/drevene-altanky-pergoly-a-pristresky-na-mieru/ ; https://dksteel.sk/kovove-altanky-pergoly-a-pristresky-na-mieru/ ; https://dksteel.sk/kontakt/
+- Linhart Design – oceľové konštrukcie, pergoly a prístrešky na mieru; hlavná stránka, projekty a verejný e-mail: https://www.linhart-design.sk/
+- Gazebo s.r.o. / Záhradné Pergoly – sortiment pergol, prístreškov a zimných záhrad; kontaktný formulár, jeho účel a verejný e-mail: https://zahradnepergoly.sk/kontakt/
