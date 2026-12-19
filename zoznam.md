@@ -193,6 +193,13 @@
 | 127 | VLASTNA STUDNA – Martin Kotris | Vŕtanie studní, vsakovacie/trativodové a prieskumné vrty | info@vlastnastudna.sk | https://vlastnastudna.sk/ | **Priorita A – bez nájdenej samoobslužnej kalkulačky.** Špecializovaný realizátor vrtov na Žitnom ostrove; web opisuje postup po obhliadke a technickom vytýčení. Vhodná kalkulačka: účel vrtu, lokalita, prístup techniky, orientačná hĺbka/rozsah, vystrojenie a doplnkové práce; výsledok len ako predbežný odhad, pretože geológia rozhoduje o konečnej cene. Rovinka, pôsobnosť Žitný ostrov a okolie. |
 | 128 | ZAPPA s.r.o. | Betónové žumpy, retenčné a akumulačné nádrže, vodomerné šachty, odlučovače a lapače tukov | zappa@zappa.sk | https://www.zappa.sk/ | **Priorita B – bez nájdenej interaktívnej kalkulačky, ale s rozsiahlym statickým cenníkom.** Web zverejňuje ceny žúmp podľa objemu a prevedenia, ceny vodomerných šácht a doplnkov; objednávkový formulár je iba textový dopyt/objednávka, nepočíta cenu. Vhodná kalkulačka: objem a typ nádrže, prevedenie EKONOMIK/KLASIK/MIDI/MAXI, komory, zaťaženie, úpravy otvorov, doprava podľa km, výkop a osadenie. Borovce pri Piešťanoch, dodávky deklarované po celom Slovensku. |
 
+| 129 | Bez hmyzu SK s.r.o. | Okenné a dverové siete proti hmyzu, vonkajšie žalúzie, rolety, markízy a pergoly | info@bezhmyzu.sk | https://www.bezhmyzu.sk/ | **Priorita A – bez nájdenej samoobslužnej kalkulačky.** Firma uvádza produktové kategórie a formulár na vyžiadanie ponuky; zákazník zadáva rozmery a opis, ale web mu cenu automaticky nevypočíta. Vhodná kalkulačka: typ výrobku, šírka/výška, materiál a farba, ovládanie, počet kusov, montáž a región. Firma montuje najmä v Bratislavskom a Trnavskom kraji, produkty po dohode zasiela aj inde. Kontakt: https://www.bezhmyzu.sk/kontakt-bez-hmyzu-sk-tieniaca-technika/ |
+| 130 | KLINITO s.r.o. | Pravidelné a jednorazové upratovanie kancelárií, komerčných priestorov, tepovanie a umývanie okien | info@klinito.sk | https://klinito.sk/ | **Priorita B – bez nájdenej samoobslužnej kalkulačky.** Web jasne opisuje, že cenu tvorí výmera a členenie priestorov, frekvencia a rozsah úkonov; zákazník dostáva individuálnu ponuku po dopyte/obhliadke. Vhodná kalkulačka: m², typ priestorov, frekvencia, počet sociálnych zariadení, okná, podlahy, kuchynka a doplnkové služby; zložité objekty potvrdiť obhliadkou. Bratislava a okolie. Kontakt a postup ponuky: https://klinito.sk/upratovanie-kancelarii/ |
+| 131 | MB GLOBAL s. r. o. | Pravidelné a generálne upratovanie kancelárií, obchodných priestorov, ambulancií a škôl | mbglobal@mbglobal.sk | https://www.mbglobal.sk/ | **Priorita B – bez nájdenej samoobslužnej cenovej kalkulačky.** Web má krátky viacstupňový dopytový formulár (typ priestorov, približná rozloha, frekvencia), ale výsledkom je kontakt a obhliadka, nie vypočítaná cena. Vhodná kalkulačka: rozloha, počet miestností/pracovísk, frekvencia, rozsah úkonov, okná, podlahy a doplnkové práce; následne generovať orientačné mesačné rozpätie. Bratislava. Kontakt a postup: https://www.mbglobal.sk/vyberove-konanie/ |
+| 132 | Jaroslav Matejka – QUANDO | Predaj, montáž a servis žalúzií, roliet, sietí proti hmyzu a markíz | matejka@quando.sk | https://www.quando.sk/ | **Priorita A – bez nájdenej samoobslužnej kalkulačky.** Web uvádza sortiment, bezplatné zameranie/konzultáciu a montáž v Bratislave a okolí; cenu rieši individuálne. Vhodná kalkulačka: druh tienenia, rozmery, materiál/farba, ovládanie, počet okien, sieťky a montáž. Bratislava a okolie. Kontakt: https://www.quando.sk/ |
+| 133 | LM žalúzie s.r.o. | Interiérové a exteriérové žalúzie, rolety, screenové rolety, markízy a siete proti hmyzu | info@lm-zaluzie.sk | https://lm-zaluzie.sk/ | **Priorita A – bez nájdenej samoobslužnej kalkulačky.** Firma ponúka bezplatné meranie a cenovú ponuku; na webe sa nenašiel samoobslužný výpočet. Vhodná kalkulačka: typ produktu, rozmery každého okna, materiál/farba, motorické alebo manuálne ovládanie, počet kusov a montáž. Preseľany, dodávka a montáž podľa dohody. Kontakt: https://lm-zaluzie.sk/kontakt |
+| 134 | JM Žalúzie – Ján Merčák | Predaj, montáž a servis žalúzií, roliet a sietí proti hmyzu | jm.zaluzie@icloud.com | https://jmzaluzie.sk/ | **Priorita B – bez nájdenej samoobslužnej kalkulačky.** Menší regionálny dodávateľ s viac než 20-ročnou deklarovanou praxou; web uvádza zameranie, montáž a servis, nie automatický výpočet ceny. Vhodná kalkulačka: typ žalúzie/rolety/siete, šírka a výška, počet okien, ovládanie, farba a montáž. Pôsobnosť na východnom Slovensku – okresy Gelnica, Kežmarok, Košice, Levoča, Poprad, Prešov a Spišská Nová Ves. Kontakt: https://jmzaluzie.sk/ |
+
 ## Nejednoznačné – zatiaľ nezapočítavať medzi potvrdené leady
 
 | Firma | Kategória | E-mail | Web | Dôvod |
@@ -206,12 +213,12 @@
 
 ## Priebežný stav
 
-- Potenciálni klienti s verejným e-mailom a bez nájdenej interaktívnej kalkulačky na kontrolovaných stránkach: **128**
+- Potenciálni klienti s verejným e-mailom a bez nájdenej interaktívnej kalkulačky na kontrolovaných stránkach: **134**
 - Nejednoznačné – nezapočítané: **1**
 - Kandidáti čakajúci na úplný audit: **1**
 - Vyradené po tejto novej kontrole: **1** (EASYTEP – webový AI asistent uvádza odhad ceny; radšej nezapočítavať bez ďalšieho rozlíšenia, či ide o cenový výpočet)
 - Cieľ: **200 potvrdených unikátnych firiem**
-- Zostáva získať: **72 potvrdených firiem**
+- Zostáva získať: **66 potvrdených firiem**
 
 ## Záznam zdrojov a kontroly
 
@@ -391,3 +398,12 @@ Doplnenie – audit studní a ČOV (19. 12. 2026):
 - EkoArt-SK – produkty ČOV, žúmp a nádrží, firemné informácie a verejný e-mail: https://ekoart.sk/o-nas.html
 - VLASTNA STUDNA – opis vŕtania studní a vsakov, kontaktné údaje a verejný e-mail: https://vlastnastudna.sk/
 - ZAPPA – statický cenník žúmp a šácht, objednávkový formulár a verejný e-mail: https://www.zappa.sk/index.php/cennik ; https://www.zappa.sk/index.php/objednavka
+
+
+Doplnenie – väčšia dávka auditu tienenia a upratovania (19. 12. 2026):
+- Bez hmyzu SK – sortiment sietí, žalúzií, roliet a markíz; kontaktná stránka a verejný e-mail: https://www.bezhmyzu.sk/kontakt-bez-hmyzu-sk-tieniaca-technika/
+- KLINITO – upratovanie kancelárií, postup tvorby ceny, dopyt a verejný e-mail: https://klinito.sk/upratovanie-kancelarii/
+- MB GLOBAL – upratovanie komerčných priestorov, dopytový formulár a verejný e-mail: https://www.mbglobal.sk/vyberove-konanie/
+- QUANDO – sortiment žalúzií, roliet a sietí, zameranie/montáž a verejný e-mail: https://www.quando.sk/
+- LM žalúzie – sortiment, bezplatné meranie, kontakt a verejný e-mail: https://lm-zaluzie.sk/kontakt
+- JM Žalúzie – služby, regióny montáže, kontaktné údaje a verejný e-mail: https://jmzaluzie.sk/
