@@ -176,6 +176,10 @@
 | 113 | Gardeniero s.r.o. | Návrhy a realizácie záhrad, automatické závlahy, trávniky, výsadby a údržba | info@gardeniero.sk | https://gardeniero.sk/ | **Priorita A – bez nájdenej samoobslužnej kalkulačky.** Web opisuje projektovanie a realizáciu závlah, trávnikov a sadových úprav; pri cene vyzýva na priamy kontakt. Vhodná kalkulačka: plocha trávnika, výsev alebo koberec, zavlažovaná plocha, záhony, počet zón, zdroj vody, osvetlenie a terénne úpravy. Poznámka: web uvádza pôsobnosť Prešov a okolie, v kontaktných údajoch sa zobrazuje Bratislava; pred oslovením odporúčam potvrdiť aktuálnu prevádzkovú adresu. |
 | 114 | Zahradníci.sk – realizácie záhrad | Projektovanie, realizácie a údržba záhrad, automatické závlahy, trávniky a výsadby | realizacie@zahradnici.sk | https://www.zahradnici.sk/ | **Priorita B – bez nájdenej kalkulačky realizácie záhrady alebo závlahy.** Web má e-shop s pevnými cenami rastlín a produktov, čo nie je zákazková kalkulačka realizácie. Samostatný kontakt uvádza tím „Realizácie záhrad“ a e-mail pre projekty. Vhodná kalkulačka: plocha a typ trávnika, počet a druh rastlín, závlaha, osvetlenie, príprava pôdy, doprava a montáž. Oščadnica, okres Čadca. |
 
+| 115 | Hunter, spol. s r. o. | Automatické závlahové systémy Hunter, projekty, realizácia a servis | hunter@hunter.sk | https://hunter.sk/ | **Priorita A – bez nájdenej samoobslužnej kalkulačky.** Samostatná realizačná spoločnosť (nie výrobca značky Hunter); web uvádza individuálne projektovanie a nacenenie podľa rozsahu, materiálu a podkladov. Bez samoobslužnej kalkulačky. Vhodná kalkulačka: plocha trávnika, záhony, počet zón, zdroj vody, typ postrekovačov, riadiaca jednotka a servis. |
+| 116 | Lumigarden – Lukáš Iglarčík | Návrhy a realizácie záhrad, automatické závlahy, strešné terasy a verejná zeleň | zavlahy@lumigarden.sk | https://www.zavlahahunter.sk/ | **Priorita A – bez nájdenej samoobslužnej kalkulačky.** Web uvádza zákazkové záhradné realizácie od malých záhrad po veľké plochy a strešné terasy; cenu rieši individuálne, bez nájdenej zákazníckej kalkulačky. Vhodná kalkulačka: plocha a členitosť pozemku, trávnik, záhony, počet závlahových zón, typ systému, zdroj vody a doplnkové práce. |
+| 117 | Exterio Pro | Zámková dlažba, obrubníky, betónovanie, výkopy, terénne úpravy, gabióny a ploty | info@exteriopro.sk | https://exteriopro.sk/ | **Priorita B – bez nájdenej samoobslužnej kalkulačky.** Malšia realizačná firma zameraná na Bratislavu a okolie, prijíma projekty aj mimo regiónu. Web sľubuje cenovú ponuku do 24 hodín po bezplatnej obhliadke; nejde o kalkulačku. Vhodná orientačná kalkulačka: plocha dlažby, typ povrchu, obrubníky, výkopy, svahovitosť, drenáž, gabióny a doprava; náročné terény potvrdiť obhliadkou. |
+
 ## Nejednoznačné – zatiaľ nezapočítavať medzi potvrdené leady
 
 | Firma | Kategória | E-mail | Web | Dôvod |
@@ -189,12 +193,12 @@
 
 ## Priebežný stav
 
-- Potenciálni klienti s verejným e-mailom a bez nájdenej interaktívnej kalkulačky na kontrolovaných stránkach: **114**
+- Potenciálni klienti s verejným e-mailom a bez nájdenej interaktívnej kalkulačky na kontrolovaných stránkach: **117**
 - Nejednoznačné – nezapočítané: **1**
 - Kandidáti čakajúci na úplný audit: **1**
 - Vyradené po tejto novej kontrole: **1** (EASYTEP – webový AI asistent uvádza odhad ceny; radšej nezapočítavať bez ďalšieho rozlíšenia, či ide o cenový výpočet)
 - Cieľ: **200 potvrdených unikátnych firiem**
-- Zostáva získať: **86 potvrdených firiem**
+- Zostáva získať: **83 potvrdených firiem**
 
 ## Záznam zdrojov a kontroly
 
@@ -351,3 +355,9 @@ Doplnenie – audit dlažby a záhradných realizácií:
 - PolákStav – hlavná stránka, realizácie spevnených plôch, FAQ o orientačnej cene pokládky dlažby a kontakt na cenové ponuky: https://www.polakstav.sk/ ; https://www.polakstav.sk/kontakt/
 - Gardeniero – služby záhrad, trávnikov, automatických závlah a verejný e-mail: https://gardeniero.sk/
 - Zahradníci.sk – automatické závlahy, projekty a realizácie záhrad; kontaktný tím pre realizácie a verejný e-mail: https://www.zahradnici.sk/index.php?information_id=22&route=information/information ; https://www.zahradnici.sk/index.php?route=information/contact
+
+
+Doplnenie – audit závlah a spevnených plôch:
+- Hunter, spol. s r. o. – realizácia, projektovanie, FAQ o tvorbe ceny a kontaktný e-mail: https://hunter.sk/realizacia-zavlah/ ; https://hunter.sk/kontakt/
+- Lumigarden – služby záhrad a závlah, identifikačné a kontaktné údaje na webe: https://www.zavlahahunter.sk/ ; https://www.zavlahahunter.sk/kontakt/
+- Exterio Pro – zoznam realizovaných služieb, postup cenovej ponuky, FAQ a e-mail: https://exteriopro.sk/
