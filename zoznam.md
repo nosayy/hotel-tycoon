@@ -172,6 +172,10 @@
 | 110 | Steel and Wood Construction | Drevené a WPC terasy, pergoly, altánky, prístrešky, fasády a ploty | marko.minarovic@gmail.com | https://www.swconstruction.sk/ | **Priorita A – bez nájdenej online kalkulačky** na preskúmanej prezentácii služieb a kontaktu. Firma navrhuje, vyrába a montuje exteriérové riešenia na mieru; proces zahŕňa obhliadku, konzultáciu a následnú cenovú ponuku. Vhodná kalkulačka: typ projektu, materiál drevo/oceľ/WPC, rozmery, povrchová úprava, krytina, doplnky a montáž. Bratislavský kraj. |
 | 111 | RIA MONT s. r. o. – Terasa Snov | Montáž drevených, WPC, kompozitných a ďalších typov terás | info@terasa-snov.sk | https://www.terasa-snov.sk/ | **Priorita A – bez nájdenej samoobslužnej kalkulačky.** Web má rozsiahlu ponuku typov terás a samostatnú službu montáže WPC; zákazníkom ponúka bezplatnú obhliadku a nezáväznú cenovú ponuku, nie automatický výpočet. Vhodná kalkulačka: typ terasy, plocha, materiál, výška, podklad, schody, zábradlie, zastrešenie a montáž. Západné Slovensko. |
 
+| 112 | PolákStav s. r. o. | Zámková dlažba, chodníky, parkoviská, zemné a výkopové práce, kanalizácie a ploty | robertpolak@polakstav.sk | https://www.polakstav.sk/ | **Priorita A – bez nájdenej samoobslužnej kalkulačky.** Web uvádza bezplatnú obhliadku a cenovú ponuku; FAQ uvádza orientačnú cenu pokládky zámkovej dlažby od 30 €/m², ale cena závisí od plochy, typu dlažby a terénu. Vhodná kalkulačka: plocha, druh dlažby, hrúbka podkladových vrstiev, obrubníky, výkopy, odvoz zeminy a doprava; zložité zákazky označiť na obhliadku. Holíč, realizácie po Slovensku. Kontrola: https://www.polakstav.sk/ ; https://www.polakstav.sk/kontakt/ |
+| 113 | Gardeniero s.r.o. | Návrhy a realizácie záhrad, automatické závlahy, trávniky, výsadby a údržba | info@gardeniero.sk | https://gardeniero.sk/ | **Priorita A – bez nájdenej samoobslužnej kalkulačky.** Web opisuje projektovanie a realizáciu závlah, trávnikov a sadových úprav; pri cene vyzýva na priamy kontakt. Vhodná kalkulačka: plocha trávnika, výsev alebo koberec, zavlažovaná plocha, záhony, počet zón, zdroj vody, osvetlenie a terénne úpravy. Poznámka: web uvádza pôsobnosť Prešov a okolie, v kontaktných údajoch sa zobrazuje Bratislava; pred oslovením odporúčam potvrdiť aktuálnu prevádzkovú adresu. |
+| 114 | Zahradníci.sk – realizácie záhrad | Projektovanie, realizácie a údržba záhrad, automatické závlahy, trávniky a výsadby | realizacie@zahradnici.sk | https://www.zahradnici.sk/ | **Priorita B – bez nájdenej kalkulačky realizácie záhrady alebo závlahy.** Web má e-shop s pevnými cenami rastlín a produktov, čo nie je zákazková kalkulačka realizácie. Samostatný kontakt uvádza tím „Realizácie záhrad“ a e-mail pre projekty. Vhodná kalkulačka: plocha a typ trávnika, počet a druh rastlín, závlaha, osvetlenie, príprava pôdy, doprava a montáž. Oščadnica, okres Čadca. |
+
 ## Nejednoznačné – zatiaľ nezapočítavať medzi potvrdené leady
 
 | Firma | Kategória | E-mail | Web | Dôvod |
@@ -185,12 +189,12 @@
 
 ## Priebežný stav
 
-- Potenciálni klienti s verejným e-mailom a bez nájdenej interaktívnej kalkulačky na kontrolovaných stránkach: **111**
+- Potenciálni klienti s verejným e-mailom a bez nájdenej interaktívnej kalkulačky na kontrolovaných stránkach: **114**
 - Nejednoznačné – nezapočítané: **1**
 - Kandidáti čakajúci na úplný audit: **1**
 - Vyradené po tejto novej kontrole: **1** (EASYTEP – webový AI asistent uvádza odhad ceny; radšej nezapočítavať bez ďalšieho rozlíšenia, či ide o cenový výpočet)
 - Cieľ: **200 potvrdených unikátnych firiem**
-- Zostáva získať: **89 potvrdených firiem**
+- Zostáva získať: **86 potvrdených firiem**
 
 ## Záznam zdrojov a kontroly
 
@@ -341,3 +345,9 @@ Doplnenie – ďalší audit slovenských firiem:
 - DUS WOOD – realizácie a renovácie terás, prístrešky a kontakt: https://prirodneterasy.sk/
 - Steel and Wood Construction – portfólio terás, pergol a exteriérových konštrukcií; proces ponuky a kontakt: https://www.swconstruction.sk/
 - RIA MONT / Terasa Snov – ponuka typov terás, montáž WPC, bezplatná obhliadka a kontaktné údaje: https://www.terasa-snov.sk/montaz-wpc-terasy/
+
+
+Doplnenie – audit dlažby a záhradných realizácií:
+- PolákStav – hlavná stránka, realizácie spevnených plôch, FAQ o orientačnej cene pokládky dlažby a kontakt na cenové ponuky: https://www.polakstav.sk/ ; https://www.polakstav.sk/kontakt/
+- Gardeniero – služby záhrad, trávnikov, automatických závlah a verejný e-mail: https://gardeniero.sk/
+- Zahradníci.sk – automatické závlahy, projekty a realizácie záhrad; kontaktný tím pre realizácie a verejný e-mail: https://www.zahradnici.sk/index.php?information_id=22&route=information/information ; https://www.zahradnici.sk/index.php?route=information/contact
