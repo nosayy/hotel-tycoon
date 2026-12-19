@@ -153,6 +153,14 @@
 | 95 | Sunwood s.r.o. | Zimné záhrady, pergoly, prestrešenia bazénov, prístrešky a hliníkové okná | sales@sunwood.sk; peter.ponya@sunwood.sk | https://www.sunwoodzimnezahrady.sk/ | **Priorita A – bez nájdenej interaktívnej kalkulačky.** Firma zverejňuje statické orientačné ceny zimných záhrad za m² (približne od 1 300 €/m² + DPH podľa prevedenia), ale upozorňuje na vplyv snehovej záťaže, materiálu a zasklenia. Vhodná kalkulačka: plocha, konštrukčný materiál, bočné steny, typ skla a doplnky; výsledok ako orientačné cenové rozpätie, nie záväzná ponuka. Slovenská adresa: Štúrovo. |
 | 96 | Luxusné Pergoly | Pergoly, terasy, prístrešky, zásteny a zimné záhrady | info@luxusnepergoly.sk | https://www.luxusnepergoly.sk/ | **Priorita B – bez nájdenej online kalkulačky** na hlavnej a kontaktnej stránke. Web prezentuje slovenskú výrobu na mieru a vyzýva na dohodnutie zamerania; kontakt obsahuje verejný e-mail a bežný formulár. Vhodná kalkulačka: rozmery, typ pergoly, strešná krytina, bočné tienenie/zasklenie a montáž. |
 
+
+| 97 | Pre záhradu s.r.o. | Automatické závlahy, návrhy a realizácie záhrad, údržba zelene | m.blahovahincova@modaco.sk | https://www.prezahradu.sk/ | **Priorita A – bez nájdenej samoobslužnej cenovej kalkulačky** na preskúmanej ponuke a kontaktnej stránke. Firma má samostatnú obchodnú kontaktnú osobu pre ponuky a realizuje závlahy aj záhrady. Vhodný nástroj: predbežná kalkulácia závlahy podľa plochy, členenia pozemku, zdroja vody a počtu zón; pri záhradách oddelený orientačný rozpočet podľa prvkov. Bratislava. |
+| 98 | GREENOVA | Závlahové systémy, čerpacia technika, návrhy a 3D vizualizácie záhrad | info@greenova.sk; obchod@greenova.sk | https://www.greenova.sk/ | **Priorita A – bez nájdenej automatickej kalkulačky.** Kontaktná stránka ponúka nezáväznú cenovú ponuku cez formulár, nie okamžitý výpočet ceny. Zaujímavá je kombinácia realizácie závlah a projekcie záhrad. Vhodná kalkulačka: počet zón, typ postrekovačov, plocha, zdroj vody a riadiaca jednotka; samostatne rozpočet záhrady. Šaľa. |
+| 99 | A & V DREVOMONT, s.r.o. | Drevené pergoly, altánky, prístrešky, terasy a záhradné domčeky | info@avdrevomont.sk | https://www.avdrevomont.sk/ | **Priorita A – bez nájdenej interaktívnej kalkulačky.** Oficiálny web prezentuje zákazkovú výrobu od návrhu po realizáciu a štandardný formulár nezáväznej cenovej ponuky. Vhodná kalkulačka: typ stavby, šírka, hĺbka, výška, KVH materiál, povrchová úprava, krytina a montáž. Horné Srnie. |
+| 100 | ModerneBrany.sk | Kovové brány, ploty, pergoly, zimné záhrady a prístrešky | info@modernebrany.sk | https://www.modernebrany.sk/ | **Priorita A – bez nájdenej online kalkulačky** na hlavnej, produktovej a kontaktnej stránke. Firma vyrába konštrukcie na mieru; kontakt uvádza bežný formulár a verejný e-mail. Vhodná kalkulačka: rozmery, typ konštrukcie, výplň, povrchová úprava, pohon a montáž; najmä pre brány a pergoly. Ľubotín. |
+| 101 | TopZávlahy | Automatické závlahy, kobercové trávniky, úprava terénu a robotické kosačky | info@topzavlahy.sk | https://www.topzavlahy.sk/ | **Priorita A – bez nájdenej samoobslužnej kalkulačky.** Web vyzýva na nacenenie projektu a uvádza realizácie závlah a trávnikov; zákazníkovi však na kontaktnej stránke nezobrazuje cenu podľa zadaných parametrov. Vhodná kalkulačka: plocha trávnika, typ zavlažovania, počet sekcií, zdroj vody, úprava terénu a pokládka kobercového trávnika. Cabaj-Čápor/Šurany, pôsobnosť západné Slovensko. |
+| 102 | PTC SYSTEM | Hliníkové pergoly, lamelové a termoklimatické pergoly, prístrešky na autá a tienenie | patuc@ptcsystem.sk; p.patuc@ptcsystem.sk | https://www.ptcsystem.sk/ | **Priorita A – bez nájdenej automatickej kalkulačky.** Slovenský výrobca vlastného systému hliníkových profilov. Web má samostatné formuláre cenovej ponuky pre pergoly, prístrešky a slnolamy, ale ide o dopyt na vypracovanie ponuky, nie o zobrazenie vypočítanej ceny. Vhodná kalkulačka: rozmery, model, strešné lamely/krytina, tienenie, osvetlenie, doplnky a montáž. Veľké Zálužie pri Nitre. |
+
 ## Nejednoznačné – zatiaľ nezapočítavať medzi potvrdené leady
 
 | Firma | Kategória | E-mail | Web | Dôvod |
@@ -166,12 +174,12 @@
 
 ## Priebežný stav
 
-- Potenciálni klienti s verejným e-mailom a bez nájdenej interaktívnej kalkulačky na kontrolovaných stránkach: **96**
+- Potenciálni klienti s verejným e-mailom a bez nájdenej interaktívnej kalkulačky na kontrolovaných stránkach: **102**
 - Nejednoznačné – nezapočítané: **1**
 - Kandidáti čakajúci na úplný audit: **1**
 - Vyradené po tejto novej kontrole: **1** (EASYTEP – webový AI asistent uvádza odhad ceny; radšej nezapočítavať bez ďalšieho rozlíšenia, či ide o cenový výpočet)
 - Cieľ: **200 potvrdených unikátnych firiem**
-- Zostáva získať: **104 potvrdených firiem**
+- Zostáva získať: **98 potvrdených firiem**
 
 ## Záznam zdrojov a kontroly
 
@@ -302,3 +310,10 @@ Pri každej ďalšej firme doplniť dátum kontroly, presnú URL kontaktnej str�
 - ZÁHRADY, s.r.o. – závlahy, návrhy záhrad, kontaktné údaje a verejný e-mail: https://www.zahrady.sk/referencie/realizacia-zavlah/ ; https://www.zahrady.sk/kontakt/
 - Sunwood s.r.o. – kontakt a verejné e-maily; statické orientačné ceny zimných záhrad: https://www.sunwoodzimnezahrady.sk/kontakt/ ; https://www.sunwoodzimnezahrady.sk/zimna-zahrada-ceny/
 - Luxusné Pergoly – sortiment pergol, terás a prístreškov, kontaktné údaje a verejný e-mail: https://www.luxusnepergoly.sk/ ; https://www.luxusnepergoly.sk/kontakt/
+
+- Pre záhradu s.r.o. – kontakty, obchodná činnosť a služby závlah/záhrad: https://www.prezahradu.sk/kontakt
+- GREENOVA – kontakty pre závlahy, čerpaciu techniku a projekciu záhrad; formulár nezáväznej ponuky: https://www.greenova.sk/kontakt/
+- A & V DREVOMONT – výroba pergol, altánkov, prístreškov a terás; verejný e-mail a kontakt: https://www.avdrevomont.sk/
+- ModerneBrany.sk – sortiment pergol, zimných záhrad a prístreškov; kontaktná stránka a verejný e-mail: https://www.modernebrany.sk/kontakt
+- TopZávlahy – služby závlah a trávnikov, oblasť pôsobenia a verejný e-mail: https://www.topzavlahy.sk/kontakt
+- PTC SYSTEM – výrobca hliníkových pergol, formuláre cenových ponúk a verejné e-maily: https://www.ptcsystem.sk/kontakt/
