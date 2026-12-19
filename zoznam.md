@@ -141,6 +141,13 @@
 | 85 | Artini s.r.o. | Rekonštrukcie fasád, omietky, pokládka dlažieb a zatepľovanie | info@artini.sk | https://www.artini.sk/ | **Bez nájdenej interaktívnej kalkulačky** na preskúmaných oficiálnych stránkach. Oficiálny web prezentuje fasády, omietky, dlažby a zateplenie a ponúka získanie cenovej ponuky e-mailom. Na preskúmanej hlavnej stránke sa nenašla samoobslužná kalkulačka. Sídlo: Modra. |
 | 86 | ECOTHERM spol. s r.o. | Zateplenie a obnova fasád, rekonštrukcie bytových domov | ecotherm@ecotherm.sk | https://www.ecotherm.sk/ | **Bez nájdenej interaktívnej kalkulačky** na preskúmaných oficiálnych stránkach. Dlhoročná firma na obnovu bytových domov, zateplenie a sanáciu fasád. Na preskúmanej stránke činností sa nenašla samoobslužná cenová kalkulačka; zákazky sú projektového charakteru. Sídlo: Turzovka. |
 | 87 | OPTIMMUS s.r.o. | Odvetrané fasády, zateplenie, rekonštrukcie a obklady | optimmus16@gmail.com | https://optimmus.sk/ | **Bez nájdenej interaktívnej kalkulačky** na preskúmaných oficiálnych stránkach. Web prezentuje odvetrané fasády a individuálne stavebné riešenia. Na preskúmanej stránke služieb a FAQ navigácii sa nenašla samoobslužná cenová kalkulačka. Sídlo: Bratislava-Rača. |
+| 88 | Zastrešenia Vondra – Ján Vondra | Pergoly, zimné záhrady, zasklenie terás a bazénové zastrešenia | info@zastresenia-vondra.sk | https://www.zastresenia-vondra.sk/ | **Bez nájdenej interaktívnej cenovej kalkulačky** na hlavnej stránke a v kontaktnej časti. Ide o zákazkovú výrobu a montáž konštrukcií z dreva, hliníka, nerezu a ocele; kontakt obsahuje bežný formulár, nie automatický výpočet ceny. Adresa: Svinná. Vhodná kalkulačka: typ konštrukcie, rozmery, materiál, výplň a montáž. | 
+| 89 | KVL-Mont | Zámková dlažba, oplotenie, zatepľovanie fasád a interiérové prerábky | stavby@kvl-mont.sk | https://kvl-mont.sk/ | **Bez nájdenej interaktívnej kalkulačky** na hlavnej stránke a v ponuke služieb. Web prezentuje realizácie dlažieb, plotov a fasád; kontakt je štandardný, e-mail je uvedený v hlavičke webu (na spodnej časti je adresa chránená proti robotom). Vhodná kalkulačka: plocha dlažby, obrubníky, výkop, podkladové vrstvy a odvoz zeminy. |
+| 90 | NS-PRO s.r.o. | Bioklimatické pergoly, zimné záhrady, zasklenie terás a screenové rolety | info@ns-pro.sk | https://ns-pro.sk/ | **Bez nájdeného samoobslužného výpočtu ceny.** Kontaktná stránka ponúka rozsiahly formulár na výber produktu a zadanie približných rozmerov, ale cenu automaticky nezobrazuje; ide o dopyt na individuálnu ponuku. Sídlo: Vrádište. Vhodná kalkulačka: rozmery, typ strechy, zasklenie, tienenie a doplnky. |
+| 91 | Alumont Garden | Hliníkové pergoly, bioklimatické pergoly, prístrešky a zasklenie terás | info@alumontgarden.sk; jaros@alumontgarden.sk | https://www.alumontgarden.sk/ | **Bez nájdenej interaktívnej kalkulačky** na preskúmanej stránke spoločnosti a produktovej navigácii. Firma uvádza individuálne riešenia na mieru a cenovú ponuku; kontaktná časť zverejňuje dva e-maily. Vhodná kalkulačka: rozmery pergoly, typ strechy, bočné zasklenie, LED a montáž. |
+| 92 | HEC – Altánky a strechy | Drevené altánky, prístrešky, strechy a doplnkové exteriérové konštrukcie | projekty@altankyastrechy.sk | https://altankyastrechy.sk/ | **Bez nájdenej samoobslužnej cenovej kalkulačky.** Web vyzýva poslať rozmery, fotografie a opis; FAQ opisuje zameranie a následné vypracovanie ponuky. Formulár iba zbiera dopyt, cenu automaticky nevypočíta. Pôsobnosť: Prešov a okolie. Vhodná kalkulačka: rozmery, typ strechy/krytiny, drevená alebo oceľová konštrukcia, nátery a doprava. |
+| 93 | MBD-STEEL, s.r.o. | Hliníkové a oceľové pergoly, prístrešky, balkóny a plotové systémy | info@mbdsteel.sk | https://www.mbdsteel.sk/ | **Bez nájdenej interaktívnej cenovej kalkulačky** na stránke pergol a prístreškov. Web ponúka individuálny návrh, zameranie a nezáväznú ponuku; kontaktný formulár je dopytový. Sídlo: Topoľčany. Vhodná kalkulačka: typ konštrukcie, rozmery, materiál, strešná výplň, farba a montáž. |
+
 ## Nejednoznačné – zatiaľ nezapočítavať medzi potvrdené leady
 
 | Firma | Kategória | E-mail | Web | Dôvod |
@@ -154,14 +161,24 @@
 
 ## Priebežný stav
 
-- Potenciálni klienti s verejným e-mailom a bez nájdenej interaktívnej kalkulačky na kontrolovaných stránkach: **87**
+- Potenciálni klienti s verejným e-mailom a bez nájdenej interaktívnej kalkulačky na kontrolovaných stránkach: **93**
 - Nejednoznačné – nezapočítané: **1**
 - Kandidáti čakajúci na úplný audit: **1**
 - Vyradené po tejto novej kontrole: **1** (EASYTEP – webový AI asistent uvádza odhad ceny; radšej nezapočítavať bez ďalšieho rozlíšenia, či ide o cenový výpočet)
 - Cieľ: **200 potvrdených unikátnych firiem**
-- Zostáva získať: **113 potvrdených firiem**
+- Zostáva získať: **107 potvrdených firiem**
 
 ## Záznam zdrojov a kontroly
+
+Doplnenie 19. 12. 2026:
+- Zastrešenia Vondra – sortiment pergol, zimných záhrad a bazénových zastrešení; kontakt a verejný e-mail: https://www.zastresenia-vondra.sk/ (hlavná stránka a kontakt).
+- KVL-Mont – pokládka dlažby, oplotenie, zateplenie fasád a verejný e-mail v hlavičke: https://kvl-mont.sk/ (hlavná stránka a ponuka).
+- NS-PRO – produkty, kontaktný formulár na cenovú ponuku a verejný e-mail: https://ns-pro.sk/kontaktnyformular/
+- Alumont Garden – pergoly, prístrešky, individuálna ponuka a verejné e-maily: https://www.alumontgarden.sk/spolocnost/
+- HEC – altánky a strechy, proces zamerania a ponuky, verejný e-mail: https://altankyastrechy.sk/
+- MBD-STEEL – pergoly a prístrešky na mieru, dopytový formulár a verejný e-mail: https://www.mbdsteel.sk/pergoly-a-pristresky/
+
+
 
 Dátum tejto dávky: **19. 12. 2026**
 
