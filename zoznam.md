@@ -200,6 +200,13 @@
 | 133 | LM žalúzie s.r.o. | Interiérové a exteriérové žalúzie, rolety, screenové rolety, markízy a siete proti hmyzu | info@lm-zaluzie.sk | https://lm-zaluzie.sk/ | **Priorita A – bez nájdenej samoobslužnej kalkulačky.** Firma ponúka bezplatné meranie a cenovú ponuku; na webe sa nenašiel samoobslužný výpočet. Vhodná kalkulačka: typ produktu, rozmery každého okna, materiál/farba, motorické alebo manuálne ovládanie, počet kusov a montáž. Preseľany, dodávka a montáž podľa dohody. Kontakt: https://lm-zaluzie.sk/kontakt |
 | 134 | JM Žalúzie – Ján Merčák | Predaj, montáž a servis žalúzií, roliet a sietí proti hmyzu | jm.zaluzie@icloud.com | https://jmzaluzie.sk/ | **Priorita B – bez nájdenej samoobslužnej kalkulačky.** Menší regionálny dodávateľ s viac než 20-ročnou deklarovanou praxou; web uvádza zameranie, montáž a servis, nie automatický výpočet ceny. Vhodná kalkulačka: typ žalúzie/rolety/siete, šírka a výška, počet okien, ovládanie, farba a montáž. Pôsobnosť na východnom Slovensku – okresy Gelnica, Kežmarok, Košice, Levoča, Poprad, Prešov a Spišská Nová Ves. Kontakt: https://jmzaluzie.sk/ |
 
+| 135 | STELLA GARDEN | Realizácie záhrad, trávniky, automatické závlahové systémy a údržba zelene | info@stellagarden.sk | https://stellagarden.sk/ | **Priorita A – bez nájdenej samoobslužnej kalkulačky.** Firma ponúka návrh a realizáciu záhrad, trávniky a závlahy; kontakt obsahuje verejný e-mail a bežný kontakt. Vhodný nástroj: orientačný rozpočet podľa m² trávnika, typu založenia, plochy závlahy, počtu zón, zdroja vody a doplnkových prvkov. Pri komplexnej záhrade ponechať finálne potvrdenie po obhliadke. Rovinka/Bratislava a okolie. Kontakt: https://stellagarden.sk/kontakt/ |
+| 136 | HEMIS s.r.o. | Závlahové systémy, trávniky, návrhy a realizácie záhrad | info@hemis.sk | https://www.hemis.sk/ | **Priorita A – bez nájdenej samoobslužnej kalkulačky.** Web prezentuje automatické závlahy pre súkromné záhrady aj športové plochy, zakladanie trávnikov a realizácie záhrad; verejný e-mail je na kontaktnej časti. Vhodný konfigurátor: plocha a členenie trávnika, typ pozemku, zdroj vody, počet zavlažovacích zón, typ riadenia a doplnkové práce. Pri športových plochách len predbežný rozpočet po technickom posúdení. Šelpice. Kontakt: https://www.hemis.sk/hemis/ |
+| 137 | Magic Gardens, s.r.o. | Projektovanie a realizácie záhrad, automatické závlahy, terasy a exteriérové úpravy | info@magicgardens.sk | https://magicgardens.sk/ | **Priorita A – bez nájdenej samoobslužnej kalkulačky.** Web výslovne uvádza, že závlahy sa dimenzujú a naceňujú podľa rozvrhnutia trávnika, výsadieb a prvkov záhrady; aktuálne zákazníka smeruje na konzultáciu a dopyt. Vhodná kalkulačka: plocha trávnika, počet zón, druh výsadby, zdroj vody, členitosť pozemku a požadované riadenie; výsledok ako orientačné cenové rozpätie, nie záväzná ponuka. Banská Bystrica. Kontakt: https://magicgardens.sk/sluzby/zavlahove-systemy |
+| 138 | TEPKO | Tepovanie sedačiek, kobercov, matracov, vozidiel a umývanie okien | info@tepko.sk | https://www.tepko.sk/ | **Priorita A – bez nájdenej samoobslužnej kalkulačky.** Web má statický cenník s cenami za kus a dopravu; pri väčšom počte kusov a firemných priestoroch ponúka individuálnu cenovú ponuku cez formulár, ktorý cenu automaticky nepočíta. Vhodná kalkulačka: typ a počet sedačiek, matrace, koberce v m², okná, doprava podľa lokality a minimálna hodnota objednávky. Bratislava a okolie. Kontakt: https://www.tepko.sk/cennik/ |
+| 139 | Auto Detailing Nitra | Autodetailing, leštenie a renovácia laku, keramická ochrana a čistenie interiéru | info@autodetailingnitra.sk | https://www.autodetailingnitra.sk/ | **Priorita B – bez nájdenej samoobslužnej kalkulačky.** Web uvádza statický cenník balíkov a doplnkových služieb; zákazník zadáva iba kontaktné údaje a správu na rezerváciu, nedostáva automatický súčet podľa konfigurácie. Vhodný konfigurátor: veľkostná trieda vozidla, balík interiéru/exteriéru, počet krokov leštenia, keramická ochrana a doplnkové služby. Pri stave laku uvádzať, že výsledok je orientačný a potvrdí sa po obhliadke. Nitra. Kontakt: https://www.autodetailingnitra.sk/ |
+| 140 | Prime Finish – Štefan Szüllő | Autodetailing, čistenie interiéru, leštenie laku a keramická ochrana | info@primefinish.sk | https://www.primefinish.sk/ | **Priorita B – bez nájdenej samoobslužnej kalkulačky.** Web zverejňuje orientačný cenník balíkov a doplnkov, ale výslovne uvádza, že finálna suma závisí od veľkosti auta a stavu laku a dohodne sa po prehliadke; rezervačný formulár iba odošle výber balíka a kontakt. Vhodný predvýpočet: veľkostná trieda auta, balík, rozsah leštenia, keramika a doplnkové úkony; následne vyžiadať fotografie alebo obhliadku. Dunajská Lužná, Senec a okolie Bratislavy. Kontakt: https://www.primefinish.sk/ |
+
 ## Nejednoznačné – zatiaľ nezapočítavať medzi potvrdené leady
 
 | Firma | Kategória | E-mail | Web | Dôvod |
@@ -213,12 +220,12 @@
 
 ## Priebežný stav
 
-- Potenciálni klienti s verejným e-mailom a bez nájdenej interaktívnej kalkulačky na kontrolovaných stránkach: **134**
+- Potenciálni klienti s verejným e-mailom a bez nájdenej interaktívnej kalkulačky na kontrolovaných stránkach: **140**
 - Nejednoznačné – nezapočítané: **1**
 - Kandidáti čakajúci na úplný audit: **1**
 - Vyradené po tejto novej kontrole: **1** (EASYTEP – webový AI asistent uvádza odhad ceny; radšej nezapočítavať bez ďalšieho rozlíšenia, či ide o cenový výpočet)
 - Cieľ: **200 potvrdených unikátnych firiem**
-- Zostáva získať: **66 potvrdených firiem**
+- Zostáva získať: **60 potvrdených firiem**
 
 ## Záznam zdrojov a kontroly
 
@@ -407,3 +414,12 @@ Doplnenie – väčšia dávka auditu tienenia a upratovania (19. 12. 2026):
 - QUANDO – sortiment žalúzií, roliet a sietí, zameranie/montáž a verejný e-mail: https://www.quando.sk/
 - LM žalúzie – sortiment, bezplatné meranie, kontakt a verejný e-mail: https://lm-zaluzie.sk/kontakt
 - JM Žalúzie – služby, regióny montáže, kontaktné údaje a verejný e-mail: https://jmzaluzie.sk/
+
+
+Doplnenie – audit záhrad, závlah, tepovania a detailingu (19. 12. 2026):
+- STELLA GARDEN – služby realizácie záhrad, trávnikov a závlah; kontaktný e-mail a kontakt: https://stellagarden.sk/ ; https://stellagarden.sk/kontakt/
+- HEMIS – závlahové systémy, trávniky a realizácie záhrad; služby a kontaktné e-maily: https://www.hemis.sk/hemis/
+- Magic Gardens – technické vysvetlenie individuálneho dimenzovania závlahy, kontaktné údaje a verejný e-mail: https://magicgardens.sk/sluzby/zavlahove-systemy
+- TEPKO – cenník, dopytový formulár na individuálnu ponuku a verejný e-mail: https://www.tepko.sk/cennik/
+- Auto Detailing Nitra – služby, statický cenník, rezervačný formulár a verejný e-mail: https://www.autodetailingnitra.sk/
+- Prime Finish – služby, cenník, FAQ o tvorbe konečnej ceny po prehliadke a verejný e-mail: https://www.primefinish.sk/
