@@ -180,6 +180,13 @@
 | 116 | Lumigarden – Lukáš Iglarčík | Návrhy a realizácie záhrad, automatické závlahy, strešné terasy a verejná zeleň | zavlahy@lumigarden.sk | https://www.zavlahahunter.sk/ | **Priorita A – bez nájdenej samoobslužnej kalkulačky.** Web uvádza zákazkové záhradné realizácie od malých záhrad po veľké plochy a strešné terasy; cenu rieši individuálne, bez nájdenej zákazníckej kalkulačky. Vhodná kalkulačka: plocha a členitosť pozemku, trávnik, záhony, počet závlahových zón, typ systému, zdroj vody a doplnkové práce. |
 | 117 | Exterio Pro | Zámková dlažba, obrubníky, betónovanie, výkopy, terénne úpravy, gabióny a ploty | info@exteriopro.sk | https://exteriopro.sk/ | **Priorita B – bez nájdenej samoobslužnej kalkulačky.** Malšia realizačná firma zameraná na Bratislavu a okolie, prijíma projekty aj mimo regiónu. Web sľubuje cenovú ponuku do 24 hodín po bezplatnej obhliadke; nejde o kalkulačku. Vhodná orientačná kalkulačka: plocha dlažby, typ povrchu, obrubníky, výkopy, svahovitosť, drenáž, gabióny a doprava; náročné terény potvrdiť obhliadkou. |
 
+| 118 | ELMAL | Maľovanie interiérov, dekoračné nátery, tapetovanie, stierkovanie a sadrokartón | elmal@elmal.sk | https://www.elmal.sk/ | **Priorita B – bez nájdenej samoobslužnej kalkulačky.** Web ponúka maliarske a dekoračné práce pre byty, domy, kancelárie a bytové domy, plus sadrokartón a stierkovanie; zákazníka smeruje na získanie cenovej ponuky. Vhodná kalkulačka: počet a veľkosť miestností alebo plocha stien/stropov, stav povrchu, penetrácia, počet náterov, typ farby, opravy a presun/nábytok. Bratislava. Kontrola: https://www.elmal.sk/sluzby/ ; https://www.elmal.sk/ (kontakt a e-mail). |
+| 119 | M-M stav, s. r. o. – murár-maliar | Sadrokartón, maľovanie, stierkovanie, murárske práce a pokládka podláh | klima@murar-maliar.sk | https://www.murar-maliar.sk/ | **Priorita B – bez nájdenej samoobslužnej kalkulačky.** Web ponúka viacero remeselných prác a statický PDF cenník; kontaktný formulár slúži na nezáväznú ponuku a nepočíta cenu. Vhodná kalkulačka: miestnosti, rozmery a výška stien, sadrokartónové stropy/priečky, maľovanie, opravy, podlahová plocha, lišty a demontáž. Bratislava a okolie. Kontrola: https://www.murar-maliar.sk/ (služby, PDF cenník, kontakt a verejný e-mail). |
+| 120 | EXES – Peter Hanula | Sadrokartónové stropy, priečky, predsadené steny, podkrovia a maliarske práce | exes@sadrokarton123.sk | https://www.sadrokarton123.sk/ | **Priorita A – bez nájdenej online kalkulačky.** Špecializovaný dodávateľ sadrokartónových systémov s podrobným statickým cenníkom za m² a bm; zákazka sa rieši obhliadkou a cenovou ponukou. Vhodná kalkulačka: typ konštrukcie, plocha stropov/priečok/šikmín, izolácia, parozábrana, povrch Q2/Q3/Q4, rohové lišty, kastlíky, materiál a doprava. Bratislava a okolie. Kontrola: https://www.sadrokarton123.sk/inpage/cennik-sadrokarton/ (služby, cenník, kontakt a e-mail). |
+| 121 | Kovács a syn – maliarske a stavebné práce | Maľovanie, tapetovanie, zatepľovanie, sadrokartón, stierkovanie a pokládka podláh | kovacs.syn.maliari@gmail.com | https://maliari-bratislava.sk/ | **Priorita B – bez nájdenej samoobslužnej kalkulačky.** Web uvádza široké maliarske a rekonštrukčné služby a bezplatnú cenovú ponuku po obhliadke; statický cenník neposkytuje automatický súčet. Vhodná kalkulačka: plocha stien/stropov, počet miestností, typ náteru, opravy a stierkovanie, zateplenie a sadrokartónové práce; výsledok ako orientačný rozsah s potvrdením obhliadkou. Bratislava a Bratislavský kraj. Kontrola: https://maliari-bratislava.sk/ (služby, cenník, kontakt a verejný e-mail). |
+| 122 | Charlie Sadrokartón – Karol Kantor | Sadrokartónové priečky, stropy, podkrovia, suché podlahy a maľovanie | sadrokartonar@gmail.com | https://www.sadrokartonar.sk/ | **Priorita B – bez nájdenej samoobslužnej kalkulačky.** Oficiálny web uvádza špecializované sadrokartonárske práce a štandardný kontaktný formulár; automatický výpočet ceny sa nenašiel. Vhodná kalkulačka: typ systému, plocha stropov/priečok/podkrovia, atypické prvky, izolácia, suchá podlaha Rigidur, maľovanie a doprava. Bratislava a západné Slovensko. Kontrola: https://www.sadrokartonar.sk/kontakt/ (služby, identifikácia dodávateľa a verejný e-mail). |
+| 123 | Entity & Company, s.r.o. | Zateplenie budov ETICS, fasádne omietky, obklady a obnova fasád | info@entity-company.com | https://entity-company.com/ | **Priorita C – bez nájdenej samoobslužnej kalkulačky.** Slovenská spoločnosť so sídlom v Košiciach a stavebným portfóliom popri ďalších obchodných a logistických činnostiach. Fasádna stránka ponúka nezáväzný dopyt a individuálnu cenovú ponuku. Vhodná kalkulačka: plocha fasády, počet podlaží, typ a hrúbka izolácie, sokel, ostenia, povrchová úprava, lešenie a stav podkladu; technické výnimky potvrdiť obhliadkou. Košice, obchodné zastúpenie aj v Bratislave. Kontrola: https://entity-company.com/fasady/ (rozsah prác, dopyt, kontakt a e-mail). |
+
 ## Nejednoznačné – zatiaľ nezapočítavať medzi potvrdené leady
 
 | Firma | Kategória | E-mail | Web | Dôvod |
@@ -193,12 +200,12 @@
 
 ## Priebežný stav
 
-- Potenciálni klienti s verejným e-mailom a bez nájdenej interaktívnej kalkulačky na kontrolovaných stránkach: **117**
+- Potenciálni klienti s verejným e-mailom a bez nájdenej interaktívnej kalkulačky na kontrolovaných stránkach: **123**
 - Nejednoznačné – nezapočítané: **1**
 - Kandidáti čakajúci na úplný audit: **1**
 - Vyradené po tejto novej kontrole: **1** (EASYTEP – webový AI asistent uvádza odhad ceny; radšej nezapočítavať bez ďalšieho rozlíšenia, či ide o cenový výpočet)
 - Cieľ: **200 potvrdených unikátnych firiem**
-- Zostáva získať: **83 potvrdených firiem**
+- Zostáva získať: **77 potvrdených firiem**
 
 ## Záznam zdrojov a kontroly
 
@@ -361,3 +368,12 @@ Doplnenie – audit závlah a spevnených plôch:
 - Hunter, spol. s r. o. – realizácia, projektovanie, FAQ o tvorbe ceny a kontaktný e-mail: https://hunter.sk/realizacia-zavlah/ ; https://hunter.sk/kontakt/
 - Lumigarden – služby záhrad a závlah, identifikačné a kontaktné údaje na webe: https://www.zavlahahunter.sk/ ; https://www.zavlahahunter.sk/kontakt/
 - Exterio Pro – zoznam realizovaných služieb, postup cenovej ponuky, FAQ a e-mail: https://exteriopro.sk/
+
+
+Doplnenie – audit sadrokartónu a maliarskych prác (19. 12. 2026):
+- ELMAL – maliarske, dekoračné a sadrokartónové práce, ponuka a kontakt: https://www.elmal.sk/sluzby/
+- M-M stav / murár-maliar – služby, PDF cenník, kontaktný formulár a verejný e-mail: https://www.murar-maliar.sk/
+- EXES – Peter Hanula – sadrokartónové konštrukcie, statický cenník, bezplatná obhliadka a kontakt: https://www.sadrokarton123.sk/inpage/cennik-sadrokarton/
+- Kovács a syn – maliarske a stavebné práce – služby, cenník, kontakt a verejný e-mail: https://maliari-bratislava.sk/
+- Charlie Sadrokartón – služby, kontaktné údaje a verejný e-mail: https://www.sadrokartonar.sk/kontakt/
+- Entity & Company – fasádne práce, ETICS, nezáväzný dopyt a kontakt: https://entity-company.com/fasady/
