@@ -333,3 +333,13 @@ button {
 
 #dbgFab { min-height: 36px; height: 36px; }
 #dbgCloseBtn, #dbgPanel .dbg-btns button { min-height: 34px; }
+/* Match the refreshed HUD on narrow touch screens. */
+@media (max-width:520px){
+  #mobileHudMenuBtn {background:#344e52;color:#fff;border:1px solid #78918e;border-radius:11px;box-shadow:0 2px 5px #172e3340;}
+  #mobileHudMenu {background:#293f43;border:1px solid #718a85;border-radius:16px;box-shadow:0 12px 30px #172e3366;}
+  .mobile-hud-menu-head {background:#293f43;}
+  .mobile-hud-title {color:#e8d5a9;}
+  .mobile-hud-kicker,.mobile-hud-section-title {color:#c3d6d1;}
+  .mobile-hud-section button {background:#3b575b;border:1px solid #718a85;border-radius:10px;box-shadow:none;text-shadow:none;}
+  .mobile-hud-menu-head button {border:1px solid #718a85;border-radius:10px;background:#3b575b;}
+}
