@@ -1573,7 +1573,19 @@ function drawPerson(px, py, shirtColor, walkPhase, moving, label, skinColor = '#
         x.beginPath(); x.arc(px, by - 8, 1.4, 0, Math.PI * 2); x.arc(px, by - 3, 1.4, 0, Math.PI * 2); x.fill();
       }
     }else if(isGuest){
-      if(outfitStyle === 1){
+      if(world===1){
+        if(outfitStyle===1){
+          rr(px-7,by-11,14,13,'#eee7d8',3);
+          x.strokeStyle=shirtColor;x.lineWidth=1.5;x.beginPath();x.moveTo(px,by-11);x.lineTo(px,by+2);x.stroke();
+        }else if(outfitStyle===2){
+          for(let j=0;j<3;j++)rr(px-7,by-10+j*4,14,2,'rgba(255,255,255,.55)',1);
+        }else if(outfitStyle===3){
+          x.strokeStyle='#bba17b';x.lineWidth=2;x.beginPath();x.moveTo(px-7,by-12);x.lineTo(px+6,by+2);x.stroke();
+          rr(px+4,by-1,7,6,'#a98c65',2);
+        }else{
+          rr(px+3,by-8,4,4,'rgba(255,255,255,.4)',1);
+        }
+      }else if(outfitStyle === 1){
         x.fillStyle = '#f8fafc';
         x.beginPath(); x.moveTo(px - 3, by - 13); x.lineTo(px + 3, by - 13); x.lineTo(px, by - 6); x.closePath(); x.fill();
       }else if(outfitStyle === 2){
@@ -1602,6 +1614,13 @@ function drawPerson(px, py, shirtColor, walkPhase, moving, label, skinColor = '#
     x.moveTo(hx - hr - 2, hy - 1); x.quadraticCurveTo(hx - 6, hy - 6.5, hx + 1, hy - 5); x.quadraticCurveTo(hx + 7, hy - 7, hx + hr + 2, hy - 1);
     x.lineTo(hx + hr + 2, hy - hr - 3); x.lineTo(hx - hr - 2, hy - hr - 3); x.closePath(); x.fill();
     x.restore();
+    if(world===1&&isGuest){
+      x.save();x.beginPath();x.arc(hx,hy,hr,0,Math.PI*2);x.clip();
+      x.fillStyle=hairCol;
+      if(outfitStyle===1){x.beginPath();x.ellipse(hx-5,hy-5,5,7,-.5,0,Math.PI*2);x.fill();}
+      if(outfitStyle===3){for(let j=0;j<4;j++){x.beginPath();x.arc(hx-6+j*4,hy-7,3.5,0,Math.PI*2);x.fill();}}
+      x.strokeStyle='rgba(255,255,255,.19)';x.lineWidth=1;x.beginPath();x.moveTo(hx-6,hy-6);x.quadraticCurveTo(hx,hy-10,hx+5,hy-7);x.stroke();x.restore();
+    }
     x.strokeStyle = OL; x.lineWidth = world === 1 ? 1.2 : 2.2; x.beginPath(); x.arc(hx, hy, hr, 0, Math.PI * 2); x.stroke();
 
     [-4.2, 4.2].forEach(ox => {
