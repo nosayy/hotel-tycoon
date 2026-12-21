@@ -1409,6 +1409,28 @@ function drawRoomBadge(bx, by, text, bg = 'rgba(15,23,42,0.94)', fg = '#fde047',
 }
 
 /* ===== Vrstva 3: Postavičky hráčov, hostí, personálu a vozidlá ===== */
+// Frame-local label layout; never changes simulation positions.
+const personLabels=[];
+function flushPersonLabels(){
+  const occupied=[];
+  personLabels.sort((a,b)=>b.priority-a.priority||a.y-b.y);
+  x.save();x.font='800 11px "Nunito",sans-serif';x.textAlign='center';
+  for(const p of personLabels){
+    const w=x.measureText(p.label).width+10,h=16;
+    const offsets=p.priority>=3?[0,-17,-34]:[0,-17];
+    let rect=null;
+    for(const dy of offsets){
+      const q={x:p.x-w/2,y:p.y+dy-h,w,h};
+      if(!occupied.some(o=>q.x<o.x+o.w+3&&q.x+q.w+3>o.x&&q.y<o.y+o.h+2&&q.y+q.h+2>o.y)){rect=q;break;}
+    }
+    if(!rect)continue;
+    occupied.push(rect);
+    rr(rect.x,rect.y,w,h,'rgba(39,53,52,.88)',5);
+    x.fillStyle='#fff';x.fillText(p.label,p.x,rect.y+11.5);
+  }
+  x.restore();
+}
+
 function drawPerson(px, py, shirtColor, walkPhase, moving, label, skinColor = '#fcd34d', pantsColor = '#1e293b', hatType = '', carry = {}, actIcon = '', outfitStyle = 0, characterKind = '', facing = 'front'){
   if(px == null || py == null || !Number.isFinite(Number(px)) || !Number.isFinite(Number(py))) return;
   px = Number(px); py = Number(py);
@@ -1738,7 +1760,9 @@ function drawPerson(px, py, shirtColor, walkPhase, moving, label, skinColor = '#
       x.fillStyle = '#fde047'; x.font = '900 8px "Nunito",sans-serif'; x.textAlign = 'center';
       x.fillText('#' + (carry.bagRoom + 1), px + 17, by - 3);
     }
-    if(label){
+    if(label&&world===1){
+      personLabels.push({label:String(label),x:px,y:py+(stackY-4-py)*spriteScale,priority:isPlayer?4:(!isStaff||actIcon)?3:1});
+    }else if(label){
       x.font = '800 9.5px "Nunito",sans-serif'; x.textAlign = 'center';
       x.lineJoin = 'round'; x.lineWidth = 3.2; x.strokeStyle = 'rgba(15,23,42,0.85)'; x.strokeText(label, px, stackY - 4);
       x.fillStyle = '#fff'; x.fillText(label, px, stackY - 4);
@@ -2234,6 +2258,7 @@ function draw(dt = 0.016){
     ents.push({ y: vpPlus.y, fn: () => drawPerson(vpPlus.x, vpPlus.y, pCol, vpPlus.ph || 0, !!pl.mv, pLbl, '#fed7aa', '#1e293b', pHat, carry, pl.act || '', 0, idx === 0 ? 'player1' : 'player2', vpPlus.facing) });
   });
 
+  personLabels.length=0;
   ents.sort((a, b) => a.y - b.y);
   drawBuildingDetails(now);
   drawHeatmap();
@@ -2266,6 +2291,7 @@ function draw(dt = 0.016){
   }
 
   drawAmbientWorld(now,dt,wId);
+  if(wId===1)flushPersonLabels();
 
   if(Array.isArray(parts)) parts.forEach(pt => drawParticle(x, pt));
   if(Array.isArray(floats)) floats.forEach(fl => drawFloatText(x, fl));
