@@ -70,22 +70,8 @@ function drawBuildingDetails(now){
     x.fillStyle='rgba(15,23,42,.13)';x.beginPath();
     x.moveTo(bx-bw/2,by+bh/2);x.lineTo(bx+bw/2,by+bh/2);
     x.lineTo(bx+bw/2+shadowX,by+bh/2+shadowY);x.lineTo(bx-bw/2+shadowX,by+bh/2+shadowY);x.fill();
-    const level=kind==='r'?cl(Number(state.rl[roomIndex]||1),1,3):cl(Number(state.al[kind]||1),1,3);
-    const pulse=REDUCED_MOTION?1:1+Math.sin(now*2+index)*.008;
-    x.save();x.translate(bx,by);x.scale(pulse,1);x.translate(-bx,-by);
-    if(level>=2){
-      x.fillStyle='#fef3c7';x.fillRect(bx-bw*.28,by-bh*.37,Math.max(18,bw*.56),4);
-      x.fillStyle='#92400e';x.fillRect(bx-bw*.3,by-bh*.34,Math.max(20,bw*.6),5);
-      x.fillStyle='rgba(14,165,233,.8)';x.fillRect(bx-bw*.42,by+bh*.12,Math.max(14,bw*.84),5);
-    }
-    if(level>=3){
-      x.fillStyle=curWorldId()===3?'#ef4444':'#fde047';
-      x.fillRect(bx-bw*.34,by+bh*.27,Math.max(18,bw*.68),5);
-      x.fillStyle=curWorldId()===4?'#22d3ee':'#f8fafc';
-      x.fillRect(bx+ bw*.34,by-bh*.42,4,Math.max(16,bh*.34));
-      x.beginPath();x.moveTo(bx+bw*.34,by-bh*.42);x.lineTo(bx+bw*.49,by-bh*.36);x.lineTo(bx+bw*.34,by-bh*.3);x.fill();
-    }
-    x.restore();
+    // Upgrade levels are already shown by room badges and furniture. Never paint across the cutaway interior.
+
   });
 }
 
