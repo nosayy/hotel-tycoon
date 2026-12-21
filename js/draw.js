@@ -475,22 +475,23 @@ function drawPlantC(ctx, px, py){
 
 function drawLobbySofaC(ctx, sx, sy){
   const worldId = curWorldId();
-  const colors = worldId === 3 ? ['#70319a','#4b1768','#bc87d1'] : worldId === 4 ? ['#127a90','#0c4a6e','#67e8f9'] : worldId === 2 ? ['#743f2b','#4a2a20','#c69a74'] : worldId === 1 ? ['#e19a51','#a85a35','#f6c979'] : worldId === 5 ? ['#986136','#633b25','#dfaa5f'] : ['#0284c7','#0369a1','#7dd3fc'];
-  const trim = worldId === 3 ? '#ffd700' : worldId === 4 ? '#00f0ff' : worldId === 2 ? '#a3e4ff' : worldId === 1 ? '#38e8d8' : '#f5b942';
+  const colors = worldId === 3 ? ['#70319a','#4b1768','#bc87d1'] : worldId === 4 ? ['#127a90','#0c4a6e','#67e8f9'] : worldId === 2 ? ['#743f2b','#4a2a20','#c69a74'] : worldId === 1 ? ['#a9b9ac','#718b80','#d5ddd1'] : worldId === 5 ? ['#986136','#633b25','#dfaa5f'] : ['#0284c7','#0369a1','#7dd3fc'];
+  const trim = worldId === 3 ? '#ffd700' : worldId === 4 ? '#00f0ff' : worldId === 2 ? '#a3e4ff' : worldId === 1 ? '#8daaa4' : '#f5b942';
   ctx.fillStyle = 'rgba(20,10,0,.2)'; ctx.beginPath(); ctx.ellipse(sx, sy + 13, 35, 8, 0, 0, Math.PI * 2); ctx.fill();
-  box25DC(ctx, sx - 28, sy - 14, 56, 26, colors[0], colors[1], 6, 7, '#4b3626');
-  box25DC(ctx, sx - 28, sy - 18, 56, 8, colors[2], colors[0], 4, 4, '#4b3626');
-  rrC(ctx, sx - 22, sy - 8, 20, 14, colors[2], 4); rrStrokeC(ctx, sx - 22, sy - 8, 20, 14, '#4b3626', 1.3, 4);
-  rrC(ctx, sx + 2, sy - 8, 20, 14, colors[2], 4); rrStrokeC(ctx, sx + 2, sy - 8, 20, 14, '#4b3626', 1.3, 4);
+  box25DC(ctx, sx - 28, sy - 14, 56, 26, colors[0], colors[1], 6, 7, (worldId === 1 ? '#71847a' : '#4b3626'));
+  box25DC(ctx, sx - 28, sy - 18, 56, 8, colors[2], colors[0], 4, 4, (worldId === 1 ? '#71847a' : '#4b3626'));
+  rrC(ctx, sx - 22, sy - 8, 20, 14, colors[2], 4); rrStrokeC(ctx, sx - 22, sy - 8, 20, 14, (worldId === 1 ? '#71847a' : '#4b3626'), 1.3, 4);
+  rrC(ctx, sx + 2, sy - 8, 20, 14, colors[2], 4); rrStrokeC(ctx, sx + 2, sy - 8, 20, 14, (worldId === 1 ? '#71847a' : '#4b3626'), 1.3, 4);
   ctx.strokeStyle = trim; ctx.lineWidth = worldId === 4 ? 2 : 1.25;
   ctx.beginPath(); ctx.moveTo(sx - 23, sy + 7); ctx.lineTo(sx + 23, sy + 7); ctx.stroke();
 }
 
 function drawWardrobeC(ctx, wx, wy, worldId, level = 1){
-  const wood = worldId === 4 ? ['#1e3a4c', '#0c1d2a', '#00f0ff'] : worldId === 2 ? ['#6b4c35', '#3b281c', '#a3e4ff'] : worldId === 3 ? ['#7e22ce', '#4c1d95', '#ffd700'] : ['#9a5b32', '#5c341b', '#f5b942'];
-  box25DC(ctx, wx - 16, wy - 22, 32, 30, wood[0], wood[1], 8, 5, '#1e293b');
+  const wood = worldId === 4 ? ['#1e3a4c', '#0c1d2a', '#00f0ff'] : worldId === 2 ? ['#6b4c35', '#3b281c', '#a3e4ff'] : worldId === 3 ? ['#7e22ce', '#4c1d95', '#ffd700'] : worldId === 1 ? ['#bd9671','#947253','#d9c5a9'] : ['#9a5b32', '#5c341b', '#f5b942'];
+  box25DC(ctx, wx - 16, wy - 22, 32, 30, wood[0], wood[1], 8, 5, worldId === 1 ? '#80654f' : '#1e293b');
   rrStrokeC(ctx, wx - 13, wy - 19, 12, 23, wood[2], 1.2, 2);
   rrStrokeC(ctx, wx + 1, wy - 19, 12, 23, wood[2], 1.2, 2);
+  if(worldId === 1){rrC(ctx,wx-12,wy-18,2,21,'rgba(255,255,255,.18)',1);rrC(ctx,wx+2,wy-18,2,21,'rgba(255,255,255,.18)',1);}
   ctx.fillStyle = wood[2];
   ctx.beginPath(); ctx.arc(wx - 2.5, wy - 7, 1.5, 0, Math.PI * 2); ctx.arc(wx + 2.5, wy - 7, 1.5, 0, Math.PI * 2); ctx.fill();
   if(level >= 2){
@@ -499,6 +500,28 @@ function drawWardrobeC(ctx, wx, wy, worldId, level = 1){
 }
 
 function drawRoomBathroomC(ctx, bx, by, bw, bh, worldId, isVip){
+  if(worldId === 1 && bw >= 32 && bh >= 48){
+    rrC(ctx,bx,by,bw,bh,'#e7e9e3',4);
+    ctx.save(); rrPathC(ctx,bx,by,bw,bh,4); ctx.clip();
+    ctx.strokeStyle='rgba(104,120,115,.16)'; ctx.lineWidth=.65;
+    for(let i=12;i<bw;i+=12){ctx.beginPath();ctx.moveTo(bx+i,by);ctx.lineTo(bx+i,by+bh);ctx.stroke();}
+    for(let i=12;i<bh;i+=12){ctx.beginPath();ctx.moveTo(bx,by+i);ctx.lineTo(bx+bw,by+i);ctx.stroke();}
+    ctx.restore();
+    const sinkW=Math.min(22,bw*.42);
+    box25DC(ctx,bx+4,by+5,sinkW,14,'#faf9f4','#c5c8c0',3,4,'#89948d');
+    rrC(ctx,bx+7,by+8,sinkW-6,8,'#c7dedb',3);
+    rrC(ctx,bx+sinkW/2+3,by+5,3,5,'#788d8b',1);
+    const tx=bx+bw-19;
+    rrC(ctx,tx,by+5,14,7,'#f8f7f2',2);
+    rrC(ctx,tx,by+11,14,15,'#faf9f4',6);
+    rrC(ctx,tx+3,by+14,8,8,'#d4e4e0',4);
+    const sw=isVip?bw-10:Math.min(24,bw-10);
+    rrC(ctx,bx+5,by+29,sw,20,'#c8dcd8',4);
+    rrStrokeC(ctx,bx+5,by+29,sw,20,'#829f9a',.9,4);
+    rrC(ctx,bx+7,by+31,sw-4,3,'rgba(255,255,255,.55)',1);
+    ctx.fillStyle='#849b97';ctx.beginPath();ctx.arc(bx+5+sw/2,by+42,1.8,0,Math.PI*2);ctx.fill();
+    return;
+  }
   rrC(ctx, bx, by, bw, bh, bathPattern, 4);
   rrStrokeC(ctx, bx, by, bw, bh, 'rgba(15,23,42,0.22)', 1.5, 4);
   box25DC(ctx, bx + 8, by + 6, 22, 14, '#f8fafc', '#94a3b8', 4, 4, '#1e293b');
@@ -517,10 +540,10 @@ function drawRoomBathroomC(ctx, bx, by, bw, bh, worldId, isVip){
 
 function drawRoomTvStandC(ctx, tx, ty, worldId, level = 1){
   const frame = worldId === 4 ? '#00f0ff' : worldId === 3 ? '#ffd700' : '#475569';
-  box25DC(ctx, tx - 20, ty - 6, 40, 12, worldId === 4 ? '#1e3a4c' : '#78350f', '#451a03', 4, 4, '#1e293b');
+  box25DC(ctx, tx - 20, ty - 6, 40, 12, worldId === 4 ? '#1e3a4c' : worldId === 1 ? '#b78b62' : '#78350f', worldId === 1 ? '#80654f' : '#451a03', 4, 4, worldId === 1 ? '#80654f' : '#1e293b');
   if(level >= 2){
     box25DC(ctx, tx - 16, ty - 14, 32, 8, '#0f172a', '#020617', 3, 3, frame);
-    rrC(ctx, tx - 13, ty - 12, 26, 4, worldId === 4 ? '#22d3ee' : '#38bdf8', 1.5);
+    rrC(ctx, tx - 13, ty - 12, 26, 4, worldId === 4 ? '#22d3ee' : worldId === 1 ? '#587a80' : '#38bdf8', 1.5);
   }
 }
 
@@ -581,10 +604,10 @@ function drawHotelBedC(ctx, cx, cy, worldId, level = 1, isVip = false, occupied 
 
 function drawBedsideLampC(ctx, cx, cy, worldId){
   const glow = worldId === 4 ? 'rgba(0,240,255,.26)' : worldId === 1 ? 'rgba(255,228,137,.3)' : 'rgba(255,204,98,.32)';
-  const light = worldId === 4 ? '#67e8f9' : worldId === 3 ? '#ffe58a' : '#ffd166';
+  const light = worldId === 4 ? '#67e8f9' : worldId === 3 ? '#ffe58a' : worldId === 1 ? '#f5e8ce' : '#ffd166';
   const glowPulse = REDUCED_MOTION ? 1 : .88 + (Math.sin(nowt() / 420 + cx) + 1) * .06;
   ctx.fillStyle = 'rgba(20,10,0,.2)'; ctx.beginPath(); ctx.ellipse(cx, cy + 4, 11, 4, 0, 0, Math.PI * 2); ctx.fill();
-  box25DC(ctx, cx - 10, cy - 5, 20, 10, worldId === 4 ? '#233f50' : worldId === 3 ? '#aa7c32' : '#7c4d2b', '#36251b', 3, 3, '#2b211b');
+  box25DC(ctx, cx - 10, cy - 5, 20, 10, worldId === 4 ? '#233f50' : worldId === 3 ? '#aa7c32' : worldId === 1 ? '#b78b62' : '#7c4d2b', '#36251b', 3, 3, '#2b211b');
   ctx.save(); ctx.globalCompositeOperation = 'lighter';
   const halo = ctx.createRadialGradient(cx, cy - 13, 1, cx, cy - 13, 21 * glowPulse);
   halo.addColorStop(0, glow); halo.addColorStop(1, 'rgba(255,220,120,0)');
