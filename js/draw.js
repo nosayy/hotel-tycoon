@@ -536,7 +536,7 @@ function getBedMotion(occupied, phase = 0, seconds = nowt() / 1000){
 function drawHotelBedC(ctx, cx, cy, worldId, level = 1, isVip = false, occupied = false, phase = 0, motionSeconds = nowt() / 1000){
   const palette = [
     { wood: '#8a4f2d', edge: '#4b281d', sheet: '#fff7e8', blanket: '#a51f32', trim: '#f5b942', rug: '#c9a577' },
-    { wood: '#9b6036', edge: '#58351f', sheet: '#fff8dd', blanket: '#3ba890', trim: '#e7c273', rug: '#dfc487' },
+    { wood: '#b78b62', edge: '#80654f', sheet: '#faf7ef', blanket: '#398f91', trim: '#d8c6a9', rug: '#d8c5aa' },
     { wood: '#573b2a', edge: '#241b17', sheet: '#f1f5f9', blanket: '#375a7a', trim: '#a3e4ff', rug: '#8793a1' },
     { wood: '#8e5f28', edge: '#573313', sheet: '#fff9e8', blanket: '#702488', trim: '#ffd700', rug: '#dfc57f' },
     { wood: '#253b4c', edge: '#09141e', sheet: '#dffbff', blanket: '#087f9b', trim: '#00f0ff', rug: '#263e4c' },
@@ -549,7 +549,7 @@ function drawHotelBedC(ctx, cx, cy, worldId, level = 1, isVip = false, occupied 
   const pulse = bedMotion.pulse;
   ctx.fillStyle = 'rgba(20,10,0,.28)'; ctx.beginPath(); ctx.ellipse(cx + 4, cy + 24, 49, 11, 0, 0, Math.PI * 2); ctx.fill();
   rrC(ctx, cx - 50, cy - 42, 100, 88, palette.rug, 10);
-  rrStrokeC(ctx, cx - 50, cy - 42, 100, 88, palette.trim, 2, 10);
+  rrStrokeC(ctx, cx - 50, cy - 42, 100, 88, palette.trim, worldId === 1 ? .7 : 2, 10);
   ctx.save(); ctx.translate(cx, cy); ctx.scale(1, pulse); ctx.translate(-cx, -cy);
   if(worldId !== 4){
     rrC(ctx, cx - 42, cy - 43, 84, 17, palette.wood, 7);
@@ -560,13 +560,22 @@ function drawHotelBedC(ctx, cx, cy, worldId, level = 1, isVip = false, occupied 
     box25DC(ctx, cx - 42, cy - 32, 84, 64, '#123244', '#09141e', 13, 9, '#07111b');
     rrStrokeC(ctx, cx - 42, cy - 32, 84, 64, '#00f0ff', 2.4, 13);
   }else{
-    box25DC(ctx, cx - 40, cy - 34, 80, 65, palette.wood, palette.edge, 8, 7, '#2b211b');
+    box25DC(ctx, cx - 40, cy - 34, 80, 65, palette.wood, palette.edge, 8, 7, worldId === 1 ? palette.edge : '#2b211b');
   }
   rrC(ctx, cx - 34, cy - 30, 68, 54, palette.sheet, 7);
   rrStrokeC(ctx, cx - 34, cy - 30, 68, 54, palette.edge, 1.3, 7);
   rrC(ctx, cx - 12, cy - 28, 24, 16, '#fffdf7', 5); rrStrokeC(ctx, cx - 12, cy - 28, 24, 16, palette.edge, 1.3, 5);
-  rrC(ctx, cx - 34, cy - 9 + clothLift, 68, 33 + clothLift, accent, 6);
-  rrStrokeC(ctx, cx - 34, cy - 9 + clothLift, 68, 33 + clothLift, palette.trim, 1.6, 6);
+  const blanketY = cy - 9 + clothLift, blanketH = 33 + clothLift;
+  if(worldId === 1){
+    const fabric = ctx.createLinearGradient(cx - 34, blanketY, cx + 34, blanketY + blanketH);
+    fabric.addColorStop(0, isVip ? '#e5d4b5' : '#72b1ab');
+    fabric.addColorStop(.55, accent);
+    fabric.addColorStop(1, isVip ? '#b9a17c' : '#286c70');
+    rrC(ctx, cx - 34, blanketY, 68, blanketH, fabric, 6);
+    rrC(ctx, cx - 32, blanketY + 2, 64, 5, 'rgba(255,255,255,.25)', 3);
+    rrC(ctx, cx - 30, blanketY + blanketH - 5, 60, 2, 'rgba(30,60,60,.15)', 1);
+  }else rrC(ctx, cx - 34, blanketY, 68, blanketH, accent, 6);
+  rrStrokeC(ctx, cx - 34, cy - 9 + clothLift, 68, 33 + clothLift, palette.trim, worldId === 1 ? .7 : 1.6, 6);
   ctx.restore();
 }
 
@@ -1176,7 +1185,7 @@ function drawPerson(px, py, shirtColor, walkPhase, moving, label, skinColor = '#
   px = Number(px); py = Number(py);
   const OL = curWorldId() === 1 ? '#51483e' : '#1E140A';
   const motionTime = REDUCED_MOTION ? 0 : nowt() / 1000 + px * .013;
-  const idleBob = !moving && !REDUCED_MOTION ? Math.sin(motionTime * 2.15) * 2.25 : 0;
+  const idleBob = !moving && !REDUCED_MOTION ? Math.sin(motionTime * 2.15) * (curWorldId() === 1 ? .8 : 2.25) : 0;
   const bob = moving ? Math.abs(Math.sin(walkPhase)) * 3.5 : idleBob;
   const swing = moving ? Math.sin(walkPhase) * 4.5 : 0;
   const stretch = moving && !REDUCED_MOTION ? Math.sin(walkPhase * 2) * .075 : !REDUCED_MOTION ? Math.sin(motionTime * 2.15) * .02 : 0;
@@ -1205,7 +1214,7 @@ function drawPerson(px, py, shirtColor, walkPhase, moving, label, skinColor = '#
   try{
     x.translate(px, py);
     x.rotate(lean);
-    x.scale((1 + stretch) * spriteScale, (1 - stretch) * spriteScale);
+    x.scale((1 + stretch) * spriteScale * (world === 1 ? .91 : 1), (1 - stretch) * spriteScale);
     x.translate(-px, -py);
 
     const hs = String(shirtColor) + String(skinColor);
@@ -1227,15 +1236,15 @@ function drawPerson(px, py, shirtColor, walkPhase, moving, label, skinColor = '#
 
     const l1 = py + 1 - swing * .45, l2 = py + 1 + swing * .45;
     rr(px - 7, l1, 6, 9, pantsColor, 2.5); rr(px + 1, l2, 6, 9, pantsColor, 2.5);
-    rrStroke(px - 7, l1, 6, 9, OL, 1.9, 2.5); rrStroke(px + 1, l2, 6, 9, OL, 1.9, 2.5);
+    rrStroke(px - 7, l1, 6, 9, OL, world === 1 ? 1.1 : 1.9, 2.5); rrStroke(px + 1, l2, 6, 9, OL, world === 1 ? 1.1 : 1.9, 2.5);
     const shoeCol = world === 4 ? '#0284c7' : world === 2 ? '#1e293b' : '#6b3a1d';
     rr(px - 8, l1 + 7, 8, 4.5, shoeCol, 2); rr(px, l2 + 7, 8, 4.5, shoeCol, 2);
-    rrStroke(px - 8, l1 + 7, 8, 4.5, OL, 1.6, 2); rrStroke(px, l2 + 7, 8, 4.5, OL, 1.6, 2);
+    rrStroke(px - 8, l1 + 7, 8, 4.5, OL, world === 1 ? 1.1 : 1.6, 2); rrStroke(px, l2 + 7, 8, 4.5, OL, world === 1 ? 1.1 : 1.6, 2);
 
     const by = py - bob;
 
-    rr(px - 14, by - 11 + swing * .35, 5, 10.5, skinColor, 2.5); rrStroke(px - 14, by - 11 + swing * .35, 5, 10.5, OL, 1.8, 2.5);
-    rr(px + 9, by - 11 - swing * .35, 5, 10.5, skinColor, 2.5); rrStroke(px + 9, by - 11 - swing * .35, 5, 10.5, OL, 1.8, 2.5);
+    rr(px - 14, by - 11 + swing * .35, 5, 10.5, skinColor, 2.5); rrStroke(px - 14, by - 11 + swing * .35, 5, 10.5, OL, world === 1 ? 1.1 : 1.8, 2.5);
+    rr(px + 9, by - 11 - swing * .35, 5, 10.5, skinColor, 2.5); rrStroke(px + 9, by - 11 - swing * .35, 5, 10.5, OL, world === 1 ? 1.1 : 1.8, 2.5);
     rr(px - 14, by - 11 + swing * .35, 5, 4.5, shirtColor, 2.5);
     rr(px + 9, by - 11 - swing * .35, 5, 4.5, shirtColor, 2.5);
 
@@ -1246,7 +1255,7 @@ function drawPerson(px, py, shirtColor, walkPhase, moving, label, skinColor = '#
     jacket.addColorStop(.42, shirtColor);
     jacket.addColorStop(1, 'rgba(15,23,42,.28)');
     rr(px - torsoWidth / 2, torsoTop, torsoWidth, torsoHeight, jacket, 7);
-    rrStroke(px - torsoWidth / 2, torsoTop, torsoWidth, torsoHeight, OL, 1.8, 7);
+    rrStroke(px - torsoWidth / 2, torsoTop, torsoWidth, torsoHeight, OL, world === 1 ? 1.1 : 1.8, 7);
     x.fillStyle = 'rgba(255,255,255,0.32)'; rrPath(px - 8, by - 12, 7, 13, 4); x.fill();
 
     if(isPlayer){
@@ -1303,7 +1312,7 @@ function drawPerson(px, py, shirtColor, walkPhase, moving, label, skinColor = '#
     }
 
     x.fillStyle = 'rgba(0,0,0,0.12)'; rrPath(px - 9, by - 1.5, 18, 4, 3); x.fill();
-    rrStroke(px - 10, by - 13, 20, 16, OL, 2.2, 7);
+    rrStroke(px - 10, by - 13, 20, 16, OL, world === 1 ? 1.1 : 2.2, 7);
 
     const hx = px, hy = by - 23, hr = 11.5;
     x.fillStyle = hairCol; x.strokeStyle = OL; x.lineWidth = 1.6;
@@ -1311,7 +1320,7 @@ function drawPerson(px, py, shirtColor, walkPhase, moving, label, skinColor = '#
       x.beginPath(); x.ellipse(hx + 8, hy - 5, 5.2, 7, .35, 0, Math.PI * 2); x.fill(); x.stroke();
       x.beginPath(); x.arc(hx - 7, hy - 9, 5.4, 0, Math.PI * 2); x.fill(); x.stroke();
     }
-    x.fillStyle = skinColor; x.strokeStyle = OL; x.lineWidth = 2.2;
+    x.fillStyle = skinColor; x.strokeStyle = OL; x.lineWidth = world === 1 ? 1.2 : 2.2;
     x.beginPath(); x.arc(hx, hy, hr, 0, Math.PI * 2); x.fill(); x.stroke();
 
     x.save(); x.beginPath(); x.arc(hx, hy, hr + 0.4, 0, Math.PI * 2); x.clip();
@@ -1319,11 +1328,11 @@ function drawPerson(px, py, shirtColor, walkPhase, moving, label, skinColor = '#
     x.moveTo(hx - hr - 2, hy - 1); x.quadraticCurveTo(hx - 6, hy - 6.5, hx + 1, hy - 5); x.quadraticCurveTo(hx + 7, hy - 7, hx + hr + 2, hy - 1);
     x.lineTo(hx + hr + 2, hy - hr - 3); x.lineTo(hx - hr - 2, hy - hr - 3); x.closePath(); x.fill();
     x.restore();
-    x.strokeStyle = OL; x.lineWidth = 2.2; x.beginPath(); x.arc(hx, hy, hr, 0, Math.PI * 2); x.stroke();
+    x.strokeStyle = OL; x.lineWidth = world === 1 ? 1.2 : 2.2; x.beginPath(); x.arc(hx, hy, hr, 0, Math.PI * 2); x.stroke();
 
     [-4.2, 4.2].forEach(ox => {
-      x.fillStyle = '#fff'; x.beginPath(); x.ellipse(hx + ox, hy + 1.2, 2.7, 3.2, 0, 0, Math.PI * 2); x.fill();
-      x.fillStyle = OL; x.beginPath(); x.arc(hx + ox + 0.3, hy + 1.7, 1.7, 0, Math.PI * 2); x.fill();
+      x.fillStyle = '#fff'; x.beginPath(); x.ellipse(hx + ox, hy + 1.2, world === 1 ? 2 : 2.7, world === 1 ? 2.4 : 3.2, 0, 0, Math.PI * 2); x.fill();
+      x.fillStyle = OL; x.beginPath(); x.arc(hx + ox + 0.3, hy + 1.7, world === 1 ? 1.2 : 1.7, 0, Math.PI * 2); x.fill();
       x.fillStyle = '#fff'; x.beginPath(); x.arc(hx + ox + 0.9, hy + 0.9, 0.7, 0, Math.PI * 2); x.fill();
     });
 
@@ -1348,27 +1357,27 @@ function drawPerson(px, py, shirtColor, walkPhase, moving, label, skinColor = '#
     if(effectiveHat === 'chef'){
       x.fillStyle = '#fff'; x.strokeStyle = OL; x.lineWidth = 1.9;
       x.beginPath(); x.arc(px - 6, hb - 37, 5.5, 0, Math.PI * 2); x.arc(px, hb - 40, 6.5, 0, Math.PI * 2); x.arc(px + 6, hb - 37, 5.5, 0, Math.PI * 2); x.fill(); x.stroke();
-      rr(px - 8.5, hb - 35, 17, 8, '#fff', 3); rrStroke(px - 8.5, hb - 35, 17, 8, OL, 1.9, 3);
+      rr(px - 8.5, hb - 35, 17, 8, '#fff', 3); rrStroke(px - 8.5, hb - 35, 17, 8, OL, world === 1 ? 1.1 : 1.9, 3);
     }else if(effectiveHat === 'bellboy'){
-      rr(px - 8, hb - 35, 16, 8, '#dc2626', 3); rrStroke(px - 8, hb - 35, 16, 8, OL, 1.9, 3);
+      rr(px - 8, hb - 35, 16, 8, '#dc2626', 3); rrStroke(px - 8, hb - 35, 16, 8, OL, world === 1 ? 1.1 : 1.9, 3);
       rr(px - 8, hb - 29.5, 16, 2.4, '#fde047', 1);
     }else if(effectiveHat === 'cap' || effectiveHat === 'sec'){
       const capCol = effectiveHat === 'sec' ? '#0f172a' : '#dc2626';
       const brimCol = effectiveHat === 'sec' ? '#1e293b' : '#b91c1c';
-      rr(px - 9, hb - 34, 18, 7, capCol, 4); rrStroke(px - 9, hb - 34, 18, 7, OL, 1.8, 4);
+      rr(px - 9, hb - 34, 18, 7, capCol, 4); rrStroke(px - 9, hb - 34, 18, 7, OL, world === 1 ? 1.1 : 1.8, 4);
       rr(px - 1, hb - 29, 14, 3.4, brimCol, 1.7); rrStroke(px - 1, hb - 29, 14, 3.4, OL, 1.4, 1.7);
     }else if(effectiveHat === 'beanie'){
-      rr(px - 9.5, hb - 35, 19, 8, '#f59e0b', 5); rrStroke(px - 9.5, hb - 35, 19, 8, OL, 1.8, 5);
+      rr(px - 9.5, hb - 35, 19, 8, '#f59e0b', 5); rrStroke(px - 9.5, hb - 35, 19, 8, OL, world === 1 ? 1.1 : 1.8, 5);
       x.fillStyle = '#fff'; x.strokeStyle = OL; x.lineWidth = 1.4; x.beginPath(); x.arc(px, hb - 36.5, 3, 0, Math.PI * 2); x.fill(); x.stroke();
     }else if(effectiveHat === 'sunhat' || effectiveHat === 'safari'){
       const hatCol = effectiveHat === 'sunhat' ? '#fde047' : '#a16207';
       rr(px - 14, hb - 30, 28, 3.5, hatCol, 2); rrStroke(px - 14, hb - 30, 28, 3.5, OL, 1.5, 2);
-      rr(px - 8, hb - 35, 16, 6, hatCol, 3); rrStroke(px - 8, hb - 35, 16, 6, OL, 1.6, 3);
+      rr(px - 8, hb - 35, 16, 6, hatCol, 3); rrStroke(px - 8, hb - 35, 16, 6, OL, world === 1 ? 1.1 : 1.6, 3);
     }else if(effectiveHat === 'crown' || effectiveHat === 'vip'){
       x.fillStyle = '#ffd23f'; x.strokeStyle = OL; x.lineWidth = 1.8;
       x.beginPath(); x.moveTo(px - 8, hb - 31); x.lineTo(px - 6.5, hb - 40); x.lineTo(px - 2.5, hb - 35); x.lineTo(px, hb - 42); x.lineTo(px + 2.5, hb - 35); x.lineTo(px + 6.5, hb - 40); x.lineTo(px + 8, hb - 31); x.closePath(); x.fill(); x.stroke();
     }else if(effectiveHat === 'maid'){
-      rr(px - 8, hb - 35, 16, 5, '#fff', 2.5); rrStroke(px - 8, hb - 35, 16, 5, OL, 1.6, 2.5);
+      rr(px - 8, hb - 35, 16, 5, '#fff', 2.5); rrStroke(px - 8, hb - 35, 16, 5, OL, world === 1 ? 1.1 : 1.6, 2.5);
     }else if(effectiveHat === 'thief'){
       rr(px - 11, by - 27, 22, 6, '#0f172a', 3);
       x.fillStyle = '#fff'; [-4.2, 4.2].forEach(ox => { x.beginPath(); x.ellipse(hx + ox, by - 24, 2.4, 1.4, 0, 0, Math.PI * 2); x.fill(); });
@@ -1379,16 +1388,16 @@ function drawPerson(px, py, shirtColor, walkPhase, moving, label, skinColor = '#
       x.font = '14px serif'; x.textAlign = 'center'; x.fillText(actIcon, px, stackY - 4); stackY -= 16;
     }
     for(let k = 0; k < Math.min(4, carry.st || 0); k++){
-      rr(px - 6, stackY - 6, 12, 6, '#fff', 2); rrStroke(px - 6, stackY - 6, 12, 6, OL, 1.6, 2); stackY -= 6;
+      rr(px - 6, stackY - 6, 12, 6, '#fff', 2); rrStroke(px - 6, stackY - 6, 12, 6, OL, world === 1 ? 1.1 : 1.6, 2); stackY -= 6;
     }
     for(let k = 0; k < Math.min(4, carry.towels || 0); k++){
       rr(px - 7, stackY - 6, 14, 6, '#38bdf8', 2); rrStroke(px - 7, stackY - 6, 14, 6, '#0369a1', 1.6, 2); stackY -= 6;
     }
     for(let k = 0; k < Math.min(3, carry.food || 0); k++){
-      rr(px - 7, stackY - 5, 14, 5, '#fde047', 2.5); rrStroke(px - 7, stackY - 5, 14, 5, OL, 1.6, 2.5); stackY -= 5;
+      rr(px - 7, stackY - 5, 14, 5, '#fde047', 2.5); rrStroke(px - 7, stackY - 5, 14, 5, OL, world === 1 ? 1.1 : 1.6, 2.5); stackY -= 5;
     }
     for(let k = 0; k < Math.min(3, carry.trash || 0); k++){
-      rr(px - 6, stackY - 6, 12, 6, '#16a34a', 3); rrStroke(px - 6, stackY - 6, 12, 6, OL, 1.6, 3); stackY -= 6;
+      rr(px - 6, stackY - 6, 12, 6, '#16a34a', 3); rrStroke(px - 6, stackY - 6, 12, 6, OL, world === 1 ? 1.1 : 1.6, 3); stackY -= 6;
     }
     if(carry.bagRoom != null && carry.bagRoom >= 0){
       box25D(px + 11, by - 12, 12, 14, '#e08a2b', '#92400e', 3, 3, OL);
