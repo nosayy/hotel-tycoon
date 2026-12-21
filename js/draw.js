@@ -319,7 +319,11 @@ function rrPathC(ctx, a, b, w, h, r = 6){
 function rrC(ctx, a, b, w, h, c, r = 6){ if(w <= 0 || h <= 0) return; ctx.fillStyle = c; rrPathC(ctx, a, b, w, h, r); ctx.fill(); }
 function rrStrokeC(ctx, a, b, w, h, stroke = '#1e293b', lw = 2, r = 6){ if(w <= 0 || h <= 0) return; ctx.strokeStyle = stroke; ctx.lineWidth = lw; rrPathC(ctx, a, b, w, h, r); ctx.stroke(); }
 function box25DC(ctx, bx, by, bw, bh, topCol, frontCol, depth = 8, r = 7, outline = '#1e293b'){
-  rrC(ctx, bx + 3, by + depth + 5, bw, bh, 'rgba(30,20,60,0.26)', r + 1);
+  const beach = curWorldId() === 1;
+  if(beach){
+    rrC(ctx,bx+2,by+depth+4,bw,bh,'rgba(65,49,35,.07)',r+2);
+    rrC(ctx,bx+1,by+depth+2,bw,bh,'rgba(65,49,35,.12)',r+1);
+  }else rrC(ctx, bx + 3, by + depth + 5, bw, bh, 'rgba(30,20,60,0.26)', r + 1);
   rrC(ctx, bx, by + depth, bw, bh, frontCol, r);
   if(bw > 6 && depth > 2){
     ctx.fillStyle = 'rgba(0,0,0,0.16)';
@@ -327,12 +331,12 @@ function box25DC(ctx, bx, by, bw, bh, topCol, frontCol, depth = 8, r = 7, outlin
   }
   rrC(ctx, bx, by, bw, bh, topCol, r);
   if(bw > 4 && bh > 2){
-    ctx.fillStyle = 'rgba(255,255,255,0.34)';
+    ctx.fillStyle = beach ? 'rgba(255,255,255,.16)' : 'rgba(255,255,255,0.34)';
     rrPathC(ctx, bx + 2, by + 1.5, bw - 4, Math.min(5, bh * .26), Math.max(2, r - 2)); ctx.fill();
     ctx.fillStyle = 'rgba(0,0,0,0.07)';
     rrPathC(ctx, bx + 2, by + bh - Math.min(4, bh * .2), bw - 4, Math.min(3.5, bh * .18), 2); ctx.fill();
   }
-  if(outline) rrStrokeC(ctx, bx, by, bw, bh + depth, outline, 2.2, r);
+  if(outline) rrStrokeC(ctx, bx, by, bw, bh + depth, beach && outline === '#1e293b' ? '#827566' : outline, beach ? 1 : 2.2, r);
 }
 
 const rrPath = (a, b, w, h, r = 6) => rrPathC(x, a, b, w, h, r);
@@ -422,30 +426,31 @@ function drawRoomShellC(ctx, rx, ry, rw, rh, wallTop, wallFront, doorSide, doorP
   const trimCol = isCustomVip ? '#fde047' : arch.trim;
 
   const t = 12, hd = doorWidth / 2;
-  const doorThreshold = worldId === 4 ? 'rgba(0,240,255,0.24)' : 'rgba(217,119,6,0.32)';
+  const wallDepth = worldId === 1 ? 3 : 7, sideDepth = worldId === 1 ? 3 : 6;
+  const doorThreshold = worldId === 1 ? 'rgba(128,101,79,.16)' : worldId === 4 ? 'rgba(0,240,255,0.24)' : 'rgba(217,119,6,0.32)';
 
-  if(doorSide !== 'top') box25DC(ctx, rx, ry, rw, t, topCol, frontCol, 7, 4, '#1e293b');
+  if(doorSide !== 'top') box25DC(ctx, rx, ry, rw, t, topCol, frontCol, wallDepth, 4, '#1e293b');
   else {
-    if(doorPos - hd > rx) box25DC(ctx, rx, ry, (doorPos - hd) - rx, t, topCol, frontCol, 7, 4, '#1e293b');
-    if(rx + rw > doorPos + hd) box25DC(ctx, doorPos + hd, ry, (rx + rw) - (doorPos + hd), t, topCol, frontCol, 7, 4, '#1e293b');
+    if(doorPos - hd > rx) box25DC(ctx, rx, ry, (doorPos - hd) - rx, t, topCol, frontCol, wallDepth, 4, '#1e293b');
+    if(rx + rw > doorPos + hd) box25DC(ctx, doorPos + hd, ry, (rx + rw) - (doorPos + hd), t, topCol, frontCol, wallDepth, 4, '#1e293b');
     rrC(ctx, doorPos - hd, ry + 2, doorWidth, t, doorThreshold, 3);
   }
-  if(doorSide !== 'bottom') box25DC(ctx, rx, ry + rh - t, rw, t, topCol, frontCol, 7, 4, '#1e293b');
+  if(doorSide !== 'bottom') box25DC(ctx, rx, ry + rh - t, rw, t, topCol, frontCol, wallDepth, 4, '#1e293b');
   else {
-    if(doorPos - hd > rx) box25DC(ctx, rx, ry + rh - t, (doorPos - hd) - rx, t, topCol, frontCol, 7, 4, '#1e293b');
-    if(rx + rw > doorPos + hd) box25DC(ctx, doorPos + hd, ry + rh - t, (rx + rw) - (doorPos + hd), t, topCol, frontCol, 7, 4, '#1e293b');
+    if(doorPos - hd > rx) box25DC(ctx, rx, ry + rh - t, (doorPos - hd) - rx, t, topCol, frontCol, wallDepth, 4, '#1e293b');
+    if(rx + rw > doorPos + hd) box25DC(ctx, doorPos + hd, ry + rh - t, (rx + rw) - (doorPos + hd), t, topCol, frontCol, wallDepth, 4, '#1e293b');
     rrC(ctx, doorPos - hd, ry + rh - t + 2, doorWidth, t, doorThreshold, 3);
   }
-  if(doorSide !== 'left') box25DC(ctx, rx, ry, t, rh, topCol, frontCol, 6, 4, '#1e293b');
+  if(doorSide !== 'left') box25DC(ctx, rx, ry, t, rh, topCol, frontCol, sideDepth, 4, '#1e293b');
   else {
-    if(doorPos - hd > ry) box25DC(ctx, rx, ry, t, (doorPos - hd) - ry, topCol, frontCol, 6, 4, '#1e293b');
-    if(ry + rh > doorPos + hd) box25DC(ctx, rx, doorPos + hd, t, (ry + rh) - (doorPos + hd), topCol, frontCol, 6, 4, '#1e293b');
+    if(doorPos - hd > ry) box25DC(ctx, rx, ry, t, (doorPos - hd) - ry, topCol, frontCol, sideDepth, 4, '#1e293b');
+    if(ry + rh > doorPos + hd) box25DC(ctx, rx, doorPos + hd, t, (ry + rh) - (doorPos + hd), topCol, frontCol, sideDepth, 4, '#1e293b');
     rrC(ctx, rx, doorPos - hd, t, doorWidth, doorThreshold, 3);
   }
-  if(doorSide !== 'right') box25DC(ctx, rx + rw - t, ry, t, rh, topCol, frontCol, 6, 4, '#1e293b');
+  if(doorSide !== 'right') box25DC(ctx, rx + rw - t, ry, t, rh, topCol, frontCol, sideDepth, 4, '#1e293b');
   else {
-    if(doorPos - hd > ry) box25DC(ctx, rx + rw - t, ry, t, (doorPos - hd) - ry, topCol, frontCol, 6, 4, '#1e293b');
-    if(ry + rh > doorPos + hd) box25DC(ctx, rx + rw - t, doorPos + hd, t, (ry + rh) - (doorPos + hd), topCol, frontCol, 6, 4, '#1e293b');
+    if(doorPos - hd > ry) box25DC(ctx, rx + rw - t, ry, t, (doorPos - hd) - ry, topCol, frontCol, sideDepth, 4, '#1e293b');
+    if(ry + rh > doorPos + hd) box25DC(ctx, rx + rw - t, doorPos + hd, t, (ry + rh) - (doorPos + hd), topCol, frontCol, sideDepth, 4, '#1e293b');
     rrC(ctx, rx + rw - t, doorPos - hd, t, doorWidth, doorThreshold, 3);
   }
 
