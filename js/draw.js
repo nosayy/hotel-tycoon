@@ -695,6 +695,33 @@ function drawSkiRackC(ctx, cx, cy){
 }
 
 function drawReceptionDeskC(ctx, x, y, worldId){
+  if(worldId===1){
+    ctx.save();
+    // Open resort reception, with timber slats and a stone counter.
+    rrC(ctx,x-67,y-49,134,30,'#e9dfcc',4);
+    rrC(ctx,x-58,y-43,116,18,'#a78b6e',3);
+    for(let k=0;k<8;k++){
+      const kx=x-42+k*12;
+      rrC(ctx,kx-4,y-40,8,12,'#665747',2);
+      if(!G||!G.rooms||!G.rooms[k]||G.rooms[k].st===0)rrC(ctx,kx-1,y-36,2,6,'#e7d4a3',1);
+    }
+    ctx.fillStyle='rgba(65,49,35,.18)';ctx.beginPath();ctx.ellipse(x,y+30,70,10,0,0,Math.PI*2);ctx.fill();
+    rrC(ctx,x-65,y,130,34,'#987456',7);
+    const timber=ctx.createLinearGradient(x,y,x,y+34);
+    timber.addColorStop(0,'#d0ac83');timber.addColorStop(1,'#a47c57');
+    rrC(ctx,x-61,y+3,122,26,timber,5);
+    ctx.save();rrPathC(ctx,x-61,y+3,122,26,5);ctx.clip();
+    for(let i=-58;i<61;i+=7){ctx.fillStyle='rgba(82,58,39,.24)';ctx.fillRect(x+i,y+3,1,26);}
+    ctx.restore();
+    rrC(ctx,x-67,y-8,134,13,'#f4eee2',5);
+    rrC(ctx,x-65,y+2,130,4,'#c7b9a4',2);
+    rrC(ctx,x-40,y-19,28,13,'#35494a',3);
+    rrC(ctx,x-37,y-17,22,8,'#a6c8c3',2);
+    rrC(ctx,x-29,y-6,7,5,'#667572',1);
+    rrC(ctx,x+35,y-12,16,6,'#bba477',2);
+    ctx.restore();return;
+  }
+
   const palettes = [
     { body: '#7c3f2b', front: '#9d5637', top: '#bd8252', trim: '#f5b942', edge: '#4b281d' },
     { body: '#95602f', front: '#bb8045', top: '#e3bd72', trim: '#39d8cf', edge: '#59381d' },
@@ -837,6 +864,20 @@ function drawWorldBuildingFrameC(ctx, worldId){
     if(!bw || !bh || bw < 48 || bh < 42) return;
     const left = bx - bw / 2, top = by - bh / 2, right = bx + bw / 2, bottom = by + bh / 2;
     const room = kind === 'r';
+    if(worldId===1){
+      // Low stone plinth and timber corner posts; keep entrance center clear.
+      ctx.save();
+      rrC(ctx,left+2,bottom-5,bw-4,9,'#b5a38a',3);
+      rrC(ctx,left+4,bottom-5,bw-8,3,'#e4d8c3',1);
+      for(const px of [left+3,right-10]){
+        rrC(ctx,px,top+1,7,18,'#9b7958',2);
+        rrC(ctx,px+1,top+1,2,15,'#d7b78d',1);
+        rrC(ctx,px,bottom-17,7,14,'#9b7958',2);
+        rrC(ctx,px+1,bottom-17,2,11,'#d7b78d',1);
+      }
+      ctx.restore();return;
+    }
+
     const trim = theme.uiBorder, frame = theme.uiCard, depth = worldId === 4 ? 8 : 6;
     ctx.save();
     ctx.lineJoin = 'round'; ctx.lineCap = 'round';
