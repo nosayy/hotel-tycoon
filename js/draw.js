@@ -1676,6 +1676,35 @@ function drawPerson(px, py, shirtColor, walkPhase, moving, label, skinColor = '#
       x.fillStyle = '#fff'; [-4.2, 4.2].forEach(ox => { x.beginPath(); x.ellipse(hx + ox, by - 24, 2.4, 1.4, 0, 0, Math.PI * 2); x.fill(); });
     }
 
+    // Beach staff carry visible equipment at hand height, not above their heads.
+    if(world===1&&(isStaff||isPlayer)){
+      const wave=REDUCED_MOTION?0:Math.sin(motionTime*7);
+      const handY=by-1+(moving?Math.abs(swing)*.2:wave*.8);
+      const handX=px+12;
+      if(carry.food>0){
+        rr(handX-8,handY,20,3,'#82766a',1);
+        for(let j=0;j<Math.min(3,carry.food);j++){
+          rr(handX-6+j*6,handY-5,6,5,'#eee8d8',2);
+          rr(handX-5+j*6,handY-4,4,2,'#b67e50',1);
+        }
+      }else if(carry.towels>0||carry.st>0){
+        for(let j=0;j<Math.min(4,(carry.towels||0)+(carry.st||0));j++){
+          rr(handX-6,handY-j*3,13,4,carry.towels?'#a4c4bf':'#eee9df',1);
+          rr(handX-4,handY-j*3+1,9,1,'rgba(255,255,255,.55)',0);
+        }
+      }else if(carry.trash>0){
+        rr(handX-4,handY,11,13,'#52695b',4);rr(handX-1,handY-2,5,3,'#374c40',1);
+      }else if(!moving&&actIcon&&isStaff){
+        if(label==='Upratovačka'){
+          x.save();x.translate(handX,handY);x.rotate(wave*.22);
+          rr(-1,-10,2,24,'#927a5e',1);rr(-6,12,12,5,'#b9b5a0',2);x.restore();
+        }else if(label==='Technik'||label==='Inštalatér'){
+          x.save();x.translate(handX,handY);x.rotate(wave*.3);
+          rr(-1,-7,3,13,'#82918e',1);rr(-4,-9,9,4,'#a8b2ad',1);x.restore();
+        }
+      }
+      carry={...carry,st:0,towels:0,food:0,trash:0};
+    }
     let stackY = by - 38;
     if(actIcon){
       x.font = '14px serif'; x.textAlign = 'center'; x.fillText(actIcon, px, stackY - 4); stackY -= 16;
