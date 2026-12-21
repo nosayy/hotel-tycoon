@@ -2318,11 +2318,13 @@ test("event rewards do not generate operating overhead", () => {
     updateEconomy(25);
     const afterRoomRevenue = eco.expense.maint;
     return JSON.stringify({
+      baselineOverhead: afterBaseline,
       eventOverhead: afterEventReward - afterBaseline,
       operatingOverhead: afterRoomRevenue - afterEventReward
     });
   })()`));
-  assert.equal(result.eventOverhead, 4);
+  assert.ok(result.baselineOverhead > 0);
+  assert.equal(result.eventOverhead, result.baselineOverhead);
   assert.ok(result.operatingOverhead > result.eventOverhead);
 });
 

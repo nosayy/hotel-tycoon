@@ -275,14 +275,17 @@ function drawWishBubble(bx, by, icon, urgentLevel = 0){
   x.restore();
 }
 
+// Only render-owned cache entries are pruned; p0/p1 belong to network prediction.
+const frameVisualKeys = new Set();
 function V(k, e){
+  frameVisualKeys.add(k);
   if(!e || typeof e !== 'object') return { x: 580, y: 1020, ph: 0, mv: 0 };
   if(!isFinite(e.x)) e.x = 580;
   if(!isFinite(e.y)) e.y = 1020;
   let v = VM[k];
   const dtSafe = Math.max(0.008, Math.min(0.05, frameDt || 0.016));
   if(!v || !isFinite(v.x) || !isFinite(v.y) || Math.hypot(e.x - v.x, e.y - v.y) > 220){
-    v = VM[k] = { x: e.x, y: e.y, ph: e.ph || 0, mv: e.mv || 0 };
+    v = VM[k] = { x: e.x, y: e.y, ph: e.ph || e.w || 0, mv: e.mv ?? (e.w ? 1 : 0) };
     return v;
   }
   const dx = e.x - v.x, dy = e.y - v.y;
@@ -1448,6 +1451,9 @@ function drawPerson(px, py, shirtColor, walkPhase, moving, label, skinColor = '#
   const spriteScale = isPlayer ? 1.38 : isStaff ? 1.24 : 1.16;
   const worldAccent = ['#f5b942', '#38e8d8', '#a3e4ff', '#ffd700', '#00f0ff', '#f59e0b'][world] || '#f5b942';
 
+  // Preserve the biome's default manager outfit; an equipped costume takes precedence.
+  const equipped = isPlayer ? getOutfit(characterKind === 'player1' ? 0 : 1) : null;
+  const customOutfit = equipped && equipped.id !== 'manager';
   if(isPlayer){
     const looks = [
       [['#1e3a8a','#1e293b'],['#047857','#7f1d1d']],
@@ -1458,7 +1464,8 @@ function drawPerson(px, py, shirtColor, walkPhase, moving, label, skinColor = '#
       [['#4f772d','#6b4226'],['#9c4c22','#60452b']]
     ][world] || [['#1e3a8a','#1e293b'],['#047857','#7f1d1d']];
     const look = looks[characterKind === 'player1' ? 0 : 1];
-    shirtColor = look[0]; pantsColor = look[1];
+    shirtColor = customOutfit ? equipped.color : look[0]; pantsColor = look[1];
+    if(customOutfit) hatType = equipped.hat;
   }
 
   x.save();
@@ -1532,7 +1539,11 @@ function drawPerson(px, py, shirtColor, walkPhase, moving, label, skinColor = '#
     x.fillStyle = 'rgba(255,255,255,0.32)'; rrPath(px - 8, by - 12, 7, 13, 4); x.fill();
 
     if(isPlayer){
-      if(world === 1){
+      if(customOutfit && hatType === 'chef'){
+        rr(px - 7, by - 7, 14, 11, '#ffffff', 2);
+        rrStroke(px - 7, by - 7, 14, 11, OL, 1, 2);
+        rr(px - 4, by - 2, 8, 3, '#cbd5e1', 1);
+      }else if(world === 1){
         x.strokeStyle = '#fef08a'; x.lineWidth = 1.6;
         x.beginPath(); x.moveTo(px - 4, by - 13); x.lineTo(px, by - 6); x.lineTo(px + 4, by - 13); x.stroke();
       }else if(world === 2){
@@ -1658,7 +1669,7 @@ function drawPerson(px, py, shirtColor, walkPhase, moving, label, skinColor = '#
       x.fillStyle = '#fff'; x.beginPath(); x.arc(hx + ox + 0.9, hy + 0.9, 0.7, 0, Math.PI * 2); x.fill();
     });
 
-    if(view==='front'&&((isPlayer && (world === 1 || world === 4)) || (isStaff && hatType === 'sec'))){
+    if(view==='front'&&((isPlayer && !customOutfit && (world === 1 || world === 4)) || (isStaff && hatType === 'sec'))){
       const visorCol = (isPlayer && world === 4) ? '#00f0ff' : '#0f172a';
       rr(hx - 8, hy - 1.5, 7, 4.5, visorCol, 1.5);
       rr(hx + 1, hy - 1.5, 7, 4.5, visorCol, 1.5);
@@ -1679,7 +1690,7 @@ function drawPerson(px, py, shirtColor, walkPhase, moving, label, skinColor = '#
       x.strokeStyle='#86604b';x.lineWidth=.9;x.beginPath();x.moveTo(hx+faceDir*5,hy+6);x.lineTo(hx+faceDir*8,hy+6);x.stroke();
     }
     const hb = by - 3;
-    const effectiveHat = (isPlayer && world === 1) ? 'sunhat' : (isPlayer && world === 3) ? 'crown' : (isPlayer && world === 5) ? 'safari' : hatType;
+    const effectiveHat = customOutfit ? hatType : (isPlayer && world === 1) ? 'sunhat' : (isPlayer && world === 3) ? 'crown' : (isPlayer && world === 5) ? 'safari' : hatType;
 
     if(effectiveHat === 'chef'){
       x.fillStyle = '#fff'; x.strokeStyle = OL; x.lineWidth = 1.9;
@@ -1705,6 +1716,13 @@ function drawPerson(px, py, shirtColor, walkPhase, moving, label, skinColor = '#
       x.beginPath(); x.moveTo(px - 8, hb - 31); x.lineTo(px - 6.5, hb - 40); x.lineTo(px - 2.5, hb - 35); x.lineTo(px, hb - 42); x.lineTo(px + 2.5, hb - 35); x.lineTo(px + 6.5, hb - 40); x.lineTo(px + 8, hb - 31); x.closePath(); x.fill(); x.stroke();
     }else if(effectiveHat === 'maid'){
       rr(px - 8, hb - 35, 16, 5, '#fff', 2.5); rrStroke(px - 8, hb - 35, 16, 5, OL, world === 1 ? 1.1 : 1.6, 2.5);
+    }else if(effectiveHat === 'hero'){
+      // A superhero/cyber outfit has its own mask, including in themed worlds.
+      if(view !== 'back'){
+        rr(hx - 9, hy - 4, 18, 7, '#1e293b', 3);
+        rr(hx - 7, hy - 2, 5, 2.5, worldAccent, 1);
+        rr(hx + 2, hy - 2, 5, 2.5, worldAccent, 1);
+      }
     }else if(effectiveHat === 'thief'){
       rr(px - 11, by - 27, 22, 6, '#0f172a', 3);
       x.fillStyle = '#fff'; [-4.2, 4.2].forEach(ox => { x.beginPath(); x.ellipse(hx + ox, by - 24, 2.4, 1.4, 0, 0, Math.PI * 2); x.fill(); });
@@ -1910,6 +1928,7 @@ function drawCoopPartnerArrow(){
 }
 
 function draw(dt = 0.016){
+  frameVisualKeys.clear();
   vehicleVisualAudit = [];
   const parts = (G && G.parts) || [];
   const floats = (G && G.floats) || [];
@@ -2169,7 +2188,6 @@ function draw(dt = 0.016){
   if(G.bus && G.bus.active) ents.push({ y: G.bus.y, fn: () => drawVehicle(G.bus.x, G.bus.y, '#0284c7', true, 'TOUR BUS') });
   (G.gs || []).forEach(g => ents.push({ y: g.y, fn: () => {
     const vg = V('g' + g.id, g);
-    const activeSit = !['sleep','eat','wc','cinema','skybar','heli','massage','kids','bowling','congress','boutique','nightclub','rooftop','vipwing'].includes(g.mode) && !g.medLock;
     const def = (typeof GUEST_TYPES !== 'undefined' && g.prof && GUEST_TYPES[g.prof.t]) ? GUEST_TYPES[g.prof.t] : null;
     const appearance = g.prof && g.prof.appearance ? g.prof.appearance : null;
     const gCol = g.celeb ? '#facc15' : g.vip ? '#9333ea' : g.bus ? '#0284c7' : appearance ? appearance.palette : def ? def.color : (g.rich ? '#eab308' : '#64748b');
@@ -2177,7 +2195,7 @@ function draw(dt = 0.016){
     const gHair = appearance ? appearance.hair : '#1e293b';
     const gSkin = appearance ? appearance.skin : '#fed7aa';
     const gLbl = g.medLock ? '🩺' : g.celeb ? '🌟 CELEB' : g.vip ? '👑 VIP' : (def ? (def.icon + (g.prof && g.prof.ret ? '🔄' : '')) : '');
-    drawPerson(vg.x, vg.y, gCol, vg.w || 0, activeSit, gLbl, gSkin, gHair, gHat, {}, '', appearance ? appearance.style : (g.id % 4), 'guest', vg.facing);
+    drawPerson(vg.x, vg.y, gCol, vg.ph || 0, !!vg.mv && !g.medLock, gLbl, gSkin, gHair, gHat, {}, '', appearance ? appearance.style : (g.id % 4), 'guest', vg.facing);
 
     let urgentLevel = 0;
     let wishIcon = g.wantIcon;
@@ -2223,7 +2241,7 @@ function draw(dt = 0.016){
       const vn = V('npc_' + (n.k || 'st') + (n.i !== undefined ? n.i : idx), n);
       const m = NPC_META[n.k] || { col: '#0284c7', hat: 'tie', lbl: 'Personál' };
       const carry = { st: n.carry || 0, towels: n.towels || 0, food: n.food || 0, trash: n.trash || 0, bagRoom: n.bagRoom };
-      ents.push({ y: vn.y, fn: () => drawPerson(vn.x, vn.y, m.col, vn.w || 0, !!(n.mv || n.walk), m.lbl, '#fed7aa', '#1e293b', m.hat, carry, n.act || '', 0, 'staff', vn.facing) });
+      ents.push({ y: vn.y, fn: () => drawPerson(vn.x, vn.y, m.col, vn.ph || 0, !!vn.mv, m.lbl, '#fed7aa', '#1e293b', m.hat, carry, n.actIcon ?? n.act ?? '', 0, 'staff', vn.facing) });
     });
   }
   Object.keys(NPC_META).forEach(k => {
@@ -2232,13 +2250,13 @@ function draw(dt = 0.016){
       if(!n) return;
       const vn = V('n_' + k + idx, n), m = NPC_META[k];
       const carry = { st: n.st || 0, towels: n.towels || 0, food: n.food || 0, trash: n.trash || 0, bagRoom: n.bagRoom };
-      ents.push({ y: vn.y, fn: () => drawPerson(vn.x, vn.y, m.col, vn.w || 0, !!(n.mv || n.walk), m.lbl, '#fed7aa', '#1e293b', m.hat, carry, n.act || '', 0, 'staff', vn.facing) });
+      ents.push({ y: vn.y, fn: () => drawPerson(vn.x, vn.y, m.col, vn.ph || 0, !!vn.mv, m.lbl, '#fed7aa', '#1e293b', m.hat, carry, n.actIcon ?? n.act ?? '', 0, 'staff', vn.facing) });
     });
   });
 
   if(G.th) ents.push({ y: G.th.y, fn: () => {
     const vt = V('thief', G.th);
-    drawPerson(vt.x, vt.y, '#0f172a', vt.w || 0, true, '🚨 ZLODEJ', '#fecaca', '#09090b', 'thief', {}, '💰', 0, 'thief');
+    drawPerson(vt.x, vt.y, '#0f172a', vt.ph || 0, !!vt.mv, '🚨 ZLODEJ', '#fecaca', '#09090b', 'thief', {}, '💰', 0, 'thief', vt.facing);
   }});
   if(G.hero && G.hero.t > 0) ents.push({ y: G.hero.y, fn: () => drawPerson(G.hero.x, G.hero.y, '#dc2626', now * 14, true, '🦸 HRDINA', '#fde68a', '#1d4ed8', 'hero', {}, '⚡', 0, 'hero') });
   if(G.patrol && G.patrol.t > 0) ents.push({ y: G.patrol.y, fn: () => drawPerson(G.patrol.x, G.patrol.y, '#1e3a8a', now * 12, true, '🚓 HLIADKA', '#fed7aa', '#0f172a', 'sec', {}, '🛡️', 0, 'staff') });
@@ -2267,6 +2285,10 @@ function draw(dt = 0.016){
     try{ e.fn(); }catch(_){}
     x.restore();
   });
+
+  for(const key of Object.keys(VM)){
+    if(key !== 'p0' && key !== 'p1' && !frameVisualKeys.has(key)) delete VM[key];
+  }
 
   const night = getNightLevel(now);
   const tint = getDayTint(night);

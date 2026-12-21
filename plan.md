@@ -12,6 +12,16 @@
 - Priorita platformy: Android telefóny a tablety; ovládanie musí byť použiteľné dotykom, neskôr aj klávesnicou/myšou.
 - Nevykonávať veľký prepis naraz. Dodávať malé, kompatibilné a overiteľné etapy.
 
+## Stabilizácia po audite — 21. 12. 2026
+- [x] Renderer používa interpolovanú fázu a pohyb hostí, personálu a zlodeja; pracovný symbol personálu číta z `actIcon`. Výber pohybu už nezávisí od názvu služby.
+- [x] Zakúpené outfity riadia farbu a pokrývku hlavy; základný manažér zachováva tematický vzhľad sveta a rozlíšenie hráčov.
+- [x] Visual cache odstraňuje už nevykresľované entity po snímke; sieťové predikcie `p0`/`p1` ostávajú zachované. Bez úprav save schémy alebo simulačných pravidiel.
+- [x] Zosúladené metadáta verzie 4.0.9, preklad noviniek a regresné testy (test režijných nákladov porovnáva rovnaké denné podmienky).
+- [x] Lokálne `npm run check`: syntax, ESLint a 173/173 regresných testov; päť nových testov renderera najprv reprodukovalo chyby. Skontrolovaných aj 96 kombinácií farieb outfitov v šiestich svetoch pre oboch hráčov.
+- [ ] Vizuálne overenie na Android zariadení a reálny Co-op; lokálne E2E Chromium nemá dostupnú binárku.
+- [ ] Ďalej: rozšíriť ochranu pred prekrývaním menoviek, overiť Z-sorting budov/nábytku a profilovať výkon; následne opraviť rozsah mazania PWA cache (iba vlastné cache hry).
+- Automatické npm workflow a uloženia hráčov sa nemenia.
+
 ## Auditný základ — 15. 12. 2026
 
 ### Následné overenia a stav opráv — 15. 12. 2026

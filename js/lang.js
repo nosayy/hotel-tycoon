@@ -545,7 +545,7 @@ const TRANSLATIONS = {
 
 // Version keys avoid duplicating the long original changelog paragraphs.
 const CHANGELOG_TRANSLATIONS = {
-  'v4.0.8': [
+  'v4.0.9': [
     'Rooms now use their actual bed capacity: standard rooms gain a second bed at level 2, while VIP suites start with two; guests have separate beds and rooms are cleaned after the final checkout.',
     'Pokoje nyní využívají skutečnou kapacitu lůžek: běžné pokoje získají druhé lůžko na úrovni 2, VIP apartmá mají dvě už od začátku; každý host má vlastní lůžko a pokoj se uklízí až po posledním odchodu.',
     'Номера теперь используют реальное количество кроватей: обычные номера получают вторую кровать на 2-м уровне, а VIP-люксы изначально имеют две; гости занимают отдельные кровати, уборка начинается после выезда последнего гостя.'
@@ -673,6 +673,7 @@ const PR6_TRANSLATIONS = [
   ['Skryť udalosti','Hide events','Skrýt události','Скрыть события'],
   ['Zobraziť udalosti','Show events','Zobrazit události','Показать события'],
   ['📜 Novinky v4.0.8', '📜 What’s new v4.0.8', '📜 Novinky v4.0.8', '📜 Что нового v4.0.8'],
+  ['📜 Novinky '+APP_VERSION, '📜 What’s new '+APP_VERSION, '📜 Novinky '+APP_VERSION, '📜 Что нового '+APP_VERSION],
   ['Živá mapa hotela. Pohyb: WASD alebo šípky. Klávesové skratky: H heatmapa, P pohľadnica, C vysoký kontrast, M ponuka.', 'Live hotel map. Move with WASD or arrow keys. Shortcuts: H heatmap, P postcard, C high contrast, M menu.', 'Živá mapa hotelu. Pohyb: WASD nebo šipky. Zkratky: H tepelná mapa, P pohlednice, C vysoký kontrast, M nabídka.', 'Живая карта отеля. Движение: WASD или стрелки. Клавиши: H тепловая карта, P открытка, C контраст, M меню.'],
   ['Vizuálne oživený 2.5D canvas, ambientné zvuky svetov, tri sloty uloženia, ovládanie gamepadom a klávesnicou, heatmapa, pohľadnica a vylepšená prístupnosť.', 'Juiced-up 2.5D canvas, world ambience, three save slots, gamepad and keyboard controls, heatmap, postcard export and improved accessibility.', 'Oživený 2.5D canvas, ambientní zvuky světů, tři sloty uložení, ovládání gamepadem a klávesnicí, heatmapa, pohlednice a lepší přístupnost.', 'Обновлённый 2.5D canvas, атмосферные звуки миров, три слота сохранений, управление геймпадом и клавиатурой, тепловая карта, открытка и улучшенная доступность.'],
   ['Opravené zameranie kamery v mestskom tutoriáli a rozšíriteľná kapacita personálu podľa dokončených budov.', 'Fixed city tutorial camera focus and added staff capacity as the hotel grows.', 'Opravené zaměření kamery v městském tutoriálu a rozšiřitelná kapacita personálu podle dokončených budov.', 'Исправлен фокус камеры в городском обучении и увеличена вместимость персонала по мере роста отеля.'],

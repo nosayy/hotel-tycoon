@@ -215,7 +215,8 @@ test('PR7: static layer stays offscreen and reduced-motion limits animated parti
   assert.match(draw,/function downloadPostcard/);
   assert.match(css,/@media\(prefers-reduced-motion:reduce\)/);
   assert.doesNotMatch(css,/@import[^;]*googleapis/i);
-  assert.match(html,/js\/audio\.js\?v=4\.0\.8/);
+  const version=createGame().run('APP_VERSION').slice(1);
+  assert.ok(html.includes('js/audio.js?v='+version));
   assert.match(html,/data-save-slot="0"/);
 });
 
@@ -257,20 +258,26 @@ test('PR7: all new displayed copy has SK, EN, CZ and RU translations', () => {
     assert.deepEqual(tokens(cz),tokens(sk));
     assert.deepEqual(tokens(ru),tokens(sk));
   }
-  for(const key of ['📜 Novinky v4.0.8','Zobrazenie HUD-u','Skryť úlohy','Zobraziť úlohy','Skryť udalosti','Zobraziť udalosti','Každých 6 budov pridá jeden slot personálu (max. +3). Hotové: {built} · extra sloty: +{slots}','Slot uloženia','Heatmapa','Stiahnuť pohľadnicu','Vysoký kontrast','Mesto','Pláž','Hory','Palác','Ostrov','Safari']){
+  for(const key of ['📜 Novinky '+game.run('APP_VERSION'),'Zobrazenie HUD-u','Skryť úlohy','Zobraziť úlohy','Skryť udalosti','Zobraziť udalosti','Každých 6 budov pridá jeden slot personálu (max. +3). Hotové: {built} · extra sloty: +{slots}','Slot uloženia','Heatmapa','Stiahnuť pohľadnicu','Vysoký kontrast','Mesto','Pláž','Hory','Palác','Ostrov','Safari']){
     assert.ok(game.run(`['en','cz','ru'].every(lang=>TRANSLATIONS[${JSON.stringify(key)}]?.[lang])`),key);
   }
 });
 
-test('PR7: app, package and service-worker versions agree on 4.0.8', () => {
-  const game=createGame();
-  assert.equal(game.run('APP_VERSION'),'v4.0.8');
-  assert.equal(JSON.parse(fs.readFileSync(path.join(__dirname,'../package.json'))).version,'4.0.8');
+test('PR7: app, package, manifest and service-worker versions agree', () => {
+  const version=createGame().run('APP_VERSION').slice(1);
+  const pkg=JSON.parse(fs.readFileSync(path.join(__dirname,'../package.json')));
+  const lock=JSON.parse(fs.readFileSync(path.join(__dirname,'../package-lock.json')));
+  const manifest=JSON.parse(fs.readFileSync(path.join(__dirname,'../manifest.json')));
+  assert.equal(pkg.version,version);
+  assert.equal(lock.version,version);
+  assert.equal(lock.packages[''].version,version);
+  assert.ok(manifest.name.endsWith(' '+version));
+  assert.ok(manifest.short_name.endsWith(' '+version));
   const sw=fs.readFileSync(path.join(__dirname,'../sw.js'),'utf8');
   const index=fs.readFileSync(path.join(__dirname,'../index.html'),'utf8');
-  assert.match(sw,/hotel-tycoon-v4\.0\.8/);
-  assert.match(sw,/\?v=4\.0\.8/);
-  assert.match(index,/js\/main\.js\?v=4\.0\.8/);
+  assert.ok(sw.includes('hotel-tycoon-v'+version));
+  assert.ok(sw.includes('?v='+version));
+  assert.ok(index.includes('js/main.js?v='+version));
 });
 
 test('PR7: characters and all built structures use world-aware Canvas art', () => {
