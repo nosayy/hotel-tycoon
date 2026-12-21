@@ -698,9 +698,9 @@ function drawSceneryBushC(ctx, bx, by, wId){
   ctx.fillStyle = 'rgba(30,20,60,0.24)';
   ctx.beginPath(); ctx.ellipse(bx, by + 11, 21, 7.5, 0, 0, Math.PI * 2); ctx.fill();
   const base = WORLD_THEMES[wId] && WORLD_THEMES[wId].foliage;
-  const c1 = base || (wId === 2 ? '#5f7a94' : wId === 3 ? '#2f9a63' : '#1fa14a');
-  const c2 = wId === 4 ? '#D946EF' : wId === 2 ? '#b9d0de' : wId === 5 ? '#a9c66b' : '#7bd66b';
-  ctx.fillStyle = c1; ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 2.2;
+  const c1 = wId === 1 ? '#527d50' : base || (wId === 2 ? '#5f7a94' : wId === 3 ? '#2f9a63' : '#1fa14a');
+  const c2 = wId === 1 ? '#83a36e' : wId === 4 ? '#D946EF' : wId === 2 ? '#b9d0de' : wId === 5 ? '#a9c66b' : '#7bd66b';
+  ctx.fillStyle = c1; ctx.strokeStyle = wId === 1 ? '#486c48' : '#1e293b'; ctx.lineWidth = wId === 1 ? .8 : 2.2;
   ctx.beginPath(); ctx.arc(bx - 9, by - 1, 11, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
   ctx.beginPath(); ctx.arc(bx + 9, by - 1, 11, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
   ctx.fillStyle = c2;
@@ -714,14 +714,22 @@ function drawTreeC(ctx, tx, ty, wId, sc = 1){
   const foliage = (WORLD_THEMES[wId] && WORLD_THEMES[wId].foliage) || '#4C9A2A';
   ctx.lineWidth = 2.4; ctx.lineJoin = 'round'; ctx.lineCap = 'round';
   if(wId === 1){
-    ctx.fillStyle = '#bd8050'; ctx.strokeStyle = outline;
-    ctx.beginPath(); ctx.moveTo(-5, 12); ctx.quadraticCurveTo(3, -20, 8, -53); ctx.lineTo(16, -54); ctx.quadraticCurveTo(13, -17, 5, 12); ctx.closePath(); ctx.fill(); ctx.stroke();
-    const leaf = [foliage,'#2f7740','#5a9e4a','#e4b747','#427c3f'];
-    for(let i = 0; i < 9; i++){
-      const a = Math.PI * 2 * i / 9, ex = 8 + Math.cos(a) * (28 + (i % 2) * 5), ey = -54 + Math.sin(a) * (20 + (i % 3) * 3);
-      ctx.fillStyle = leaf[i % leaf.length]; ctx.strokeStyle = outline; ctx.lineWidth = 1.8;
-      ctx.beginPath(); ctx.moveTo(9, -54); ctx.quadraticCurveTo(15 + Math.cos(a) * 11, -48 + Math.sin(a) * 12, ex, ey); ctx.quadraticCurveTo(18 + Math.cos(a) * 14, -49 + Math.sin(a) * 8, 9, -54); ctx.closePath(); ctx.fill(); ctx.stroke();
+    const trunk=ctx.createLinearGradient(-5,0,15,0);
+    trunk.addColorStop(0,'#c7a17b');trunk.addColorStop(1,'#856348');
+    ctx.fillStyle=trunk;ctx.strokeStyle='#80654f';ctx.lineWidth=1;
+    ctx.beginPath();ctx.moveTo(-5,12);ctx.quadraticCurveTo(3,-20,8,-53);ctx.lineTo(16,-54);ctx.quadraticCurveTo(13,-17,5,12);ctx.closePath();ctx.fill();ctx.stroke();
+    ctx.strokeStyle='rgba(99,73,49,.24)';
+    for(let i=0;i<8;i++){const y=7-i*7,xx=1+i*1.35;ctx.beginPath();ctx.moveTo(xx-4,y);ctx.lineTo(xx+4,y-2);ctx.stroke();}
+    for(let i=0;i<10;i++){
+      const angle=Math.PI*2*i/10,dx=Math.cos(angle),dy=Math.sin(angle),len=32+(i%3)*5;
+      const ex=11+dx*len,ey=-54+dy*len*.62+5;
+      const mx=11+dx*len*.58,my=-54+dy*len*.42-9;
+      const leaf=ctx.createLinearGradient(11,-54,ex,ey);
+      leaf.addColorStop(0,'#8ba76a');leaf.addColorStop(1,i%2?'#38684a':'#527d50');
+      ctx.fillStyle=leaf;ctx.beginPath();ctx.moveTo(11,-54);ctx.quadraticCurveTo(mx-dy*7,my+dx*7,ex,ey);ctx.quadraticCurveTo(mx+dy*7,my-dx*7,11,-54);ctx.fill();
+      ctx.strokeStyle='rgba(42,82,48,.42)';ctx.lineWidth=.8;ctx.beginPath();ctx.moveTo(11,-54);ctx.quadraticCurveTo(mx,my,ex,ey);ctx.stroke();
     }
+    for(let i=0;i<3;i++){ctx.fillStyle='#94704e';ctx.beginPath();ctx.arc(7+i*4,-50+(i%2)*3,3,0,Math.PI*2);ctx.fill();}
   }else if(wId === 2){
     rrC(ctx, -7, -5, 14, 20, '#795438', 3); rrStrokeC(ctx, -7, -5, 14, 20, outline, 2, 3);
     for(let tier = 0; tier < 4; tier++){
@@ -837,9 +845,10 @@ function rebuildStaticBg(){
     c.fillStyle = '#c28b4e'; c.fillRect(0, 1236, WORLD_W, 24);
     c.fillStyle = 'rgba(92,51,23,0.32)';
     for(let sx = 0; sx < WORLD_W; sx += 28) c.fillRect(sx, 1236, 2, 24);
-    c.fillStyle = '#fef3c7'; c.fillRect(0, 1260, WORLD_W, 12);
-    c.fillStyle = '#0ea5e9'; c.fillRect(0, 1272, WORLD_W, 188);
-    c.fillStyle = '#0284c7'; c.fillRect(0, 1340, WORLD_W, 120);
+    c.fillStyle = '#e5d4b5'; c.fillRect(0, 1260, WORLD_W, 12);
+    const sea=c.createLinearGradient(0,1272,0,1460);
+    sea.addColorStop(0,'#9cd4ca');sea.addColorStop(.35,'#58aaa9');sea.addColorStop(1,'#347e95');
+    c.fillStyle=sea;c.fillRect(0,1272,WORLD_W,188);
     c.fillStyle = 'rgba(224,242,254,0.65)'; c.fillRect(0, 1272, WORLD_W, 5);
   }else{
     c.fillStyle = thm.path; c.fillRect(0, 1245, WORLD_W, 215);
