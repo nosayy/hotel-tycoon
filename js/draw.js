@@ -1104,9 +1104,25 @@ function rebuildStaticBg(){
   }
   if(hasT('gym')){
     const { x: rx, y: ry, w: rw, h: rh, doorX } = GYM_ROOM;
-    rrC(c, rx, ry, rw, rh, gymPattern, 8);
+    rrC(c, rx, ry, rw, rh, wId===1?'#a8b3ae':gymPattern, 8);
     drawRoomShellC(c, rx, ry, rw, rh, wallTop, wallFront, 'top', doorX, 56, 'gym');
     G.gym.forEach(gm => {
+      if(wId===1){
+        const x=gm.x,y=gm.y;
+        if(gm.type==='treadmill'){
+          box25DC(c,x-18,y-26,36,46,'#687779','#354447',4,5,'#465457');
+          rrC(c,x-12,y-13,24,29,'#303c3e',3);
+          for(let j=0;j<25;j+=5)rrC(c,x-10,y-11+j,20,1,'#465457',0);
+          rrC(c,x-15,y-25,30,9,'#b9c9c4',2);
+          rrC(c,x-7,y-23,14,5,'#477b79',1);
+          rrC(c,x-17,y-15,4,20,'#aab8b4',2);rrC(c,x+13,y-15,4,20,'#aab8b4',2);
+        }else{
+          box25DC(c,x-22,y-16,44,24,'#8e9b97','#53635e',4,4,'#52635f');
+          rrC(c,x-15,y-10,30,12,'#405c59',3);
+          for(const dx of [-19,19]){rrC(c,x+dx-3,y-17,6,25,'#344442',2);}
+        }
+        return;
+      }
       if(gm.type === 'treadmill'){
         box25DC(c, gm.x - 18, gm.y - 26, 36, 46, '#334155', '#0f172a', 6, 5, '#1e293b');
         rrC(c, gm.x - 12, gm.y - 14, 24, 28, '#1e293b', 3);
@@ -1122,10 +1138,24 @@ function rebuildStaticBg(){
   }
   if(hasT('rest')){
     const { x: rx, y: ry, w: rw, h: rh, doorY } = REST_ROOM;
-    rrC(c, rx, ry, rw, rh, woodPattern, 8);
+    rrC(c, rx, ry, rw, rh, wId===1?'#d2b798':woodPattern, 8);
+    if(wId===1)drawFloorTilesC(c,rx,ry,rw,rh,'rgba(110,91,69,.15)',42,1);
     drawRoomShellC(c, rx, ry, rw, rh, wallTop, wallFront, 'left', doorY, 58, 'restaurant');
-    box25DC(c, 895, 705, 130, 34, '#f8fafc', '#94a3b8', 7, 7, '#1e293b');
+    box25DC(c, 895, 705, 130, 34, wId===1?'#eee5d6':'#f8fafc', wId===1?'#a68564':'#94a3b8', 7, 7, wId===1?'#9b8064':'#1e293b');
+    if(wId===1){for(let j=0;j<4;j++){rrC(c,903+j*29,711,23,19,'#b8c2bb',3);rrC(c,906+j*29,714,17,13,['#b7a16e','#83966b','#c4a17d','#d5c9ad'][j],2);}}
     (G.tables || []).forEach(tbl => {
+      if(wId===1){
+        const x=tbl.x,y=tbl.y;
+        box25DC(c,x-24,y-16,48,32,'#bc9872','#86664b',5,7,'#8c7157');
+        rrC(c,x-20,y-12,40,24,'#eee4d3',5);
+        for(const dx of [-10,10]){
+          c.fillStyle='#faf8f1';c.beginPath();c.arc(x+dx,y,6,0,Math.PI*2);c.fill();
+          c.strokeStyle='#c3c6b9';c.lineWidth=.8;c.stroke();
+          rrC(c,x+dx+7,y-5,1.5,10,'#8b9691',1);
+        }
+        rrC(c,x-2,y-5,4,9,'#72927b',2);
+        return;
+      }
       box25DC(c, tbl.x - 24, tbl.y - 16, 48, 32, '#ffffff', '#cbd5e1', 6, 8, '#1e293b');
       rrC(c, tbl.x - 20, tbl.y - 12, 40, 24, '#fef3c7', 6);
     });
