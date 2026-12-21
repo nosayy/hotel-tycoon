@@ -1012,8 +1012,22 @@ function rebuildStaticBg(){
   box25DC(c, 20, 1148, 505, 18, wallTop, wallFront, 9, 6, '#0f172a');
   box25DC(c, 635, 1148, WORLD_W - 655, 18, wallTop, wallFront, 9, 6, '#0f172a');
 
-  rrC(c, SUP_ROOM.x, SUP_ROOM.y, SUP_ROOM.w, SUP_ROOM.h, techPattern, 8);
+  rrC(c, SUP_ROOM.x, SUP_ROOM.y, SUP_ROOM.w, SUP_ROOM.h, wId===1?'#c2c7bd':techPattern, 8);
+  if(wId===1)drawFloorTilesC(c,SUP_ROOM.x,SUP_ROOM.y,SUP_ROOM.w,SUP_ROOM.h,'rgba(75,90,82,.12)',32,1);
   drawRoomShellC(c, SUP_ROOM.x, SUP_ROOM.y, SUP_ROOM.w, SUP_ROOM.h, wallTop, wallFront, 'right', SUP_ROOM.doorY, 54, 'storage');
+  if(wId===1){
+    const x=SUP_ROOM.x,y=SUP_ROOM.y;
+    box25DC(c,x+14,y+16,44,78,'#9ba59c','#66756e',5,3,'#63736b');
+    for(let j=0;j<3;j++){
+      const yy=y+22+j*24;
+      rrC(c,x+17,yy+17,38,3,'#53665d',1);
+      box25DC(c,x+20,yy,15,15,'#c7ab80','#a08561',2,2,'#9d876a');
+      box25DC(c,x+38,yy+2,14,13,'#e1ded1','#a8ada2',2,2,'#a1a99e');
+      rrC(c,x+24,yy+2,7,3,'#eee0c7',1);
+    }
+    box25DC(c,x+68,y+16,66,22,'#b99b76','#8d7355',4,3,'#8e795e');
+    for(let j=0;j<2;j++){rrC(c,x+74+j*30,y+20,24,12,'#e2d5ba',2);rrC(c,x+84+j*30,y+20,3,12,'#bca98a',0);}
+  }else{
   box25DC(c, SUP_ROOM.x + 14, SUP_ROOM.y + 16, 44, 78, '#f59e0b', '#b45309', 6, 5, '#1e293b');
   for(let sy = SUP_ROOM.y + 24; sy <= SUP_ROOM.y + 78; sy += 24){
     rrC(c, SUP_ROOM.x + 19, sy, 14, 10, '#fff', 2); rrStrokeC(c, SUP_ROOM.x + 19, sy, 14, 10, '#1e293b', 1.4, 2);
@@ -1022,6 +1036,7 @@ function rebuildStaticBg(){
   box25DC(c, SUP_ROOM.x + 68, SUP_ROOM.y + 16, 66, 22, '#d97706', '#92400e', 5, 4, '#1e293b');
   rrC(c, SUP_ROOM.x + 74, SUP_ROOM.y + 20, 24, 12, '#fef08a', 2);
   rrC(c, SUP_ROOM.x + 104, SUP_ROOM.y + 20, 24, 12, '#e0f2fe', 2);
+  }
   rrC(c, SUP_ROOM.x + 18, SUP_ROOM.y - 8, 132, 16, '#1e293b', 6);
   c.fillStyle = '#fde047'; c.font = '900 9.5px "Nunito",sans-serif';
   c.fillText(has('Sklad 2 (Rozšírenie)') || has('Sklad 2 (Plážový Sklad)') || has('Zásobovací Sklad 2') ? '📦 SKLAD I & II (+3)' : '📦 SKLAD ZÁSOB', SUP_ROOM.x + 84, SUP_ROOM.y + 3);
@@ -1039,15 +1054,31 @@ function rebuildStaticBg(){
   c.fillStyle = '#bae6fd'; c.font = '900 9.5px "Nunito",sans-serif';
   c.fillText('🚻 TOALETY (WC)', WC_ROOM.x + 82, WC_ROOM.y + 3);
 
-  rrC(c, LAUN_ROOM.x, LAUN_ROOM.y, LAUN_ROOM.w, LAUN_ROOM.h, techPattern, 8);
+  rrC(c, LAUN_ROOM.x, LAUN_ROOM.y, LAUN_ROOM.w, LAUN_ROOM.h, wId===1?'#c2c7bd':techPattern, 8);
+  if(wId===1)drawFloorTilesC(c,LAUN_ROOM.x,LAUN_ROOM.y,LAUN_ROOM.w,LAUN_ROOM.h,'rgba(75,90,82,.12)',32,1);
   drawRoomShellC(c, LAUN_ROOM.x, LAUN_ROOM.y, LAUN_ROOM.w, LAUN_ROOM.h, wallTop, wallFront, 'right', LAUN_ROOM.doorY, 54, 'storage');
+  if(wId===1){
+    const x=LAUNDRY_BASKET[0],y=LAUNDRY_BASKET[1];
+    box25DC(c,x-18,y-14,36,26,'#c4aa85','#947957',4,4,'#937b60');
+    for(let j=0;j<4;j++)rrC(c,x-14+j*8,y-10,2,18,'#a78b66',1);
+    rrC(c,x-12,y-8,24,12,'#eae5da',4);
+    for(let j=0;j<2;j++){
+      const xx=LAUN_ROOM.x+14+j*27,yy=LAUN_ROOM.y+88;
+      box25DC(c,xx,yy,25,20,'#e8e9e2','#a3ada8',4,3,'#89968f');
+      c.beginPath();c.arc(xx+12.5,yy+10,7,0,Math.PI*2);c.fillStyle='#748b8b';c.fill();
+      c.beginPath();c.arc(xx+12.5,yy+10,4.5,0,Math.PI*2);c.fillStyle='#b9d0ce';c.fill();
+      rrC(c,xx+3,yy+2,6,2,'#657c77',1);
+    }
+  }else{
   box25DC(c, LAUNDRY_BASKET[0] - 18, LAUNDRY_BASKET[1] - 14, 36, 26, '#d97706', '#92400e', 5, 5, '#1e293b');
   box25DC(c, LAUN_ROOM.x + 14, LAUN_ROOM.y + 88, 52, 20, '#e2e8f0', '#64748b', 4, 5, '#1e293b');
+  }
   rrC(c, LAUN_ROOM.x + 25, LAUN_ROOM.y - 8, 115, 16, '#1e293b', 6);
   c.fillStyle = '#7dd3fc'; c.font = '900 9.5px "Nunito",sans-serif';
   c.fillText('🧺 PRÁČOVŇA', LAUN_ROOM.x + 82, LAUN_ROOM.y + 3);
 
-  rrC(c, RECYC_ROOM.x, RECYC_ROOM.y, RECYC_ROOM.w, RECYC_ROOM.h, techPattern, 8);
+  rrC(c, RECYC_ROOM.x, RECYC_ROOM.y, RECYC_ROOM.w, RECYC_ROOM.h, wId===1?'#c2c7bd':techPattern, 8);
+  if(wId===1)drawFloorTilesC(c,RECYC_ROOM.x,RECYC_ROOM.y,RECYC_ROOM.w,RECYC_ROOM.h,'rgba(75,90,82,.12)',32,1);
   drawRoomShellC(c, RECYC_ROOM.x, RECYC_ROOM.y, RECYC_ROOM.w, RECYC_ROOM.h, wallTop, wallFront, 'left', RECYC_ROOM.doorY, 56, 'storage');
   [['#38bdf8', '#0284c7'], ['#facc15', '#ca8a04'], ['#22c55e', '#15803d']].forEach(([tc, fc], ci) => {
     box25DC(c, RECYC_ROOM.x + 155 + ci * 28, RECYC_ROOM.y + 20, 22, 26, tc, fc, 5, 4, '#1e293b');
