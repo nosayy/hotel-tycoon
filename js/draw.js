@@ -347,7 +347,7 @@ function getWorldArchPalette(worldId, activeTheme){
   };
   const arch = [
     { top: '#e8d4b2', front: '#8b5b39', trim: '#f5b942', baseboard: '#5c3a21' },
-    { top: '#f0d89d', front: '#a9753d', trim: '#38e8d8', baseboard: '#6b4722' },
+    { top: '#f5f1e8', front: '#b78b62', trim: '#8daaa4', baseboard: '#80654f' },
     { top: '#dce8f0', front: '#634a34', trim: '#a3e4ff', baseboard: '#3f2e20' },
     { top: '#f4e7c5', front: '#74428a', trim: '#ffd700', baseboard: '#4b1f63' },
     { top: '#315062', front: '#142536', trim: '#00f0ff', baseboard: '#0a1622' },
@@ -359,8 +359,8 @@ function getWorldArchPalette(worldId, activeTheme){
     front: (activeTheme && activeTheme.wallFront) || arch.front || pal.wallFront,
     trim: arch.trim,
     baseboard: arch.baseboard,
-    floor: (activeTheme && activeTheme.floor) || pal.floor,
-    carpet: (activeTheme && activeTheme.carpet) || pal.carpet
+    floor: (activeTheme && activeTheme.floor) || (worldId === 1 ? '#e5d4b5' : pal.floor),
+    carpet: (activeTheme && activeTheme.carpet) || (worldId === 1 ? '#398f91' : pal.carpet)
   };
 }
 
@@ -451,7 +451,7 @@ function drawRoomShellC(ctx, rx, ry, rw, rh, wallTop, wallFront, doorSide, doorP
 
   ctx.save();
   ctx.strokeStyle = trimCol;
-  ctx.globalAlpha = worldId === 4 ? .82 : .68;
+  ctx.globalAlpha = worldId === 1 ? .20 : worldId === 4 ? .82 : .68;
   ctx.lineWidth = (worldId === 3 || worldId === 4 || isCustomVip) ? 2 : 1.5;
   ctx.strokeRect(rx + 1.5, ry + 1.5, rw - 3, rh - 3);
   ctx.restore();
@@ -776,8 +776,8 @@ function rebuildStaticBg(){
   const signNames = ['METROPOLITAN GRAND HOTEL', 'SUNSET BEACH RESORT', 'ALPINE SKI RESORT', 'ROYAL PALACE', 'CYBER ISLAND', 'SAFARI RESORT'];
   const thm = {
     out: palette.outdoor, turfAlt: palette.outdoorAlt, path: palette.road, mat: palette.carpet,
-    carpet: palette.carpet, carpetTrim: palette.carpetTrim, floor: palette.floor,
-    floorLine: palette.floorLine, sign: signNames[wId] || signNames[0]
+    carpet: palette.carpet, carpetTrim: wId === 1 ? '#8daaa4' : palette.carpetTrim, floor: palette.floor,
+    floorLine: wId === 1 ? 'rgba(110,91,69,.13)' : palette.floorLine, sign: signNames[wId] || signNames[0]
   };
   const activeTheme = (G && G.S && typeof HOTEL_THEMES !== 'undefined' && HOTEL_THEMES.find(t => t.id === G.S.theme)) || HOTEL_THEMES[0];
   const arch = getWorldArchPalette(wId, activeTheme);
@@ -1099,13 +1099,13 @@ function rebuildStaticBg(){
     const [rx, ry] = getRoomPos(r), lvl = rl[r] || 1;
     const isVipSuite = (r === 3 || r === 7);
 
-    const roomFloor = isVipSuite ? (wId === 4 ? '#263b4c' : wId === 3 ? '#fbf5e7' : '#f4e6c7') : (thm.roomFloor || woodPattern);
+    const roomFloor = isVipSuite ? (wId === 4 ? '#263b4c' : wId === 3 ? '#fbf5e7' : '#f4e6c7') : (wId === 1 ? '#c9a580' : (thm.roomFloor || woodPattern));
     rrC(c, rx - hw, ry - hh, rw, rh, roomFloor, 8);
     drawFloorTilesC(c, rx - hw, ry - hh, rw, rh, thm.floorLine, 54, wId);
 
     const roomRugCol = isVipSuite ? '#7e22ce' : (lvl >= 3 ? carpetCol : lvl === 2 ? '#0369a1' : 'rgba(148,163,184,0.35)');
     const roomRugTrim = isVipSuite ? '#fde047' : thm.carpetTrim;
-    drawCorridorCarpetC(c, rx - 36, ry - 26, 86, 62, roomRugCol, roomRugTrim, 8);
+    drawCorridorCarpetC(c, rx - 36, ry - 26, 86, 62, wId === 1 && !isVipSuite ? '#83aaa2' : roomRugCol, roomRugTrim, 8);
 
     drawRoomShellC(c, rx - hw, ry - hh, rw, rh, isVipSuite ? '#7e22ce' : wallTop, isVipSuite ? '#581c87' : wallFront, 'bottom', rx, 56);
 
@@ -1174,7 +1174,7 @@ function drawRoomBadge(bx, by, text, bg = 'rgba(15,23,42,0.94)', fg = '#fde047',
 function drawPerson(px, py, shirtColor, walkPhase, moving, label, skinColor = '#fcd34d', pantsColor = '#1e293b', hatType = '', carry = {}, actIcon = '', outfitStyle = 0, characterKind = ''){
   if(px == null || py == null || !Number.isFinite(Number(px)) || !Number.isFinite(Number(py))) return;
   px = Number(px); py = Number(py);
-  const OL = '#1E140A';
+  const OL = curWorldId() === 1 ? '#51483e' : '#1E140A';
   const motionTime = REDUCED_MOTION ? 0 : nowt() / 1000 + px * .013;
   const idleBob = !moving && !REDUCED_MOTION ? Math.sin(motionTime * 2.15) * 2.25 : 0;
   const bob = moving ? Math.abs(Math.sin(walkPhase)) * 3.5 : idleBob;
