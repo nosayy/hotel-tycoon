@@ -1428,8 +1428,8 @@ function drawPerson(px, py, shirtColor, walkPhase, moving, label, skinColor = '#
   const OL = curWorldId() === 1 ? '#51483e' : '#1E140A';
   const motionTime = REDUCED_MOTION ? 0 : nowt() / 1000 + px * .013;
   const idleBob = !moving && !REDUCED_MOTION ? Math.sin(motionTime * 2.15) * (curWorldId() === 1 ? .8 : 2.25) : 0;
-  const bob = moving ? Math.abs(Math.sin(walkPhase)) * 3.5 : idleBob;
-  const swing = moving ? Math.sin(walkPhase) * 4.5 : 0;
+  const bob = moving ? (REDUCED_MOTION ? 0 : Math.abs(Math.sin(walkPhase)) * (curWorldId()===1?1.5:3.5)) : idleBob;
+  const swing = moving && !REDUCED_MOTION ? Math.sin(walkPhase) * 4.5 : 0;
   const stretch = moving && !REDUCED_MOTION ? Math.sin(walkPhase * 2) * .075 : !REDUCED_MOTION ? Math.sin(motionTime * 2.15) * .02 : 0;
   const lean = REDUCED_MOTION ? 0 : moving ? Math.sin(walkPhase) * .045 : Math.sin(motionTime * 1.1) * .02;
   const world = curWorldId();
@@ -1476,6 +1476,17 @@ function drawPerson(px, py, shirtColor, walkPhase, moving, label, skinColor = '#
       x.beginPath(); x.ellipse(px, py + 12, 13, 5.8, 0, 0, Math.PI * 2); x.stroke();
     }
 
+    if(world===1){
+      for(const side of [-1,1]){
+        const stride=swing*side;
+        x.save();x.translate(px+side*4.5,py-2);x.rotate(stride*.045);
+        rr(-3,0,6,9,pantsColor,2.5);
+        rr(-2,7,5,7,pantsColor,2);
+        rr(-3,12,8,4,'#655347',2);
+        rr(-2,1,1.5,8,'rgba(255,255,255,.16)',1);
+        x.restore();
+      }
+    }else{
     const l1 = py + 1 - swing * .45, l2 = py + 1 + swing * .45;
     rr(px - 7, l1, 6, 9, pantsColor, 2.5); rr(px + 1, l2, 6, 9, pantsColor, 2.5);
     rrStroke(px - 7, l1, 6, 9, OL, world === 1 ? 1.1 : 1.9, 2.5); rrStroke(px + 1, l2, 6, 9, OL, world === 1 ? 1.1 : 1.9, 2.5);
@@ -1483,14 +1494,25 @@ function drawPerson(px, py, shirtColor, walkPhase, moving, label, skinColor = '#
     rr(px - 8, l1 + 7, 8, 4.5, shoeCol, 2); rr(px, l2 + 7, 8, 4.5, shoeCol, 2);
     rrStroke(px - 8, l1 + 7, 8, 4.5, OL, world === 1 ? 1.1 : 1.6, 2); rrStroke(px, l2 + 7, 8, 4.5, OL, world === 1 ? 1.1 : 1.6, 2);
 
+    }
     const by = py - bob;
 
+    if(world===1){
+      for(const side of [-1,1]){
+        x.save();x.translate(px+side*10,by-11);x.rotate(side*.12+swing*side*.075);
+        rr(-3,0,6,8,shirtColor,3);
+        rr(-2.5,6,5,9,skinColor,2.5);
+        rr(-1.5,7,1.5,5,'rgba(255,255,255,.18)',1);
+        x.restore();
+      }
+    }else{
     rr(px - 14, by - 11 + swing * .35, 5, 10.5, skinColor, 2.5); rrStroke(px - 14, by - 11 + swing * .35, 5, 10.5, OL, world === 1 ? 1.1 : 1.8, 2.5);
     rr(px + 9, by - 11 - swing * .35, 5, 10.5, skinColor, 2.5); rrStroke(px + 9, by - 11 - swing * .35, 5, 10.5, OL, world === 1 ? 1.1 : 1.8, 2.5);
     rr(px - 14, by - 11 + swing * .35, 5, 4.5, shirtColor, 2.5);
     rr(px + 9, by - 11 - swing * .35, 5, 4.5, shirtColor, 2.5);
 
-    const torsoWidth = isPlayer ? 22 : 20;
+    }
+    const torsoWidth = world===1 ? (isPlayer?20:18) : (isPlayer ? 22 : 20);
     const torsoTop = by - 14, torsoHeight = 19;
     const jacket = x.createLinearGradient(px - torsoWidth / 2, torsoTop, px + torsoWidth / 2, by + 4);
     jacket.addColorStop(0, 'rgba(255,255,255,.2)');
@@ -1556,13 +1578,15 @@ function drawPerson(px, py, shirtColor, walkPhase, moving, label, skinColor = '#
     x.fillStyle = 'rgba(0,0,0,0.12)'; rrPath(px - 9, by - 1.5, 18, 4, 3); x.fill();
     rrStroke(px - 10, by - 13, 20, 16, OL, world === 1 ? 1.1 : 2.2, 7);
 
-    const hx = px, hy = by - 23, hr = 11.5;
+    const hx = px, hy = by - 23, hr = world===1?10:11.5;
     x.fillStyle = hairCol; x.strokeStyle = OL; x.lineWidth = 1.6;
     if(characterKind === 'player2' || (isStaff && hatType === 'maid') || (isGuest && outfitStyle === 2)){
       x.beginPath(); x.ellipse(hx + 8, hy - 5, 5.2, 7, .35, 0, Math.PI * 2); x.fill(); x.stroke();
       x.beginPath(); x.arc(hx - 7, hy - 9, 5.4, 0, Math.PI * 2); x.fill(); x.stroke();
     }
-    x.fillStyle = skinColor; x.strokeStyle = OL; x.lineWidth = world === 1 ? 1.2 : 2.2;
+    const faceLight=x.createRadialGradient(hx-3,hy-4,1,hx,hy,hr);
+    faceLight.addColorStop(0,skinColor);faceLight.addColorStop(1,skinColor);
+    x.fillStyle = world===1?faceLight:skinColor; x.strokeStyle = OL; x.lineWidth = world === 1 ? 1.2 : 2.2;
     x.beginPath(); x.arc(hx, hy, hr, 0, Math.PI * 2); x.fill(); x.stroke();
 
     x.save(); x.beginPath(); x.arc(hx, hy, hr + 0.4, 0, Math.PI * 2); x.clip();
@@ -1586,7 +1610,7 @@ function drawPerson(px, py, shirtColor, walkPhase, moving, label, skinColor = '#
       x.beginPath(); x.moveTo(hx - 1, hy + 0.5); x.lineTo(hx + 1, hy + 0.5); x.stroke();
     }
 
-    x.fillStyle = 'rgba(255,100,120,0.42)';
+    x.fillStyle = world===1?'rgba(181,92,76,.17)':'rgba(255,100,120,0.42)';
     x.beginPath(); x.ellipse(hx - 7, hy + 5.5, 2.4, 1.5, 0, 0, Math.PI * 2); x.fill();
     x.beginPath(); x.ellipse(hx + 7, hy + 5.5, 2.4, 1.5, 0, 0, Math.PI * 2); x.fill();
     x.strokeStyle = '#7c2d12'; x.lineWidth = 1.4; x.lineCap = 'round';
