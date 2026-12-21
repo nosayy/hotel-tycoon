@@ -1550,7 +1550,29 @@ function drawPerson(px, py, shirtColor, walkPhase, moving, label, skinColor = '#
         x.strokeStyle = OL; x.lineWidth = .9; x.stroke();
       }
     }else if(isStaff){
-      if(hatType === 'maid' || hatType === 'chef'){
+      if(world===1){
+        const role=String(label||'');
+        const badge=(col)=>{rr(px+3,by-10,5,3,col,1);rr(px+4,by-9,3,1,'#eee8d8',0);};
+        if(role==='Upratovačka'||role==='Čašník'||role==='Lounge'||role==='Šéfkuchár'){
+          const apron=role==='Upratovačka'?'#d7e5df':role==='Šéfkuchár'?'#eeeae1':'#685e50';
+          rr(px-6,by-7,12,11,apron,2);rr(px-4,by-2,8,4,'rgba(100,100,90,.18)',1);
+          x.strokeStyle=apron;x.lineWidth=1.5;x.beginPath();x.moveTo(px-5,by-7);x.lineTo(px-3,by-13);x.moveTo(px+5,by-7);x.lineTo(px+3,by-13);x.stroke();
+        }else if(role==='Zdravotník'){
+          rr(px-7,by-10,14,13,'#e7e5dc',2);rr(px-1,by-8,2,7,'#b65550',0);rr(px-3.5,by-5.5,7,2,'#b65550',0);
+        }else if(role==='Technik'||role==='Inštalatér'||role==='Heliport'){
+          rr(px-7,by-7,14,11,'#52696a',2);rr(px-6,by-12,2,8,'#52696a',1);rr(px+4,by-12,2,8,'#52696a',1);rr(px-4,by-4,8,4,'#a4aaa0',1);
+        }else if(role==='Plavčík'){
+          rr(px-7,by-5,14,3,'#f1e4ce',1);rr(px-1,by-12,2,5,'#e9dfc9',1);rr(px-3,by-8,6,3,'#a64f42',1);
+        }else if(hatType==='sec'){
+          rr(px-7,by-11,14,13,'#35444a',2);badge('#c4ab70');rr(px-8,by-1,16,2,'#292f31',1);
+        }else if(hatType==='bellboy'){
+          for(let j=0;j<3;j++)rr(px-1,by-9+j*4,2,2,'#d9b77d',1);
+          rr(px-8,by-12,5,2,'#d9b77d',1);rr(px+3,by-12,5,2,'#d9b77d',1);
+        }else{
+          x.fillStyle='#eeeae1';x.beginPath();x.moveTo(px-4,by-13);x.lineTo(px,by-7);x.lineTo(px+4,by-13);x.closePath();x.fill();
+          rr(px-1,by-10,2,8,'#9b6752',1);badge('#b4a07c');
+        }
+      }else if(hatType === 'maid' || hatType === 'chef'){
         x.fillStyle = world === 1 && hatType === 'maid' ? '#0e7490' : '#f8fafc'; x.strokeStyle = OL; x.lineWidth = 1.1;
         x.beginPath(); x.moveTo(px - 7, by - 6); x.lineTo(px + 7, by - 6); x.lineTo(px + 9, by + 4); x.lineTo(px - 9, by + 4); x.closePath(); x.fill(); x.stroke();
       }else if(hatType === 'tie'){
@@ -2120,6 +2142,11 @@ function draw(dt = 0.016){
     atr: { col: '#f97316', hat: 'tie', lbl: 'Východné krídlo' },
     plm: { col: '#0284c7', hat: 'cap', lbl: 'Inštalatér' }
   };
+  if(curWorldId()===1){
+    const uniforms={rec:'#477c80',mai:'#789d91',bel:'#a15e50',lif:'#c47b54',wai:'#a28a69',cin:'#786b83',lou:'#658d88',hel:'#607c73',tec:'#647f8d',chf:'#e8e4da',mgr:'#4e6067',med:'#a96a68',sec:'#35444a',atr:'#a38b69',plm:'#64818a'};
+    for(const k of Object.keys(uniforms))NPC_META[k].col=uniforms[k];
+    NPC_META.wai.hat='';NPC_META.lou.hat='';
+  }
   if(Array.isArray(G.npc)){
     G.npc.forEach((n, idx) => {
       if(!n) return;
