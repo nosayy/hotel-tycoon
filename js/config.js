@@ -1,8 +1,8 @@
 'use strict';
-const APP_VERSION = 'v4.0.8';
+const APP_VERSION = 'v4.0.9';
 const SAVE_VERSION = 9;
 const CHANGELOG = [
-  { ver: 'v4.0.8', date: '15.12.2026', notes: 'Izby využívajú skutočný počet lôžok: bežné izby získajú druhé po vylepšení, VIP suity majú dve od začiatku; hostia obsadzujú samostatné lôžka a izba sa upratuje až po poslednom odchode.' },
+  { ver: 'v4.0.9', date: '15.12.2026', notes: 'Izby využívajú skutočný počet lôžok: bežné izby získajú druhé po vylepšení, VIP suity majú dve od začiatku; hostia obsadzujú samostatné lôžka a izba sa upratuje až po poslednom odchode.' },
   { ver: 'v4.0.7', date: '05.12.2026', notes: 'Opravené ukladanie prázdneho menu-preview, obnovenie PeerJS signalizácie a kolízie kódov; Co-op kódy majú 8 číslic, hostiteľ riadi Prestige a hráč 2 upratuje iba svoj inventár; doplnené kapitoly pre všetkých šesť svetov a kompaktnejší mobilný HUD.' },
   { ver: 'v4.0.6', date: '05.12.2026', notes: 'Hráči, hostia a personál sa kreslia vrstveným Canvasom bez postavových PNG; uniformy a doplnky sa menia podľa roly a sveta; všetky postavené budovy dostali jednotné 2.5D rámy a materiálové detaily pre šesť svetov.' },
   { ver: 'v4.0.5', date: '04.12.2026', notes: 'Postele sú znovu kreslené vrstveným Canvasom namiesto vložených PNG; živé izby majú jemný pohyb prikrývky; hráči pri chôdzi a v pokoji dýchajú, pri krokoch sa práši a mince letia k počítadlu peňazí.' },
