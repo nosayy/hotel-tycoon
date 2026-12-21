@@ -425,6 +425,60 @@ function drawRoomShellC(ctx, rx, ry, rw, rh, wallTop, wallFront, doorSide, doorP
   const frontCol = isCustomVip ? wallFront : arch.front;
   const trimCol = isCustomVip ? '#fde047' : arch.trim;
 
+  if(worldId === 1){
+    // Cutaway architecture: tall rear wall, low foreground, open doorways.
+    const t=12, hd=doorWidth/2;
+    ctx.save();
+    const wall=(x,y,len,horizontal,high)=>{
+      if(len<=0)return;
+      const w=horizontal?len:t,h=horizontal?t:len;
+      const rise=high?12:3;
+      ctx.fillStyle='rgba(65,49,35,.12)';
+      ctx.fillRect(x+2,y+2,w,h);
+      const g=ctx.createLinearGradient(x,y-rise,x,y+h);
+      g.addColorStop(0,isCustomVip?'#b49bc7':'#fffaf0');
+      g.addColorStop(1,isCustomVip?'#80659a':'#d7c6ac');
+      ctx.fillStyle=g;ctx.fillRect(x,y-rise,w,h+rise);
+      ctx.fillStyle=isCustomVip?'#685078':'#9d8264';
+      ctx.fillRect(x,y+h-3,w,3);
+      ctx.fillStyle='#f9f2e5';ctx.fillRect(x,y-rise,w,3);
+      ctx.strokeStyle='rgba(95,76,58,.38)';ctx.lineWidth=.8;
+      ctx.strokeRect(x+.4,y-rise+.4,w-.8,h+rise-.8);
+      if(horizontal&&high&&len>=58){
+        const count=Math.max(1,Math.floor(len/85));
+        for(let i=0;i<count;i++){
+          const ww=Math.min(36,len/count-16),wx=x+(i+.5)*len/count-ww/2;
+          ctx.fillStyle='#8c7358';ctx.fillRect(wx-2,y-rise+4,ww+4,15);
+          const glass=ctx.createLinearGradient(wx,y-rise+4,wx+ww,y+7);
+          glass.addColorStop(0,'#d7eeea');glass.addColorStop(1,'#79a8a9');
+          ctx.fillStyle=glass;ctx.fillRect(wx,y-rise+6,ww,11);
+          ctx.fillStyle='#f7f1e4';ctx.fillRect(wx+ww/2-1,y-rise+6,2,11);
+          ctx.fillRect(wx-3,y-rise+17,ww+6,2);
+        }
+      }
+    };
+    const side=(name,x,y,len,horizontal,high)=>{
+      const start=horizontal?x:y;
+      if(doorSide!==name){wall(x,y,len,horizontal,high);return;}
+      const a=Math.max(0,Math.min(len,doorPos-hd-start));
+      const b=Math.max(a,Math.min(len,doorPos+hd-start));
+      wall(x,y,a,horizontal,high);
+      wall(horizontal?x+b:x,horizontal?y:y+b,len-b,horizontal,high);
+      ctx.fillStyle='#c2a582';
+      ctx.fillRect(horizontal?x+a:x,horizontal?y:y+a,horizontal?b-a:t,horizontal?t:b-a);
+      ctx.fillStyle='#80654f';
+      for(const p of [a,b-3]){
+        if(p<0||p>=len)continue;
+        ctx.fillRect(horizontal?x+p:x,horizontal?y:y+p,horizontal?3:t,horizontal?t:3);
+      }
+    };
+    side('top',rx,ry,rw,true,true);
+    side('left',rx,ry+t,rh-2*t,false,false);
+    side('right',rx+rw-t,ry+t,rh-2*t,false,false);
+    side('bottom',rx,ry+rh-t,rw,true,false);
+    ctx.restore();return;
+  }
+
   const t = 12, hd = doorWidth / 2;
   const wallDepth = worldId === 1 ? 3 : 7, sideDepth = worldId === 1 ? 3 : 6;
   const doorThreshold = worldId === 1 ? 'rgba(128,101,79,.16)' : worldId === 4 ? 'rgba(0,240,255,0.24)' : 'rgba(217,119,6,0.32)';
@@ -825,6 +879,7 @@ function rebuildStaticBg(){
     floorLine: wId === 1 ? 'rgba(110,91,69,.13)' : palette.floorLine, sign: signNames[wId] || signNames[0]
   };
   const activeTheme = (G && G.S && typeof HOTEL_THEMES !== 'undefined' && HOTEL_THEMES.find(t => t.id === G.S.theme)) || HOTEL_THEMES[0];
+  // The default theme must not override the beach world's native materials.
   const arch = getWorldArchPalette(wId, activeTheme);
 
   c.fillStyle = thm.out; c.fillRect(0, 0, WORLD_W, WORLD_H);
