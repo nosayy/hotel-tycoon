@@ -203,3 +203,43 @@ body.emote-open #emoteBar { display: flex; }
   border: 2px solid rgba(255, 255, 255, 0.25);
   border-radius: 13px; box-shadow: none; text-shadow: none; text-align: left;
 }
+
+
+/* Visual overhaul: calm, compact HUD; preserve existing layout and controls. */
+body.game-active #hudOverlay .pill {
+  background:#243c40;color:#f5f4ed;border:1px solid #637d7b;
+  border-radius:12px;box-shadow:0 2px 6px #172e3333;text-shadow:none;
+  font-variant-numeric:tabular-nums;
+}
+body.game-active #hudOverlay .pill-money {background:#315c48;color:#e3f4dc;border-color:#789981;}
+body.game-active #hudOverlay .pill-res {background:#514966;color:#f0e9fa;border-color:#81758e;}
+body.game-active #hudOverlay .pill-rate {background:#e8d5a9;color:#493b25;border-color:#b9a57f;}
+body.game-active #hudOverlay .icon-btn,
+body.game-active #hudOverlay .zoom-btn {
+  background:#344e52;border:1px solid #78918e;border-radius:11px;
+  color:#fff;box-shadow:0 2px 5px #172e3340;text-shadow:none;
+}
+body.game-active #hudOverlay .icon-btn-accent {background:#bca16b;color:#292b25;border-color:#e0cba1;}
+body.game-active #quest {
+  background:#f4efe3;color:#4d5146;border:1px solid #c9c1ad;
+  border-left:4px solid #8a9e77;border-radius:10px;
+  box-shadow:0 2px 7px #263b3b26;text-shadow:none;
+}
+body.game-active #chapterBanner {
+  background:#293f43;color:#f5f4ed;border:1px solid #718a85;
+  border-radius:12px;box-shadow:0 3px 8px #172e3340;
+}
+body.game-active #chapterBanner .chapter-title {color:#e8d5a9;}
+body.game-active #chapterBanner .chapter-progress {background:#182e31;border-color:#637d7b;}
+body.game-active #chapterBanner .chapter-progress span {background:#a9c49b;}
+body.game-active #actionStack .fab-btn {
+  border:1px solid #e1e4d8;border-radius:16px;
+  box-shadow:0 3px 9px #172e334d;text-shadow:none;
+}
+body.game-active #homeBtn:not(.cooling) {background:#527d50;}
+body.game-active #sprintBtn:not(.cooling) {background:#ad8950;}
+body.game-active #emoteBtn {background:#398f91;}
+body.game-active #clearInvBtn {background:#a5574c;}
+body.game-active #pingBtn {background:#936b88;}
+body.game-active #emoteBar {background:#293f43;border:1px solid #718a85;box-shadow:0 5px 16px #172e3355;border-radius:14px;}
+body.game-active #netBar {background:#293f43;border:1px solid #718a85;box-shadow:0 3px 8px #172e3340;}
