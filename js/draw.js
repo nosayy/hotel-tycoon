@@ -1164,9 +1164,21 @@ function rebuildStaticBg(){
     c.fillText('🍽️ REŠTAURÁCIA & KAVIAREŇ', rx + 145, ry + 3);
   }
   if(hasT('sauna')){
+    if(wId===1){
+      rrC(c,655,55,360,110,'#d7c6ad',8);
+      drawFloorTilesC(c,655,55,360,110,'rgba(100,75,49,.16)',42,1);
+      drawRoomShellC(c,655,55,360,110,wallTop,wallFront,'bottom',835,56,'spa');
+      (G.sauna||[]).forEach(sn=>{
+        box25DC(c,sn.x-24,sn.y-13,48,26,'#c7a47c','#92704e',4,4,'#96795b');
+        for(let j=0;j<23;j+=5)rrC(c,sn.x-21,sn.y-11+j,42,1,'#a5815c',0);
+        rrC(c,sn.x-17,sn.y-10,15,8,'#eee8db',2);
+      });
+      c.font='900 10px "Nunito",sans-serif';c.fillStyle='#665746';c.fillText('SAUNA & WELLNESS',835,72);
+    }else{
     box25DC(c, 655, 55, 360, 110, '#9a3412', '#7c2d12', 8, 14, '#1e293b');
     rrC(c, 665, 63, 340, 94, '#d97706', 10);
     c.font = '16px serif'; c.fillStyle = '#fff'; c.fillText('🧖 SAUNA & WELLNESS', 835, 86);
+    }
   }
   if(hasT('cinema')){
     const { x: rx, y: ry, w: rw, h: rh, doorY } = CINEMA_ROOM;
@@ -1228,8 +1240,18 @@ function rebuildStaticBg(){
   }
   if(hasT('massage')){
     const { x: rx, y: ry, w: rw, h: rh, doorY } = MASSAGE_ROOM;
-    rrC(c, rx, ry, rw, rh, '#78350f', 8);
+    rrC(c, rx, ry, rw, rh, wId===1?'#d8d3c4':'#78350f', 8);
+    if(wId===1)drawFloorTilesC(c,rx,ry,rw,rh,'rgba(95,102,88,.13)',42,1);
     drawRoomShellC(c, rx, ry, rw, rh, wallTop, wallFront, 'left', doorY, 56, 'spa');
+    if(wId===1){
+      (G.massage||[]).forEach(m=>{
+        box25DC(c,m.x-17,m.y-26,34,52,'#b49a7b','#826b51',5,5,'#8e7962');
+        rrC(c,m.x-14,m.y-23,28,46,'#f3eee4',5);
+        rrC(c,m.x-12,m.y-21,24,12,'#e1d8c8',4);
+        rrC(c,m.x-13,m.y+2,26,17,'#91aaa0',3);
+        rrC(c,m.x-12,m.y+4,24,2,'#b5c7be',1);
+      });
+    }
     rrC(c, rx + 45, ry - 8, 160, 16, '#1e293b', 6);
     c.fillStyle = '#fde047'; c.font = '900 9.5px "Nunito",sans-serif'; c.fillText('💆 MASÁŽE & SPA', rx + 125, ry + 3);
   }
