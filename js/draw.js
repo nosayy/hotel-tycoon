@@ -416,7 +416,7 @@ function drawFloorTilesC(ctx, fx, fy, fw, fh, altCol, step = 64, worldId = 0){
   ctx.restore();
 }
 
-function drawRoomShellC(ctx, rx, ry, rw, rh, wallTop, wallFront, doorSide, doorPos, doorWidth = 54){
+function drawRoomShellC(ctx, rx, ry, rw, rh, wallTop, wallFront, doorSide, doorPos, doorWidth = 54, style = 'standard'){
   const worldId = curWorldId();
   const activeTheme = (G && G.S && typeof HOTEL_THEMES !== 'undefined' && HOTEL_THEMES.find(t => t.id === G.S.theme)) || null;
   const arch = getWorldArchPalette(worldId, activeTheme);
@@ -432,7 +432,7 @@ function drawRoomShellC(ctx, rx, ry, rw, rh, wallTop, wallFront, doorSide, doorP
     const wall=(x,y,len,horizontal,high)=>{
       if(len<=0)return;
       const w=horizontal?len:t,h=horizontal?t:len;
-      const rise=high?12:3;
+      const rise=high?(style==='gym'?18:style==='storage'?16:style==='restaurant'?9:12):3;
       ctx.fillStyle='rgba(65,49,35,.12)';
       ctx.fillRect(x+2,y+2,w,h);
       const g=ctx.createLinearGradient(x,y-rise,x,y+h);
@@ -444,13 +444,30 @@ function drawRoomShellC(ctx, rx, ry, rw, rh, wallTop, wallFront, doorSide, doorP
       ctx.fillStyle='#f9f2e5';ctx.fillRect(x,y-rise,w,3);
       ctx.strokeStyle='rgba(95,76,58,.38)';ctx.lineWidth=.8;
       ctx.strokeRect(x+.4,y-rise+.4,w-.8,h+rise-.8);
+      if(horizontal&&high&&style==='storage'){
+        for(let p=5;p<len-4;p+=9){ctx.fillStyle='rgba(86,91,85,.28)';ctx.fillRect(x+p,y-rise+4,2,rise+t-8);}
+        return;
+      }
+      if(horizontal&&high&&style==='restaurant'){
+        ctx.fillStyle='#967351';ctx.fillRect(x,y-rise,len,5);
+        for(let p=4;p<len-4;p+=42){ctx.fillRect(x+p,y-rise,6,rise+t);ctx.fillStyle='#c8a47a';ctx.fillRect(x+p+1,y-rise,2,rise+t);ctx.fillStyle='#967351';}
+        return;
+      }
+      if(horizontal&&high&&style==='bungalow'){
+        ctx.fillStyle='rgba(143,105,72,.25)';
+        for(let p=5;p<rise+t-3;p+=5)ctx.fillRect(x,y-rise+p,len,1);
+      }
+      if(horizontal&&high&&style==='spa'){
+        ctx.strokeStyle='rgba(120,113,99,.28)';ctx.lineWidth=1;
+        for(let p=0;p<len;p+=17){ctx.strokeRect(x+p,y-rise+3,Math.min(17,len-p),8);}
+      }
       if(horizontal&&high&&len>=58){
         const count=Math.max(1,Math.floor(len/85));
         for(let i=0;i<count;i++){
-          const ww=Math.min(36,len/count-16),wx=x+(i+.5)*len/count-ww/2;
+          const ww=Math.min(style==='gym'?64:style==='spa'?25:36,len/count-16),wx=x+(i+.5)*len/count-ww/2;
           ctx.fillStyle='#8c7358';ctx.fillRect(wx-2,y-rise+4,ww+4,15);
           const glass=ctx.createLinearGradient(wx,y-rise+4,wx+ww,y+7);
-          glass.addColorStop(0,'#d7eeea');glass.addColorStop(1,'#79a8a9');
+          glass.addColorStop(0,'#d7eeea');glass.addColorStop(1,style==='spa'?'#c3d6cf':'#79a8a9');
           ctx.fillStyle=glass;ctx.fillRect(wx,y-rise+6,ww,11);
           ctx.fillStyle='#f7f1e4';ctx.fillRect(wx+ww/2-1,y-rise+6,2,11);
           ctx.fillRect(wx-3,y-rise+17,ww+6,2);
@@ -996,7 +1013,7 @@ function rebuildStaticBg(){
   box25DC(c, 635, 1148, WORLD_W - 655, 18, wallTop, wallFront, 9, 6, '#0f172a');
 
   rrC(c, SUP_ROOM.x, SUP_ROOM.y, SUP_ROOM.w, SUP_ROOM.h, techPattern, 8);
-  drawRoomShellC(c, SUP_ROOM.x, SUP_ROOM.y, SUP_ROOM.w, SUP_ROOM.h, wallTop, wallFront, 'right', SUP_ROOM.doorY, 54);
+  drawRoomShellC(c, SUP_ROOM.x, SUP_ROOM.y, SUP_ROOM.w, SUP_ROOM.h, wallTop, wallFront, 'right', SUP_ROOM.doorY, 54, 'storage');
   box25DC(c, SUP_ROOM.x + 14, SUP_ROOM.y + 16, 44, 78, '#f59e0b', '#b45309', 6, 5, '#1e293b');
   for(let sy = SUP_ROOM.y + 24; sy <= SUP_ROOM.y + 78; sy += 24){
     rrC(c, SUP_ROOM.x + 19, sy, 14, 10, '#fff', 2); rrStrokeC(c, SUP_ROOM.x + 19, sy, 14, 10, '#1e293b', 1.4, 2);
@@ -1010,7 +1027,7 @@ function rebuildStaticBg(){
   c.fillText(has('Sklad 2 (Rozšírenie)') || has('Sklad 2 (Plážový Sklad)') || has('Zásobovací Sklad 2') ? '📦 SKLAD I & II (+3)' : '📦 SKLAD ZÁSOB', SUP_ROOM.x + 84, SUP_ROOM.y + 3);
 
   rrC(c, WC_ROOM.x, WC_ROOM.y, WC_ROOM.w, WC_ROOM.h, bathPattern, 8);
-  drawRoomShellC(c, WC_ROOM.x, WC_ROOM.y, WC_ROOM.w, WC_ROOM.h, wallTop, wallFront, 'right', WC_ROOM.doorY, 54);
+  drawRoomShellC(c, WC_ROOM.x, WC_ROOM.y, WC_ROOM.w, WC_ROOM.h, wallTop, wallFront, 'right', WC_ROOM.doorY, 54, 'spa');
   box25DC(c, WC_ROOM.x + 12, WC_ROOM.y + 75, 62, 10, '#0284c7', '#0369a1', 5, 3, '#1e293b');
   box25DC(c, WC_PAPER_RACK[0] - 18, WC_PAPER_RACK[1] - 14, 36, 26, '#22c55e', '#15803d', 5, 6, '#1e293b');
   rrC(c, WC_PAPER_RACK[0] - 11, WC_PAPER_RACK[1] - 9, 9, 12, '#ffffff', 3);
@@ -1023,7 +1040,7 @@ function rebuildStaticBg(){
   c.fillText('🚻 TOALETY (WC)', WC_ROOM.x + 82, WC_ROOM.y + 3);
 
   rrC(c, LAUN_ROOM.x, LAUN_ROOM.y, LAUN_ROOM.w, LAUN_ROOM.h, techPattern, 8);
-  drawRoomShellC(c, LAUN_ROOM.x, LAUN_ROOM.y, LAUN_ROOM.w, LAUN_ROOM.h, wallTop, wallFront, 'right', LAUN_ROOM.doorY, 54);
+  drawRoomShellC(c, LAUN_ROOM.x, LAUN_ROOM.y, LAUN_ROOM.w, LAUN_ROOM.h, wallTop, wallFront, 'right', LAUN_ROOM.doorY, 54, 'storage');
   box25DC(c, LAUNDRY_BASKET[0] - 18, LAUNDRY_BASKET[1] - 14, 36, 26, '#d97706', '#92400e', 5, 5, '#1e293b');
   box25DC(c, LAUN_ROOM.x + 14, LAUN_ROOM.y + 88, 52, 20, '#e2e8f0', '#64748b', 4, 5, '#1e293b');
   rrC(c, LAUN_ROOM.x + 25, LAUN_ROOM.y - 8, 115, 16, '#1e293b', 6);
@@ -1031,7 +1048,7 @@ function rebuildStaticBg(){
   c.fillText('🧺 PRÁČOVŇA', LAUN_ROOM.x + 82, LAUN_ROOM.y + 3);
 
   rrC(c, RECYC_ROOM.x, RECYC_ROOM.y, RECYC_ROOM.w, RECYC_ROOM.h, techPattern, 8);
-  drawRoomShellC(c, RECYC_ROOM.x, RECYC_ROOM.y, RECYC_ROOM.w, RECYC_ROOM.h, wallTop, wallFront, 'left', RECYC_ROOM.doorY, 56);
+  drawRoomShellC(c, RECYC_ROOM.x, RECYC_ROOM.y, RECYC_ROOM.w, RECYC_ROOM.h, wallTop, wallFront, 'left', RECYC_ROOM.doorY, 56, 'storage');
   [['#38bdf8', '#0284c7'], ['#facc15', '#ca8a04'], ['#22c55e', '#15803d']].forEach(([tc, fc], ci) => {
     box25DC(c, RECYC_ROOM.x + 155 + ci * 28, RECYC_ROOM.y + 20, 22, 26, tc, fc, 5, 4, '#1e293b');
   });
@@ -1076,7 +1093,7 @@ function rebuildStaticBg(){
   if(hasT('shw')){
     const { x: rx, y: ry, w: rw, h: rh, doorX } = SHW_ROOM;
     rrC(c, rx, ry, rw, rh, bathPattern, 8);
-    drawRoomShellC(c, rx, ry, rw, rh, wallTop, wallFront, 'bottom', doorX, 56);
+    drawRoomShellC(c, rx, ry, rw, rh, wallTop, wallFront, 'bottom', doorX, 56, 'spa');
     G.showers.forEach((sh, idx) => {
       if(idx > 0) box25DC(c, sh.x - 31, ry + 12, 6, 75, '#7dd3fc', '#0284c7', 5, 2, '#1e293b');
       rrC(c, sh.x - 18, sh.y - 4, 36, 32, '#d97706', 4);
@@ -1088,7 +1105,7 @@ function rebuildStaticBg(){
   if(hasT('gym')){
     const { x: rx, y: ry, w: rw, h: rh, doorX } = GYM_ROOM;
     rrC(c, rx, ry, rw, rh, gymPattern, 8);
-    drawRoomShellC(c, rx, ry, rw, rh, wallTop, wallFront, 'top', doorX, 56);
+    drawRoomShellC(c, rx, ry, rw, rh, wallTop, wallFront, 'top', doorX, 56, 'gym');
     G.gym.forEach(gm => {
       if(gm.type === 'treadmill'){
         box25DC(c, gm.x - 18, gm.y - 26, 36, 46, '#334155', '#0f172a', 6, 5, '#1e293b');
@@ -1106,7 +1123,7 @@ function rebuildStaticBg(){
   if(hasT('rest')){
     const { x: rx, y: ry, w: rw, h: rh, doorY } = REST_ROOM;
     rrC(c, rx, ry, rw, rh, woodPattern, 8);
-    drawRoomShellC(c, rx, ry, rw, rh, wallTop, wallFront, 'left', doorY, 58);
+    drawRoomShellC(c, rx, ry, rw, rh, wallTop, wallFront, 'left', doorY, 58, 'restaurant');
     box25DC(c, 895, 705, 130, 34, '#f8fafc', '#94a3b8', 7, 7, '#1e293b');
     (G.tables || []).forEach(tbl => {
       box25DC(c, tbl.x - 24, tbl.y - 16, 48, 32, '#ffffff', '#cbd5e1', 6, 8, '#1e293b');
@@ -1182,7 +1199,7 @@ function rebuildStaticBg(){
   if(hasT('massage')){
     const { x: rx, y: ry, w: rw, h: rh, doorY } = MASSAGE_ROOM;
     rrC(c, rx, ry, rw, rh, '#78350f', 8);
-    drawRoomShellC(c, rx, ry, rw, rh, wallTop, wallFront, 'left', doorY, 56);
+    drawRoomShellC(c, rx, ry, rw, rh, wallTop, wallFront, 'left', doorY, 56, 'spa');
     rrC(c, rx + 45, ry - 8, 160, 16, '#1e293b', 6);
     c.fillStyle = '#fde047'; c.font = '900 9.5px "Nunito",sans-serif'; c.fillText('💆 MASÁŽE & SPA', rx + 125, ry + 3);
   }
@@ -1249,7 +1266,7 @@ function rebuildStaticBg(){
     const roomRugTrim = isVipSuite ? '#fde047' : thm.carpetTrim;
     drawCorridorCarpetC(c, rx - 36, ry - 26, 86, 62, wId === 1 && !isVipSuite ? '#83aaa2' : roomRugCol, roomRugTrim, 8);
 
-    drawRoomShellC(c, rx - hw, ry - hh, rw, rh, isVipSuite ? '#7e22ce' : wallTop, isVipSuite ? '#581c87' : wallFront, 'bottom', rx, 56);
+    drawRoomShellC(c, rx - hw, ry - hh, rw, rh, isVipSuite ? '#7e22ce' : wallTop, isVipSuite ? '#581c87' : wallFront, 'bottom', rx, 56, 'bungalow');
 
     drawRoomBathroomC(c, rx + 36, ry - hh + 12, hw - 48, 56, wId, isVipSuite);
     box25DC(c, rx + 28, ry - hh + 12, 10, 56, wallTop, wallFront, 5, 2, '#1e293b');
