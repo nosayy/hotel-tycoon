@@ -1216,7 +1216,10 @@ function rebuildStaticBg(){
     rrC(c, rx, ry, rw, rh, '#2e1065', 8);
     drawRoomShellC(c, rx, ry, rw, rh, wallTop, wallFront, 'left', doorY, 56);
     box25DC(c, 1185, 234, 190, 22, '#e2e8f0', '#475569', 5, 4, '#0f172a');
-    (G.cinema || []).forEach(cn => box25DC(c, cn.x - 24, cn.y - 18, 48, 24, '#e11d48', '#881337', 6, 6, '#1e293b'));
+    (G.cinema || []).forEach(cn => {
+      box25DC(c,cn.x-24,cn.y-18,48,24,wId===1?'#8b6259':'#e11d48',wId===1?'#60443f':'#881337',6,6,'#1e293b');
+      if(wId===1){rrC(c,cn.x-19,cn.y-14,38,12,'#b38b7e',4);rrC(c,cn.x-22,cn.y-15,5,20,'#60443f',2);rrC(c,cn.x+17,cn.y-15,5,20,'#60443f',2);}
+    });
     rrC(c, rx + 70, ry - 8, 130, 16, '#1e293b', 6);
     c.fillStyle = '#e9d5ff'; c.font = '900 9.5px "Nunito",sans-serif'; c.fillText('🎬 VIP KINO', rx + 135, ry + 3);
   }
@@ -1226,7 +1229,11 @@ function rebuildStaticBg(){
     drawRoomShellC(c, rx, ry, rw, rh, wallTop, wallFront, 'left', doorY, 56);
     (G.casino || []).forEach((cs, idx) => {
       box25DC(c, cs.x - 26, cs.y - 20, 52, 34, '#16a34a', '#14532d', 6, 12, '#fde047');
-      c.font = '14px serif'; c.fillText(idx === 0 ? '🎰' : '🃏', cs.x, cs.y + 2);
+      if(wId===1){
+        rrC(c,cs.x-21,cs.y-15,42,24,'#477466',9);
+        for(let j=0;j<3;j++){rrC(c,cs.x-12+j*9,cs.y-7,6,9,'#eee8d8',1);rrC(c,cs.x-10+j*9,cs.y-5,2,3,'#a85e54',1);}
+        c.fillStyle='#d5b67e';c.beginPath();c.arc(cs.x+15,cs.y+3,3,0,Math.PI*2);c.fill();
+      }else{c.font = '14px serif'; c.fillText(idx === 0 ? '🎰' : '🃏', cs.x, cs.y + 2);}
     });
     rrC(c, rx + 65, ry - 8, 140, 16, '#1e293b', 6);
     c.fillStyle = '#fde047'; c.font = '900 9.5px "Nunito",sans-serif'; c.fillText('🎰 KASÍNO & RULETA', rx + 135, ry + 3);
@@ -1288,15 +1295,17 @@ function rebuildStaticBg(){
   }
   if(hasT('kids')){
     const { x: rx, y: ry, w: rw, h: rh, doorY } = KIDS_ROOM;
-    rrC(c, rx, ry, rw, rh, '#047857', 8);
+    rrC(c, rx, ry, rw, rh, wId===1?'#c8d6b7':'#047857', 8);
     drawRoomShellC(c, rx, ry, rw, rh, wallTop, wallFront, 'left', doorY, 56);
+    if(wId===1){(G.kids||[]).forEach(k=>{rrC(c,k.x-20,k.y-17,40,34,'#e7d6a8',7);for(let j=0;j<4;j++)box25DC(c,k.x-15+j*8,k.y-8+(j%2)*8,7,7,['#b77c65','#6e9990','#d3ac65','#879a69'][j],'#88765c',2,2,'#88765c');});}
     rrC(c, rx + 45, ry - 8, 160, 16, '#1e293b', 6);
     c.fillStyle = '#fde047'; c.font = '900 9.5px "Nunito",sans-serif'; c.fillText('🎈 DETSKÝ KLUB', rx + 125, ry + 3);
   }
   if(hasT('bowling')){
     const { x: rx, y: ry, w: rw, h: rh, doorY } = BOWL_ROOM;
-    rrC(c, rx, ry, rw, rh, '#1e1b4b', 8);
+    rrC(c, rx, ry, rw, rh, wId===1?'#b9a58b':'#1e1b4b', 8);
     drawRoomShellC(c, rx, ry, rw, rh, wallTop, wallFront, 'left', doorY, 56);
+    if(wId===1){(G.bowling||[]).forEach(b=>{rrC(c,b.x-17,b.y-22,34,44,'#d7b78a',3);for(let j=0;j<3;j++){rrC(c,b.x-10+j*9,b.y-17,4,9,'#f5f0e5',2);}c.fillStyle='#546e70';c.beginPath();c.arc(b.x,b.y+12,5,0,Math.PI*2);c.fill();});}
     rrC(c, rx + 45, ry - 8, 160, 16, '#1e293b', 6);
     c.fillStyle = '#c7d2fe'; c.font = '900 9.5px "Nunito",sans-serif'; c.fillText('🎳 BOWLING & HERŇA', rx + 125, ry + 3);
   }
