@@ -5,6 +5,24 @@ const CONFETTI_COLS = ['#ff4d6d', '#ffd23f', '#4ade80', '#38bdf8', '#c084fc', '#
 let glowSprite = null;
 let heatmapEnabled = false, postcardExporting = false, lastJuiceBuild = -1;
 let vehicleVisualAudit = [];
+// Small transparent sprites rebuilt with the static background, not every frame.
+const depthSprites = [];
+const depthSpriteCache = new Map();
+let depthSpriteSig = '';
+function cacheDepthSprite(kind, left, top, width, height, y, paint, bounds = [left, left + width]){
+  const key = [kind,left,top,width,height,y].join(':');
+  let sprite = depthSpriteCache.get(key);
+  if(!sprite){
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.ceil(width); canvas.height = Math.ceil(height);
+    const ctx = canvas.getContext('2d');
+    ctx.translate(-left, -top);
+    paint(ctx);
+    sprite={kind,left:bounds[0],right:bounds[1],y,fn:()=>x.drawImage(canvas,left,top)};
+    depthSpriteCache.set(key,sprite);
+  }
+  depthSprites.push(sprite);
+}
 const juiceBursts = [];
 const WORLD_VEHICLES = [
   ['🚕','TAXI'],['⛵','YACHT'],['🛷','SNOW'],['🐎','ROYAL'],['🛸','HOVER'],['🚙','SAFARI']
@@ -419,7 +437,7 @@ function drawRoomShellC(ctx, rx, ry, rw, rh, wallTop, wallFront, doorSide, doorP
     // Cutaway architecture: tall rear wall, low foreground, open doorways.
     const t=12, hd=doorWidth/2;
     ctx.save();
-    const wall=(x,y,len,horizontal,high)=>{
+    const wall=(x,y,len,horizontal,high,ctx)=>{
       if(len<=0)return;
       const w=horizontal?len:t,h=horizontal?t:len;
       const rise=high?(style==='gym'?18:style==='storage'?16:style==='restaurant'?9:12):3;
@@ -466,11 +484,18 @@ function drawRoomShellC(ctx, rx, ry, rw, rh, wallTop, wallFront, doorSide, doorP
     };
     const side=(name,x,y,len,horizontal,high)=>{
       const start=horizontal?x:y;
-      if(doorSide!==name){wall(x,y,len,horizontal,high);return;}
+      const segment=(sx,sy,length)=>{
+        if(length<=0)return;
+        if(name==='bottom'&&ctx===bgCtx){
+          cacheDepthSprite('wall',sx-4,sy-5,length+8,t+12,sy+t,
+            target=>wall(sx,sy,length,horizontal,high,target),[sx,sx+length]);
+        }else wall(sx,sy,length,horizontal,high,ctx);
+      };
+      if(doorSide!==name){segment(x,y,len);return;}
       const a=Math.max(0,Math.min(len,doorPos-hd-start));
       const b=Math.max(a,Math.min(len,doorPos+hd-start));
-      wall(x,y,a,horizontal,high);
-      wall(horizontal?x+b:x,horizontal?y:y+b,len-b,horizontal,high);
+      segment(x,y,a);
+      segment(horizontal?x+b:x,horizontal?y:y+b,len-b);
       ctx.fillStyle='#c2a582';
       ctx.fillRect(horizontal?x+a:x,horizontal?y:y+a,horizontal?b-a:t,horizontal?t:b-a);
       ctx.fillStyle='#80654f';
@@ -496,10 +521,17 @@ function drawRoomShellC(ctx, rx, ry, rw, rh, wallTop, wallFront, doorSide, doorP
     if(rx + rw > doorPos + hd) box25DC(ctx, doorPos + hd, ry, (rx + rw) - (doorPos + hd), t, topCol, frontCol, wallDepth, 4, '#1e293b');
     rrC(ctx, doorPos - hd, ry + 2, doorWidth, t, doorThreshold, 3);
   }
-  if(doorSide !== 'bottom') box25DC(ctx, rx, ry + rh - t, rw, t, topCol, frontCol, wallDepth, 4, '#1e293b');
+  const bottomWall = (left, width) => {
+    if(width<=0)return;
+    const top=ry+rh-t;
+    const paint=target=>box25DC(target,left,top,width,t,topCol,frontCol,wallDepth,4,'#1e293b');
+    if(ctx===bgCtx)cacheDepthSprite('wall',left-4,top-4,width+12,t+wallDepth+12,ry+rh,paint,[left,left+width]);
+    else paint(ctx);
+  };
+  if(doorSide !== 'bottom') bottomWall(rx,rw);
   else {
-    if(doorPos - hd > rx) box25DC(ctx, rx, ry + rh - t, (doorPos - hd) - rx, t, topCol, frontCol, wallDepth, 4, '#1e293b');
-    if(rx + rw > doorPos + hd) box25DC(ctx, doorPos + hd, ry + rh - t, (rx + rw) - (doorPos + hd), t, topCol, frontCol, wallDepth, 4, '#1e293b');
+    bottomWall(rx,doorPos-hd-rx);
+    bottomWall(doorPos+hd,rx+rw-doorPos-hd);
     rrC(ctx, doorPos - hd, ry + rh - t + 2, doorWidth, t, doorThreshold, 3);
   }
   if(doorSide !== 'left') box25DC(ctx, rx, ry, t, rh, topCol, frontCol, sideDepth, 4, '#1e293b');
@@ -701,10 +733,11 @@ function drawSkiRackC(ctx, cx, cy){
   ctx.lineCap = 'butt';
 }
 
-function drawReceptionDeskC(ctx, x, y, worldId){
+function drawReceptionDeskC(ctx, x, y, worldId, part = 'all'){
   if(worldId===1){
     ctx.save();
     // Open resort reception, with timber slats and a stone counter.
+    if(part!=='front'){
     rrC(ctx,x-67,y-49,134,30,'#e9dfcc',4);
     rrC(ctx,x-58,y-43,116,18,'#a78b6e',3);
     for(let k=0;k<8;k++){
@@ -712,6 +745,8 @@ function drawReceptionDeskC(ctx, x, y, worldId){
       rrC(ctx,kx-4,y-40,8,12,'#665747',2);
       if(!G||!G.rooms||!G.rooms[k]||G.rooms[k].st===0)rrC(ctx,kx-1,y-36,2,6,'#e7d4a3',1);
     }
+    }
+    if(part==='back'){ctx.restore();return;}
     ctx.fillStyle='rgba(65,49,35,.18)';ctx.beginPath();ctx.ellipse(x,y+30,70,10,0,0,Math.PI*2);ctx.fill();
     rrC(ctx,x-65,y,130,34,'#987456',7);
     const timber=ctx.createLinearGradient(x,y,x,y+34);
@@ -738,6 +773,7 @@ function drawReceptionDeskC(ctx, x, y, worldId){
     { body: '#754522', front: '#9c6234', top: '#c28a4e', trim: '#f5b942', edge: '#482b19' }
   ][worldId] || { body: '#7c3f2b', front: '#9d5637', top: '#bd8252', trim: '#f5b942', edge: '#4b281d' };
 
+  if(part!=='front'){
   box25DC(ctx, x - 54, y - 48, 108, 28, palettes.body, palettes.edge, 5, 5, '#1e293b');
   rrStrokeC(ctx, x - 50, y - 44, 100, 20, palettes.trim, 1.4, 3);
   for(let k = 0; k < 8; k++){
@@ -749,6 +785,8 @@ function drawReceptionDeskC(ctx, x, y, worldId){
     }
   }
 
+  }
+  if(part==='back')return;
   ctx.fillStyle = 'rgba(20,10,0,.24)'; ctx.beginPath(); ctx.ellipse(x + 2, y + 27, 72, 11, 0, 0, Math.PI * 2); ctx.fill();
   box25DC(ctx, x - 65, y, 130, 34, palettes.body, palettes.edge, 9, 8, '#211916');
   rrC(ctx, x - 58, y + 6, 116, 21, palettes.front, 5);
@@ -911,6 +949,7 @@ function drawWorldBuildingFrameC(ctx, worldId){
 }
 
 function rebuildStaticBg(){
+  depthSprites.length=0;
   if(!bgCanvas){
     bgCanvas = document.createElement('canvas');
     bgCanvas.width = WORLD_W;
@@ -919,6 +958,8 @@ function rebuildStaticBg(){
   }
   const c = bgCtx;
   const wId = curWorldId(), rl = curRl();
+  const spriteSig=`${wId}:${curBuilt()}:${G.S.theme||'default'}`;
+  if(spriteSig!==depthSpriteSig){depthSpriteCache.clear();depthSpriteSig=spriteSig;}
   const palette = WORLD_THEMES[wId] || WORLD_THEMES[0];
   const signNames = ['METROPOLITAN GRAND HOTEL', 'SUNSET BEACH RESORT', 'ALPINE SKI RESORT', 'ROYAL PALACE', 'CYBER ISLAND', 'SAFARI RESORT'];
   const thm = {
@@ -1090,11 +1131,14 @@ function rebuildStaticBg(){
   drawPlantC(c, 498, 882); drawPlantC(c, 662, 882);
   drawPlantC(c, 505, 1135); drawPlantC(c, 655, 1135);
 
-  drawReceptionDeskC(c, 580, 865, wId);
+  drawReceptionDeskC(c, 580, 865, wId, 'back');
   const deskTheme = WORLD_THEMES[wId] || WORLD_THEMES[0];
-  rrC(c, 542, 884, 76, 9, deskTheme.uiFrame, 3);
-  c.fillStyle = deskTheme.uiAccent; c.font = '900 7px "Nunito",sans-serif'; c.textAlign = 'center';
-  c.fillText('🛎️ RECEPCIA', 580, 891);
+  cacheDepthSprite('counter',500,840,160,80,899,ctx=>{
+    drawReceptionDeskC(ctx,580,865,wId,'front');
+    rrC(ctx,542,884,76,9,deskTheme.uiFrame,3);
+    ctx.fillStyle=deskTheme.uiAccent;ctx.font='900 7px "Nunito",sans-serif';ctx.textAlign='center';
+    ctx.fillText('🛎️ RECEPCIA',580,891);
+  });
 
   box25DC(c, TIPS_JAR[0] - 12, TIPS_JAR[1] - 10, 24, 20, '#fde047', '#ca8a04', 5, 6, '#1e293b');
   c.font = '13px serif'; c.fillText('🫙', TIPS_JAR[0], TIPS_JAR[1] + 4);
@@ -1428,7 +1472,7 @@ function flushPersonLabels(){
     }
     if(!rect)continue;
     occupied.push(rect);
-    rr(rect.x,rect.y,w,h,'rgba(39,53,52,.88)',5);
+    rr(rect.x,rect.y,w,h,curWorldId()===1?'rgba(39,53,52,.88)':'rgba(15,23,42,.88)',5);
     x.fillStyle='#fff';x.fillText(p.label,p.x,rect.y+11.5);
   }
   x.restore();
@@ -1778,12 +1822,8 @@ function drawPerson(px, py, shirtColor, walkPhase, moving, label, skinColor = '#
       x.fillStyle = '#fde047'; x.font = '900 8px "Nunito",sans-serif'; x.textAlign = 'center';
       x.fillText('#' + (carry.bagRoom + 1), px + 17, by - 3);
     }
-    if(label&&world===1){
+    if(label){
       personLabels.push({label:String(label),x:px,y:py+(stackY-4-py)*spriteScale,priority:isPlayer?4:(!isStaff||actIcon)?3:1});
-    }else if(label){
-      x.font = '800 9.5px "Nunito",sans-serif'; x.textAlign = 'center';
-      x.lineJoin = 'round'; x.lineWidth = 3.2; x.strokeStyle = 'rgba(15,23,42,0.85)'; x.strokeText(label, px, stackY - 4);
-      x.fillStyle = '#fff'; x.fillText(label, px, stackY - 4);
     }
   }finally{
     x.restore();
@@ -2092,11 +2132,7 @@ function draw(dt = 0.016){
       if(hl.cash > 0) drawCashPile(hl.x, hl.y + 42, hl.cash);
     });
   }
-  if(hasT('parking') && Array.isArray(G.parking)){
-    G.parking.forEach(sp => {
-      if(sp.st === 1) drawVehicle(sp.x, sp.y - 4, sp.color || '#a855f7', false, 'VIP');
-    });
-  }
+
 
   const drawAttractionCash = (arr, oy = 25) => { if(Array.isArray(arr)) arr.forEach(sp => { if(sp.cash > 0) drawCashPile(sp.x, sp.y + oy, sp.cash); }); };
   if(hasT('aquapark')) drawAttractionCash(G.aquapark, 20);
@@ -2183,11 +2219,17 @@ function draw(dt = 0.016){
     }
   }
 
-  const ents = [];
-  if(Array.isArray(G.cars)) G.cars.forEach(car => ents.push({ y: car.y, fn: () => drawVehicle(car.x, car.y, car.color, false, car.isTaxi ? 'TAXI' : '') }));
-  if(G.bus && G.bus.active) ents.push({ y: G.bus.y, fn: () => drawVehicle(G.bus.x, G.bus.y, '#0284c7', true, 'TOUR BUS') });
-  (G.gs || []).forEach(g => ents.push({ y: g.y, fn: () => {
+  const ents = depthSprites.slice();
+  if(hasT('parking') && Array.isArray(G.parking)){
+    G.parking.forEach(sp=>{
+      if(sp.st===1)ents.push({y:sp.y-4+19,fn:()=>drawVehicle(sp.x,sp.y-4,sp.color||'#a855f7',false,'VIP')});
+    });
+  }
+  if(Array.isArray(G.cars)) G.cars.forEach(car => ents.push({ y: car.y + 19, fn: () => drawVehicle(car.x, car.y, car.color, false, car.isTaxi ? 'TAXI' : '') }));
+  if(G.bus && G.bus.active) ents.push({ y: G.bus.y + 24, fn: () => drawVehicle(G.bus.x, G.bus.y, '#0284c7', true, 'TOUR BUS') });
+  (G.gs || []).forEach(g => {
     const vg = V('g' + g.id, g);
+    ents.push({y:vg.y,fn:()=>{
     const def = (typeof GUEST_TYPES !== 'undefined' && g.prof && GUEST_TYPES[g.prof.t]) ? GUEST_TYPES[g.prof.t] : null;
     const appearance = g.prof && g.prof.appearance ? g.prof.appearance : null;
     const gCol = g.celeb ? '#facc15' : g.vip ? '#9333ea' : g.bus ? '#0284c7' : appearance ? appearance.palette : def ? def.color : (g.rich ? '#eab308' : '#64748b');
@@ -2211,7 +2253,8 @@ function draw(dt = 0.016){
     if(wishIcon && g.mode !== 'leave'){
       drawWishBubble(vg.x, vg.y, wishIcon, urgentLevel);
     }
-  }}));
+  }});
+  });
 
   const NPC_META = {
     rec: { col: '#0284c7', hat: 'tie', lbl: 'Recepcia' },
@@ -2254,10 +2297,12 @@ function draw(dt = 0.016){
     });
   });
 
-  if(G.th) ents.push({ y: G.th.y, fn: () => {
+  if(G.th){
     const vt = V('thief', G.th);
+    ents.push({y:vt.y,fn:()=>{
     drawPerson(vt.x, vt.y, '#0f172a', vt.ph || 0, !!vt.mv, '🚨 ZLODEJ', '#fecaca', '#09090b', 'thief', {}, '💰', 0, 'thief', vt.facing);
   }});
+  }
   if(G.hero && G.hero.t > 0) ents.push({ y: G.hero.y, fn: () => drawPerson(G.hero.x, G.hero.y, '#dc2626', now * 14, true, '🦸 HRDINA', '#fde68a', '#1d4ed8', 'hero', {}, '⚡', 0, 'hero') });
   if(G.patrol && G.patrol.t > 0) ents.push({ y: G.patrol.y, fn: () => drawPerson(G.patrol.x, G.patrol.y, '#1e3a8a', now * 12, true, '🚓 HLIADKA', '#fed7aa', '#0f172a', 'sec', {}, '🛡️', 0, 'staff') });
   if(G.insp && G.insp.active) ents.push({ y: G.insp.y, fn: () => drawPerson(G.insp.x, G.insp.y, '#1e293b', now * 10, true, '🕵️ INŠPEKTOR', '#fde68a', '#0f172a', 'tie', {}, '📋', 0, 'inspector') });
@@ -2313,7 +2358,7 @@ function draw(dt = 0.016){
   }
 
   drawAmbientWorld(now,dt,wId);
-  if(wId===1)flushPersonLabels();
+  flushPersonLabels();
 
   if(Array.isArray(parts)) parts.forEach(pt => drawParticle(x, pt));
   if(Array.isArray(floats)) floats.forEach(fl => drawFloatText(x, fl));

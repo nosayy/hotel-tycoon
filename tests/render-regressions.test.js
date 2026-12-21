@@ -73,3 +73,74 @@ test('render cache discards departed guests without deleting co-op prediction', 
   assert.equal(game.run('VM.p0.x'),123);
   assert.equal(game.run('VM.p1.x'),234);
 });
+
+test('depth order uses the interpolated guest position on all six worlds', () => {
+  for(let world=0;world<6;world++){
+    const game=createGame({worldId:world});
+    const result=JSON.parse(game.run(`JSON.stringify((()=>{
+      spawnGuestAtEntrance(false,false,0,false,580,1050);
+      G.p[0].x=580; G.p[0].y=1000; draw();
+      G.gs[0].y=950;
+      const calls=[]; const original=drawPerson;
+      drawPerson=(...args)=>{if(['guest','player1'].includes(args[12]))calls.push([args[12],args[1]]);};
+      try{draw();}finally{drawPerson=original;}
+      return calls;
+    })())`));
+    assert.equal(result.length,2);
+    assert.ok(result[0][1]<=result[1][1],JSON.stringify({world,result}));
+  }
+});
+
+test('reception front is depth sorted between a clerk and a guest', () => {
+  for(let world=0;world<6;world++){
+    const game=createGame({worldId:world});
+    const result=JSON.parse(game.run(`JSON.stringify((()=>{
+      G.p[0].x=580; G.p[0].y=845;
+      spawnGuestAtEntrance(false,false,0,false,580,920);
+      const calls=[], originalPerson=drawPerson, originalImage=x.drawImage;
+      drawPerson=(...args)=>{if(['guest','player1'].includes(args[12]))calls.push(args[12]);};
+      x.drawImage=(image,...args)=>{if(args[0]===500&&args[1]===840)calls.push('counter');originalImage(image,...args);};
+      try{draw();}finally{drawPerson=originalPerson;x.drawImage=originalImage;}
+      return calls;
+    })())`));
+    assert.deepEqual(result,['player1','counter','guest'],'world '+world);
+  }
+});
+
+test('front room walls are cached as separate segments, preserving the doorway', () => {
+  for(let world=0;world<6;world++){
+    const game=createGame({worldId:world});
+    const result=JSON.parse(game.run(`JSON.stringify((()=>{
+      draw();
+      const [rx,ry]=getRoomPos(0), bottom=ry+getRoomH()/2;
+      if(typeof depthSprites==='undefined')return [];
+      return depthSprites.filter(s=>s.y===bottom&&s.kind==='wall'&&s.left<rx+getRoomW()/2&&s.right>rx-getRoomW()/2).map(s=>[s.left,s.right]);
+    })())`));
+    assert.equal(result.length,2,'world '+world);
+    assert.ok(result[0][1]<=result[1][0]-56,'world '+world);
+  }
+});
+
+test('person label decluttering applies to every world',()=>{
+  for(let world=0;world<6;world++){
+    const game=createGame({worldId:world});
+    assert.equal(game.run(`personLabels.length=0; drawPerson(580,930,'#123456',0,false,'Guest','#fed7aa','#123456','',{},'',0,'guest'); personLabels.length`),1,'world '+world);
+  }
+});
+
+test('all building stages reuse foreground sprites until the world or build changes',()=>{
+  const game=createGame({worldId:0});
+  for(let world=0;world<6;world++){
+    const result=JSON.parse(game.run(`JSON.stringify((()=>{
+      G.S.worldId=${world}; getWorldState().built=bl().length;
+      resetWorldEntities(${world}); clearVisualCache(); draw();
+      const first=depthSprites.slice(), size=depthSpriteCache.size;
+      markBgDirty(); draw();
+      return {walls:first.filter(s=>s.kind==='wall').length, reused:first.every((s,i)=>s===depthSprites[i]), count:depthSprites.length,cache:depthSpriteCache.size,size};
+    })())`));
+    assert.ok(result.walls>=16,'world '+world);
+    assert.equal(result.reused,true);
+    assert.equal(result.count,result.cache);
+    assert.equal(result.size,result.cache);
+  }
+});

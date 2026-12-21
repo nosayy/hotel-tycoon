@@ -781,3 +781,11 @@ Toto je záväzný postup pre ďalší vývoj Hotel Tycoon. Priorita je dokončo
 - [x] Priemerná dĺžka pobytu podľa svetov: 78–110 simulačných sekúnd, priemer šiestich svetov 96,7 s. Rozdelenie: bežný checkout 1 233; dlhé čakanie na recepcii 703; čakanie na jedlo 40; vypršanie VIP inšpekcie 44; čakanie v rade autobusu 25.
 - [x] Dynamické udalosti bez zlyhaní vo všetkých šiestich svetoch. Správanie hostí, pravdepodobnosti ani save formát sa nemenili.
 - [x] Úloha uzavretá. Najväčší zaznamenaný dôvod predčasného odchodu je dlhé čakanie na recepcii; treba ho riešiť ako samostatnú úlohu podľa meraní, nie náhodným predlžovaním časovačov.
+
+### Hĺbkové vrstvy renderera — 21. 12. 2026
+
+- [x] Hostia a zlodej sa triedia podľa rovnakej interpolovanej pozície, na ktorej sa vykreslia; vozidlá používajú dolný kontaktný bod a parkované autá spoločnú vrstvu.
+- [x] Predné steny miestností a predný recepčný pult používajú malé priehľadné cache sprites v spoločnom Y poradí; priechody a kolízie sa nemenili. Zadná stena pultu ostala v pozadí.
+- [x] Predchádzanie prekrývaniu menoviek a ich prioritné vykreslenie sa používa vo všetkých šiestich svetoch.
+- [x] Päť nových regresných testov overuje poradie, dvere, menovky a opätovné použitie cache vrátane plne postavených svetov.
+- [ ] Vizuálna kontrola v reálnom prehliadači a na Androide; lokálne Chromium nemá dostupnú binárku. Bočné steny, nábytok a ďalšie prekrývania zostávajú na samostatnú kontrolu.
